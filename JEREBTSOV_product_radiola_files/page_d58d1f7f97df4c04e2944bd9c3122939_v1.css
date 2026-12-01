@@ -1,0 +1,126 @@
+
+
+/* Start:/local/templates/jerebtsov/components/bitrix/catalog/template/style.css?17639818001346*/
+/*.grid{}*/
+/*.grid .bx_content_section{*/
+/*	margin-bottom: 15px;*/
+/*}*/
+/*.grid .bx_sidebar{*/
+/*	margin-bottom: 15px;*/
+/*}*/
+
+/*!* grid2x1 *!*/
+/*.grid2x1{}*/
+/*.grid2x1 .bx_content_section{*/
+/*	float: left;*/
+/*	width: 66%;*/
+/*	margin-bottom: 15px;*/
+/*}*/
+/*.grid2x1 .bx_sidebar{*/
+/*	float: right;*/
+/*	width: 33%;*/
+/*	margin-bottom: 15px;*/
+/*	padding-left: 5%;*/
+/*	-webkit-box-sizing:border-box;*/
+/*	-moz-box-sizing:border-box;*/
+/*	box-sizing:border-box;*/
+/*}*/
+/*@media (max-width:960px){*/
+/*	.grid2x1 .bx_sidebar{*/
+/*		padding-left: 4%;*/
+/*	}*/
+/*}*/
+/*@media (max-width:640px) {*/
+/*	.grid2x1 .bx_content_section,*/
+/*	.grid2x1 .bx_sidebar{*/
+/*		width: 100%;*/
+/*		float: none;*/
+/*	}*/
+/*	.grid2x1 .bx_sidebar{*/
+/*		padding-left: 3%;*/
+/*	}*/
+/*}*/
+/*@media (max-width:479px){*/
+/*	.grid2x1 .bx_sidebar{*/
+/*		padding-left: 1%;*/
+/*	}*/
+
+/*}*/
+
+/*.catalog-block-header{*/
+/*	font-size:14px;*/
+/*	font-weight: bold;*/
+/*	text-align: left;*/
+/*	margin:5px 0;*/
+/*	padding:5px 15px;*/
+/*	border-bottom: 2px solid #d9dee6;*/
+/*	color: #000;*/
+/*}*/
+
+/*body.bx-theme-blue .catalog-block-header{border-color:#006cc0;}*/
+/*body.bx-theme-green .catalog-block-header{border-color:#63aa28;}*/
+/*body.bx-theme-red .catalog-block-header{border-color:#da3737;}*/
+/*body.bx-theme-yellow .catalog-block-header{border-color:#f4b236;}*/
+
+/* End */
+
+
+/* Start:/local/templates/jerebtsov/components/bitrix/catalog/template/bitrix/catalog.element/.default/style.css?1770980418835*/
+.reviews-container {
+    margin-top: 40px;
+}
+
+.faq__question .faq__desc:not(.faq__textures) {
+    flex-wrap: nowrap !important;
+}
+
+.faq-marketing-item {margin-bottom: 24px}
+
+.faq__question .faq__desc.faq__textures >div{
+    flex-basis: 30%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.faq__desc.design.baby-boom * {
+    width: 100%;
+}
+
+.detail-page-head-banner {
+    margin-bottom: 24px!important;
+}
+
+.detail-page-head-banner img {
+    width: 100%;
+    object-fit: cover;
+    border-radius: 20px;;
+}
+
+@media (max-width: 768px) {
+    .design-gallery__text {
+        line-height: 1.4;
+    }
+}
+
+@media (max-width: 576px) {
+    .faq__desc.design:not(.baby-boom) {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 468px) {
+    .faq__question .faq__desc.faq__textures >div {
+        flex-basis: 45%;
+    }
+}
+
+/* End */
+
+
+/* Start:/local/templates/jerebtsov/components/bitrix/catalog/template/bitrix/catalog.element/.default/themes/blue/style.min.css?1754068584902*/
+.bx-blue .product-item-image-slider-progress-bar{background-color:#0083d1}.bx-blue .product-item-image-slider-control:hover{background-color:rgba(0,131,209,.8)}.bx-blue .product-item-image-slider-control.active,.bx-blue .product-item-image-slider-control:hover{background-color:#0083d1}.bx-blue .product-item-selected-scu,.bx-blue .product-item-detail-slider-controls-image:hover,.bx-blue .product-item-detail-slider-controls-image.active{outline-color:#006cc0}.bx-blue .product-item-scu-item-text-block:hover,.bx-blue .product-item-scu-item-color-block:hover,.bx-blue .product-item-scu-item-text-container.selected .product-item-scu-item-text-block,.bx-blue .product-item-scu-item-color-container.selected .product-item-scu-item-color-block{outline-color:#006cc0}.bx-blue .product-item-amount-field:focus{border-color:#006cc0}.bx-blue .product-item-detail-slider-progress-bar{background-color:#006cc0}
+/* End */
+/* /local/templates/jerebtsov/components/bitrix/catalog/template/style.css?17639818001346 */
+/* /local/templates/jerebtsov/components/bitrix/catalog/template/bitrix/catalog.element/.default/style.css?1770980418835 */
+/* /local/templates/jerebtsov/components/bitrix/catalog/template/bitrix/catalog.element/.default/themes/blue/style.min.css?1754068584902 */

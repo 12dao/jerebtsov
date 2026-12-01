@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPACE SOUND — техзадания подрядчикам · JEREBTSOV</title>
+<style>
+  :root{
+    --bg:#f1f0ed; --panel:#faf9f6; --ink:#1a1a1a; --muted:rgba(26,26,26,0.66);
+    --bronze:#8a7161; --bronze-dark:#55453a; --bronze-light:#c4ad97;
+    --line:rgba(26,26,26,0.14); --line-soft:rgba(26,26,26,0.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;
+    font-weight:300;font-size:16px;line-height:1.6;
+    color:var(--ink);background:var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+  .doc{max-width:1080px;margin:0 auto;padding:56px 28px 96px}
+
+  /* ---------- шапка документа ---------- */
+  .doc-head{border-bottom:1px solid var(--line);padding-bottom:36px}
+  .mark{display:inline-block;position:relative;width:15px;height:15px}
+  .mark i{position:absolute;width:7px;height:7px;background:var(--bronze-dark)}
+  .mark i:first-child{left:0;bottom:0}
+  .mark i:last-child{right:0;top:0}
+  .kicker{font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:var(--bronze);font-weight:400}
+  .doc-head .kicker{display:block;margin:18px 0 10px}
+  h1{font-weight:300;font-size:clamp(30px,4.4vw,46px);line-height:1.12;color:#040404;letter-spacing:0.01em}
+  .doc-sub{margin-top:14px;font-size:clamp(16px,2vw,19px);color:rgba(4,4,4,0.62);max-width:760px}
+  .doc-meta{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:26px;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted)}
+  .doc-meta b{font-weight:400;color:var(--bronze-dark)}
+  .doc-note{margin-top:30px;padding:16px 20px;border-left:2px solid var(--bronze);background:var(--panel);font-size:14.5px;color:var(--muted);max-width:860px}
+  .doc-note b{font-weight:400;color:var(--ink)}
+
+  /* ---------- оглавление ---------- */
+  .toc{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:44px}
+  .toc a{display:block;text-decoration:none;color:inherit;border-top:1px solid var(--ink);padding-top:14px;transition:border-color .25s}
+  .toc a:hover{border-color:var(--bronze)}
+  .toc .n{font-size:12px;letter-spacing:0.14em;color:var(--bronze);font-weight:400}
+  .toc .t{display:block;margin-top:8px;font-size:15.5px;line-height:1.35;color:#040404}
+  .toc .w{display:block;margin-top:6px;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted)}
+  @media(max-width:860px){.toc{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:480px){.toc{grid-template-columns:1fr}}
+
+  /* ---------- секция ТЗ ---------- */
+  .tz{margin-top:110px;border-top:1px solid var(--ink);padding-top:34px}
+  .tz-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px 26px}
+  .tz-num{font-size:clamp(30px,3.4vw,40px);font-weight:200;color:var(--bronze-light);letter-spacing:0.06em}
+  .tz-title{font-size:clamp(23px,3vw,30px);font-weight:300;color:#040404;line-height:1.2}
+  .tz-chip{margin-left:auto;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--bronze-dark);border:1px solid rgba(85,69,58,0.35);padding:7px 14px;white-space:nowrap}
+  .tz-lead{margin-top:20px;max-width:820px;font-size:16.5px;color:var(--muted)}
+
+  h3{margin:52px 0 18px;font-size:13px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#040404}
+  h3 .idx{color:var(--bronze);margin-right:12px}
+  .tz p{max-width:820px;font-size:15.5px;color:var(--muted);margin-bottom:12px}
+  .tz p b{font-weight:400;color:var(--ink)}
+
+  /* спецификации-строки */
+  .specs{border-top:1px solid var(--line)}
+  .specs-row{display:grid;grid-template-columns:280px 1fr;gap:18px;padding:11px 0;border-bottom:1px solid var(--line-soft);font-size:14.5px}
+  .specs-row dt{color:var(--muted);font-weight:300}
+  .specs-row dd{color:var(--ink);font-weight:300}
+  .specs-row dd small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+  @media(max-width:640px){.specs-row{grid-template-columns:1fr;gap:2px}}
+
+  /* списки требований */
+  .req{list-style:none;max-width:860px}
+  .req li{position:relative;padding:0 0 12px 26px;font-size:15px;color:var(--muted)}
+  .req li::before{content:"";position:absolute;left:2px;top:9px;width:5px;height:5px;background:var(--bronze)}
+  .req li b{font-weight:400;color:var(--ink)}
+
+  /* схемы */
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  @media(max-width:760px){.pair{grid-template-columns:1fr}}
+  .scheme{margin:26px 0 8px;background:var(--panel);border:1px solid var(--line-soft);padding:26px 22px 16px}
+  .scheme svg{display:block;width:100%;height:auto}
+  .scheme figcaption{margin-top:12px;padding-top:10px;border-top:1px solid var(--line-soft);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--bronze);font-weight:400}
+  .scheme figcaption em{font-style:normal;color:var(--muted);letter-spacing:0.04em;text-transform:none;font-size:12px;margin-left:10px}
+
+  /* svg общие классы */
+  .o{fill:none;stroke:#2f2a26;stroke-width:1.4}
+  .o2{fill:none;stroke:#2f2a26;stroke-width:1}
+  .hid{fill:none;stroke:#8a7161;stroke-width:1.1;stroke-dasharray:5 4}
+  .dim{fill:none;stroke:#8a7161;stroke-width:1}
+  .dimt{font:400 11px 'Helvetica Neue',Arial;fill:#55453a}
+  .lab{font:300 11px 'Helvetica Neue',Arial;fill:#1a1a1a;opacity:0.82}
+  .lab2{font:300 10.5px 'Helvetica Neue',Arial;fill:#6d6d6d}
+  .cap{font:400 10px 'Helvetica Neue',Arial;fill:#8a7161;letter-spacing:0.14em;text-transform:uppercase}
+  .fw{fill:rgba(138,113,97,0.10)}
+  .fb{fill:rgba(196,173,151,0.45)}
+  .fd{fill:rgba(38,32,25,0.88)}
+  .fp{fill:rgba(138,113,97,0.05)}
+  .box{fill:#faf9f6;stroke:#55453a;stroke-width:1.1}
+  .boxt{font:400 12px 'Helvetica Neue',Arial;fill:#1a1a1a}
+  .boxs{font:300 10.5px 'Helvetica Neue',Arial;fill:#6d6d6d}
+  .flow{fill:none;stroke:#8a7161;stroke-width:1.2}
+
+  /* подписи сторон */
+  .sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:56px;max-width:760px}
+  .sign div{border-top:1px solid var(--line);padding-top:12px;font-size:11px;letter-spacing:0.13em;text-transform:uppercase;color:var(--muted)}
+  .sign span{display:block;margin-top:34px;border-bottom:1px solid var(--line);height:1px}
+  .sign i{display:block;font-style:normal;margin-top:6px;font-size:10px;letter-spacing:0.1em;color:var(--bronze)}
+  @media(max-width:560px){.sign{grid-template-columns:1fr}}
+
+  /* низ */
+  .doc-foot{margin-top:120px;border-top:1px solid var(--ink);padding-top:22px;display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-between;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted)}
+
+  @media print{
+    body{background:#fff;font-size:13px}
+    .doc{max-width:none;padding:24px 8mm}
+    .tz{page-break-before:always;margin-top:0;padding-top:18px}
+    .scheme{break-inside:avoid}
+    .toc a{border-top-color:#999}
+    .doc-foot{margin-top:60px}
+  }
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <!-- ======================= ШАПКА ======================= -->
+  <header class="doc-head">
+    <span class="mark"><i></i><i></i></span>
+    <span class="kicker">JEREBTSOV · Производственная документация</span>
+    <h1>Колонка SPACE SOUND<br>Техзадания на изготовление</h1>
+    <p class="doc-sub">Акустическая консоль шириной 900 мм на кованых латунных ножках. Корпус — массив берёзы, боковины в шпоне корня ореха, фасад — латунные ламели. Топ — короб светящегося оникса. Усиление 2×80&nbsp;Вт: phono-вход, стриминг, Bluetooth. Бас передаётся через деку корпуса и латунь ножек в пол. Управление — один регулятор.</p>
+    <div class="doc-meta">
+      <span>Документ <b>ТЗ-SPACE-001</b></span>
+      <span>Ревизия <b>A</b></span>
+      <span>Дата <b>01.08.2026</b></span>
+      <span>Статус <b>Для согласования</b></span>
+      <span>Все размеры <b>в миллиметрах</b></span>
+    </div>
+    <p class="doc-note"><b>О размерах.</b> Габаритные и присоединительные размеры в настоящем документе — справочные: для оценки стоимости и подготовки производства. Рабочая КД (DXF/STEP, шаблон оникс-короба) передаётся при запуске заказа; при расхождении приоритет за рабочей КД. Электроакустическая платформа унифицирована с радиолой КОСМОС-001 (документ ТЗ-КОСМОС-001). Документ конфиденциален и передаётся подрядчику в рамках NDA.</p>
+
+    <nav class="toc">
+      <a href="#tz01"><span class="n">ТЗ-01</span><span class="t">Кованые ножки, подрама и латунные элементы</span><span class="w">Подрядчик · металлообработка</span></a>
+      <a href="#tz02"><span class="n">ТЗ-02</span><span class="t">Акустика и электроника</span><span class="w">Подрядчик · аудиоинжиниринг</span></a>
+      <a href="#tz03"><span class="n">ТЗ-03</span><span class="t">Столярное исполнение корпуса</span><span class="w">Подрядчик · столярное производство</span></a>
+      <a href="#tz04"><span class="n">ТЗ-04</span><span class="t">Сборка, настройка и транспортный кейс</span><span class="w">Внутренний · производство JEREBTSOV</span></a>
+    </nav>
+  </header>
+
+  <!-- ======================= ТЗ-01 МЕТАЛЛ ======================= -->
+  <section class="tz" id="tz01">
+    <div class="tz-head">
+      <span class="tz-num">ТЗ-01</span>
+      <h2 class="tz-title">Кованые ножки, подрама и латунные элементы</h2>
+      <span class="tz-chip">Подрядчик · металлообработка</span>
+    </div>
+    <p class="tz-lead">Открытое латунное основание: подрама-обвязка и четыре кованые ножки с молотковой фактурой, регулируемые пятки, комплект латунных ламелей акустического фасада, ручка-регулятор и шильд. Ножки — часть акустической схемы: бас передаётся через деку корпуса и латунь ножек в пол, поэтому узлы жёсткие, без демпфирующих прослоек.</p>
+
+    <h3><span class="idx">1.1</span>Состав заказа</h3>
+    <dl class="specs">
+      <div class="specs-row"><dt>Подрама-обвязка</dt><dd>Латунь Л63, профиль 30×15, рамка 830×410 с центральной поперечиной, пайка твёрдым припоем / TIG<small>Швы зачищены, фактура согласована с ковкой ножек. 1 шт.</small></dd></div>
+      <div class="specs-row"><dt>Ножки кованые</dt><dd>ЛС59-1/Л63, пруток 20×20, ковка с молотковой фактурой, H=370, приварка к обвязке в углах<small>Фактура — по эталонному образцу заказчика, однородная на всех четырёх. 4 шт.</small></dd></div>
+      <div class="specs-row"><dt>Пятки регулируемые</dt><dd>Втулка М8 в теле ножки + шпилька + тарелка ЛС59-1 Ø40×10, контргайка<small>Ход +10/−5 мм. 4 комплекта.</small></dd></div>
+      <div class="specs-row"><dt>Ламели фасада</dt><dd>Латунь Л63 (полутвёрдая), полоса 8×4, L=860, фаска лицевых кромок 0,5×45°<small>Сатинирование вдоль, лак матовый 2К. 24 шт. + 4 шт. запас.</small></dd></div>
+      <div class="specs-row"><dt>Гребёнки-тяги ламелей</dt><dd>Латунь Л63, полоса 12×2, L=330, пазы под ламели с шагом 14<small>3 шт., отверстия М3 для крепления к раме фасада.</small></dd></div>
+      <div class="specs-row"><dt>Ручка-регулятор</dt><dd>ЛС59-1, точение Ø40×24, накатка мелкая, посадка на вал 6 мм (лыска), стопор М3<small>Сатин + лак матовый. 1 шт.</small></dd></div>
+      <div class="specs-row"><dt>Шильд</dt><dd>Латунь 0,8 мм, 110×16, травление: знак (два квадрата) + JEREBTSOV SPACE SOUND<small>1 шт., клеится при финальной сборке.</small></dd></div>
+      <div class="specs-row"><dt>Крепёж</dt><dd>Комплект: DIN 912 М8×25, DIN 985, шайбы — нержавеющая сталь А2</dd></div>
+    </dl>
+
+    <h3><span class="idx">1.2</span>Общий вид и посадочные размеры</h3>
+    <figure class="scheme">
+      <svg viewBox="-70 0 1090 620" xmlns="http://www.w3.org/2000/svg">
+        <!-- размер 900 -->
+        <line class="dim" x1="252" y1="36" x2="747" y2="36"/>
+        <line class="dim" x1="252" y1="30" x2="252" y2="42"/>
+        <line class="dim" x1="747" y1="30" x2="747" y2="42"/>
+        <text class="dimt" x="500" y="28" text-anchor="middle">900</text>
+        <!-- оникс -->
+        <rect x="252" y="50" width="495" height="88" fill="rgba(196,173,151,0.28)"/>
+        <rect class="o" x="252" y="50" width="495" height="88" fill="none"/>
+        <g fill="none" stroke="#c4ad97" stroke-width="2" opacity="0.9">
+          <path d="M252 84 C340 104 430 66 540 92 C640 114 700 78 747 96"/>
+          <path d="M300 122 C400 132 520 112 640 126"/>
+        </g>
+        <!-- ламельный пояс -->
+        <rect class="fp" x="252" y="138" width="495" height="187"/>
+        <rect class="o" x="252" y="138" width="495" height="187" fill="none"/>
+        <g stroke="#8a7161" stroke-width="0.8" opacity="0.7">
+          <line x1="252" y1="160" x2="747" y2="160"/><line x1="252" y1="182" x2="747" y2="182"/>
+          <line x1="252" y1="204" x2="747" y2="204"/><line x1="252" y1="226" x2="747" y2="226"/>
+          <line x1="252" y1="248" x2="747" y2="248"/><line x1="252" y1="270" x2="747" y2="270"/>
+          <line x1="252" y1="292" x2="747" y2="292"/><line x1="252" y1="314" x2="747" y2="314"/>
+        </g>
+        <!-- шильд и ручка -->
+        <rect class="o2" x="280" y="164" width="70" height="10" fill="#faf9f6"/>
+        <circle class="o" cx="705" cy="172" r="9" fill="#faf9f6"/>
+        <circle class="o2" cx="705" cy="172" r="3.5" fill="none"/>
+        <!-- обвязка -->
+        <rect class="fb" x="271" y="325" width="457" height="16"/>
+        <rect class="o2" x="271" y="325" width="457" height="16" fill="none"/>
+        <!-- ножки -->
+        <rect class="fb" x="274" y="341" width="11" height="196"/>
+        <path class="o2" d="M274.5 341 q3 49 -1 98 q-2 49 1.5 98"/>
+        <path class="o2" d="M285.5 341 q-3 49 1 98 q2 49 -1.5 98"/>
+        <rect class="fb" x="714" y="341" width="11" height="196"/>
+        <path class="o2" d="M714.5 341 q3 49 -1 98 q-2 49 1.5 98"/>
+        <path class="o2" d="M725.5 341 q-3 49 1 98 q2 49 -1.5 98"/>
+        <!-- пятки -->
+        <rect class="fb" x="268" y="537" width="23" height="8"/>
+        <rect class="o2" x="268" y="537" width="23" height="8" fill="none"/>
+        <rect class="fb" x="708" y="537" width="23" height="8"/>
+        <rect class="o2" x="708" y="537" width="23" height="8" fill="none"/>
+        <!-- пол -->
+        <line class="o" x1="200" y1="545" x2="800" y2="545"/>
+        <g stroke="#2f2a26" stroke-width="0.8" opacity="0.5">
+          <line x1="240" y1="545" x2="230" y2="555"/><line x1="340" y1="545" x2="330" y2="555"/>
+          <line x1="440" y1="545" x2="430" y2="555"/><line x1="540" y1="545" x2="530" y2="555"/>
+          <line x1="640" y1="545" x2="630" y2="555"/><line x1="740" y1="545" x2="730" y2="555"/>
+        </g>
+        <!-- высотные размеры справа -->
+        <line class="dim" x1="770" y1="50" x2="770" y2="138"/>
+        <line class="dim" x1="764" y1="50" x2="776" y2="50"/>
+        <line class="dim" x1="764" y1="138" x2="776" y2="138"/>
+        <text class="dimt" x="782" y="98">160</text>
+        <line class="dim" x1="770" y1="142" x2="770" y2="325"/>
+        <line class="dim" x1="764" y1="325" x2="776" y2="325"/>
+        <text class="dimt" x="782" y="238">340</text>
+        <line class="dim" x1="770" y1="329" x2="770" y2="545"/>
+        <line class="dim" x1="764" y1="545" x2="776" y2="545"/>
+        <text class="dimt" x="782" y="442">400</text>
+        <line class="dim" x1="830" y1="50" x2="830" y2="545"/>
+        <line class="dim" x1="824" y1="50" x2="836" y2="50"/>
+        <line class="dim" x1="824" y1="545" x2="836" y2="545"/>
+        <text class="dimt" x="842" y="302">900</text>
+        <!-- лейблы слева -->
+        <g text-anchor="end">
+          <text class="lab" x="236" y="96">Оникс с подсветкой</text>
+          <text class="lab" x="236" y="172">Шильд SPACE SOUND</text>
+          <text class="lab" x="236" y="254">Ламели латунь</text>
+          <text class="lab" x="236" y="336">Обвязка 30×15</text>
+          <text class="lab" x="236" y="440">Ножка кованая 20×20</text>
+          <text class="lab" x="236" y="556">Пятка Ø40 · регулируемая</text>
+        </g>
+        <line class="dim" x1="240" y1="92" x2="250" y2="92"/>
+        <line class="dim" x1="240" y1="169" x2="278" y2="169"/>
+        <line class="dim" x1="240" y1="250" x2="250" y2="250"/>
+        <line class="dim" x1="240" y1="333" x2="269" y2="333"/>
+        <line class="dim" x1="240" y1="437" x2="272" y2="437"/>
+        <line class="dim" x1="240" y1="552" x2="264" y2="543"/>
+      </svg>
+      <figcaption>Схема 1.1<em>Общий вид спереди. Общая высота изделия 900</em></figcaption>
+    </figure>
+
+    <h3><span class="idx">1.3</span>Подрама</h3>
+    <figure class="scheme">
+      <svg viewBox="0 0 1000 360" xmlns="http://www.w3.org/2000/svg">
+        <!-- габарит 830 -->
+        <line class="dim" x1="251" y1="30" x2="749" y2="30"/>
+        <line class="dim" x1="251" y1="24" x2="251" y2="36"/>
+        <line class="dim" x1="749" y1="24" x2="749" y2="36"/>
+        <text class="dimt" x="500" y="22" text-anchor="middle">830</text>
+        <!-- рама -->
+        <rect class="fp" x="251" y="54" width="498" height="246"/>
+        <rect class="o" x="251" y="54" width="498" height="246" fill="none"/>
+        <rect class="o2" x="269" y="72" width="462" height="210" fill="none"/>
+        <!-- поперечина -->
+        <rect class="o2" x="494" y="72" width="12" height="210" fill="rgba(138,113,97,0.08)"/>
+        <!-- ножки в углах -->
+        <g class="fb">
+          <rect x="269" y="72" width="12" height="12"/><rect x="719" y="72" width="12" height="12"/>
+          <rect x="269" y="270" width="12" height="12"/><rect x="719" y="270" width="12" height="12"/>
+        </g>
+        <g class="o2" fill="none">
+          <rect x="269" y="72" width="12" height="12"/><rect x="719" y="72" width="12" height="12"/>
+          <rect x="269" y="270" width="12" height="12"/><rect x="719" y="270" width="12" height="12"/>
+        </g>
+        <g stroke="#55453a" stroke-width="0.8">
+          <line x1="267" y1="78" x2="283" y2="78"/><line x1="275" y1="70" x2="275" y2="86"/>
+          <line x1="717" y1="78" x2="733" y2="78"/><line x1="725" y1="70" x2="725" y2="86"/>
+          <line x1="267" y1="276" x2="283" y2="276"/><line x1="275" y1="268" x2="275" y2="284"/>
+          <line x1="717" y1="276" x2="733" y2="276"/><line x1="725" y1="268" x2="725" y2="284"/>
+        </g>
+        <!-- отверстия M8 -->
+        <g class="o2" fill="none">
+          <circle cx="360" cy="63" r="3.5"/><circle cx="640" cy="63" r="3.5"/>
+          <circle cx="360" cy="291" r="3.5"/><circle cx="640" cy="291" r="3.5"/>
+          <circle cx="260" cy="177" r="3.5"/><circle cx="740" cy="177" r="3.5"/>
+        </g>
+        <text class="lab2" x="380" y="182">Крепление к корпусу — М8 · 6 шт</text>
+        <line class="dim" x1="360" y1="68" x2="388" y2="170"/>
+        <!-- размер 410 -->
+        <line class="dim" x1="790" y1="54" x2="790" y2="300"/>
+        <line class="dim" x1="784" y1="54" x2="796" y2="54"/>
+        <line class="dim" x1="784" y1="300" x2="796" y2="300"/>
+        <text class="dimt" x="802" y="182">410</text>
+        <!-- цепочка осей снизу -->
+        <g class="dim">
+          <line x1="251" y1="322" x2="749" y2="322"/>
+          <line x1="251" y1="316" x2="251" y2="328"/>
+          <line x1="275" y1="316" x2="275" y2="328"/>
+          <line x1="725" y1="316" x2="725" y2="328"/>
+          <line x1="749" y1="316" x2="749" y2="328"/>
+        </g>
+        <text class="dimt" x="263" y="342" text-anchor="middle">40</text>
+        <text class="dimt" x="500" y="342" text-anchor="middle">750</text>
+        <text class="dimt" x="737" y="342" text-anchor="middle">40</text>
+        <!-- цепочка слева -->
+        <g class="dim">
+          <line x1="214" y1="54" x2="214" y2="300"/>
+          <line x1="208" y1="54" x2="220" y2="54"/>
+          <line x1="208" y1="78" x2="220" y2="78"/>
+          <line x1="208" y1="276" x2="220" y2="276"/>
+          <line x1="208" y1="300" x2="220" y2="300"/>
+        </g>
+        <text class="dimt" x="200" y="70" text-anchor="end">40</text>
+        <text class="dimt" x="200" y="182" text-anchor="end">330</text>
+        <text class="dimt" x="200" y="296" text-anchor="end">40</text>
+        <!-- лейблы -->
+        <text class="lab" x="360" y="352" text-anchor="middle">Профиль Л63 30×15 · пайка / TIG</text>
+        <line class="dim" x1="330" y1="300" x2="345" y2="340"/>
+        <text class="lab" x="650" y="352" text-anchor="middle">Ножка 20×20 · приварка · 4 шт</text>
+        <line class="dim" x1="719" y1="282" x2="672" y2="340"/>
+      </svg>
+      <figcaption>Схема 1.2<em>Подрама, вид сверху. Оси ножек и крепления</em></figcaption>
+    </figure>
+
+    <h3><span class="idx">1.4</span>Узел ножки и ламель фасада</h3>
+    <div class="pair">
+    <figure class="scheme">
+      <svg viewBox="0 0 460 340" xmlns="http://www.w3.org/2000/svg">
+        <!-- обвязка -->
+        <rect class="fb" x="180" y="60" width="90" height="45"/>
+        <rect class="o" x="180" y="60" width="90" height="45" fill="none"/>
+        <!-- ножка -->
+        <rect class="fb" x="195" y="105" width="60" height="160"/>
+        <path class="o2" d="M195 105 q4 40 -1 80 q-3 40 1 80"/>
+        <path class="o2" d="M255 105 q-4 40 1 80 q3 40 -1 80"/>
+        <!-- ось -->
+        <line stroke="#8a7161" stroke-width="0.8" stroke-dasharray="10 4 2 4" x1="225" y1="40" x2="225" y2="335"/>
+        <!-- втулка -->
+        <rect class="hid" x="213" y="225" width="24" height="40"/>
+        <!-- шпилька -->
+        <line class="o" x1="216" y1="240" x2="216" y2="300"/>
+        <line class="o" x1="234" y1="240" x2="234" y2="300"/>
+        <g stroke="#8a7161" stroke-width="0.7" opacity="0.8">
+          <line x1="216" y1="248" x2="234" y2="244"/><line x1="216" y1="258" x2="234" y2="254"/>
+          <line x1="216" y1="268" x2="234" y2="264"/>
+        </g>
+        <!-- контргайка -->
+        <rect x="201" y="272" width="48" height="18" fill="#faf9f6"/>
+        <rect class="o" x="201" y="272" width="48" height="18" fill="none"/>
+        <line class="o2" x1="213" y1="272" x2="213" y2="290"/>
+        <line class="o2" x1="237" y1="272" x2="237" y2="290"/>
+        <!-- пятка -->
+        <rect class="fb" x="165" y="300" width="120" height="22"/>
+        <rect class="o" x="165" y="300" width="120" height="22" fill="none"/>
+        <line class="o2" x1="171" y1="316" x2="279" y2="316"/>
+        <!-- пол -->
+        <line class="o" x1="90" y1="332" x2="420" y2="332"/>
+        <g stroke="#2f2a26" stroke-width="0.8" opacity="0.5">
+          <line x1="120" y1="332" x2="110" y2="340"/><line x1="180" y1="332" x2="170" y2="340"/>
+          <line x1="240" y1="332" x2="230" y2="340"/><line x1="300" y1="332" x2="290" y2="340"/>
+          <line x1="360" y1="332" x2="350" y2="340"/>
+        </g>
+        <!-- регулировка -->
+        <line class="dim" x1="312" y1="272" x2="312" y2="302"/>
+        <line class="dim" x1="307" y1="277" x2="312" y2="272"/><line class="dim" x1="317" y1="277" x2="312" y2="272"/>
+        <line class="dim" x1="307" y1="297" x2="312" y2="302"/><line class="dim" x1="317" y1="297" x2="312" y2="302"/>
+        <!-- подписи -->
+        <g text-anchor="end">
+          <text class="lab" x="150" y="85">Обвязка 30×15</text>
+          <text class="lab" x="150" y="180">Ковка · молотковая</text>
+          <text class="lab" x="150" y="194">фактура</text>
+          <text class="lab" x="150" y="315">Пятка Ø40×10</text>
+        </g>
+        <line class="dim" x1="154" y1="82" x2="178" y2="82"/>
+        <line class="dim" x1="154" y1="184" x2="192" y2="184"/>
+        <line class="dim" x1="154" y1="312" x2="163" y2="312"/>
+        <text class="lab" x="300" y="244">Втулка М8 в теле</text>
+        <line class="dim" x1="239" y1="236" x2="296" y2="240"/>
+        <text class="lab" x="300" y="268">Контргайка</text>
+        <line class="dim" x1="251" y1="278" x2="296" y2="264"/>
+        <text class="lab" x="324" y="292">+10 / −5</text>
+        <text class="lab" x="300" y="320">Сатин · воск</text>
+        <line class="dim" x1="287" y1="310" x2="296" y2="316"/>
+      </svg>
+      <figcaption>Схема 1.3<em>Узел кованой ножки, разрез</em></figcaption>
+    </figure>
+    <figure class="scheme">
+      <svg viewBox="0 0 460 320" xmlns="http://www.w3.org/2000/svg">
+        <!-- ламели -->
+        <g class="fb">
+          <rect x="190" y="60" width="20" height="40"/>
+          <rect x="190" y="130" width="20" height="40"/>
+          <rect x="190" y="200" width="20" height="40"/>
+          <rect x="190" y="270" width="20" height="40"/>
+        </g>
+        <g class="o" fill="none">
+          <rect x="190" y="60" width="20" height="40"/>
+          <rect x="190" y="130" width="20" height="40"/>
+          <rect x="190" y="200" width="20" height="40"/>
+          <rect x="190" y="270" width="20" height="40"/>
+        </g>
+        <!-- гребёнка-тяга -->
+        <rect class="fw" x="210" y="46" width="10" height="268"/>
+        <rect class="o2" x="210" y="46" width="10" height="268" fill="none"/>
+        <!-- ткань -->
+        <path class="hid" d="M258 44 q6 10 0 20 q-6 10 0 20 q6 10 0 20 q-6 10 0 20 q6 10 0 20 q-6 10 0 20 q6 10 0 20 q-6 10 0 20 q6 10 0 20 q-6 10 0 20 q6 10 0 20 q-6 10 0 20 q6 10 0 20 q-6 10 0 16"/>
+        <!-- динамик намёк -->
+        <path class="hid" d="M330 60 q-44 125 0 250"/>
+        <!-- размеры -->
+        <line class="dim" x1="158" y1="60" x2="158" y2="100"/>
+        <line class="dim" x1="152" y1="60" x2="164" y2="60"/>
+        <line class="dim" x1="152" y1="100" x2="164" y2="100"/>
+        <text class="dimt" x="146" y="84" text-anchor="end">8</text>
+        <line class="dim" x1="158" y1="100" x2="158" y2="130"/>
+        <line class="dim" x1="152" y1="130" x2="164" y2="130"/>
+        <text class="dimt" x="146" y="119" text-anchor="end">6</text>
+        <line class="dim" x1="120" y1="60" x2="120" y2="130"/>
+        <line class="dim" x1="114" y1="60" x2="126" y2="60"/>
+        <line class="dim" x1="114" y1="130" x2="126" y2="130"/>
+        <text class="dimt" x="108" y="99" text-anchor="end">шаг 14</text>
+        <line class="dim" x1="190" y1="40" x2="210" y2="40"/>
+        <line class="dim" x1="190" y1="34" x2="190" y2="46"/>
+        <line class="dim" x1="210" y1="34" x2="210" y2="46"/>
+        <text class="dimt" x="200" y="28" text-anchor="middle">4</text>
+        <!-- подписи -->
+        <text class="lab" x="330" y="90">Ткань акустическая,</text>
+        <text class="lab" x="330" y="104">съёмная рамка</text>
+        <line class="dim" x1="260" y1="96" x2="324" y2="96"/>
+        <text class="lab" x="330" y="180">НЧ/СЧ Ø165</text>
+        <line class="dim" x1="312" y1="185" x2="324" y2="177"/>
+        <text class="lab" x="248" y="290">Гребёнка 12×2 ·</text>
+        <text class="lab" x="248" y="304">винты М3 к раме</text>
+        <line class="dim" x1="222" y1="280" x2="244" y2="286"/>
+        <text class="lab" x="60" y="290">Открытость</text>
+        <text class="lab" x="60" y="304">решётки ≈ 43%</text>
+      </svg>
+      <figcaption>Схема 1.4<em>Сечение ламельного пояса, фрагмент</em></figcaption>
+    </figure>
+    </div>
+
+    <h3><span class="idx">1.5</span>Требования</h3>
+    <ul class="req">
+      <li><b>Допуски</b> — ISO 2768-mK; разновысотность ножек до регулировки не более 1 мм; подрама без пропеллерности — прилегание к плите по четырём углам.</li>
+      <li><b>Ковка</b> — молотковая фактура по эталонному образцу, характер однородный на всех ножках; кромки без заусенцев; сварные узлы зачищены с сохранением фактуры.</li>
+      <li><b>Жёсткость</b> — каждая ножка держит 40 кг вертикальной нагрузки без остаточной деформации; собранное основание не имеет люфта в узлах.</li>
+      <li><b>Ламели</b> — прямолинейность не более 0,3 мм/м; сатинирование вдоль полосы; лак матовый 2К, полная полимеризация до упаковки; партия одного проката.</li>
+      <li><b>Финиш ножек и обвязки</b> — сатин + горячий воск (живая латунь, лёгкая патина допускается) — вариант финиша утверждается по образцу до запуска.</li>
+      <li><b>Латунь</b> — работа в перчатках; каждая деталь отдельно в антикоррозионной бумаге; отпечатки и риски недопустимы.</li>
+    </ul>
+
+    <h3><span class="idx">1.6</span>Заказчик передаёт · результат и приёмка</h3>
+    <dl class="specs">
+      <div class="specs-row"><dt>Заказчик передаёт</dt><dd>DXF подрамы и ламелей, STEP-модель, эталон молотковой фактуры, эталон тона сатинирования, вектор знака и логотипа</dd></div>
+      <div class="specs-row"><dt>Результат</dt><dd>Комплект по разделу 1.1 в защитной упаковке, паспорт покрытий, сертификаты на латунь и метизы</dd></div>
+      <div class="specs-row"><dt>Приёмка</dt><dd>На площадке подрядчика: обмер, нагрузочный тест ножки, сличение фактуры и тона с эталонами при D65<small>Повторный входной контроль — на производстве JEREBTSOV (см. ТЗ-04).</small></dd></div>
+    </dl>
+
+    <div class="sign">
+      <div>Заказчик — JEREBTSOV<span></span><i>подпись · дата</i></div>
+      <div>Подрядчик — металлообработка<span></span><i>подпись · дата</i></div>
+    </div>
+  </section>
+
+
+  <!-- ======================= ТЗ-02 АКУСТИКА ======================= -->
+  <section class="tz" id="tz02">
+    <div class="tz-head">
+      <span class="tz-num">ТЗ-02</span>
+      <h2 class="tz-title">Акустика и электроника</h2>
+      <span class="tz-chip">Подрядчик · аудиоинжиниринг</span>
+    </div>
+    <p class="tz-lead">Электроакустический тракт изделия: усиление 2×80&nbsp;Вт, DSP, phono-вход для внешнего проигрывателя, стриминг и Bluetooth, динамики, светодиодное поле под оникс-коробом и жгуты. Платформа унифицирована с радиолой КОСМОС-001. Корпус работает как дека: НЧ-секция нагружена на закрытый объём с резонансной нижней панелью, бас уходит в пол через кованые ножки; финальная настройка выполняется на собранном изделии.</p>
+
+    <h3><span class="idx">2.1</span>Спецификация тракта</h3>
+    <dl class="specs">
+      <div class="specs-row"><dt>Усилитель</dt><dd>Класс D, 2×80 Вт / 4 Ом (модуль уровня Hypex / ICEpower)<small>THD+N &lt; 0,05 % @ 1 кГц / 10 Вт · SNR &gt; 100 дБ(А) · без активного охлаждения.</small></dd></div>
+      <div class="specs-row"><dt>DSP</dt><dd>Кроссовер LR4 на 2,2 кГц, эквализация, клип-лимитер, термозащита, пресеты<small>Автовыбор входа по сигналу, приоритет: phono → стриминг → Bluetooth → AUX.</small></dd></div>
+      <div class="specs-row"><dt>Phono-вход</dt><dd>MM, 47 кОм / 47 пФ, усиление +40 дБ, RIAA ±0,3 дБ, клемма заземления<small>Для внешнего проигрывателя; разъёмы в нише задней стенки.</small></dd></div>
+      <div class="specs-row"><dt>Стриминг-модуль</dt><dd>AirPlay 2, Chromecast built-in, Spotify Connect, Tidal Connect<small>Wi-Fi 2,4/5 ГГц; сервисные LAN и USB — в нише задней стенки.</small></dd></div>
+      <div class="specs-row"><dt>Bluetooth</dt><dd>5.2, приём aptX HD / AAC</dd></div>
+      <div class="specs-row"><dt>Динамики</dt><dd>2 × НЧ/СЧ 165 мм (целлюлоза с пропиткой), 2 × ВЧ 25 мм (шёлковый купол)<small>Закрытые камеры 2 × 14 л — исполнение камер по ТЗ-03.</small></dd></div>
+      <div class="specs-row"><dt>Подсветка оникса</dt><dd>LED-поле 24 В под всей площадью короба + рассеиватель, 2700 K, CRI ≥ 90, ШИМ ≥ 25 кГц<small>Равномерность свечения по полю ≥ 80 %. Сценарий: плавное появление за 1,5 с при старте музыки, гашение через 30 с тишины (порог −60 дБФС). Отключение — удержанием регулятора.</small></dd></div>
+      <div class="specs-row"><dt>Управление</dt><dd>Один энкодер: вращение — громкость · нажатие — пауза · двойное — источник · удержание 2 с — вкл/выкл<small>Латунная ручка — поставка по ТЗ-01, посадка на вал 6 мм с лыской.</small></dd></div>
+      <div class="specs-row"><dt>Питание</dt><dd>230 В 50 Гц, потребление ≤ 350 Вт, standby &lt; 0,5 Вт, ввод IEC C14 в нише задней стенки<small>Сетевой фильтр, предохранитель с доступом без разборки фасада.</small></dd></div>
+    </dl>
+
+    <h3><span class="idx">2.2</span>Структурная схема тракта</h3>
+    <figure class="scheme">
+      <svg viewBox="0 0 1000 430" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="ar2" markerWidth="9" markerHeight="8" refX="8" refY="3.5" orient="auto">
+            <path d="M0 0 L9 3.5 L0 7 Z" fill="#8a7161"/>
+          </marker>
+        </defs>
+        <!-- источники -->
+        <rect class="box" x="40" y="64" width="210" height="48"/>
+        <text class="boxt" x="54" y="84">Phono-вход MM</text>
+        <text class="boxs" x="54" y="101">внешний проигрыватель · RIAA</text>
+        <rect class="box" x="40" y="132" width="210" height="48"/>
+        <text class="boxt" x="54" y="152">Стриминг-модуль</text>
+        <text class="boxs" x="54" y="169">AirPlay 2 · Chromecast · Connect</text>
+        <rect class="box" x="40" y="200" width="210" height="48"/>
+        <text class="boxt" x="54" y="220">Bluetooth 5.2</text>
+        <text class="boxs" x="54" y="237">aptX HD · AAC</text>
+        <rect class="box" x="40" y="268" width="210" height="48"/>
+        <text class="boxt" x="54" y="288">AUX · RCA</text>
+        <text class="boxs" x="54" y="305">сервисный вход</text>
+        <!-- энкодер -->
+        <rect class="box" x="430" y="34" width="180" height="46"/>
+        <text class="boxt" x="444" y="53">Энкодер-регулятор</text>
+        <text class="boxs" x="444" y="70">громкость · источник · вкл</text>
+        <!-- DSP -->
+        <rect class="box" x="430" y="120" width="180" height="140"/>
+        <text class="boxt" x="444" y="145">DSP-процессор</text>
+        <text class="boxs" x="444" y="166">кроссовер LR4 · 2,2 кГц</text>
+        <text class="boxs" x="444" y="183">эквализация · лимитер</text>
+        <text class="boxs" x="444" y="200">термозащита</text>
+        <text class="boxs" x="444" y="217">пресеты · автовыбор входа</text>
+        <text class="boxs" x="444" y="234">триггер подсветки</text>
+        <!-- усилитель -->
+        <rect class="box" x="660" y="150" width="150" height="80"/>
+        <text class="boxt" x="674" y="176">Усилитель</text>
+        <text class="boxs" x="674" y="193">класс D</text>
+        <text class="boxs" x="674" y="210">2 × 80 Вт · 4 Ом</text>
+        <!-- АС -->
+        <rect class="box" x="856" y="110" width="120" height="66"/>
+        <text class="boxt" x="868" y="134">Канал L</text>
+        <text class="boxs" x="868" y="151">НЧ/СЧ 165</text>
+        <text class="boxs" x="868" y="166">+ ВЧ 25</text>
+        <rect class="box" x="856" y="200" width="120" height="66"/>
+        <text class="boxt" x="868" y="224">Канал R</text>
+        <text class="boxs" x="868" y="241">НЧ/СЧ 165</text>
+        <text class="boxs" x="868" y="256">+ ВЧ 25</text>
+        <!-- LED -->
+        <rect class="box" x="430" y="310" width="180" height="60"/>
+        <text class="boxt" x="444" y="334">LED-драйвер 24 В</text>
+        <text class="boxs" x="444" y="352">2 канала · ШИМ ≥ 25 кГц</text>
+        <rect class="box" x="660" y="310" width="150" height="60"/>
+        <text class="boxt" x="674" y="334">Поле оникса</text>
+        <text class="boxs" x="674" y="352">2700 K · CRI 90</text>
+        <!-- БП -->
+        <rect class="box" x="40" y="350" width="210" height="48"/>
+        <text class="boxt" x="54" y="370">Блок питания 350 Вт</text>
+        <text class="boxs" x="54" y="387">230 В · standby &lt; 0,5 Вт</text>
+        <!-- связи -->
+        <path class="flow" d="M250 88 L410 88 L410 150 L426 150" fill="none" marker-end="url(#ar2)"/>
+        <line class="flow" x1="250" y1="156" x2="426" y2="156" marker-end="url(#ar2)"/>
+        <line class="flow" x1="250" y1="224" x2="426" y2="224" marker-end="url(#ar2)"/>
+        <path class="flow" d="M250 292 L410 292 L410 244 L426 244" fill="none" marker-end="url(#ar2)"/>
+        <line class="flow" x1="520" y1="80" x2="520" y2="116" marker-end="url(#ar2)"/>
+        <line class="flow" x1="610" y1="190" x2="656" y2="190" marker-end="url(#ar2)"/>
+        <path class="flow" d="M810 170 L830 170 L830 143 L852 143" fill="none" marker-end="url(#ar2)"/>
+        <path class="flow" d="M810 210 L830 210 L830 233 L852 233" fill="none" marker-end="url(#ar2)"/>
+        <line class="flow" x1="520" y1="260" x2="520" y2="306" marker-end="url(#ar2)"/>
+        <text class="boxs" x="530" y="288">триггер музыки</text>
+        <line class="flow" x1="610" y1="340" x2="656" y2="340" marker-end="url(#ar2)"/>
+        <path class="flow" d="M250 374 L390 374 L390 352 L426 352" fill="none" marker-end="url(#ar2)"/>
+        <text class="boxs" x="262" y="366">питание всех модулей</text>
+      </svg>
+      <figcaption>Схема 2.1<em>Структура электроакустического тракта</em></figcaption>
+    </figure>
+
+    <h3><span class="idx">2.3</span>Раскладка по фасаду</h3>
+    <figure class="scheme">
+      <svg viewBox="0 0 1000 380" xmlns="http://www.w3.org/2000/svg">
+        <!-- оникс -->
+        <rect x="252" y="40" width="495" height="88" fill="rgba(196,173,151,0.28)"/>
+        <rect class="o" x="252" y="40" width="495" height="88" fill="none"/>
+        <g fill="none" stroke="#c4ad97" stroke-width="2" opacity="0.9">
+          <path d="M252 74 C340 94 430 56 540 82 C640 104 700 68 747 86"/>
+          <path d="M300 112 C400 122 520 102 640 116"/>
+        </g>
+        <!-- ламели -->
+        <rect class="fp" x="252" y="128" width="495" height="187"/>
+        <rect class="o" x="252" y="128" width="495" height="187" fill="none"/>
+        <g stroke="#8a7161" stroke-width="0.8" opacity="0.7">
+          <line x1="252" y1="150" x2="747" y2="150"/><line x1="252" y1="172" x2="747" y2="172"/>
+          <line x1="252" y1="194" x2="747" y2="194"/><line x1="252" y1="216" x2="747" y2="216"/>
+          <line x1="252" y1="238" x2="747" y2="238"/><line x1="252" y1="260" x2="747" y2="260"/>
+          <line x1="252" y1="282" x2="747" y2="282"/><line x1="252" y1="304" x2="747" y2="304"/>
+        </g>
+        <rect class="o2" x="280" y="152" width="70" height="10" fill="#faf9f6"/>
+        <circle class="o" cx="705" cy="172" r="9" fill="#faf9f6"/>
+        <!-- динамики -->
+        <circle class="hid" cx="351" cy="240" r="45"/>
+        <circle class="hid" cx="648" cy="240" r="45"/>
+        <text class="lab2" x="351" y="244" text-anchor="middle">НЧ/СЧ</text>
+        <text class="lab2" x="648" y="244" text-anchor="middle">НЧ/СЧ</text>
+        <circle class="hid" cx="411" cy="180" r="24"/>
+        <circle class="hid" cx="588" cy="180" r="24"/>
+        <text class="lab2" x="411" y="184" text-anchor="middle">ВЧ</text>
+        <text class="lab2" x="588" y="184" text-anchor="middle">ВЧ</text>
+        <!-- отсек -->
+        <rect class="hid" x="455" y="170" width="90" height="130"/>
+        <text class="lab2" x="500" y="230" text-anchor="middle">Отсек</text>
+        <text class="lab2" x="500" y="245" text-anchor="middle">электроники</text>
+        <!-- размерная цепочка -->
+        <g class="dim">
+          <line x1="252" y1="345" x2="747" y2="345"/>
+          <line x1="252" y1="339" x2="252" y2="351"/>
+          <line x1="351" y1="339" x2="351" y2="351"/>
+          <line x1="648" y1="339" x2="648" y2="351"/>
+          <line x1="747" y1="339" x2="747" y2="351"/>
+        </g>
+        <text class="dimt" x="301" y="365" text-anchor="middle">180</text>
+        <text class="dimt" x="500" y="365" text-anchor="middle">540</text>
+        <text class="dimt" x="698" y="365" text-anchor="middle">180</text>
+        <!-- высота оси -->
+        <line class="dim" x1="770" y1="240" x2="770" y2="315"/>
+        <line class="dim" x1="764" y1="240" x2="776" y2="240"/>
+        <line class="dim" x1="764" y1="315" x2="776" y2="315"/>
+        <text class="dimt" x="782" y="282">135</text>
+      </svg>
+      <figcaption>Схема 2.2<em>Оси излучателей за ламельным поясом. Сервис и вентиляция — съёмная задняя стенка с жалюзи</em></figcaption>
+    </figure>
+
+    <h3><span class="idx">2.4</span>Требования к звуку и электрике</h3>
+    <ul class="req">
+      <li><b>АЧХ</b> — 60–20 000 Гц ±3 дБ по оси на 1 м (целевая кривая согласуется на прослушивании); F3 системы ≤ 55 Гц с учётом вклада деки.</li>
+      <li><b>Шумы</b> — фоновый шум тракта не слышен с 0,5 м (≤ 25 дБА); фон phono-входа ≤ −70 дБ; отсутствие щелчков при включении, переключении входов и старте подсветки.</li>
+      <li><b>Вибрация</b> — на синус-свипе 40–200 Гц при 85 дБ корпусные призвуки, дребезг ламелей и оникс-короба недопустимы.</li>
+      <li><b>Дека</b> — НЧ-секция настраивается вместе с корпусом; запрещено глушить нижнюю панель демпфером без согласования — резонанс деки является частью звучания изделия.</li>
+      <li><b>Подсветка</b> — равномерность поля ≥ 80 % (замер люксметром по сетке 3×5 на поверхности оникса); нагрев оникса не выше +8 °C к комнатной.</li>
+      <li><b>Термика</b> — пассивное охлаждение конвекцией через жалюзи задней стенки; при 40 °C в отсеке — деградация мощности, при 75 °C — защита. Вентиляторы не допускаются.</li>
+      <li><b>Безопасность и ЭМС</b> — ТР ТС 004/2011, ТР ТС 020/2011; маркировка ЕАС на сервисном шильде в нише; класс защиты I, протокол испытания изоляции.</li>
+      <li><b>Монтаж</b> — вся электроника на съёмной плите-шасси, доступ через заднюю стенку без разборки фасада; жгуты с разъёмами Molex Mini-Fit; LED-поле — модулями, заменяемыми без демонтажа оникса столяром.</li>
+    </ul>
+
+    <h3><span class="idx">2.5</span>Заказчик передаёт · результат и приёмка</h3>
+    <dl class="specs">
+      <div class="specs-row"><dt>Заказчик передаёт</dt><dd>КД отсека и посадочных мест (по ТЗ-03), DXF фасада, корпус первого изделия для макетирования и настройки</dd></div>
+      <div class="specs-row"><dt>Результат</dt><dd>Комплект электроники на шасси с прошивкой, LED-поле, жгуты, протокол замеров (АЧХ, THD, шум, равномерность свечения), файлы REW, схема подключений</dd></div>
+      <div class="specs-row"><dt>Приёмка</dt><dd>Этап 1 — стендовые замеры у подрядчика; этап 2 — две сессии настройки и прослушивания на собранном изделии с заказчиком<small>Итоговый пресет DSP фиксируется в паспорте экземпляра.</small></dd></div>
+    </dl>
+
+    <div class="sign">
+      <div>Заказчик — JEREBTSOV<span></span><i>подпись · дата</i></div>
+      <div>Подрядчик — аудиоинжиниринг<span></span><i>подпись · дата</i></div>
+    </div>
+  </section>
+
+
+  <!-- ======================= ТЗ-03 СТОЛЯРКА ======================= -->
+  <section class="tz" id="tz03">
+    <div class="tz-head">
+      <span class="tz-num">ТЗ-03</span>
+      <h2 class="tz-title">Столярное исполнение корпуса</h2>
+      <span class="tz-chip">Подрядчик · столярное производство</span>
+    </div>
+    <p class="tz-lead">Корпус консоли из массива берёзы: боковины в шпоне корня ореха, герметичные акустические камеры, резонансная нижняя дека, фасадная рама под латунные ламели, посадочный фальц под оникс-короб с нишей светодиодного поля. Оникс-короб — давальческий (изготавливает камнерез заказчика), столярное производство обеспечивает посадку. Корпус — акустический инструмент: дека изготавливается как дека рояля; раздел «камеры и дека» согласуется с подрядчиком по ТЗ-02 до запуска.</p>
+
+    <h3><span class="idx">3.1</span>Состав заказа</h3>
+    <dl class="specs">
+      <div class="specs-row"><dt>Корпус</dt><dd>900×480×500, боковины и фасадная рама — массив берёзы 30<small>Соединения — шип/ламель на клею, без видимого крепежа.</small></dd></div>
+      <div class="specs-row"><dt>Нижняя дека</dt><dd>Массив берёзы 12, радиальный распил, два продольных ребра 20×12<small>Вклейка жёсткая, без демпферной ленты — панель резонирует намеренно.</small></dd></div>
+      <div class="specs-row"><dt>Задняя стенка</dt><dd>Съёмная, массив 24, вентиляционные жалюзи, ниша разъёмов и ввода питания<small>Крепление на стяжках, съём без инструмента столяра — по КД.</small></dd></div>
+      <div class="specs-row"><dt>Акустические камеры</dt><dd>2 × 14 л (левая и правая), герметичные; войлок 10 мм по стенкам, кроме деки<small>Центральный отсек электроники со съёмной плитой-шасси (ТЗ-02).</small></dd></div>
+      <div class="specs-row"><dt>Посадка оникса</dt><dd>Фальц 15×12 по периметру верхней кромки + ниша LED-поля с панелью-основанием<small>Оникс-короб давальческий; зазор короб/фальц не более 0,5 мм на сторону.</small></dd></div>
+      <div class="specs-row"><dt>Шпон</dt><dd>Боковины — корень ореха, подбор «книжкой», одна партия; торцы в шпоне<small>Внутренние видимые поверхности — тонировка чёрная матовая.</small></dd></div>
+      <div class="specs-row"><dt>Фасадная рама</dt><dd>Посадка под гребёнки ламелей (ТЗ-01), съёмные внутренние рамки с акустической тканью, чёрная матовая</dd></div>
+      <div class="specs-row"><dt>Отделка</dt><dd>Тонировка по эталону заказчика, масло-воск с матовой защитой, блеск 10 ±2 GU</dd></div>
+      <div class="specs-row"><dt>Закладные</dt><dd>Футорки М8 — 8 шт. в дне под подраму; усиления в зонах ножек</dd></div>
+    </dl>
+
+    <h3><span class="idx">3.2</span>План посадки оникс-короба</h3>
+    <figure class="scheme">
+      <svg viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg">
+        <!-- размер 900 -->
+        <line class="dim" x1="275" y1="30" x2="725" y2="30"/>
+        <line class="dim" x1="275" y1="24" x2="275" y2="36"/>
+        <line class="dim" x1="725" y1="24" x2="725" y2="36"/>
+        <text class="dimt" x="500" y="22" text-anchor="middle">900</text>
+        <!-- корпус план -->
+        <rect class="fw" x="275" y="56" width="450" height="240"/>
+        <rect class="o" x="275" y="56" width="450" height="240" fill="none"/>
+        <!-- фальц -->
+        <rect class="o2" x="283" y="64" width="434" height="224" fill="none"/>
+        <!-- перегородки -->
+        <line class="hid" x1="450" y1="64" x2="450" y2="288"/>
+        <line class="hid" x1="550" y1="64" x2="550" y2="288"/>
+        <text class="lab2" x="362" y="180" text-anchor="middle">Камера L · 14 л</text>
+        <text class="lab2" x="500" y="180" text-anchor="middle">Отсек</text>
+        <text class="lab2" x="638" y="180" text-anchor="middle">Камера R · 14 л</text>
+        <!-- LED-поле -->
+        <g class="fb">
+          <rect x="337" y="97" width="7" height="7"/><rect x="437" y="97" width="7" height="7"/><rect x="537" y="97" width="7" height="7"/><rect x="637" y="97" width="7" height="7"/>
+          <rect x="337" y="167" width="7" height="7"/><rect x="437" y="167" width="7" height="7"/><rect x="537" y="167" width="7" height="7"/><rect x="637" y="167" width="7" height="7"/>
+          <rect x="337" y="237" width="7" height="7"/><rect x="437" y="237" width="7" height="7"/><rect x="537" y="237" width="7" height="7"/><rect x="637" y="237" width="7" height="7"/>
+        </g>
+        <!-- размер 480 -->
+        <line class="dim" x1="765" y1="56" x2="765" y2="296"/>
+        <line class="dim" x1="759" y1="56" x2="771" y2="56"/>
+        <line class="dim" x1="759" y1="296" x2="771" y2="296"/>
+        <text class="dimt" x="777" y="180">480</text>
+        <!-- лейблы -->
+        <text class="lab" x="330" y="336" text-anchor="middle">Фальц 15×12 под оникс-короб</text>
+        <line class="dim" x1="300" y1="290" x2="315" y2="324"/>
+        <text class="lab" x="530" y="336" text-anchor="middle">LED-поле — модули (ТЗ-02)</text>
+        <line class="dim" x1="490" y1="270" x2="510" y2="324"/>
+        <text class="lab" x="700" y="336" text-anchor="middle">Перегородки герметичные</text>
+        <line class="dim" x1="620" y1="280" x2="672" y2="324"/>
+      </svg>
+      <figcaption>Схема 3.1<em>Вид сверху без оникса. Ниша светового поля и камеры</em></figcaption>
+    </figure>
+
+    <h3><span class="idx">3.3</span>Конструктивный разрез</h3>
+    <figure class="scheme">
+      <svg viewBox="0 0 560 470" xmlns="http://www.w3.org/2000/svg">
+        <!-- глубина -->
+        <line class="dim" x1="140" y1="26" x2="404" y2="26"/>
+        <line class="dim" x1="140" y1="20" x2="140" y2="32"/>
+        <line class="dim" x1="404" y1="20" x2="404" y2="32"/>
+        <text class="dimt" x="272" y="18" text-anchor="middle">480</text>
+        <!-- оникс-короб -->
+        <rect class="hid" x="148" y="44" width="248" height="94"/>
+        <g fill="none" stroke="#c4ad97" stroke-width="1.6" opacity="0.9">
+          <path d="M156 78 C200 92 250 66 310 84 C350 96 375 76 390 86"/>
+          <path d="M170 112 C230 120 300 104 380 116"/>
+        </g>
+        <!-- рассеиватель и LED -->
+        <line class="hid" x1="156" y1="147" x2="390" y2="147"/>
+        <g class="fb">
+          <rect x="170" y="150" width="12" height="8"/><rect x="222" y="150" width="12" height="8"/>
+          <rect x="274" y="150" width="12" height="8"/><rect x="326" y="150" width="12" height="8"/>
+          <rect x="368" y="150" width="12" height="8"/>
+        </g>
+        <rect class="fw" x="156" y="158" width="234" height="8"/>
+        <rect class="o2" x="156" y="158" width="234" height="8" fill="none"/>
+        <!-- корпус: фасад слева, дека снизу -->
+        <rect class="fw" x="140" y="132" width="16" height="275"/>
+        <rect class="o" x="140" y="132" width="16" height="275" fill="none"/>
+        <!-- задняя стенка съёмная -->
+        <rect class="fw" x="390" y="132" width="14" height="275"/>
+        <rect class="o" x="390" y="132" width="14" height="275" fill="none"/>
+        <g fill="#faf9f6">
+          <rect x="392" y="200" width="10" height="10"/><rect x="392" y="240" width="10" height="10"/>
+          <rect x="392" y="280" width="10" height="10"/><rect x="392" y="320" width="10" height="10"/>
+        </g>
+        <line class="hid" x1="388" y1="132" x2="388" y2="407"/>
+        <!-- дека -->
+        <rect class="fw" x="140" y="400" width="264" height="7"/>
+        <rect class="o" x="140" y="400" width="264" height="7" fill="none"/>
+        <g class="fw">
+          <rect x="230" y="389" width="7" height="11"/>
+          <rect x="320" y="389" width="7" height="11"/>
+        </g>
+        <g class="o2" fill="none">
+          <rect x="230" y="389" width="7" height="11"/>
+          <rect x="320" y="389" width="7" height="11"/>
+        </g>
+        <!-- динамик -->
+        <path class="o2" d="M156 260 L192 282 L192 302 L156 324 Z" fill="rgba(138,113,97,0.08)"/>
+        <rect class="o2" x="192" y="280" width="20" height="24" fill="rgba(138,113,97,0.12)"/>
+        <!-- войлок -->
+        <path class="hid" d="M384 174 q-6 9 0 18 q6 9 0 18 q-6 9 0 18 q6 9 0 18 q-6 9 0 18 q6 9 0 18 q-6 9 0 18 q6 9 0 18 q-6 9 0 18 q6 9 0 18 q-6 9 0 18"/>
+        <!-- камера -->
+        <text class="lab2" x="280" y="228" text-anchor="middle">Камера 14 л · герметична</text>
+        <!-- подрама -->
+        <rect class="hid" x="160" y="413" width="224" height="14"/>
+        <!-- размеры слева -->
+        <line class="dim" x1="112" y1="44" x2="112" y2="138"/>
+        <line class="dim" x1="106" y1="44" x2="118" y2="44"/>
+        <line class="dim" x1="106" y1="138" x2="118" y2="138"/>
+        <text class="dimt" x="100" y="94" text-anchor="end">160</text>
+        <line class="dim" x1="84" y1="132" x2="84" y2="407"/>
+        <line class="dim" x1="78" y1="132" x2="90" y2="132"/>
+        <line class="dim" x1="78" y1="407" x2="90" y2="407"/>
+        <text class="dimt" x="72" y="274" text-anchor="end">500</text>
+        <!-- стенка 30 -->
+        <line class="dim" x1="140" y1="440" x2="156" y2="440"/>
+        <line class="dim" x1="140" y1="434" x2="140" y2="446"/>
+        <line class="dim" x1="156" y1="434" x2="156" y2="446"/>
+        <text class="dimt" x="148" y="460" text-anchor="middle">30</text>
+        <!-- подписи справа -->
+        <text class="lab" x="420" y="70">Оникс-короб —</text>
+        <text class="lab" x="420" y="84">поставка заказчика</text>
+        <line class="dim" x1="398" y1="66" x2="416" y2="66"/>
+        <text class="lab" x="420" y="150">Рассеиватель</text>
+        <line class="dim" x1="392" y1="147" x2="416" y2="147"/>
+        <text class="lab" x="420" y="170">LED-панель ниши</text>
+        <line class="dim" x1="392" y1="162" x2="416" y2="166"/>
+        <text class="lab" x="420" y="230">Задняя стенка</text>
+        <text class="lab" x="420" y="244">съёмная · жалюзи</text>
+        <line class="dim" x1="405" y1="236" x2="416" y2="236"/>
+        <text class="lab" x="420" y="310">Войлок 10 —</text>
+        <text class="lab" x="420" y="324">стенки, не дека</text>
+        <line class="dim" x1="387" y1="306" x2="416" y2="306"/>
+        <text class="lab" x="420" y="384">Ребро 20×12 · 2 шт</text>
+        <line class="dim" x1="329" y1="393" x2="416" y2="380"/>
+        <text class="lab" x="420" y="408">дека 12</text>
+        <line class="dim" x1="406" y1="404" x2="416" y2="404"/>
+        <!-- подписи слева -->
+        <text class="lab" x="132" y="290" text-anchor="end">НЧ/СЧ 165</text>
+        <line class="dim" x1="136" y1="287" x2="152" y2="290"/>
+        <text class="lab" x="132" y="140" text-anchor="end">Фальц 15×12</text>
+        <line class="dim" x1="136" y1="137" x2="146" y2="135"/>
+        <!-- низ -->
+        <text class="lab" x="280" y="452" text-anchor="middle">Подрама (ТЗ-01) · футорки М8 в дне — 8 шт</text>
+        <line class="dim" x1="260" y1="420" x2="266" y2="440"/>
+      </svg>
+      <figcaption>Схема 3.2<em>Поперечный разрез по оси НЧ-динамика</em></figcaption>
+    </figure>
+
+    <h3><span class="idx">3.4</span>Требования</h3>
+    <ul class="req">
+      <li><b>Материал</b> — массив берёзы камерной сушки, влажность 8 ±2 %; дека — радиальный распил без сучков и свилеватости; допуски мебельные по ГОСТ 6449.1.</li>
+      <li><b>Геометрия</b> — диагонали корпуса ±1,5 мм; фальц под оникс — зазор с коробом не более 0,5 мм на сторону, проверка по шаблону заказчика.</li>
+      <li><b>Шпон корня</b> — подбор «книжкой» из одной партии; природные кармашки шпатлюются в тон; просветы и заусенцы на кромках недопустимы.</li>
+      <li><b>Камеры</b> — герметичность проверяется избыточным давлением (мыльный раствор по швам); сквозные отверстия — только по КД, с уплотнением.</li>
+      <li><b>Акустика</b> — при простукивании ладонью корпус не дребезжит; дека даёт чистый тон; запрещено заливать деку лаком изнутри.</li>
+      <li><b>Отделка</b> — тон по эталонной выкрасе, сличение при D65; блеск 10 ±2 GU.</li>
+      <li><b>Совместимость</b> — контрольная примерка подрамы (ТЗ-01), шасси электроники (ТЗ-02) и оникс-короба (шаблон) до отгрузки; отверстия под излучатели — по кондуктору заказчика, посадка фланцев в четверть.</li>
+    </ul>
+
+    <h3><span class="idx">3.5</span>Заказчик передаёт · результат и приёмка</h3>
+    <dl class="specs">
+      <div class="specs-row"><dt>Заказчик передаёт</dt><dd>STEP/DXF корпуса, шаблон оникс-короба, эталон тона, акустическую ткань, кондуктор отверстий</dd></div>
+      <div class="specs-row"><dt>Результат</dt><dd>Корпус в сборе с задней стенкой и рамами, без металла, камня и электроники; транспортная упаковка на ложементе</dd></div>
+      <div class="specs-row"><dt>Приёмка</dt><dd>Обмер, сличение тона, герметичность камер, посадка шаблона оникса, контрольная примерка подрамы и шасси<small>Финальный контроль — входной пост производства JEREBTSOV (ТЗ-04).</small></dd></div>
+    </dl>
+
+    <div class="sign">
+      <div>Заказчик — JEREBTSOV<span></span><i>подпись · дата</i></div>
+      <div>Подрядчик — столярное производство<span></span><i>подпись · дата</i></div>
+    </div>
+  </section>
+
+
+  <!-- ======================= ТЗ-04 СБОРКА И КЕЙС ======================= -->
+  <section class="tz" id="tz04">
+    <div class="tz-head">
+      <span class="tz-num">ТЗ-04</span>
+      <h2 class="tz-title">Сборка, настройка и транспортный кейс</h2>
+      <span class="tz-chip">Внутренний · производство JEREBTSOV</span>
+    </div>
+    <p class="tz-lead">Финальная сборка выполняется на производстве JEREBTSOV из комплектов по ТЗ-01…03 и оникс-короба от камнереза. Здесь же — настройка звука, суточный прогон, контроль качества и упаковка. Изделие покидает мастерскую только в фирменном кейсе: фанерный корпус в тёмно-бронзовом ламинате, металлические замки-бабочки, поворотные колёса, вертикальная посадка в ложемент.</p>
+
+    <h3><span class="idx">4.1</span>Порядок сборки</h3>
+    <figure class="scheme">
+      <svg viewBox="0 0 1000 330" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="ar4" markerWidth="9" markerHeight="8" refX="8" refY="3.5" orient="auto">
+            <path d="M0 0 L9 3.5 L0 7 Z" fill="#8a7161"/>
+          </marker>
+        </defs>
+        <!-- ряд 1 -->
+        <rect class="box" x="30" y="40" width="205" height="92"/>
+        <text class="cap" x="46" y="62">01</text>
+        <text class="boxt" x="46" y="82">Входной контроль</text>
+        <text class="boxs" x="46" y="99">корпус · металл · оникс ·</text>
+        <text class="boxs" x="46" y="114">электроника · обмер, тон</text>
+        <rect class="box" x="285" y="40" width="205" height="92"/>
+        <text class="cap" x="301" y="62">02</text>
+        <text class="boxt" x="301" y="82">Монтаж тракта</text>
+        <text class="boxs" x="301" y="99">шасси, БП, жгуты · динамики</text>
+        <text class="boxs" x="301" y="114">на герметик, момент 1,2 Н·м</text>
+        <rect class="box" x="540" y="40" width="205" height="92"/>
+        <text class="cap" x="556" y="62">03</text>
+        <text class="boxt" x="556" y="82">Фасад</text>
+        <text class="boxs" x="556" y="99">гребёнки, ламели, ткань</text>
+        <text class="boxs" x="556" y="114">ручка · шильд</text>
+        <rect class="box" x="795" y="40" width="185" height="92"/>
+        <text class="cap" x="811" y="62">04</text>
+        <text class="boxt" x="811" y="82">Оникс и свет</text>
+        <text class="boxs" x="811" y="99">LED-поле · короб на герметик</text>
+        <text class="boxs" x="811" y="114">равномерность ≥ 80 %</text>
+        <!-- ряд 2 (справа налево) -->
+        <rect class="box" x="795" y="200" width="185" height="92"/>
+        <text class="cap" x="811" y="222">05</text>
+        <text class="boxt" x="811" y="242">Подрама и ножки</text>
+        <text class="boxs" x="811" y="259">8 × М8, момент 8 Н·м</text>
+        <text class="boxs" x="811" y="274">пятки · уровень 0,5 мм/м</text>
+        <rect class="box" x="540" y="200" width="205" height="92"/>
+        <text class="cap" x="556" y="222">06</text>
+        <text class="boxt" x="556" y="242">Настройка и прогон</text>
+        <text class="boxs" x="556" y="259">пресет DSP · прогон 24 ч</text>
+        <text class="boxs" x="556" y="274">прослушивание</text>
+        <rect class="box" x="285" y="200" width="205" height="92"/>
+        <text class="cap" x="301" y="222">07</text>
+        <text class="boxt" x="301" y="242">Контроль качества</text>
+        <text class="boxs" x="301" y="259">QC-протокол · фото 12 ракурсов</text>
+        <text class="boxs" x="301" y="274">серийный номер в реестр</text>
+        <!-- стрелки -->
+        <line class="flow" x1="235" y1="86" x2="281" y2="86" marker-end="url(#ar4)"/>
+        <line class="flow" x1="490" y1="86" x2="536" y2="86" marker-end="url(#ar4)"/>
+        <line class="flow" x1="745" y1="86" x2="791" y2="86" marker-end="url(#ar4)"/>
+        <line class="flow" x1="887" y1="132" x2="887" y2="196" marker-end="url(#ar4)"/>
+        <line class="flow" x1="795" y1="246" x2="749" y2="246" marker-end="url(#ar4)"/>
+        <line class="flow" x1="540" y1="246" x2="494" y2="246" marker-end="url(#ar4)"/>
+        <!-- выход -->
+        <line class="flow" x1="285" y1="246" x2="120" y2="246" marker-end="url(#ar4)"/>
+        <text class="cap" x="46" y="238">Упаковка</text>
+        <text class="boxs" x="46" y="256">чистка · чехол ·</text>
+        <text class="boxs" x="46" y="271">кейс (п. 4.3)</text>
+      </svg>
+      <figcaption>Схема 4.1<em>Маршрут сборки</em></figcaption>
+    </figure>
+    <ul class="req">
+      <li><b>Латунь и шпон</b> — весь монтаж в перчатках; ламели ставятся последними в своей зоне, после — только протирка микрофиброй.</li>
+      <li><b>Оникс</b> — короб сажается на нейтральный герметик по фальцу после проверки равномерности свечения; замер люксметром по сетке 3×5 до приклейки.</li>
+      <li><b>Настройка</b> — калибровка DSP измерительным микрофоном; итоговый пресет и серийный номер прошивки фиксируются в паспорте экземпляра.</li>
+      <li><b>Прогон</b> — 24 ч циклами: стриминг 4 ч / пауза 1 ч; контроль температуры отсека, автовыбора входов и сценария подсветки.</li>
+      <li><b>Прослушивание</b> — контрольный лист: phono, стриминг, Bluetooth; свип 40–200 Гц на 85 дБ — без призвуков; тишина — фон не слышен с 0,5 м.</li>
+    </ul>
+
+    <h3><span class="idx">4.2</span>Транспортный кейс</h3>
+    <dl class="specs">
+      <div class="specs-row"><dt>Корпус кейса</dt><dd>Фанера берёзовая 9 мм, снаружи HPL-ламинат «тёмная бронза» (эталон тона — выкраса #262019)<small>Изнутри — чёрный технический ворс. Профиль — алюминий, анодирование «тёмная бронза»; углы шаровые, сталь чернёная.</small></dd></div>
+      <div class="specs-row"><dt>Замки</dt><dd>«Бабочки» стальные с проушиной под навесной замок, покрытие PVD латунь — 4 шт.</dd></div>
+      <div class="specs-row"><dt>Колёса</dt><dd>Поворотные Ø100, полиуретан, 2 с тормозом; колёсная плита с усилением — нагрузка 150 кг</dd></div>
+      <div class="specs-row"><dt>Доступ</dt><dd>Съёмная передняя панель на замках; изделие ставится в кейс вертикально, на ножках, переноска — 2 человека</dd></div>
+      <div class="specs-row"><dt>Ложемент</dt><dd>ППУ 60 мм, 35 кг/м³ + вкладыши EPE; ниши под пятки ножек; мягкий прижим оникс-короба<small>Изделие в чехле не смещается при наклоне кейса до 30°.</small></dd></div>
+      <div class="specs-row"><dt>Графика</dt><dd>Шелкография светлой бронзой: знак (два квадрата) + JEREBTSOV SPACE SOUND на фронте и торцах; латунная табличка серийного номера</dd></div>
+      <div class="specs-row"><dt>Габариты</dt><dd>Наружные ≈ 1080×660×1180 (с колёсами) · внутренние 1020×600×1020<small>Масса кейса ≈ 35 кг, брутто с изделием ≈ 90 кг.</small></dd></div>
+      <div class="specs-row"><dt>Испытания</dt><dd>Качение 100 м по неровному полу, наклоны до 30°, съезд с порога 100 мм — изделие без смещения и следов</dd></div>
+    </dl>
+
+    <figure class="scheme">
+      <svg viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
+        <!-- размер сверху -->
+        <line class="dim" x1="273" y1="36" x2="727" y2="36"/>
+        <line class="dim" x1="273" y1="30" x2="273" y2="42"/>
+        <line class="dim" x1="727" y1="30" x2="727" y2="42"/>
+        <text class="dimt" x="500" y="28" text-anchor="middle">≈ 1080</text>
+        <!-- корпус кейса -->
+        <rect class="fd" x="273" y="60" width="454" height="445" opacity="0.92"/>
+        <rect class="o" x="273" y="60" width="454" height="445" fill="none"/>
+        <rect x="285" y="72" width="430" height="421" fill="none" stroke="#c4ad97" stroke-width="1.2"/>
+        <!-- углы шаровые -->
+        <g fill="none" stroke="#c4ad97" stroke-width="1.2">
+          <path d="M273 88 q0 -28 28 -28"/>
+          <path d="M699 60 q28 0 28 28"/>
+          <path d="M273 477 q0 28 28 28"/>
+          <path d="M699 505 q28 0 28 -28"/>
+        </g>
+        <!-- замки-бабочки -->
+        <g fill="rgba(196,173,151,0.5)" stroke="#c4ad97" stroke-width="1.1">
+          <rect x="267" y="180" width="18" height="24"/>
+          <rect x="715" y="180" width="18" height="24"/>
+          <rect x="267" y="330" width="18" height="24"/>
+          <rect x="715" y="330" width="18" height="24"/>
+        </g>
+        <g fill="none" stroke="#c4ad97" stroke-width="1">
+          <circle cx="276" cy="192" r="5"/><circle cx="724" cy="192" r="5"/>
+          <circle cx="276" cy="342" r="5"/><circle cx="724" cy="342" r="5"/>
+        </g>
+        <!-- ручки-чашки -->
+        <g fill="rgba(196,173,151,0.35)" stroke="#c4ad97" stroke-width="1">
+          <rect x="267" y="112" width="12" height="36"/>
+          <rect x="721" y="112" width="12" height="36"/>
+          <rect x="267" y="392" width="12" height="36"/>
+          <rect x="721" y="392" width="12" height="36"/>
+        </g>
+        <!-- лого -->
+        <g fill="#c4ad97">
+          <rect x="430" y="272" width="7" height="7"/>
+          <rect x="439" y="263" width="7" height="7"/>
+        </g>
+        <text x="458" y="278" style="font:400 13px 'Helvetica Neue',Arial;letter-spacing:0.32em;fill:#c4ad97">JEREBTSOV</text>
+        <text x="458" y="298" style="font:400 10px 'Helvetica Neue',Arial;letter-spacing:0.4em;fill:#c4ad97" opacity="0.85">SPACE SOUND</text>
+        <!-- табличка серийника -->
+        <rect class="o2" x="640" y="460" width="56" height="14" fill="rgba(196,173,151,0.35)"/>
+        <!-- колёсная плита и колёса -->
+        <rect class="o" x="290" y="505" width="420" height="10" fill="rgba(38,32,25,0.5)"/>
+        <g fill="#faf9f6" stroke="#2f2a26" stroke-width="1.3">
+          <circle cx="340" cy="531" r="16"/>
+          <circle cx="660" cy="531" r="16"/>
+        </g>
+        <g fill="none" stroke="#2f2a26" stroke-width="1">
+          <circle cx="340" cy="531" r="5"/>
+          <circle cx="660" cy="531" r="5"/>
+        </g>
+        <!-- пол -->
+        <line class="o" x1="220" y1="548" x2="780" y2="548"/>
+        <g stroke="#2f2a26" stroke-width="0.8" opacity="0.5">
+          <line x1="260" y1="548" x2="250" y2="558"/><line x1="360" y1="548" x2="350" y2="558"/>
+          <line x1="460" y1="548" x2="450" y2="558"/><line x1="560" y1="548" x2="550" y2="558"/>
+          <line x1="660" y1="548" x2="650" y2="558"/><line x1="755" y1="548" x2="745" y2="558"/>
+        </g>
+        <!-- размеры справа -->
+        <line class="dim" x1="760" y1="60" x2="760" y2="505"/>
+        <line class="dim" x1="754" y1="60" x2="766" y2="60"/>
+        <line class="dim" x1="754" y1="505" x2="766" y2="505"/>
+        <text class="dimt" x="772" y="286">1060</text>
+        <line class="dim" x1="760" y1="505" x2="760" y2="548"/>
+        <line class="dim" x1="754" y1="548" x2="766" y2="548"/>
+        <text class="dimt" x="772" y="532">120</text>
+        <line class="dim" x1="822" y1="60" x2="822" y2="548"/>
+        <line class="dim" x1="816" y1="60" x2="828" y2="60"/>
+        <line class="dim" x1="816" y1="548" x2="828" y2="548"/>
+        <text class="dimt" x="834" y="308">1180</text>
+        <!-- лейблы -->
+        <text class="lab" x="310" y="600" text-anchor="middle">Колесо Ø100 · 2 с тормозом</text>
+        <line class="dim" x1="340" y1="547" x2="322" y2="586"/>
+        <text class="lab" x="520" y="600" text-anchor="middle">Замок-бабочка PVD латунь · 4 шт</text>
+        <line class="dim" x1="285" y1="204" x2="480" y2="586"/>
+        <text class="lab" x="700" y="600" text-anchor="middle">Ручки-чашки · 4 шт</text>
+        <line class="dim" x1="716" y1="410" x2="700" y2="586"/>
+      </svg>
+      <figcaption>Схема 4.2<em>Кейс, вид спереди. Вертикальная посадка изделия</em></figcaption>
+    </figure>
+
+    <figure class="scheme">
+      <svg viewBox="0 0 460 430" xmlns="http://www.w3.org/2000/svg">
+        <!-- корпус кейса, сечение -->
+        <rect class="o" x="120" y="30" width="218" height="350" fill="rgba(38,32,25,0.06)"/>
+        <rect class="o2" x="125" y="35" width="208" height="340" fill="none"/>
+        <!-- ППУ -->
+        <g class="fp">
+          <rect x="125" y="35" width="208" height="20"/>
+          <rect x="125" y="355" width="208" height="20"/>
+          <rect x="125" y="55" width="20" height="300"/>
+          <rect x="313" y="55" width="20" height="300"/>
+        </g>
+        <g class="hid">
+          <line x1="145" y1="55" x2="145" y2="355"/>
+          <line x1="313" y1="55" x2="313" y2="355"/>
+          <line x1="125" y1="55" x2="333" y2="55"/>
+          <line x1="125" y1="355" x2="333" y2="355"/>
+        </g>
+        <!-- изделие -->
+        <rect class="fb" x="151" y="55" width="158" height="53" opacity="0.55"/>
+        <rect class="fw" x="151" y="108" width="158" height="112"/>
+        <g class="o2" fill="none">
+          <rect x="151" y="55" width="158" height="165"/>
+        </g>
+        <g class="fb">
+          <rect x="161" y="220" width="7" height="126"/>
+          <rect x="292" y="220" width="7" height="126"/>
+        </g>
+        <g class="o2" fill="none">
+          <rect x="161" y="220" width="7" height="126"/>
+          <rect x="292" y="220" width="7" height="126"/>
+        </g>
+        <rect class="fb" x="156" y="346" width="17" height="6"/>
+        <rect class="fb" x="287" y="346" width="17" height="6"/>
+        <!-- ниши под пятки -->
+        <rect class="hid" x="152" y="352" width="25" height="20"/>
+        <rect class="hid" x="283" y="352" width="25" height="20"/>
+        <!-- карман -->
+        <rect class="hid" x="128" y="120" width="14" height="100"/>
+        <!-- плита и колёса -->
+        <rect class="o" x="132" y="380" width="194" height="9" fill="rgba(38,32,25,0.5)"/>
+        <g fill="#faf9f6" stroke="#2f2a26" stroke-width="1.2">
+          <circle cx="165" cy="402" r="12"/>
+          <circle cx="293" cy="402" r="12"/>
+        </g>
+        <line class="o" x1="80" y1="416" x2="390" y2="416"/>
+        <!-- подписи -->
+        <text class="lab" x="346" y="46">Фанера 9 + HPL</text>
+        <line class="dim" x1="334" y1="42" x2="342" y2="42"/>
+        <text class="lab" x="346" y="90">ППУ 60 ·</text>
+        <text class="lab" x="346" y="104">35 кг/м³</text>
+        <line class="dim" x1="330" y1="92" x2="342" y2="92"/>
+        <text class="lab" x="346" y="150">Оникс — прижим</text>
+        <text class="lab" x="346" y="164">мягкий</text>
+        <line class="dim" x1="311" y1="90" x2="342" y2="146"/>
+        <text class="lab" x="346" y="210">Изделие в чехле,</text>
+        <text class="lab" x="346" y="224">вертикально</text>
+        <line class="dim" x1="311" y1="206" x2="342" y2="206"/>
+        <text class="lab" x="346" y="300">Ножки между</text>
+        <text class="lab" x="346" y="314">вкладышами</text>
+        <line class="dim" x1="301" y1="290" x2="342" y2="296"/>
+        <text class="lab" x="346" y="366">Ниша под пятку</text>
+        <line class="dim" x1="308" y1="360" x2="342" y2="362"/>
+        <g text-anchor="end">
+          <text class="lab" x="112" y="88">Съёмная</text>
+          <text class="lab" x="112" y="102">панель</text>
+          <text class="lab" x="112" y="166">Карман</text>
+          <text class="lab" x="112" y="180">документов</text>
+        </g>
+        <line class="dim" x1="116" y1="96" x2="122" y2="96"/>
+        <line class="dim" x1="116" y1="170" x2="127" y2="168"/>
+      </svg>
+      <figcaption>Схема 4.3<em>Сечение кейса. Пятки ножек в нишах ложемента</em></figcaption>
+    </figure>
+
+    <h3><span class="idx">4.3</span>Комплектация кейса</h3>
+    <dl class="specs">
+      <div class="specs-row"><dt>Изделие</dt><dd>Колонка SPACE SOUND в пылезащитном чехле — 1</dd></div>
+      <div class="specs-row"><dt>Питание</dt><dd>Кабель в тканевой оплётке, 2,5 м — 1 · запасные предохранители — 2</dd></div>
+      <div class="specs-row"><dt>Инструмент</dt><dd>Ключ регулировки пяток + комплект шестигранников — 1</dd></div>
+      <div class="specs-row"><dt>Уход</dt><dd>Масло-воск для шпона, состав для латуни и камня + микрофибра — 1 компл. · перчатки хлопковые — 2 пары</dd></div>
+      <div class="specs-row"><dt>Документы</dt><dd>Паспорт экземпляра (серийный номер, пресет DSP, гарантия) · инструкция · сертификат подлинности<small>В кармане на внутренней стороне передней панели.</small></dd></div>
+      <div class="specs-row"><dt>Такелаж</dt><dd>Ремни для переноски — 2</dd></div>
+    </dl>
+
+    <div class="sign">
+      <div>Технолог производства<span></span><i>подпись · дата</i></div>
+      <div>Контроль качества<span></span><i>подпись · дата</i></div>
+    </div>
+  </section>
+
+
+  <footer class="doc-foot">
+    <span>JEREBTSOV · авторская мастерская</span>
+    <span>SPACE SOUND · ТЗ · Ревизия A</span>
+    <span>jerebtsov.ru</span>
+  </footer>
+
+</div>
+</body>
+</html>

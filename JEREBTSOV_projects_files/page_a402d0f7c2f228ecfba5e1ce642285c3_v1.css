@@ -1,0 +1,11 @@
+
+
+/* Start:/local/templates/jerebtsov/components/bitrix/breadcrumb/custom/style.css?176675838694*/
+.bx-breadcrumb.breadcrumbs {
+    display: flex;
+}
+.bx-breadcrumb-item i {
+    margin: 0 8px;
+}
+/* End */
+/* /local/templates/jerebtsov/components/bitrix/breadcrumb/custom/style.css?176675838694 */

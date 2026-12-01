@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>КОСМОС-001 · Электросхема и спецификация</title>
+<style>
+  :root{
+    --bronze:#8a7161; --bronze-dark:#55453a; --bronze-light:#c4ad97;
+    --bg:#f6f4ef; --ink:#1a1a1a; --black:#040404;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;
+    font-weight:300; background:var(--bg); color:var(--ink);
+    -webkit-font-smoothing:antialiased; line-height:1.55;
+  }
+  .wrap{max-width:1200px;margin:0 auto;padding:56px 24px 72px}
+  .sign{display:inline-block;position:relative;width:15px;height:15px;margin-bottom:18px}
+  .sign i{position:absolute;width:7px;height:7px;background:var(--bronze-dark)}
+  .sign i:first-child{left:0;top:0}
+  .sign i:last-child{right:0;bottom:0}
+  .kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--bronze);margin-bottom:14px}
+  h1{font-weight:300;font-size:clamp(28px,4vw,40px);color:var(--black);line-height:1.15;margin-bottom:14px}
+  .meta{font-size:12px;color:rgba(4,4,4,.55);letter-spacing:.04em}
+  .tth{margin-top:22px;padding:14px 0;border-top:1px solid rgba(4,4,4,.14);border-bottom:1px solid rgba(4,4,4,.14);
+       font-size:13px;color:rgba(4,4,4,.72);letter-spacing:.02em}
+  .sec{margin-top:56px;padding-top:30px;border-top:1px solid rgba(4,4,4,.14)}
+  .sec-kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--bronze);margin-bottom:10px}
+  h2{font-weight:300;font-size:clamp(22px,3vw,27px);color:var(--black);margin-bottom:18px}
+  h3.plain-h{font-weight:400;font-size:16px;color:var(--black);margin:30px 0 6px}
+  p.lead{max-width:760px;font-size:15px;color:rgba(4,4,4,.72);margin-bottom:18px}
+  ul.arch{list-style:none;max-width:820px}
+  ul.arch li{position:relative;padding:9px 0 9px 22px;font-size:14px;color:rgba(4,4,4,.8);
+             border-bottom:1px solid rgba(4,4,4,.08)}
+  ul.arch li::before{content:"";position:absolute;left:2px;top:16px;width:6px;height:6px;background:var(--bronze)}
+  ul.arch li b{font-weight:400;color:var(--black)}
+
+  .schema{overflow-x:auto;background:#fbfaf8;border:1px solid rgba(4,4,4,.12);padding:20px 16px;margin-top:6px}
+  .schema svg{display:block;min-width:1140px;width:100%;height:auto}
+  .schema-note{font-size:12px;color:rgba(4,4,4,.55);margin-top:10px;max-width:860px}
+
+  .gloss{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;max-width:1024px}
+  .gloss div{padding:11px 0;border-bottom:1px solid rgba(4,4,4,.08);font-size:13.5px;color:rgba(4,4,4,.72)}
+  .gloss b{font-weight:400;color:var(--black)}
+  @media (max-width:760px){ .gloss{grid-template-columns:1fr} }
+
+  table.bom{width:100%;border-collapse:collapse;margin-top:6px;font-size:13.5px}
+  table.bom th{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:400;
+               color:rgba(4,4,4,.55);text-align:left;padding:10px 8px;border-bottom:1px solid rgba(4,4,4,.35)}
+  table.bom td{padding:9px 8px;border-bottom:1px solid rgba(4,4,4,.09);vertical-align:top;color:rgba(4,4,4,.85)}
+  table.bom td.num,table.bom th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.bom td.pos{color:var(--bronze-dark);white-space:nowrap}
+  table.bom td.model{color:rgba(4,4,4,.6)}
+  .why{font-size:11.5px;color:var(--bronze);margin-top:3px}
+  a.lnk{color:var(--bronze);text-decoration:none;border-bottom:1px solid rgba(138,113,97,.4);font-size:11.5px}
+  .lnk-row{margin-top:4px;line-height:1.9}
+  tr.grp td{padding-top:26px;padding-bottom:8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+            color:var(--bronze-dark);border-bottom:1px solid rgba(4,4,4,.35)}
+  tr.subtotal td{border-bottom:none;padding-top:10px;color:var(--bronze-dark);font-size:13px}
+  tr.total td{border-top:1px solid var(--ink);border-bottom:none;padding-top:14px;
+              font-size:15px;font-weight:400;color:var(--black)}
+  tr.total-opt td{border-bottom:none;padding-top:4px;font-size:13.5px;color:rgba(4,4,4,.65)}
+  .bom-note{font-size:12px;color:rgba(4,4,4,.55);margin-top:16px;max-width:860px}
+
+  ol.mont{max-width:860px;counter-reset:m;list-style:none;margin-top:4px}
+  ol.mont li{counter-increment:m;position:relative;padding:11px 0 11px 44px;font-size:14px;
+             color:rgba(4,4,4,.8);border-bottom:1px solid rgba(4,4,4,.08)}
+  ol.mont li::before{content:counter(m,decimal-leading-zero);position:absolute;left:0;top:12px;
+                     font-size:11px;letter-spacing:.1em;color:var(--bronze)}
+  ol.mont li b{font-weight:400;color:var(--black)}
+
+  footer{margin-top:72px;padding-top:24px;border-top:1px solid rgba(4,4,4,.14);
+         display:flex;justify-content:space-between;align-items:center;font-size:11px;
+         letter-spacing:.14em;text-transform:uppercase;color:rgba(4,4,4,.45)}
+
+  @page{size:A4;margin:12mm}
+  @media print{
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    .schema{background:#fff;border:none;padding:0;overflow:visible}
+    .schema svg{min-width:0}
+    .sec{margin-top:30px;padding-top:18px}
+    .pb{page-break-before:always}
+    table.bom{font-size:11px}
+    table.bom td{padding:6px 5px}
+    table.bom th{padding:7px 5px;font-size:9px}
+    .why,a.lnk{font-size:9.5px}
+    tr{page-break-inside:avoid}
+    h2{page-break-after:avoid}
+    ol.mont li,ul.arch li,.gloss div{page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <span class="sign"><i></i><i></i></span>
+  <div class="kicker">JEREBTSOV · Радиола КОСМОС-001</div>
+  <h1>Схема электрическая соединений<br>и спецификация комплектующих</h1>
+  <div class="meta">Документ Э4 · редакция 02 (пояснения для непрофессионалов, ссылки на детали) · 01.08.2026 · для внутреннего пользования</div>
+  <div class="tth">~230 В, 50 Гц · пиковое потребление ≈ 350 Вт · выход 2×80 Вт (8 Ом) · винил MM · Wi-Fi / AirPlay 2 / Spotify Connect · Bluetooth 5.0 · подсветка оникса 24 В / 20 Вт · управление — один регулятор</div>
+
+  <!-- ================= 01 АРХИТЕКТУРА ================= -->
+  <section class="sec">
+    <div class="sec-kicker">01 · Архитектура</div>
+    <h2>Модульная схема: тракт из проверенных узлов</h2>
+    <p class="lead">Консоль собирается из готовых аудиомодулей на общей монтажной плате — внутренние схемы покупных узлов даны в даташитах производителей, здесь зафиксированы все соединения между узлами, питание и логика управления.</p>
+    <ul class="arch">
+      <li><b>Источники.</b> Виниловый привод с головкой MM (донор Pro-Ject E1) и сетевой стример Arylic с Bluetooth 5.0 — оба в один релейный селектор.</li>
+      <li><b>Тракт.</b> Фонокорректор → селектор K1 → моторизованный регулятор ALPS RK27 → усилитель класса D Hypex NC122MP (2×125 Вт / 4 Ом, ≈2×80 Вт / 8 Ом) со встроенным питанием.</li>
+      <li><b>Акустика.</b> Две двухполосные группы (СЧ/НЧ 6,5″ + ВЧ) на пассивных кроссоверах, жёстко связанные с берёзовой декой — корпус работает резонатором. Опция: тактильный НЧ-канал в деку.</li>
+      <li><b>Питание.</b> Единый ввод с ЭМП-фильтром и предохранителем. Усилитель — от сети напрямую, всё остальное — от шины 24 В через DC-DC (15 В привод, 12 В фоно и реле, 5 В цифра).</li>
+      <li><b>Управление.</b> Один регулятор: ручка — прямое аналоговое управление громкостью; ESP32 ведёт автоселектор входов, мотор регулятора и подсветку. Дежурного режима нет — выключатель полностью снимает сеть.</li>
+      <li><b>Свет.</b> COB-лента 2700K за панелью оникса, включается вместе с музыкой, ШИМ 20 кГц — вне звукового диапазона.</li>
+    </ul>
+
+    <h3 class="plain-h">Путь музыки — по-простому</h3>
+    <ol class="mont">
+      <li>Источника два: <b>пластинка</b> на вертушке и <b>музыка из интернета</b> (телефон, Wi-Fi, Bluetooth).</li>
+      <li>Сигнал с иглы совсем слабый — <b>фонокорректор</b> усиливает его до нормального уровня. Поток цифр из сети <b>ЦАП</b> превращает в звук.</li>
+      <li><b>Автопереключатель</b> сам решает, что играть: опустили иглу — играет пластинка, убрали — вернётся интернет.</li>
+      <li>Одна ручка на корпусе — <b>громкость</b>. Внутри мотор: меняете громкость с телефона — ручка поворачивается сама.</li>
+      <li><b>Усилитель</b> раскачивает четыре динамика. Они прикручены к берёзовой деке, и корпус звучит целиком — бас уходит в дерево, латунь опор и пол.</li>
+      <li>Как только звучит музыка, за ониксом плавно загорается <b>тёплый свет</b>. Выключатель сзади полностью обесточивает консоль.</li>
+    </ol>
+  </section>
+
+  <!-- ================= 02 СХЕМА ================= -->
+  <section class="sec pb">
+    <div class="sec-kicker">02 · Схема соединений</div>
+    <h2>Полная схема: питание, тракт, управление</h2>
+
+    <div class="schema">
+    <svg viewBox="0 0 1140 1430" xmlns="http://www.w3.org/2000/svg" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#1a1a1a"/>
+        </marker>
+        <marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#8a7161"/>
+        </marker>
+      </defs>
+
+      <style>
+        .blk{fill:#ffffff;stroke:#1a1a1a;stroke-width:1.2}
+        .t{font-size:12px;fill:#1a1a1a}
+        .r{fill:#8a7161}
+        .s{font-size:10px;fill:rgba(4,4,4,.62)}
+        .wl{font-size:10px;fill:rgba(4,4,4,.65)}
+        .zt{font-size:11px;letter-spacing:1.6px;fill:#8a7161}
+        .plain{font-size:10.5px;fill:#8a7161;font-style:italic}
+        .hint{font-size:9.5px;fill:#8a7161;font-style:italic}
+        .zone{fill:none;stroke:rgba(4,4,4,.18);stroke-width:1}
+        .wm{stroke:#1a1a1a;stroke-width:3;fill:none}
+        .wp{stroke:#1a1a1a;stroke-width:2.1;fill:none}
+        .w{stroke:#1a1a1a;stroke-width:1.4;fill:none}
+        .wc{stroke:#8a7161;stroke-width:1.4;fill:none;stroke-dasharray:5 4}
+        .note{font-size:11.5px;fill:rgba(4,4,4,.66)}
+      </style>
+
+      <!-- ЛЕГЕНДА -->
+      <line x1="556" y1="38" x2="596" y2="38" class="wm"/><text x="603" y="42" class="wl">сеть ~230 В</text>
+      <line x1="700" y1="38" x2="740" y2="38" class="wp"/><text x="747" y="42" class="wl">питание DC / акустика</text>
+      <line x1="890" y1="38" x2="930" y2="38" class="w"/><text x="937" y="42" class="wl">аудиосигнал</text>
+      <line x1="1010" y1="38" x2="1050" y2="38" class="wc"/><text x="1057" y="42" class="wl">управление</text>
+
+      <!-- ======== ЗОНА А. ПИТАНИЕ ======== -->
+      <text x="40" y="58" class="zt">А · ПИТАНИЕ</text>
+      <rect x="40" y="70" width="1060" height="300" class="zone"/>
+      <text x="52" y="92" class="plain">по-простому: розетка → фильтр от помех → каждому узлу своё напряжение</text>
+
+      <text x="48" y="140" class="wl">~230 В · 50 Гц</text>
+      <line x1="50" y1="155" x2="118" y2="155" class="wm" marker-end="url(#ar)"/>
+
+      <rect x="120" y="110" width="190" height="90" class="blk"/>
+      <text x="132" y="132" class="t"><tspan class="r">XS1</tspan> · Ввод питания</text>
+      <text x="132" y="150" class="s">IEC C14 · S1 · FU1 T3,15 А</text>
+      <text x="132" y="166" class="s">ЭМП-фильтр (Schurter DD11)</text>
+      <text x="132" y="184" class="hint">розетка · защита от помех</text>
+
+      <line x1="310" y1="155" x2="370" y2="155" class="wm"/>
+      <circle cx="370" cy="155" r="3" fill="#1a1a1a"/>
+      <polyline points="370,155 370,112 588,112" class="wm" marker-end="url(#ar)"/>
+      <text x="598" y="116" class="wl">→ A1 · усилитель (вход ~230 В)</text>
+      <polyline points="370,155 370,220 428,220" class="wm"/>
+
+      <rect x="430" y="185" width="190" height="70" class="blk"/>
+      <text x="442" y="209" class="t"><tspan class="r">U1</tspan> · Mean Well IRM-60-24</text>
+      <text x="442" y="227" class="s">60 Вт · выход 24 В / 2,5 А</text>
+      <text x="442" y="245" class="hint">питание для электроники</text>
+
+      <line x1="620" y1="220" x2="1085" y2="220" class="wp" marker-end="url(#ar)"/>
+      <text x="640" y="207" class="wl">шина 24 В</text>
+      <text x="938" y="207" class="wl">→ VT1 · подсветка EL1</text>
+      <circle cx="690" cy="220" r="3" fill="#1a1a1a"/>
+      <circle cx="860" cy="220" r="3" fill="#1a1a1a"/>
+      <circle cx="1025" cy="220" r="3" fill="#1a1a1a"/>
+      <line x1="690" y1="220" x2="690" y2="265" class="wp"/>
+      <line x1="860" y1="220" x2="860" y2="265" class="wp"/>
+      <line x1="1025" y1="220" x2="1025" y2="265" class="wp"/>
+
+      <rect x="620" y="265" width="140" height="60" class="blk"/>
+      <text x="632" y="288" class="t"><tspan class="r">U2</tspan> · DC-DC</text>
+      <text x="632" y="305" class="s">24→15 В · 2 А</text>
+      <rect x="790" y="265" width="140" height="60" class="blk"/>
+      <text x="802" y="288" class="t"><tspan class="r">U3</tspan> · DC-DC</text>
+      <text x="802" y="305" class="s">24→12 В · 2 А</text>
+      <rect x="960" y="265" width="130" height="60" class="blk"/>
+      <text x="972" y="288" class="t"><tspan class="r">U4</tspan> · DC-DC</text>
+      <text x="972" y="305" class="s">24→5 В · 3 А</text>
+
+      <line x1="690" y1="325" x2="690" y2="348" class="wp" marker-end="url(#ar)"/>
+      <text x="690" y="362" class="wl" text-anchor="middle">15 В → привод (M1)</text>
+      <line x1="860" y1="325" x2="860" y2="348" class="wp" marker-end="url(#ar)"/>
+      <text x="860" y="362" class="wl" text-anchor="middle">12 В → A4 · K1</text>
+      <line x1="1025" y1="325" x2="1025" y2="348" class="wp" marker-end="url(#ar)"/>
+      <text x="1025" y="362" class="wl" text-anchor="middle">5 В → A2 · A3 · A5 · A7</text>
+
+      <line x1="215" y1="200" x2="215" y2="248" class="w"/>
+      <line x1="203" y1="248" x2="227" y2="248" stroke="#1a1a1a" stroke-width="1.6"/>
+      <line x1="207" y1="253" x2="223" y2="253" stroke="#1a1a1a" stroke-width="1.4"/>
+      <line x1="211" y1="258" x2="219" y2="258" stroke="#1a1a1a" stroke-width="1.2"/>
+      <text x="240" y="246" class="wl">PE → XT1 («звезда»)</text>
+      <text x="240" y="260" class="wl">экраны · RC 10 Ом ‖ 100 нФ</text>
+
+      <!-- ======== ЗОНА Б. ИСТОЧНИКИ И ТРАКТ ======== -->
+      <text x="40" y="398" class="zt">Б · ИСТОЧНИКИ И АУДИОТРАКТ</text>
+      <rect x="40" y="410" width="1060" height="590" class="zone"/>
+      <text x="52" y="432" class="plain">по-простому: пластинка или интернет → одна ручка громкости → усилитель → динамики</text>
+
+      <!-- Винил -->
+      <rect x="60" y="450" width="210" height="150" class="blk"/>
+      <text x="72" y="474" class="t">Привод винила</text>
+      <text x="72" y="491" class="s">донор Pro-Ject E1</text>
+      <text x="72" y="513" class="s">M1 · мотор (15 В)</text>
+      <text x="72" y="529" class="s">B1 · головка MM Ortofon OM5e</text>
+      <text x="72" y="545" class="s">тонарм 8,6″</text>
+      <text x="72" y="563" class="hint">крутит пластинку</text>
+      <text x="72" y="585" class="s" fill="#8a7161">земля тонарма → XT1</text>
+
+      <line x1="270" y1="505" x2="348" y2="505" class="w" marker-end="url(#ar)"/>
+      <text x="274" y="493" class="wl">экран. пара</text>
+
+      <rect x="350" y="470" width="180" height="90" class="blk"/>
+      <text x="362" y="494" class="t"><tspan class="r">A4</tspan> · Фонокорректор MM</text>
+      <text x="362" y="512" class="s">RIAA · 12 В</text>
+      <text x="362" y="528" class="s">Fosi Box X2 / OPA2134</text>
+      <text x="362" y="546" class="hint">усиливает слабый сигнал иглы</text>
+
+      <line x1="530" y1="505" x2="618" y2="505" class="w" marker-end="url(#ar)"/>
+
+      <!-- Селектор -->
+      <rect x="620" y="460" width="160" height="130" class="blk"/>
+      <text x="632" y="484" class="t"><tspan class="r">K1</tspan> · Селектор</text>
+      <text x="632" y="501" class="s">2× реле G6K-2P · 12 В</text>
+      <text x="628" y="521" class="s" fill="#8a7161">IN1 · винил</text>
+      <text x="628" y="556" class="s" fill="#8a7161">IN2 · стример</text>
+      <text x="632" y="577" class="hint">сам выбирает источник</text>
+      <polyline points="700,590 700,618" class="wc" marker-start="url(#arb)"/>
+      <text x="708" y="616" class="wl">упр. от A5</text>
+
+      <!-- Стример -->
+      <rect x="60" y="650" width="190" height="140" class="blk"/>
+      <text x="72" y="674" class="t"><tspan class="r">A2</tspan> · Стример</text>
+      <text x="72" y="691" class="s">Arylic Up2Stream Pro V3</text>
+      <text x="72" y="707" class="s">Wi-Fi · AirPlay 2 · Spotify</text>
+      <text x="72" y="723" class="s">Bluetooth 5.0</text>
+      <text x="72" y="739" class="s">5 В · UART-API</text>
+      <text x="72" y="757" class="hint">музыка с телефона и из сети</text>
+      <path d="M225 662 l0 -8 m-4 4 a5.5 5.5 0 0 1 8 0 m-11 -3 a10 10 0 0 1 14 0" stroke="#8a7161" stroke-width="1.2" fill="none"/>
+
+      <line x1="250" y1="705" x2="348" y2="705" class="w" marker-end="url(#ar)"/>
+      <text x="256" y="693" class="wl">SPDIF · 75 Ом</text>
+
+      <rect x="350" y="660" width="180" height="90" class="blk"/>
+      <text x="362" y="684" class="t"><tspan class="r">A3</tspan> · ЦАП ES9038Q2M</text>
+      <text x="362" y="702" class="s">вход SPDIF · 5 В</text>
+      <text x="362" y="722" class="hint">переводит цифру в звук</text>
+
+      <polyline points="530,705 575,705 575,551 618,551" class="w" marker-end="url(#ar)"/>
+
+      <!-- Регулятор -->
+      <line x1="780" y1="527" x2="838" y2="527" class="w" marker-end="url(#ar)"/>
+      <rect x="840" y="470" width="170" height="100" class="blk"/>
+      <text x="852" y="494" class="t"><tspan class="r">RV1</tspan> · ALPS RK27</text>
+      <text x="852" y="512" class="s">моторизованный</text>
+      <text x="852" y="528" class="s">10 кОм лог. · стерео</text>
+      <text x="852" y="546" class="hint">та самая единственная ручка</text>
+      <polyline points="1010,545 1038,545" class="wc" marker-start="url(#arb)"/>
+      <text x="1014" y="561" class="wl">М ← A7</text>
+
+      <polyline points="900,570 900,628" class="w" marker-end="url(#ar)"/>
+      <text x="908" y="604" class="wl">вход L/R</text>
+
+      <!-- Усилитель -->
+      <rect x="790" y="630" width="250" height="150" class="blk"/>
+      <text x="802" y="656" class="t"><tspan class="r">A1</tspan> · Усилитель Hypex NC122MP</text>
+      <text x="802" y="674" class="s">NCore класс D · встроенный ИИП</text>
+      <text x="802" y="690" class="s">2×125 Вт / 4 Ом · ≈2×80 Вт / 8 Ом</text>
+      <text x="802" y="712" class="s" fill="#8a7161">⌁ ~230 В ← XS1</text>
+      <text x="802" y="732" class="hint">даёт мощность динамикам</text>
+
+      <polyline points="990,780 990,828" class="wp" marker-end="url(#ar)"/>
+      <text x="996" y="806" class="wl">АС R · 2×2,5 мм²</text>
+      <polyline points="840,780 840,806 645,806 645,828" class="wp" marker-end="url(#ar)"/>
+      <text x="660" y="800" class="wl">АС L · 2×2,5 мм²</text>
+
+      <!-- Кроссоверы и динамики -->
+      <rect x="540" y="830" width="170" height="80" class="blk"/>
+      <text x="552" y="854" class="t"><tspan class="r">Z1</tspan> · Кроссовер L</text>
+      <text x="552" y="872" class="s">LR2 · 2,2 кГц</text>
+      <text x="552" y="890" class="hint">делит низы и верха</text>
+      <rect x="920" y="830" width="170" height="80" class="blk"/>
+      <text x="932" y="854" class="t"><tspan class="r">Z2</tspan> · Кроссовер R</text>
+      <text x="932" y="872" class="s">LR2 · 2,2 кГц</text>
+      <text x="932" y="890" class="hint">делит низы и верха</text>
+
+      <rect x="270" y="830" width="170" height="44" class="blk"/>
+      <text x="280" y="848" class="t" font-size="11"><tspan class="r">BA1</tspan> · СЧ/НЧ 6,5″</text>
+      <text x="280" y="864" class="s">SB17NRX2C35-8</text>
+      <rect x="270" y="884" width="170" height="44" class="blk"/>
+      <text x="280" y="902" class="t" font-size="11"><tspan class="r">BA2</tspan> · ВЧ</text>
+      <text x="280" y="918" class="s">SB26STAC-C000-4</text>
+      <line x1="540" y1="852" x2="442" y2="852" class="wp" marker-end="url(#ar)"/>
+      <line x1="540" y1="896" x2="442" y2="896" class="wp" marker-end="url(#ar)"/>
+
+      <rect x="725" y="830" width="170" height="44" class="blk"/>
+      <text x="735" y="848" class="t" font-size="11"><tspan class="r">BA3</tspan> · СЧ/НЧ 6,5″</text>
+      <text x="735" y="864" class="s">SB17NRX2C35-8</text>
+      <rect x="725" y="884" width="170" height="44" class="blk"/>
+      <text x="735" y="902" class="t" font-size="11"><tspan class="r">BA4</tspan> · ВЧ</text>
+      <text x="735" y="918" class="s">SB26STAC-C000-4</text>
+      <line x1="920" y1="852" x2="897" y2="852" class="wp" marker-end="url(#ar)"/>
+      <line x1="920" y1="896" x2="897" y2="896" class="wp" marker-end="url(#ar)"/>
+
+      <text x="60" y="965" class="note">Динамики крепятся жёстко к берёзовой деке (врезные гайки, без демпфирующих прокладок):</text>
+      <text x="60" y="982" class="note">корпус работает как дека рояля — бас уходит в дерево, латунь опор и пол.</text>
+
+      <!-- ======== ЗОНА В. УПРАВЛЕНИЕ И ПОДСВЕТКА ======== -->
+      <text x="40" y="1028" class="zt">В · УПРАВЛЕНИЕ И ПОДСВЕТКА</text>
+      <rect x="40" y="1040" width="1060" height="360" class="zone"/>
+      <text x="52" y="1062" class="plain">по-простому: мозг выбирает источник, ведёт ручку и зажигает оникс</text>
+
+      <rect x="60" y="1080" width="220" height="80" class="blk"/>
+      <text x="72" y="1104" class="t"><tspan class="r">A6</tspan> · Детектор сигнала</text>
+      <text x="72" y="1122" class="s">LM358 · вход ← выход A4</text>
+      <text x="72" y="1140" class="hint">слышит, что игла играет</text>
+      <line x1="280" y1="1120" x2="468" y2="1120" class="wc" marker-end="url(#arb)"/>
+      <text x="352" y="1110" class="wl">ADC</text>
+
+      <rect x="470" y="1080" width="210" height="150" class="blk"/>
+      <text x="482" y="1104" class="t"><tspan class="r">A5</tspan> · Контроллер ESP32</text>
+      <text x="482" y="1122" class="s">ESP32-WROOM-32 · 5 В</text>
+      <text x="482" y="1138" class="s">селектор · мотор · свет</text>
+      <text x="482" y="1156" class="hint">мозг консоли</text>
+
+      <polyline points="560,1080 560,1054" class="wc" marker-end="url(#arb)"/>
+      <text x="568" y="1062" class="wl">→ K1 · выбор входа</text>
+
+      <rect x="770" y="1080" width="170" height="70" class="blk"/>
+      <text x="782" y="1104" class="t"><tspan class="r">A7</tspan> · Драйвер мотора</text>
+      <text x="782" y="1122" class="s">MX1508 · 5 В</text>
+      <text x="782" y="1140" class="hint">крутит мотор ручки</text>
+      <line x1="680" y1="1115" x2="768" y2="1115" class="wc" marker-end="url(#arb)"/>
+      <text x="690" y="1105" class="wl">ШИМ ×2</text>
+      <line x1="940" y1="1115" x2="1005" y2="1115" class="w" marker-end="url(#ar)"/>
+      <text x="944" y="1136" class="wl">→ мотор RV1</text>
+
+      <rect x="770" y="1190" width="150" height="70" class="blk"/>
+      <text x="782" y="1214" class="t"><tspan class="r">VT1</tspan> · Ключ</text>
+      <text x="782" y="1232" class="s">IRLB8721</text>
+      <text x="782" y="1250" class="hint">выключатель света</text>
+      <polyline points="680,1170 725,1170 725,1225 768,1225" class="wc" marker-end="url(#arb)"/>
+      <text x="688" y="1160" class="wl">ШИМ 20 кГц</text>
+      <line x1="845" y1="1162" x2="845" y2="1188" class="wp" marker-end="url(#ar)"/>
+      <text x="838" y="1154" class="wl">24 В</text>
+
+      <rect x="970" y="1180" width="120" height="90" class="blk"/>
+      <text x="980" y="1202" class="t" font-size="11"><tspan class="r">EL1</tspan> · COB-лента</text>
+      <text x="980" y="1219" class="s">2700K · CRI≥90</text>
+      <text x="980" y="1235" class="s">24 В · ~20 Вт</text>
+      <text x="980" y="1251" class="s">за ониксом</text>
+      <line x1="920" y1="1225" x2="967" y2="1225" class="wp" marker-end="url(#ar)"/>
+      <text x="900" y="1246" class="wl">витая пара</text>
+
+      <polyline points="520,1230 520,1290 96,1290" class="wc" marker-end="url(#arb)"/>
+      <text x="110" y="1280" class="wl">UART 3,3 В ↔ A2 · громкость · статус воспроизведения</text>
+
+      <text x="60" y="1334" class="note">Логика: сигнал на фонокорректоре ≥ 2 с → K1 = винил; тишина 30 с → обратно на стример.</text>
+      <text x="60" y="1352" class="note">Громкость из приложения → UART → A5 доворачивает мотор RV1: положение ручки всегда честное.</text>
+      <text x="60" y="1370" class="note">Подсветка: плавный ввод 2 с со стартом музыки, гаснет после 60 с тишины. Дежурного режима нет — сеть снимает выключатель XS1.</text>
+    </svg>
+    </div>
+    <p class="schema-note">Схема соединений уровня узлов (Э4). Бронзовым курсивом — пояснения «по-простому». Внутренние принципиальные схемы покупных модулей — по даташитам Hypex, Arylic, Mean Well. Опциональный НЧ-канал деки (поз. 32–34) подключается параллельно входу A1 через активный ФНЧ и на схеме не показан. В PDF схема векторная — можно приближать без потери качества.</p>
+  </section>
+
+  <!-- ================= 03 СЛОВАРЬ ================= -->
+  <section class="sec">
+    <div class="sec-kicker">03 · Словарь</div>
+    <h2>Термины — человеческим языком</h2>
+    <div class="gloss">
+      <div><b>Фонокорректор.</b> Сигнал с иглы в сотни раз слабее обычного и записан с «перекосом» частот (стандарт RIAA). Этот блок его усиливает и выравнивает.</div>
+      <div><b>ЦАП.</b> Цифро-аналоговый преобразователь: превращает поток цифр из интернета в непрерывный звуковой сигнал.</div>
+      <div><b>Стример.</b> Приёмник музыки из сети: Spotify и AirPlay по Wi-Fi, Bluetooth с телефона.</div>
+      <div><b>Реле-селектор.</b> Автоматический переключатель источников — «контакты с катушкой», которыми командует контроллер.</div>
+      <div><b>Моторизованный регулятор.</b> Ручка громкости с мотором: крутите пальцами — или с телефона, тогда она поворачивается сама.</div>
+      <div><b>Усилитель класса D.</b> Современный тип усилителя: компактный, мощный, почти не греется. «Встроенный ИИП» — блок питания уже на плате.</div>
+      <div><b>Кроссовер.</b> Делит звук: низкие частоты — большому динамику, высокие — маленькой «пищалке».</div>
+      <div><b>DC-DC-преобразователь.</b> «Переходник» напряжения: из общей шины 24 В делает 15, 12 и 5 В для разных узлов.</div>
+      <div><b>ШИМ.</b> Очень быстрое «мигание» для плавной регулировки яркости; 20 кГц — выше слуха, ничего не свистит.</div>
+      <div><b>ЭМП-фильтр.</b> «Сито» на входе сети: не пускает помехи из розетки в звуковой тракт.</div>
+      <div><b>Земля «звезда».</b> Все экраны и «минусы» сходятся в одну точку — так тракт не гудит.</div>
+      <div><b>Дека.</b> Верхняя панель из берёзы, работающая как резонатор рояля; в опции «дека-бас» её дополнительно раскачивают вибродинамики.</div>
+    </div>
+  </section>
+
+  <!-- ================= 04 СПЕЦИФИКАЦИЯ ================= -->
+  <section class="sec pb">
+    <div class="sec-kicker">04 · Спецификация и цены</div>
+    <h2>Комплектующие</h2>
+
+    <table class="bom">
+      <thead>
+        <tr>
+          <th style="width:32px">№</th>
+          <th style="width:66px">Поз.</th>
+          <th>Узел / компонент</th>
+          <th>Модель · номинал · где купить</th>
+          <th class="num" style="width:60px">Кол-во</th>
+          <th class="num" style="width:86px">Цена, ₽</th>
+          <th class="num" style="width:94px">Сумма, ₽</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="grp"><td colspan="7">Источники и тракт</td></tr>
+        <tr>
+          <td>1</td><td class="pos">A1</td>
+          <td>Усилитель мощности<div class="why">сердце звука: раскачивает динамики</div></td>
+          <td class="model">Hypex NC122MP · NCore, 2×125 Вт / 4 Ом (≈2×80 Вт / 8 Ом), встроенный ИИП
+            <div class="lnk-row"><a class="lnk" href="https://www.hypex.nl/products/amplifier-families/mains-powered-ncore-family/nc122mp-oem">hypex.nl</a> · <a class="lnk" href="https://www.soundimports.eu/">soundimports.eu</a></div></td>
+          <td class="num">1</td><td class="num">33 000</td><td class="num">33 000</td>
+        </tr>
+        <tr>
+          <td>2</td><td class="pos">A2</td>
+          <td>Стример Wi-Fi / BT<div class="why">музыка с телефона и из интернета</div></td>
+          <td class="model">Arylic Up2Stream Pro V3 · AirPlay 2, Spotify Connect, BT 5.0, UART-API
+            <div class="lnk-row"><a class="lnk" href="https://www.audiophonics.fr/en/streamer-modules/arylic-up2stream-pro-v3-receiver-wifi-24g-bluetooth-50-to-i2s-spdif-multiroom-24bit-192khz-p-14658.html">audiophonics.fr</a></div></td>
+          <td class="num">1</td><td class="num">9 000</td><td class="num">9 000</td>
+        </tr>
+        <tr>
+          <td>3</td><td class="pos">A3</td>
+          <td>ЦАП<div class="why">переводит цифру в аналоговый звук</div></td>
+          <td class="model">Модуль ES9038Q2M, вход SPDIF коаксиальный, выход RCA
+            <div class="lnk-row"><a class="lnk" href="https://www.audiophonics.fr/en/dac-modules/ess-es9038q2m-dac-module-i2s-optical-coaxial-32bit-384khz-dsd256-p-12557.html">audiophonics.fr</a></div></td>
+          <td class="num">1</td><td class="num">6 500</td><td class="num">6 500</td>
+        </tr>
+        <tr>
+          <td>4</td><td class="pos">A4</td>
+          <td>Фонокорректор MM<div class="why">усиливает слабый сигнал иглы</div></td>
+          <td class="model">Fosi Audio Box X2, питание 12 В
+            <div class="lnk-row"><a class="lnk" href="https://fosiaudio.com/products/fosi-audio-phono-preamp-for-turntable-preamplifier-mm-phonograph-preamplifier-with-gain-gear-mini-stereo-audio-hi-fi-pre-amplifier-for-record-player-with-dc-12v-power-box-x2">fosiaudio.com</a></div></td>
+          <td class="num">1</td><td class="num">6 500</td><td class="num">6 500</td>
+        </tr>
+        <tr>
+          <td>5</td><td class="pos">—</td>
+          <td>Привод винила (донор)<div class="why">вертушка: мотор, диск, тонарм с иглой</div></td>
+          <td class="model">Pro-Ject E1, головка Ortofon OM5e; шасси пересаживается в корпус консоли
+            <div class="lnk-row"><a class="lnk" href="https://www.muztorg.ru/product/A201147">muztorg.ru</a> · <a class="lnk" href="https://www.audiomania.ru/proigryvatel_vinila/pro-ject/pro-ject_e1_phono.html">audiomania.ru</a></div></td>
+          <td class="num">1</td><td class="num">32 000</td><td class="num">32 000</td>
+        </tr>
+        <tr>
+          <td>6</td><td class="pos">RV1</td>
+          <td>Регулятор громкости<div class="why">та самая одна ручка, с мотором</div></td>
+          <td class="model">ALPS RK27 моторизованный, 10 кОм лог., стерео
+            <div class="lnk-row"><a class="lnk" href="https://www.audiophonics.fr/en/potentiometres-potentiometre-alps/alps-rk27-stereo-motorized-potentiometer-smooth-cylindrical-shaft-10-kohm-p-18365.html">audiophonics.fr</a></div></td>
+          <td class="num">1</td><td class="num">3 800</td><td class="num">3 800</td>
+        </tr>
+        <tr>
+          <td>7</td><td class="pos">K1</td>
+          <td>Селектор входов<div class="why">автопереключатель «пластинка / интернет»</div></td>
+          <td class="model">Плата 2× реле Omron G6K-2P, катушки 12 В
+            <div class="lnk-row"><a class="lnk" href="https://www.chipdip.ru/search?searchtext=G6K-2P">chipdip.ru</a></div></td>
+          <td class="num">1</td><td class="num">1 200</td><td class="num">1 200</td>
+        </tr>
+        <tr class="subtotal"><td colspan="6">Итого по группе</td><td class="num">92 000</td></tr>
+
+        <tr class="grp"><td colspan="7">Акустика</td></tr>
+        <tr>
+          <td>8</td><td class="pos">BA1 · BA3</td>
+          <td>СЧ/НЧ-динамики 6,5″<div class="why">большие динамики: бас и середина</div></td>
+          <td class="model">SB Acoustics SB17NRX2C35-8 (актуальная версия NRX2)
+            <div class="lnk-row"><a class="lnk" href="https://www.madisoundspeakerstore.com/approx-6-7-woofers-sb-acoustics/sb-acoustics-sb17nrx2c35-8-6-woofer-paper-cone-new-version-8-ohm/">madisoundspeakerstore.com</a></div></td>
+          <td class="num">2</td><td class="num">12 000</td><td class="num">24 000</td>
+        </tr>
+        <tr>
+          <td>9</td><td class="pos">BA2 · BA4</td>
+          <td>ВЧ-динамики<div class="why">маленькие «пищалки»: верхние частоты</div></td>
+          <td class="model">SB Acoustics SB26STAC-C000-4
+            <div class="lnk-row"><a class="lnk" href="https://www.soundimports.eu/en/sb-acoustics-sb26stac-c000-4.html">soundimports.eu</a></div></td>
+          <td class="num">2</td><td class="num">7 500</td><td class="num">15 000</td>
+        </tr>
+        <tr>
+          <td>10</td><td class="pos">Z1 · Z2</td>
+          <td>Кроссоверы 2-полосные<div class="why">делят звук между большим и маленьким</div></td>
+          <td class="model">LR2 · 2,2 кГц: катушки Jantzen, MKP-конденсаторы, MOX-резисторы
+            <div class="lnk-row"><a class="lnk" href="https://www.soundimports.eu/">soundimports.eu — каталог Jantzen</a></div></td>
+          <td class="num">2</td><td class="num">4 500</td><td class="num">9 000</td>
+        </tr>
+        <tr>
+          <td>11</td><td class="pos">—</td>
+          <td>Демпфирование<div class="why">«вата» внутри корпуса, чтобы не бубнил</div></td>
+          <td class="model">Войлок / синтепон, акустическая ткань решёток</td>
+          <td class="num">компл.</td><td class="num">—</td><td class="num">3 000</td>
+        </tr>
+        <tr class="subtotal"><td colspan="6">Итого по группе</td><td class="num">51 000</td></tr>
+
+        <tr class="grp"><td colspan="7">Питание</td></tr>
+        <tr>
+          <td>12</td><td class="pos">XS1</td>
+          <td>Ввод сети<div class="why">розетка с предохранителем и фильтром помех</div></td>
+          <td class="model">Schurter DD11: IEC C14 + выключатель + держатель FU + ЭМП-фильтр
+            <div class="lnk-row"><a class="lnk" href="https://www.chipdip.ru/search?searchtext=Schurter">chipdip.ru</a></div></td>
+          <td class="num">1</td><td class="num">2 800</td><td class="num">2 800</td>
+        </tr>
+        <tr>
+          <td>13</td><td class="pos">FU1</td>
+          <td>Предохранители<div class="why">плавкая защита от короткого замыкания</div></td>
+          <td class="model">T3,15 А / 250 В, 5×20 мм (комплект 5 шт.)</td>
+          <td class="num">1</td><td class="num">300</td><td class="num">300</td>
+        </tr>
+        <tr>
+          <td>14</td><td class="pos">U1</td>
+          <td>БП вспомогательный<div class="why">питание всей электроники, кроме усилителя</div></td>
+          <td class="model">Mean Well IRM-60-24 · 24 В / 2,5 А
+            <div class="lnk-row"><a class="lnk" href="https://www.chipdip.ru/product/irm-60-24-mean-well">chipdip.ru</a> · <a class="lnk" href="https://www.mean-well.ru/store/IRM-60-24/">mean-well.ru</a></div></td>
+          <td class="num">1</td><td class="num">1 100</td><td class="num">1 100</td>
+        </tr>
+        <tr>
+          <td>15</td><td class="pos">U2</td>
+          <td>DC-DC привода<div class="why">«переходник» 24 → 15 В для вертушки</div></td>
+          <td class="model">24→15 В · 2 А
+            <div class="lnk-row"><a class="lnk" href="https://www.chipdip.ru/search?searchtext=dc-dc">chipdip.ru</a></div></td>
+          <td class="num">1</td><td class="num">600</td><td class="num">600</td>
+        </tr>
+        <tr>
+          <td>16</td><td class="pos">U3</td>
+          <td>DC-DC аналоговой части<div class="why">«переходник» 24 → 12 В для фоно и реле</div></td>
+          <td class="model">24→12 В · 2 А (A4, K1)</td>
+          <td class="num">1</td><td class="num">550</td><td class="num">550</td>
+        </tr>
+        <tr>
+          <td>17</td><td class="pos">U4</td>
+          <td>DC-DC цифровой части<div class="why">«переходник» 24 → 5 В для цифры</div></td>
+          <td class="model">24→5 В · 3 А (A2, A3, A5, A7)</td>
+          <td class="num">1</td><td class="num">550</td><td class="num">550</td>
+        </tr>
+        <tr class="subtotal"><td colspan="6">Итого по группе</td><td class="num">5 900</td></tr>
+
+        <tr class="grp"><td colspan="7">Управление и подсветка</td></tr>
+        <tr>
+          <td>18</td><td class="pos">A5</td>
+          <td>Контроллер<div class="why">мозг: маленький компьютер</div></td>
+          <td class="model">ESP32-WROOM-32 DevKitC
+            <div class="lnk-row"><a class="lnk" href="https://www.chipdip.ru/search?searchtext=ESP32">chipdip.ru</a></div></td>
+          <td class="num">1</td><td class="num">800</td><td class="num">800</td>
+        </tr>
+        <tr>
+          <td>19</td><td class="pos">A6</td>
+          <td>Детектор сигнала<div class="why">«ухо»: замечает сигнал с пластинки</div></td>
+          <td class="model">Узел на LM358 (прецизионный выпрямитель), рассыпуха</td>
+          <td class="num">1</td><td class="num">350</td><td class="num">350</td>
+        </tr>
+        <tr>
+          <td>20</td><td class="pos">A7</td>
+          <td>Драйвер мотора<div class="why">крутит мотор ручки громкости</div></td>
+          <td class="model">Плата MX1508, питание 5 В
+            <div class="lnk-row"><a class="lnk" href="https://www.chipdip.ru/search?searchtext=MX1508">chipdip.ru</a></div></td>
+          <td class="num">1</td><td class="num">150</td><td class="num">150</td>
+        </tr>
+        <tr>
+          <td>21</td><td class="pos">VT1</td>
+          <td>Ключ подсветки<div class="why">электронный выключатель света</div></td>
+          <td class="model">IRLB8721 + обвязка (затворный резистор, защитный диод)
+            <div class="lnk-row"><a class="lnk" href="https://www.chipdip.ru/search?searchtext=IRLB8721">chipdip.ru</a></div></td>
+          <td class="num">1</td><td class="num">250</td><td class="num">250</td>
+        </tr>
+        <tr>
+          <td>22</td><td class="pos">EL1</td>
+          <td>Лента COB<div class="why">тёплая лента света за камнем</div></td>
+          <td class="model">24 В · 2700K · CRI≥90 · ~10 Вт/м, за панелью оникса
+            <div class="lnk-row"><a class="lnk" href="https://arlight.ru/">arlight.ru — каталог COB-лент</a></div></td>
+          <td class="num">2 м</td><td class="num">1 600</td><td class="num">3 200</td>
+        </tr>
+        <tr>
+          <td>23</td><td class="pos">—</td>
+          <td>Профиль с рассеивателем<div class="why">планка-держатель ленты, отводит тепло</div></td>
+          <td class="model">Алюминий + опал</td>
+          <td class="num">2 м</td><td class="num">900</td><td class="num">1 800</td>
+        </tr>
+        <tr class="subtotal"><td colspan="6">Итого по группе</td><td class="num">6 550</td></tr>
+
+        <tr class="grp"><td colspan="7">Монтаж и коммутация</td></tr>
+        <tr>
+          <td>24</td><td class="pos">—</td>
+          <td>Межблочный кабель<div class="why">экранированные провода между блоками</div></td>
+          <td class="model">Canare L-2T2S, экранированная пара</td>
+          <td class="num">4 м</td><td class="num">350</td><td class="num">1 400</td>
+        </tr>
+        <tr>
+          <td>25</td><td class="pos">—</td>
+          <td>Коаксиал SPDIF<div class="why">цифровой провод от стримера к ЦАП</div></td>
+          <td class="model">RG-179 · 75 Ом</td>
+          <td class="num">0,5 м</td><td class="num">—</td><td class="num">300</td>
+        </tr>
+        <tr>
+          <td>26</td><td class="pos">—</td>
+          <td>Акустический кабель<div class="why">толстые провода к динамикам</div></td>
+          <td class="model">2×2,5 мм²</td>
+          <td class="num">4 м</td><td class="num">250</td><td class="num">1 000</td>
+        </tr>
+        <tr>
+          <td>27</td><td class="pos">—</td>
+          <td>Сетевой кабель внутренний<div class="why">провод 230 В внутри корпуса</div></td>
+          <td class="model">ПВС 3×0,75</td>
+          <td class="num">1,5 м</td><td class="num">—</td><td class="num">250</td>
+        </tr>
+        <tr>
+          <td>28</td><td class="pos">—</td>
+          <td>Монтажная плата<div class="why">стальное основание, на котором стоят блоки</div></td>
+          <td class="model">Сталь 1,5–2 мм + виброопоры модулей</td>
+          <td class="num">1</td><td class="num">—</td><td class="num">2 500</td>
+        </tr>
+        <tr>
+          <td>29</td><td class="pos">—</td>
+          <td>Разъёмы и клеммы<div class="why">фишки и клеммы для аккуратной сборки</div></td>
+          <td class="model">JST-XH, Molex Mini-Fit (набор Hypex), Faston, гильзы, термоусадка</td>
+          <td class="num">компл.</td><td class="num">—</td><td class="num">2 000</td>
+        </tr>
+        <tr>
+          <td>30</td><td class="pos">—</td>
+          <td>Ручка регулятора<div class="why">латунная ручка, точится на станке</div></td>
+          <td class="model">Латунь, токарная по чертежу JEREBTSOV</td>
+          <td class="num">1</td><td class="num">—</td><td class="num">4 500</td>
+        </tr>
+        <tr>
+          <td>31</td><td class="pos">XT1</td>
+          <td>Узел заземления<div class="why">точка, где сходятся все «минусы» и экраны</div></td>
+          <td class="model">Шина «звезда», клемма тонарма, RC-развязка 10 Ом ‖ 100 нФ</td>
+          <td class="num">1</td><td class="num">—</td><td class="num">500</td>
+        </tr>
+        <tr class="subtotal"><td colspan="6">Итого по группе</td><td class="num">12 450</td></tr>
+
+        <tr class="total"><td colspan="6">Итого · базовая комплектация</td><td class="num">167 900</td></tr>
+
+        <tr class="grp"><td colspan="7">Опция «дека-бас» — низ в корпус и пол</td></tr>
+        <tr>
+          <td>32</td><td class="pos">—</td>
+          <td>Тактильные трансдьюсеры<div class="why">вибродинамики: трясут деку, бас чувствуется телом</div></td>
+          <td class="model">Dayton Audio BST-1 · 4 Ом / 50 Вт, монтаж на деку
+            <div class="lnk-row"><a class="lnk" href="https://www.soundimports.eu/en/dayton-audio-bst-1.html">soundimports.eu</a> · <a class="lnk" href="https://www.daytonaudio.com/product/1245/bst-1-high-power-pro-tactile-bass-shaker-50-watts">daytonaudio.com</a></div></td>
+          <td class="num">2</td><td class="num">6 000</td><td class="num">12 000</td>
+        </tr>
+        <tr>
+          <td>33</td><td class="pos">—</td>
+          <td>Усилитель НЧ-канала<div class="why">отдельный усилитель только для баса деки</div></td>
+          <td class="model">Плата TPA3255 моно + активный ФНЧ 120 Гц
+            <div class="lnk-row"><a class="lnk" href="https://www.audiophonics.fr/en/">audiophonics.fr — каталог модулей</a></div></td>
+          <td class="num">1</td><td class="num">—</td><td class="num">4 500</td>
+        </tr>
+        <tr>
+          <td>34</td><td class="pos">—</td>
+          <td>БП НЧ-канала<div class="why">питание для бас-канала</div></td>
+          <td class="model">Mean Well LRS-350-36
+            <div class="lnk-row"><a class="lnk" href="https://www.chipdip.ru/search?searchtext=LRS-350-36">chipdip.ru</a></div></td>
+          <td class="num">1</td><td class="num">—</td><td class="num">4 200</td>
+        </tr>
+        <tr class="subtotal"><td colspan="6">Итого по опции</td><td class="num">20 700</td></tr>
+        <tr class="total-opt"><td colspan="6">Всего с опцией</td><td class="num">188 600</td></tr>
+      </tbody>
+    </table>
+
+    <p class="bom-note">Цены ориентировочные с учётом доставки в РФ, август 2026; каналы без AliExpress: официальные страницы производителей (hypex.nl, fosiaudio.com, daytonaudio.com), ЕС-магазины (soundimports.eu, audiophonics.fr, madisoundspeakerstore.com), РФ-розница (chipdip.ru, mean-well.ru, muztorg.ru, audiomania.ru, arlight.ru). Серия SB Acoustics NRX снята с производства — заказывать актуальную NRX2. Ссылки «chipdip.ru» без артикула ведут в поиск по каталогу.</p>
+  </section>
+
+  <!-- ================= 05 МОНТАЖ ================= -->
+  <section class="sec">
+    <div class="sec-kicker">05 · Монтажные указания</div>
+    <h2>Разводка, земля, сборка</h2>
+    <ol class="mont">
+      <li><b>Сеть 230 В</b> — отдельным жгутом вдоль стенки, не ближе 50 мм к сигнальным линиям; пересечения только под 90°. <span class="why">По-простому: сетевые и звуковые провода не кладём рядом — иначе фон.</span></li>
+      <li><b>Земля «звезда» на XT1</b> (монтажная плата): PE, экраны межблочных кабелей (экран паять с одной стороны — со стороны приёмника), клемма земли тонарма. Сигнальная земля связана с PE через 10 Ом ‖ 100 нФ. <span class="why">По-простому: все «минусы» в одну точку — так не гудит.</span></li>
+      <li><b>Корпус деревянный</b> — все модули на стальной монтажной плате на виброопорах; вокруг A1 и U1 зазор ≥ 20 мм, в задней стенке вентиляционные щели. <span class="why">По-простому: электронике нужно немного воздуха.</span></li>
+      <li><b>Фонотракт минимальной длины</b>: привод → A4 не длиннее 0,3 м, кабель Canare, трасса — дальше от U1 и ленты EL1. <span class="why">По-простому: самый слабый сигнал — самый короткий провод.</span></li>
+      <li><b>Подсветка</b>: провода к EL1 — витая пара, ШИМ 20 кГц; лента на алюминиевом профиле, от камня ≥ 15 мм, рассеиватель опал. <span class="why">По-простому: свет не должен ни свистеть в колонках, ни греть камень.</span></li>
+      <li><b>Акустические линии</b> 2×2,5 мм² скруткой, полярность по маркировке кроссоверов; фланцы динамиков — жёстко к деке (врезные гайки М5, без прокладок). <span class="why">По-простому: перепутать плюс и минус нельзя, а динамики должны «держаться за дерево».</span></li>
+      <li><b>Порядок пуска</b>: питание без модулей (проверка шин 24/15/12/5 В) → тракт на эквивалент нагрузки → фазировка АС → финальная сборка. <span class="why">По-простому: сначала проверяем розетки, потом подключаем дорогое.</span></li>
+      <li><b>Предохранитель</b> только инерционный (T) 3,15 А; запасные вставки — в комплекте изделия.</li>
+    </ol>
+  </section>
+
+  <footer>
+    <span>JEREBTSOV · КОСМОС-001</span>
+    <span class="sign" style="margin:0"><i></i><i></i></span>
+    <span>Э4 · ред. 02 · 08.2026</span>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Проекты — варианты вёрстки</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+
+:root {
+    --font: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+    --ink: #0a0a0a;
+    --muted: rgba(10, 10, 10, 0.6);
+    --faint: rgba(10, 10, 10, 0.45);
+    --line: rgba(10, 10, 10, 0.12);
+    --bronze: #55453a;
+    --bronze-light: #c4ad97;
+    --pearl: #f1f0ed;
+    --pad: 80px;
+    --gap: 16px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    margin: 0;
+    background: var(--pearl);
+    color: var(--ink);
+    font-family: var(--font);
+    font-weight: 300;
+    letter-spacing: 0.01em;
+    -webkit-font-smoothing: antialiased;
+}
+
+img { display: block; }
+
+.wrap {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 var(--pad);
+}
+
+/* ---------- Служебная шапка демо (на сайт не идёт) ---------- */
+.demo-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #211a14;
+    color: #f1f0ed;
+    padding: 14px var(--pad);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 28px;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.demo-bar__title { color: var(--bronze-light); }
+
+.demo-bar a {
+    color: rgba(241, 240, 237, 0.65);
+    text-decoration: none;
+    transition: color 0.25s;
+}
+
+.demo-bar a:hover { color: #fff; }
+
+.demo-note {
+    padding: 64px var(--pad) 0;
+    max-width: 1320px;
+    margin: 0 auto;
+}
+
+.demo-note__num {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--bronze);
+}
+
+.demo-note__text {
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--muted);
+    max-width: 640px;
+}
+
+.demo-sep {
+    height: 1px;
+    background: var(--line);
+    margin: 96px auto 0;
+    max-width: 1320px;
+}
+
+/* ---------- Общее для кадров ---------- */
+.frame {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    background: #e9e7e2;
+    aspect-ratio: 9 / 16;
+}
+
+.frame--sq { aspect-ratio: 1 / 1; }
+
+.frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Лента 9:16, модуль = 1/4 контейнера */
+.strip {
+    display: flex;
+    gap: var(--gap);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.strip::-webkit-scrollbar { display: none; }
+
+.strip .frame {
+    flex: 0 0 auto;
+    height: calc((min(100vw, 1320px) - 2 * var(--pad) - 3 * var(--gap)) / 4 * 16 / 9);
+}
+
+.strip .frame--sq {
+    height: calc((min(100vw, 1320px) - 2 * var(--pad) - 3 * var(--gap)) / 4 * 16 / 9);
+}
+
+/* Микротипографика, общая для всех вариантов */
+.kicker {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--faint);
+}
+
+.num { color: var(--bronze); }
+
+.cat-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.25s, gap 0.25s;
+}
+
+.cat-link:hover { color: var(--bronze); gap: 12px; }
+
+.material {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--muted);
+}
+
+/* ==========================================================
+   ВАРИАНТ A — КОЛОНКА-КОМПАНЬОН
+   Мета уходит в левую колонку и залипает, пока листаются кадры.
+   ========================================================== */
+.va {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: clamp(32px, 5vw, 72px);
+    padding-top: 40px;
+}
+
+.va__meta {
+    position: sticky;
+    top: 90px;
+    align-self: start;
+    padding-top: 4px;
+}
+
+.va__kicker { display: block; margin-bottom: 20px; }
+
+.va__title {
+    font-size: clamp(24px, 2.4vw, 30px);
+    font-weight: 300;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    margin: 0 0 14px;
+}
+
+.va__material { margin: 0 0 26px; }
+
+.va__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+}
+
+.va__grid .frame--wide { grid-column: 1 / -1; }
+
+/* ==========================================================
+   ВАРИАНТ B — ПОДПИСЬ ПОД КАДРАМИ
+   Раздел открывается изображением, текст работает как caption.
+   ========================================================== */
+.vb { padding-top: 40px; }
+
+.vb__caption {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+}
+
+.vb__title {
+    font-size: 17px;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    margin: 0;
+}
+
+.vb__dot {
+    width: 4px;
+    height: 4px;
+    background: var(--bronze-light);
+    transform: translateY(-3px);
+}
+
+.vb__caption .cat-link { margin-left: auto; }
+
+/* ==========================================================
+   ВАРИАНТ C — ТЕКСТ КАК КАДР ПЛЁНКИ
+   Первая ячейка ленты — не фото, а титул в габаритах кадра 9:16.
+   ========================================================== */
+.vc { padding-top: 40px; }
+
+.vc__title-frame {
+    flex: 0 0 auto;
+    height: calc((min(100vw, 1320px) - 2 * var(--pad) - 3 * var(--gap)) / 4 * 16 / 9);
+    aspect-ratio: 9 / 16;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 4px 24px 4px 0;
+}
+
+.vc__title {
+    font-size: clamp(26px, 2.8vw, 34px);
+    font-weight: 300;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+    margin: 0;
+}
+
+.vc__bottom { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+
+.vc__mark {
+    display: grid;
+    grid-template-columns: 6px 6px;
+    grid-template-rows: 6px 6px;
+    margin-bottom: 4px;
+}
+
+.vc__mark span { width: 6px; height: 6px; background: var(--bronze); display: block; }
+.vc__mark span:nth-child(1) { grid-area: 1 / 2; }
+.vc__mark span:nth-child(2) { grid-area: 2 / 1; }
+
+/* ==========================================================
+   ВАРИАНТ D — КРУПНЫЙ EDITORIAL-ЗАГОЛОВОК
+   Название набрано крупно, служебное — мелко по правому краю.
+   ========================================================== */
+.vd { padding-top: 40px; }
+
+.vd__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+    padding-bottom: 22px;
+}
+
+.vd__title {
+    font-size: clamp(34px, 4vw, 52px);
+    font-weight: 200;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    margin: 0;
+}
+
+.vd__right { text-align: right; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+
+/* ==========================================================
+   ВАРИАНТ E — МЕТА ВНУТРИ КАДРА
+   Подпись лежит на первом кадре, отдельной текстовой строки нет.
+   ========================================================== */
+.ve { padding-top: 40px; }
+
+.ve__overlay {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: linear-gradient(180deg, rgba(12, 10, 8, 0) 0%, rgba(12, 10, 8, 0.72) 100%);
+    color: #fff;
+}
+
+.ve__kicker { color: rgba(255, 255, 255, 0.7); }
+.ve__kicker .num { color: var(--bronze-light); }
+
+.ve__title {
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: 0.03em;
+    margin: 0;
+}
+
+.ve__material { color: rgba(255, 255, 255, 0.72); font-size: 13px; }
+
+@media (max-width: 1140px) {
+    :root { --pad: 40px; }
+
+    .strip .frame,
+    .strip .frame--sq,
+    .vc__title-frame {
+        height: calc((100vw - 2 * var(--pad) - 2 * var(--gap)) / 3 * 16 / 9);
+    }
+}
+
+@media (max-width: 900px) {
+    :root { --pad: 20px; }
+
+    .va { grid-template-columns: 1fr; }
+    .va__meta { position: static; }
+    .vd__head { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .vd__right { text-align: left; align-items: flex-start; }
+
+    .strip .frame,
+    .strip .frame--sq,
+    .vc__title-frame {
+        height: calc(72vw * 16 / 9);
+    }
+
+    .vc__title-frame { aspect-ratio: auto; width: 72vw; }
+}
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+    <span class="demo-bar__title">Проекты — варианты вёрстки</span>
+    <a href="#va">A — колонка-компаньон</a>
+    <a href="#vb">B — подпись под кадрами</a>
+    <a href="#vc">C — текст как кадр</a>
+    <a href="#vd">D — крупный заголовок</a>
+    <a href="#ve">E — мета внутри кадра</a>
+</div>
+
+<!-- ==========  A  ========== -->
+<div class="demo-note" id="va">
+    <span class="demo-note__num">Вариант A — колонка-компаньон</span>
+    <p class="demo-note__text">Мета уезжает в узкую левую колонку и залипает, пока листаются кадры: подпись всё время перед глазами, а над лентой не висит ни одной строки. Кадры — не горизонтальная лента, а сетка, поэтому раздел читается как разворот.</p>
+</div>
+<section class="wrap va">
+    <div class="va__meta">
+        <span class="kicker va__kicker"><span class="num">03</span>&nbsp;&nbsp;Стеновые панели</span>
+        <h2 class="va__title">Horses</h2>
+        <p class="material va__material">Дуб, инкрустация золотыми вставками.</p>
+        <a class="cat-link" href="#">Смотреть в каталоге
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m6 12 4-4-4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+    </div>
+    <div class="va__grid">
+        <figure class="frame"><img src="./JEREBTSOV_projects_files/n6ujgi0nnpe5w0uqdhe5lyiclm9mnc5x.webp" alt="Horses" loading="lazy"></figure>
+        <figure class="frame"><img src="./JEREBTSOV_projects_files/q6t2c1xoedubusrlm4t2m5sq2lclrrr4.webp" alt="Horses" loading="lazy"></figure>
+        <figure class="frame frame--sq frame--wide"><img src="./JEREBTSOV_projects_files/gi35hnvcbwj8dczrkyv5szboxyged2nn.webp" alt="Horses" loading="lazy"></figure>
+    </div>
+</section>
+
+<div class="demo-sep"></div>
+
+<!-- ==========  B  ========== -->
+<div class="demo-note" id="vb">
+    <span class="demo-note__num">Вариант B — подпись под кадрами</span>
+    <p class="demo-note__text">Проект открывается изображением, текст идёт под ним одной тонкой строкой — как подпись к иллюстрации в каталоге. Максимум воздуха сверху: глаз попадает сразу на кадр, а не на служебные слова.</p>
+</div>
+<section class="wrap vb">
+    <div class="strip">
+        <figure class="frame"><img src="./JEREBTSOV_projects_files/lx0ml4tqhpjue4d3tlaep98r41lpqrsp.webp" alt="Тумба Dune" loading="lazy"></figure>
+        <figure class="frame"><img src="./JEREBTSOV_projects_files/by5gxrg4c0xevcvv0c4tc9kqkgsom6fq.webp" alt="Тумба Dune" loading="lazy"></figure>
+        <figure class="frame"><img src="./JEREBTSOV_projects_files/gq0ryf5l7o91h1vusqqgoj06oewglxlp.webp" alt="Dune" loading="lazy"></figure>
+    </div>
+    <div class="vb__caption">
+        <span class="kicker"><span class="num">01</span></span>
+        <h2 class="vb__title">Тумба Dune</h2>
+        <span class="vb__dot"></span>
+        <span class="kicker">Мебель</span>
+        <span class="vb__dot"></span>
+        <span class="material">Орех, инкрустация золотыми вставками</span>
+        <a class="cat-link" href="#">Смотреть в каталоге
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m6 12 4-4-4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+    </div>
+</section>
+
+<div class="demo-sep"></div>
+
+<!-- ==========  C  ========== -->
+<div class="demo-note" id="vc">
+    <span class="demo-note__num">Вариант C — текст как кадр плёнки</span>
+    <p class="demo-note__text">Первая ячейка ленты — не фотография, а титул в тех же габаритах вертикального кадра: номер сверху, название и материал внизу. Текст встаёт в один ритм с кадрами, отдельной строки над лентой нет вообще.</p>
+</div>
+<section class="wrap vc">
+    <div class="strip">
+        <div class="vc__title-frame">
+            <span class="kicker"><span class="num">02</span>&nbsp;&nbsp;Стеновые панели</span>
+            <div class="vc__bottom">
+                <div class="vc__mark"><span></span><span></span></div>
+                <h2 class="vc__title">Крылья</h2>
+                <a class="cat-link" href="#">Смотреть в каталоге
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m6 12 4-4-4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </a>
+            </div>
+        </div>
+        <figure class="frame"><img src="./JEREBTSOV_projects_files/evflvk3phgdfrf22yyg78e2y3u8fshwx.webp" alt="Крылья" loading="lazy"></figure>
+        <figure class="frame"><img src="./JEREBTSOV_projects_files/rf2e8fzkw43x6uyi5v5dmrxe7cnhq27j.webp" alt="Крылья" loading="lazy"></figure>
+        <figure class="frame frame--sq"><img src="./JEREBTSOV_projects_files/qfao5qxaxadhibzv5ophb3ogr8nramld.webp" alt="Крылья" loading="lazy"></figure>
+    </div>
+</section>
+
+<div class="demo-sep"></div>
+
+<!-- ==========  D  ========== -->
+<div class="demo-note" id="vd">
+    <span class="demo-note__num">Вариант D — крупный заголовок</span>
+    <p class="demo-note__text">Обратная логика: название набрано крупно и работает как разделитель глав, а всё служебное собрано мелким кеглем у правого края. Одна строка вместо четырёх, но с сильным контрастом кеглей вместо ровной таблицы.</p>
+</div>
+<section class="wrap vd">
+    <div class="vd__head">
+        <h2 class="vd__title">Sun</h2>
+        <div class="vd__right">
+            <span class="kicker"><span class="num">09</span>&nbsp;&nbsp;Стеновые панели</span>
+            <a class="cat-link" href="#">Смотреть в каталоге
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m6 12 4-4-4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </a>
+        </div>
+    </div>
+    <div class="strip">
+        <figure class="frame"><img src="./JEREBTSOV_projects_files/5xkdyerohsgtwq9t49fz4fzu6rh2ovmj.webp" alt="Sun" loading="lazy"></figure>
+        <figure class="frame"><img src="./JEREBTSOV_projects_files/7hqvy00di2py28vtadcexs3pyj4w7zfu.webp" alt="Sun" loading="lazy"></figure>
+        <figure class="frame frame--sq"><img src="./JEREBTSOV_projects_files/itb1jhs5aprdwt3skvy0t76x4csfqm7i.webp" alt="Sun" loading="lazy"></figure>
+    </div>
+</section>
+
+<div class="demo-sep"></div>
+
+<!-- ==========  E  ========== -->
+<div class="demo-note" id="ve">
+    <span class="demo-note__num">Вариант E — мета внутри кадра</span>
+    <p class="demo-note__text">Подпись лежит на первом кадре проекта — как на обложке сторис. Текстовых строк между лентами нет совсем, страница читается сплошным потоком изображений. Риск: подпись зависит от того, что попало в низ кадра.</p>
+</div>
+<section class="wrap ve">
+    <div class="strip">
+        <figure class="frame">
+            <img src="./JEREBTSOV_projects_files/e18r4oz2kjyxnxeulpvwehvehi2qrstl.webp" alt="Leaves" loading="lazy">
+            <figcaption class="ve__overlay">
+                <span class="kicker ve__kicker"><span class="num">05</span>&nbsp;&nbsp;Стеновые панели</span>
+                <h2 class="ve__title">Leaves</h2>
+                <span class="ve__material">Орех, инкрустация золотыми вставками</span>
+            </figcaption>
+        </figure>
+        <figure class="frame frame--sq"><img src="./JEREBTSOV_projects_files/yv7ax030m5yk1u9f9qdp95ox8rg0pj34.webp" alt="Leaves" loading="lazy"></figure>
+        <figure class="frame"><img src="./JEREBTSOV_projects_files/rze3e928gvzlv8mk0b606zxdgm0zeio0.webp" alt="Horses" loading="lazy"></figure>
+    </div>
+</section>
+
+<div style="height: 120px"></div>
+
+</body>
+</html>
