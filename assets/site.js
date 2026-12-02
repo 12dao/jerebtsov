@@ -1,0 +1,353 @@
+/* Тестовый сайт JEREBTSOV: язык RU/EN, переключатель версий главной,
+   просмотрщик проектов и коллекций, фильтр каталога, слайдер главной V2. */
+(function () {
+  'use strict';
+
+  var KEY = 'jx-lang';
+  var CYR = /[А-Яа-яЁё]/;
+  var D = window.JX_EN || {};
+  var MISS = window.JX_MISS = [];
+  var lang = detectLang();
+
+  function detectLang() {
+    var m = location.search.match(/[?&]lang=(ru|en)\b/);
+    if (m) { try { localStorage.setItem(KEY, m[1]); } catch (e) {} return m[1]; }
+    try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'ru'; } catch (e) { return 'ru'; }
+  }
+  function norm(s) { return s.replace(/ /g, ' ').replace(/\s+/g, ' ').trim(); }
+  var LOW = null, FRX = null, FMAP = null, RX = null;
+  function prep() {
+    LOW = {}; FMAP = {};
+    var keys = [];
+    Object.keys(D).forEach(function (k) {
+      LOW[k.toLowerCase()] = D[k];
+      if (k.length >= 3 && k.length <= 32) { FMAP[k] = D[k]; keys.push(k); }
+    });
+    (window.JX_EN_FRAG || []).forEach(function (p) { FMAP[p[0]] = p[1]; keys.push(p[0]); });
+    keys.sort(function (a, b) { return b.length - a.length; });
+    var alts = keys.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|');
+    FRX = new RegExp('(^|[^А-Яа-яЁёA-Za-z])(' + alts + ')(?=$|[^А-Яа-яЁёA-Za-z])', 'g');
+    RX = (window.JX_EN_RX || []).map(function (r) { return [new RegExp(r[0], 'g'), r[1]]; });
+  }
+  function fallback(k) {
+    if (!LOW) prep();
+    var low = LOW[k.toLowerCase()];
+    if (low != null) return k === k.toUpperCase() ? low.toUpperCase() : low;
+    var out = k;
+    RX.forEach(function (r) { out = out.replace(r[0], r[1]); });
+    out = out.replace(FRX, function (m, pre, w) { return pre + FMAP[w]; });
+    var upper = out.replace(/(^|[^А-Яа-яЁё])([А-ЯЁ][А-ЯЁ -]{2,})(?=$|[^А-Яа-яЁё])/g, function (m, pre, w) {
+      var v = LOW[w.toLowerCase()]; return v != null ? pre + v.toUpperCase() : m;
+    });
+    return upper !== k ? upper : null;
+  }
+  function tr(s) {
+    if (lang !== 'en' || !s || !CYR.test(s)) return s;
+    var k = norm(s), t = D[k];
+    if (t == null) t = fallback(k);
+    if (t == null) { if (MISS.indexOf(k) < 0) MISS.push(k); return s; }
+    if (CYR.test(t) && MISS.indexOf(k) < 0) MISS.push(k);
+    var lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0];
+    return lead + t + trail;
+  }
+  window.jxT = tr;
+
+  function withLang(href) {
+    if (lang !== 'en' || !href) return href;
+    if (/^(https?:|mailto:|tel:|#|javascript:|data:)/i.test(href)) return href;
+    if (!/\.html?(?:[?#]|$)/i.test(href) && href !== './' && href !== '.') return href;
+    if (/[?&]lang=/.test(href)) return href;
+    var i = href.indexOf('#'), hash = i >= 0 ? href.slice(i) : '', base = i >= 0 ? href.slice(0, i) : href;
+    return base + (base.indexOf('?') >= 0 ? '&' : '?') + 'lang=en' + hash;
+  }
+
+  var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1 };
+  var ATTRS = ['alt', 'title', 'placeholder', 'aria-label', 'data-title'];
+  function trElement(el) {
+    for (var i = 0; i < ATTRS.length; i++) {
+      var v = el.getAttribute && el.getAttribute(ATTRS[i]);
+      if (v && CYR.test(v)) { var t = tr(v); if (t !== v) el.setAttribute(ATTRS[i], t); }
+    }
+    if (el.tagName === 'A') {
+      var h = el.getAttribute('href'); var nh = withLang(h);
+      if (nh !== h) el.setAttribute('href', nh);
+    }
+    if (el.tagName === 'INPUT' && (el.type === 'submit' || el.type === 'button') && CYR.test(el.value)) el.value = tr(el.value);
+  }
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { if (!root.parentNode || !SKIP[root.parentNode.nodeName]) { var t = tr(root.nodeValue); if (t !== root.nodeValue) root.nodeValue = t; } return; }
+    if (root.nodeType !== 1 || SKIP[root.nodeName]) return;
+    trElement(root);
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (n.nodeType === 1) return SKIP[n.nodeName] ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+        return CYR.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+      }
+    });
+    var n, list = [];
+    while ((n = w.nextNode())) list.push(n);
+    for (var i = 0; i < list.length; i++) {
+      n = list[i];
+      if (n.nodeType === 1) trElement(n);
+      else { var tt = tr(n.nodeValue); if (tt !== n.nodeValue) n.nodeValue = tt; }
+    }
+  }
+  function translatePage() {
+    document.documentElement.lang = 'en';
+    if (CYR.test(document.title)) document.title = tr(document.title);
+    walk(document.body);
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type === 'characterData') walk(m.target);
+        else if (m.type === 'attributes') trElement(m.target);
+        else for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+      }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['alt', 'title', 'placeholder', 'aria-label', 'href'] });
+  }
+
+  /* ---------- Переключатели ---------- */
+  function setLangUrl(l) {
+    var u = new URL(location.href);
+    u.searchParams.set('lang', l);
+    return u.pathname.split('/').pop() + u.search + u.hash;
+  }
+  function group(items) {
+    var g = document.createElement('div');
+    g.className = 'jx-sw__grp';
+    items.forEach(function (it) {
+      var a = document.createElement('a');
+      a.href = it.href; a.innerHTML = '<span>' + it.label + '</span>';
+      if (it.on) { a.className = 'is-on'; a.setAttribute('aria-current', 'true'); }
+      if (it.click) a.addEventListener('click', it.click);
+      g.appendChild(a);
+    });
+    return g;
+  }
+  function buildSwitches() {
+    var host = document.querySelector('[data-jx-sw]');
+    if (!host) {
+      var inner = document.querySelector('.header__inner');
+      if (!inner) return;
+      host = document.createElement('div');
+      var burger = inner.querySelector('.burger');
+      if (burger) inner.insertBefore(host, burger); else inner.appendChild(host);
+    }
+    host.className = (host.className + ' jx-sw').trim();
+    var ver = document.documentElement.getAttribute('data-jx-main');
+    if (ver) {
+      host.appendChild(group([
+        { label: 'V1', href: withLang('./index.html'), on: ver === 'v1' },
+        { label: 'V2', href: withLang('./index-v2.html'), on: ver === 'v2' }
+      ]));
+    }
+    host.appendChild(group([
+      { label: 'RU', href: setLangUrl('ru'), on: lang === 'ru', click: function () { try { localStorage.setItem(KEY, 'ru'); } catch (e) {} } },
+      { label: 'EN', href: setLangUrl('en'), on: lang === 'en', click: function () { try { localStorage.setItem(KEY, 'en'); } catch (e) {} } }
+    ]));
+  }
+
+  /* ---------- Просмотрщик: большой кадр + плитки ---------- */
+  var ARROW_L = '<svg viewBox="0 0 20 60" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M19 1 2 30l17 29"/></svg>';
+  var ARROW_R = '<svg viewBox="0 0 20 60" fill="none" stroke="currentColor" stroke-width="1.1"><path d="m1 1 17 29L1 59"/></svg>';
+
+  function Viewer(root, frames, opts) {
+    this.root = root; this.opts = opts || {};
+    root.innerHTML =
+      '<div class="jx-stage' + (this.opts.square ? ' jx-stage--square' : '') + '">' +
+      '<div class="jx-stage__media"></div>' +
+      '<button class="jx-stage__arrow jx-stage__arrow--prev" type="button" aria-label="Предыдущий кадр">' + ARROW_L + '</button>' +
+      '<button class="jx-stage__arrow jx-stage__arrow--next" type="button" aria-label="Следующий кадр">' + ARROW_R + '</button>' +
+      '<span class="jx-stage__count"></span></div>' +
+      '<div class="jx-thumbs" role="tablist"></div>';
+    this.media = root.querySelector('.jx-stage__media');
+    this.count = root.querySelector('.jx-stage__count');
+    this.thumbs = root.querySelector('.jx-thumbs');
+    this.prev = root.querySelector('.jx-stage__arrow--prev');
+    this.next = root.querySelector('.jx-stage__arrow--next');
+    var self = this;
+    this.prev.onclick = function () { self.go(self.i - 1); };
+    this.next.onclick = function () { self.go(self.i + 1); };
+    var sx = null;
+    var stage = root.querySelector('.jx-stage');
+    stage.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener('touchend', function (e) {
+      if (sx == null) return;
+      var dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 40) self.go(self.i + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    this.set(frames || []);
+  }
+  Viewer.prototype.set = function (frames) {
+    this.frames = frames; this.i = -1;
+    var self = this, html = '';
+    frames.forEach(function (f, k) {
+      var bg = f.thumb || f.poster || (f.type === 'img' ? f.src : '');
+      html += '<button type="button" class="jx-thumb" data-k="' + k + '" aria-label="' + tr(f.type === 'video' ? 'Видео' : 'Фото') + ' ' + (k + 1) + '"' +
+        (bg ? ' style="background-image:url(\'' + bg + '\')"' : '') + '>' +
+        (f.type === 'video' ? '<span class="jx-thumb__play"></span>' : '') + '</button>';
+    });
+    this.thumbs.innerHTML = html;
+    this.thumbs.hidden = frames.length < 2;
+    this.thumbs.querySelectorAll('.jx-thumb').forEach(function (b) {
+      b.onclick = function () { self.go(+b.getAttribute('data-k')); };
+    });
+    this.go(0);
+  };
+  Viewer.prototype.go = function (k) {
+    var n = this.frames.length;
+    if (!n) { this.media.innerHTML = ''; return; }
+    k = (k + n) % n;
+    if (k === this.i) return;
+    this.i = k;
+    var f = this.frames[k];
+    this.media.innerHTML = '';
+    if (f.type === 'video') {
+      var v = document.createElement('video');
+      v.controls = true; v.playsInline = true; v.muted = true; v.autoplay = true; v.loop = true;
+      v.setAttribute('playsinline', ''); v.preload = 'metadata';
+      if (f.poster) v.poster = f.poster;
+      var media = this.media;
+      v.addEventListener('error', function () {
+        media.innerHTML = '<div class="jx-stage__note"><span>' + tr('Это видео лежит на рабочем сайте и сюда не загрузилось.') + '</span>' +
+          '<a href="https://jerebtsov.ru/projects/" target="_blank" rel="noopener">' + tr('Смотреть на jerebtsov.ru') + '</a></div>';
+      });
+      v.src = f.src;
+      this.media.appendChild(v);
+    } else {
+      var img = document.createElement('img');
+      img.src = f.src; img.alt = f.alt || '';
+      this.media.appendChild(img);
+    }
+    this.count.textContent = (k + 1) + ' / ' + n;
+    this.count.hidden = n < 2;
+    this.prev.hidden = this.next.hidden = n < 2;
+    this.thumbs.querySelectorAll('.jx-thumb').forEach(function (b, j) { b.classList.toggle('is-on', j === k); });
+    var on = this.thumbs.children[k];
+    if (on && on.scrollIntoView && this.thumbs.scrollWidth > this.thumbs.clientWidth) {
+      this.thumbs.scrollTo({ left: on.offsetLeft - this.thumbs.clientWidth / 2 + on.clientWidth / 2, behavior: 'smooth' });
+    }
+  };
+
+  function readJSON(id) {
+    var el = document.getElementById(id);
+    if (!el) return null;
+    try { return JSON.parse(el.textContent); } catch (e) { return null; }
+  }
+
+  function initProjects() {
+    var root = document.querySelector('[data-jx-projects]');
+    if (!root) return;
+    var data = readJSON('jx-projects') || [];
+    var viewer = new Viewer(root.querySelector('[data-jx-viewer]'), []);
+    var num = root.querySelector('[data-jx-num]'), title = root.querySelector('[data-jx-title]'),
+      desc = root.querySelector('[data-jx-desc]'), link = root.querySelector('[data-jx-link]');
+    var tiles = document.querySelectorAll('.jx-tile');
+    var cur = -1;
+    function select(k, scroll) {
+      if (k < 0 || k >= data.length) k = 0;
+      var p = data[k];
+      cur = k;
+      num.textContent = (k + 1 < 10 ? '0' : '') + (k + 1) + ' / ' + (data.length < 10 ? '0' : '') + data.length;
+      title.textContent = p.title;
+      desc.textContent = p.desc;
+      if (p.link) { link.hidden = false; link.setAttribute('href', withLang(p.link)); }
+      else link.hidden = true;
+      viewer.set(p.frames);
+      tiles.forEach(function (t, j) { t.classList.toggle('is-on', j === k); t.setAttribute('aria-pressed', j === k ? 'true' : 'false'); });
+      if (history.replaceState) history.replaceState(null, '', location.pathname + location.search + '#' + p.slug);
+      if (scroll) {
+        var r = root.getBoundingClientRect();
+        if (r.top < 0 || r.top > window.innerHeight * 0.5) window.scrollTo({ top: window.scrollY + r.top - 90, behavior: 'smooth' });
+      }
+    }
+    tiles.forEach(function (t, j) { t.addEventListener('click', function () { select(j, true); }); });
+    function fromHash() {
+      var h = location.hash.slice(1), k = 0;
+      data.forEach(function (p, j) { if (p.slug === h) k = j; });
+      return k;
+    }
+    select(fromHash(), false);
+    window.addEventListener('hashchange', function () { var k = fromHash(); if (k !== cur) select(k, true); });
+    document.addEventListener('keydown', function (e) {
+      if (/INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return;
+      if (e.key === 'ArrowRight') viewer.go(viewer.i + 1);
+      if (e.key === 'ArrowLeft') viewer.go(viewer.i - 1);
+    });
+  }
+
+  function initCollection() {
+    var el = document.querySelector('[data-jx-gallery]');
+    if (!el) return;
+    var frames = readJSON('jx-gallery') || [];
+    var v = new Viewer(el, frames, { square: true });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') v.go(v.i + 1);
+      if (e.key === 'ArrowLeft') v.go(v.i - 1);
+    });
+  }
+
+  function initCatalog() {
+    var nav = document.querySelector('[data-jx-catnav]');
+    if (!nav) return;
+    var links = nav.querySelectorAll('a[data-f]');
+    var groups = document.querySelectorAll('[data-g]');
+    function apply() {
+      var f = (location.hash || '#all').slice(1);
+      if (!/^(all|panels|furniture)$/.test(f)) f = 'all';
+      links.forEach(function (a) { a.classList.toggle('is-on', a.getAttribute('data-f') === f); });
+      groups.forEach(function (g) { g.hidden = !(f === 'all' || g.getAttribute('data-g') === f); });
+    }
+    window.addEventListener('hashchange', apply);
+    apply();
+  }
+
+  /* ---------- Слайдер главной V2 ---------- */
+  function initSlider() {
+    var root = document.querySelector('[data-jx-slider]');
+    if (!root) return;
+    var slides = root.querySelectorAll('.v2-slide'), n = slides.length, i = 0;
+    var cap = document.querySelector('[data-jx-cap]');
+    function show(k) {
+      i = (k + n) % n;
+      slides.forEach(function (s, j) { s.classList.toggle('is-on', j === i); s.setAttribute('aria-hidden', j === i ? 'false' : 'true'); });
+      if (cap) {
+        var s = slides[i];
+        cap.innerHTML = '';
+        var a = document.createElement('a');
+        a.href = withLang(s.getAttribute('data-href'));
+        a.textContent = tr(s.getAttribute('data-cap'));
+        cap.appendChild(a);
+      }
+      var nx = slides[(i + 1) % n].querySelector('img');
+      if (nx && nx.loading === 'lazy') nx.loading = 'eager';
+    }
+    root.querySelector('.v2-arrow--prev').onclick = function () { show(i - 1); };
+    root.querySelector('.v2-arrow--next').onclick = function () { show(i + 1); };
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') show(i + 1);
+      if (e.key === 'ArrowLeft') show(i - 1);
+    });
+    var sx = null;
+    root.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    root.addEventListener('touchend', function (e) {
+      if (sx == null) return;
+      var dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    show(0);
+  }
+
+  function boot() {
+    if (lang === 'en') translatePage();
+    buildSwitches();
+    initProjects();
+    initCollection();
+    initCatalog();
+    initSlider();
+    document.documentElement.classList.remove('jx-pending');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
