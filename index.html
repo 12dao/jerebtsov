@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link href="./JEREBTSOV_main_files/css2" rel="stylesheet">
-<link rel="stylesheet" href="./assets/site.css?v=3f15e59e">
+<link rel="stylesheet" href="./assets/site.css?v=35114d7e">
 <style>
 /* Главная V2: логотип по центру, меню с тонкой линией, одна фотография
    по центру с тонкими стрелками, слоган, «Концепция» в три колонки,
@@ -29,7 +29,7 @@ a { color: inherit; text-decoration: none; }
 .v2-first { min-height: 100vh; min-height: 100lvh; }
 .v2-slider { position: relative; margin: 22px auto 0; width: 100%; max-width: 1000px; }
 /* фото целиком в первом экране: высота от окна, ширина по пропорции 2:3 */
-.v2-frame { position: relative; height: clamp(360px, calc(100svh - 226px), 1100px); aspect-ratio: 2 / 3; max-width: 100%; margin: 0 auto; background: #e8e4dc; overflow: hidden; }
+.v2-frame { position: relative; height: clamp(360px, calc(100svh - 186px), 1100px); aspect-ratio: 2 / 3; max-width: 100%; margin: 0 auto; background: #e8e4dc; overflow: hidden; }
 .v2-slide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity .7s ease; }
 .v2-slide.is-on { opacity: 1; }
 .v2-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -39,8 +39,11 @@ a { color: inherit; text-decoration: none; }
 .v2-arrow--prev { left: 0; }
 .v2-arrow--next { right: 0; }
 .v2-cap { text-align: center; margin: 12px 0 0; min-height: 20px; font: 400 11px/1.6 'Helvetica Neue', Arial, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--v2-mute); }
-.v2-cap a:hover { color: var(--v2-ink); text-decoration: underline; text-underline-offset: 4px; }
-.v2-go { display: flex; justify-content: center; margin-top: 14px; }
+/* подпись кадра — ссылка в каталог, справа маленькая стрелка высотой со строчную букву */
+.v2-cap a { display: inline-flex; align-items: center; gap: .9em; color: inherit; text-decoration: none; transition: color .2s; }
+.v2-cap__arr { width: 1.7em; height: .8em; flex: none; transition: transform .3s ease; }
+.v2-cap a:hover, .v2-cap a:focus-visible { color: var(--v2-ink); }
+.v2-cap a:hover .v2-cap__arr, .v2-cap a:focus-visible .v2-cap__arr { transform: translateX(4px); }
 .v2-frame { cursor: pointer; }
 
 .v2-tagline { text-align: center; margin: 40px 0 0; padding: 0 0 44px; border-bottom: 1px solid var(--v2-line); font: 400 clamp(14px, 1.7vw, 19px)/1.6 Jost, 'Helvetica Neue', Arial, sans-serif; letter-spacing: .26em; text-transform: uppercase; }
@@ -185,7 +188,7 @@ a { color: inherit; text-decoration: none; }
 }
 @media (max-width: 760px) {
   .v2-slider { margin-top: 16px; }
-  .v2-frame { width: 100%; height: auto; max-height: calc(100svh - 240px); }
+  .v2-frame { width: 100%; height: auto; max-height: calc(100svh - 204px); }
   .v2-arrow { width: 44px; color: #fff; filter: drop-shadow(0 1px 6px rgba(0,0,0,.5)); }
   .v2-arrow svg { width: 16px; height: 52px; }
   .v2-tagline { margin-top: 30px; padding-bottom: 32px; letter-spacing: .18em; }
@@ -200,7 +203,7 @@ a { color: inherit; text-decoration: none; }
 <div class="v2-first">
   <header class="jx-top">
   <div class="jx-top__in">
-    <a class="jx-top__logo" href="./index.html"><img src="./assets/logo.svg" alt="Логотип" width="124" height="30"></a>
+    <a class="jx-top__logo" href="./index.html"><img src="./assets/logo.svg?v=0b7217a3" alt="Логотип" width="124" height="30"></a>
     <div class="jx-top__sw"><div data-jx-ver></div><div data-jx-lang></div></div>
     <nav class="jx-top__nav" aria-label="Главное меню">
       <ul>
@@ -226,7 +229,6 @@ a { color: inherit; text-decoration: none; }
     <button class="v2-arrow v2-arrow--prev" type="button" aria-label="Предыдущее фото"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M21 1 2 35l19 34"/></svg></button>
     <button class="v2-arrow v2-arrow--next" type="button" aria-label="Следующее фото"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="m1 1 19 34L1 69"/></svg></button>
     <p class="v2-cap" data-jx-cap></p>
-    <div class="v2-go"><a href="./JEREBTSOV_col_koren-oreha.html" class="jx-go" data-jx-go><span class="jx-go__circle" aria-hidden="true"><span class="jx-go__arrow"></span></span><span class="jx-go__text">Смотреть в каталоге</span></a></div>
   </section>
 </div>
 
@@ -442,6 +444,6 @@ a { color: inherit; text-decoration: none; }
     })();
     </script>
 <script src="./assets/i18n-en.js?v=dbf470ab"></script>
-<script src="./assets/site.js?v=acc663cb"></script>
+<script src="./assets/site.js?v=71b5dd71"></script>
 </body>
 </html>

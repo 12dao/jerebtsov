@@ -152,7 +152,7 @@ import hashlib
 def asset_ver(path):
     return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
 
-ASSET_RX = re.compile(r'(\./assets/(?:site\.css|site\.js|i18n-en\.js))(?:\?v=[0-9a-f]+)?')
+ASSET_RX = re.compile(r'(\./assets/(?:site\.css|site\.js|i18n-en\.js|logo\.svg))(?:\?v=[0-9a-f]+)?')
 def bust(s):
     return ASSET_RX.sub(lambda m: '%s?v=%s' % (m.group(1), asset_ver(m.group(1)[2:])), s)
 

@@ -408,7 +408,7 @@
     var slides = root.querySelectorAll('.v2-slide'), n = slides.length, i = 0;
     var cap = document.querySelector('[data-jx-cap]');
     var more = document.querySelector('[data-jx-go]');
-    // каждый кадр ведёт на свою страницу каталога: и подпись, и кнопка, и само фото
+    // каждый кадр ведёт на свою страницу каталога: и подпись со стрелкой, и само фото
     var frame = root.querySelector('.v2-frame');
     if (frame) frame.addEventListener('click', function () { location.href = withLang(slides[i].getAttribute('data-href')); });
     function show(k) {
@@ -419,7 +419,10 @@
         cap.innerHTML = '';
         var a = document.createElement('a');
         a.href = withLang(s.getAttribute('data-href'));
-        a.textContent = tr(s.getAttribute('data-cap'));
+        var t = document.createElement('span');
+        t.textContent = tr(s.getAttribute('data-cap'));
+        a.appendChild(t);
+        a.insertAdjacentHTML('beforeend', '<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg>');
         cap.appendChild(a);
       }
       if (more) more.href = withLang(slides[i].getAttribute('data-href'));
