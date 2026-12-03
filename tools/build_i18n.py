@@ -14,7 +14,7 @@ FR=[]
 for line in open(os.path.join(here,'en_frag.tsv'),encoding='utf-8'):
     line=line.rstrip('\n')
     if line: FR.append(line.split('\t'))
-RX=[[r'^(\d+) / (\d+)$','$1 / $2'],[r', в (\d)',', at $1']]
+RX=[[r'^(\d+) / (\d+)$','$1 / $2'],[r', в (\d)',', at $1'],[r'^от (\d[\d ]*) р\.$','from RUB $1'],[r'^(\d[\d ]*) р\.$','RUB $1']]
 out='/* Английские тексты сайта: русская строка → английская. Собирается из tools/en_*.tsv */\n'
 out+='window.JX_EN='+json.dumps(D,ensure_ascii=False,separators=(',',':'))+';\n'
 out+='window.JX_EN_FRAG='+json.dumps(FR,ensure_ascii=False,separators=(',',':'))+';\n'

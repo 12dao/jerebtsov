@@ -71,10 +71,10 @@ PROJECTS = [
          desc='Ясень, инкрустация золотыми вставками',
          frames=[img(PRJ + 'rze3e928gvzlv8mk0b606zxdgm0zeio0.webp', 'Панели Horses из ясеня — кадр с объекта'),
                  img(PRJ + '58gfeqy7m3xyv3syurc8v1rcjyo8qxcj.webp', 'Панели Horses из ясеня — деталь')]),
-    dict(slug='stars', title='Stars', link=None,
+    dict(slug='stars', title='Stars', link='./JEREBTSOV_col_stars.html',
          desc='Дуб, инкрустация золотыми вставками',
          frames=[vid('/upload/iblock/177/61k3rvf14no33m998ngqaav7nkgku1bg.mp4')]),
-    dict(slug='sun', title='Sun', link=None,
+    dict(slug='sun', title='Sun', link='./JEREBTSOV_col_sun.html',
          desc='Натуральный шпон ценных пород дерева',
          frames=[img(PRJ + '5xkdyerohsgtwq9t49fz4fzu6rh2ovmj.webp', 'Панели Sun в интерьере — кадр с объекта'),
                  img(PRJ + '7hqvy00di2py28vtadcexs3pyj4w7zfu.webp', 'Панели Sun — деталь'),
@@ -107,38 +107,87 @@ PANEL_SPECS = [
 def P(slug):
     return next(p for p in PROJECTS if p['slug'] == slug)
 
-# Позиции каталога. page — готовая страница; иначе генерируем страницу коллекции.
-ITEMS = [
-    dict(slug='krylya', name='Крылья', group='panels', img=MAIN + 'hero-02.jpg', page='./JEREBTSOV_product_crilo.html'),
-    dict(slug='starsky', name='Звёздное небо', group='panels', img='./assets/starsky-card.jpg', page='./JEREBTSOV_starsky.html'),
-    dict(slug='horses', name='Horses', group='panels', img=MAIN + '7g53owkyf1cg1v1x3pv982i7gm54lzrz.webp',
-         material='Дуб или ясень, инкрустация золотыми вставками',
-         text='Панели из натурального шпона с инкрустацией золотыми вставками. В проектах коллекция выполнена в дубе и в ясене.',
-         projects=['horses-oak', 'horses-ash']),
-    dict(slug='flow', name='Flow', group='panels', img=MAIN + '0nw3o8aa3j3j2yy47vdgx9za7q03xckx.webp'),
-    dict(slug='dune', name='Dune', group='panels', img=MAIN + 'u0lnve1i8aczr4yzp0gdsyle68fcvazw.webp',
-         material='Орех, инкрустация золотыми вставками',
-         text='Панели из шпона ореха с золотыми вставками. Тот же рисунок есть в мебели — тумба Dune.',
-         projects=['dune']),
-    dict(slug='suprematism', name='Suprematism', group='panels', img=MAIN + '4g2nf1cm45kvbpmxgbbs1a1mo8gp9d0c.webp'),
-    dict(slug='forest', name='Forest', group='panels', img=MAIN + '49sn8jtv2pdk3ql7a3t9uan71aohoc8f.webp',
-         material='Дуб, инкрустация золотыми вставками', projects=['forest']),
-    dict(slug='pinball', name='Pinball', group='panels', img=MAIN + 'mesbo0vng5l8t7i5yg0r0f2x1q3103nw.webp'),
-    dict(slug='rain', name='Rain', group='panels', img=MAIN + 'wvaxxkkmi0r6nz6brjv62wttzepna7fv.webp'),
-    dict(slug='cats', name='Cats', group='panels', img=MAIN + 'c3fpc90zmzi2egj2lkwube8yff8es365.webp'),
-    dict(slug='leaves', name='Leaves', group='panels', img=MAIN + 'vvj1dw2jvlvex8z58j793ntohv0wpps7.webp',
-         material='Орех, инкрустация золотыми вставками', projects=['leaves']),
-    dict(slug='radiola', name='Радиола Космос-001', group='furniture', img='./JEREBTSOV_product_radiola_files/hero-01.jpg', page='./JEREBTSOV_product_radiola.html'),
-    dict(slug='tumba-dune', name='Тумба Dune', group='furniture', img=MAIN + 'hero-03.jpg', page='./JEREBTSOV_product_dune.html'),
-    dict(slug='koren-oreha', name='Корень ореха', group='furniture', img=MAIN + 'hero-05.jpg',
-         material='Корень ореха, зеркальный подбор шпона',
-         text='Шкаф из корня ореха. Шпон подобран зеркально, поэтому рисунок корня раскрывается на фасадах как разворот книги.',
-         projects=['koren-oreha']),
-    dict(slug='tumba-krylya', name='Тумба Крылья', group='furniture', img=MAIN + 'hero-04.jpg',
-         material='Гнутые вертикальные фасады, натуральный шпон',
-         text='Тумба с фасадами изогнутой формы из той же линии, что и стеновые панели Крылья.',
-         projects=['tumba-krylya']),
-]
+# ---------------- каталог с рабочего сайта ----------------
+# tools/live_catalog.json — выгрузка jerebtsov.ru/catalog/ (через Chrome пользователя, 03.12.2026).
+# T — общие тексты (описания, списки), items — позиции в порядке сайта:
+# [путь, карточка, название, цена, №списка, слайды, [[заголовок, №текста]], варианты рисунка, кнопки]
+LIVE = json.load(open(os.path.join(ROOT, 'tools/live_catalog.json'), encoding='utf-8'))
+LIVE_IMG = '/upload/dev2fun.imagecompress/webp/iblock/'
+
+import glob as _glob
+LOCAL = {}
+for _f in sorted(_glob.glob(os.path.join(ROOT, 'JEREBTSOV_*_files/*.webp'))):
+    LOCAL.setdefault(os.path.basename(_f)[:-5], './' + os.path.relpath(_f, ROOT))
+
+def live_url(s):
+    """'~60f/hash' → картинка на jerebtsov.ru (или её локальная копия, если она уже лежит в репозитории)."""
+    if s.startswith('~'):
+        h = s.split('/')[-1]
+        return LOCAL.get(h) or REMOTE + LIVE_IMG + s[1:] + '.webp'
+    if s.startswith('/upload/'):
+        return REMOTE + s
+    return s
+
+def nice_name(t):
+    """HORSES FLOW → Horses Flow, Тумба КОРЕНЬ ОРЕХА → Тумба Корень ореха."""
+    out, first_caps = [], True
+    for w in t.split(' '):
+        if len(w) > 1 and w == w.upper() and re.search(r'[A-Za-zА-Яа-яЁё]', w):
+            if re.match(r'[A-Za-z]', w):
+                w = w.capitalize()
+            else:
+                w = w.capitalize() if first_caps else w.lower()
+                first_caps = False
+        out.append(w)
+    return ' '.join(out)
+
+def nice_price(p):
+    m = re.match(r'^(\d+)(\+?)\s*р\.$', p.strip())
+    if not m:
+        return None
+    n = '{:,}'.format(int(m.group(1))).replace(',', ' ')
+    return ('от %s р.' if m.group(2) else '%s р.') % n
+
+# готовые страницы, которые уже есть на тестовом сайте
+PAGE_FOR = {
+    'stenovye-paneli/krylya': './JEREBTSOV_product_crilo.html',
+    'mebel/tumba-dune': './JEREBTSOV_product_dune.html',
+}
+# имя файла страницы коллекции (сохраняем старые адреса)
+SLUG_FOR = {'stenovye-paneli/horses0': 'horses', 'mebel/tumba-koren-orekha': 'koren-oreha'}
+# кадры из проектов, которые добавляются в галерею коллекции после фото с сайта
+PROJECTS_FOR = {
+    'horses': ['horses-oak', 'horses-ash'], 'dune': ['dune'], 'forest': ['forest'], 'leaves': ['leaves'],
+    'koren-oreha': ['koren-oreha'], 'tumba-krylya': ['tumba-krylya'],
+}
+
+def live_items():
+    out = []
+    for u, card_src, title, price, pi, slides, faq, tex, btn in LIVE['items']:
+        group = 'panels' if u.startswith('stenovye-paneli/') else 'furniture'
+        slug = SLUG_FOR.get(u, u.split('/')[-1])
+        name = nice_name(title)
+        frames = []
+        for sl in slides:
+            if sl[0] == 'v':
+                f = vid(sl[1], live_url(sl[2]) if len(sl) > 2 else None)
+            else:
+                f = img(live_url(sl[1]), name)
+            if f not in frames:
+                frames.append(f)
+        out.append(dict(
+            slug=slug, live=u, name=name, group=group, img=live_url(card_src),
+            page=PAGE_FOR.get(u), price=nice_price(price), params=LIVE['T'][pi],
+            faq=[(h, LIVE['T'][ti]) for h, ti in faq], frames=frames,
+            tex=[(live_url(t[0]), t[1]) for t in tex], projects=PROJECTS_FOR.get(slug, [])))
+    return out
+
+ITEMS = live_items()
+# страницы тестового сайта, которых нет в каталоге рабочего сайта
+ITEMS.insert(next(i for i, it in enumerate(ITEMS) if it['group'] == 'furniture'),
+             dict(slug='starsky', name='Звёздное небо', group='panels', img='./assets/starsky-card.jpg', page='./JEREBTSOV_starsky.html'))
+ITEMS.append(dict(slug='radiola', name='Радиола Космос-001', group='furniture', img='./JEREBTSOV_product_radiola_files/hero-01.jpg', page='./JEREBTSOV_product_radiola.html'))
+
 GROUP_NAME = {'panels': PANEL, 'furniture': FURN}
 GROUP_ONE = {'panels': 'Панели', 'furniture': 'Мебель'}
 
@@ -170,10 +219,11 @@ def crumbs(parts):
     return '<nav class="jx-crumbs" aria-label="Хлебные крошки">%s</nav>' % ''.join(out)
 
 def card(it, show_type=True):
+    price = ('<span class="jx-card__price">%s</span>' % esc(it['price'])) if it.get('price') else ''
     return ('<a class="jx-card" href="%s"><figure class="jx-card__img"><img src="%s" alt="%s" loading="lazy"></figure>'
-            '<span class="jx-card__row"><span class="jx-card__name">%s</span>%s</span></a>') % (
+            '<span class="jx-card__row"><span class="jx-card__name">%s</span>%s</span>%s</a>') % (
         item_href(it), it['img'], esc(it['name']), esc(it['name']),
-        ('<span class="jx-card__type">%s</span>' % GROUP_ONE[it['group']]) if show_type else '')
+        ('<span class="jx-card__type">%s</span>' % GROUP_ONE[it['group']]) if show_type else '', price)
 
 def jsonblock(id_, data):
     s = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
@@ -206,37 +256,103 @@ def build_catalog():
     write('JEREBTSOV_catalog.html', page('Каталог — JEREBTSOV', './JEREBTSOV_catalog.html', content))
 
 # ---------------- страницы коллекций ----------------
+SKIP_LINES = {'Ваш браузер не поддерживает видео.'}
+HEAD_LINES = {'Седельная кожа', 'Созвездие вашего малыша', 'Парящие колесики', 'Габариты и вес изделия'}
+
+def parse_body(body):
+    """Текст вкладки с сайта → абзацы (html) и строки про доставку."""
+    lines = [l.strip() for l in body.split('\n')]
+    lines = [l for l in lines if l and l not in SKIP_LINES]
+    # у кроватки блок габаритов повторён дважды и есть пустые «габариты упаковки»
+    if lines.count('Габариты и вес изделия') > 1:
+        k = [i for i, l in enumerate(lines) if l == 'Габариты и вес изделия'][1]
+        lines = lines[:k]
+    if 'Габариты упаковки' in lines:
+        k = lines.index('Габариты упаковки')
+        lines = lines[:k] + [l for l in lines[k + 1:] if l not in ('1 коробка', 'Длина', 'Ширина', 'Высота', 'Вес')]
+    paras, deliv, i = [], [], 0
+    while i < len(lines):
+        l = lines[i]
+        if l.startswith('- ') and (l.endswith(' -') or l.startswith('- Про ')):
+            i += 1; continue                      # ссылки на документы, которых здесь нет
+        if l.startswith('- '):
+            deliv.append(l[2:].strip()); i += 1; continue
+        if l in HEAD_LINES:
+            paras.append(('h', l)); i += 1; continue
+        if l.endswith(':') and i + 1 < len(lines) and not lines[i + 1].endswith(':') and not lines[i + 1].startswith('- '):
+            paras.append(('kv', l, lines[i + 1])); i += 2; continue
+        paras.append(('p', l)); i += 1
+    return paras, deliv
+
+def para_html(p):
+    if p[0] == 'h':
+        return '<h3>%s</h3>' % esc(p[1])
+    if p[0] == 'kv':
+        return '<p><strong>%s</strong> %s</p>' % (esc(p[1]), esc(p[2]))
+    return '<p>%s</p>' % esc(p[1])
+
 def build_collections():
     made = []
-    for it in ITEMS:
+    for idx, it in enumerate(ITEMS):
         if it.get('page'):
             continue
         g = it['group']
-        frames = [img(it['img'], it['name'])]
+        frames = list(it['frames'])
         for ps in it.get('projects', []):
             for f in P(ps)['frames']:
                 if f not in frames:
                     frames.append(f)
-        bullets = []
-        if it.get('material'):
-            bullets.append(it['material'])
-        if g == 'panels':
-            bullets += ['Натуральный шпон ценных пород дерева, основа МДФ', 'Стандартная панель Ш 900 × В 1370 мм', 'Размеры, композиция и тонировка — по спецзаказу']
-        else:
-            bullets += ['Размеры и шпон — по индивидуальному заказу']
-        text = it.get('text') or ('Коллекция стеновых панелей из натурального шпона ценных пород дерева.' if g == 'panels'
-                                  else 'Мебель из натурального шпона ценных пород дерева.')
-        proj_btn = ''
-        if it.get('projects'):
-            proj_btn = '<a class="jx-btn jx-btn--ghost" href="./JEREBTSOV_projects.html#%s">Смотреть в проектах</a>' % it['projects'][0]
+        # описание: первый абзац — рядом с фото, остальное — ниже
+        sections, deliv = [], []
+        for h, body in it['faq']:
+            paras, d = parse_body(body)
+            for x in d:
+                if x not in deliv:
+                    deliv.append(x)
+            if paras:
+                sections.append((h, paras))
+        lead = None
+        order = sorted(range(len(sections)), key=lambda k: sections[k][0] != 'Информация')
+        for k in order:
+            ps = sections[k][1]
+            if ps and ps[0][0] == 'p':
+                lead = ps[0][1]; sections[k] = (sections[k][0], ps[1:]); break
+        body_html = ''
+        for h, ps in sections:
+            if not ps:
+                continue
+            if len(sections) > 1:
+                body_html += '<h3 class="jx-desc__h">%s</h3>' % esc(h)
+            body_html += ''.join(para_html(p) for p in ps)
+        about = ('<section class="jx-specs jx-desc"><h2>Описание</h2><div class="jx-desc__body">%s</div></section>' % body_html) if body_html else ''
+        vars_html = ''
+        if it.get('tex'):
+            vars_html = ('<section class="jx-vars"><div class="jx-vars__head"><h2>Варианты рисунка</h2><span>%d</span></div>'
+                         '<div class="jx-vars__grid" data-jx-vars>%s</div></section>%s') % (
+                len(it['tex']),
+                ''.join('<button type="button" class="jx-var" data-k="%d"><span class="jx-var__img"><img src="%s" alt="%s" loading="lazy"></span>'
+                        '<span class="jx-var__name">%s</span></button>' % (k, src, esc(nm), esc(nm)) for k, (src, nm) in enumerate(it['tex'])),
+                jsonblock('jx-variants', [dict(src=src, name=nm) for src, nm in it['tex']]))
         specs = ''
         if g == 'panels':
             specs = '<section class="jx-specs"><h2>Характеристики панелей</h2><dl>%s</dl></section>' % ''.join(
                 '<dt>%s</dt><dd>%s</dd>' % (esc(a), esc(b)) for a, b in PANEL_SPECS)
-        others = [o for o in ITEMS if o['group'] == g and o['slug'] != it['slug']][:5]
+        delivery = ''
+        if deliv:
+            delivery = '<section class="jx-specs jx-desc"><h2>Доставка и оплата</h2><div class="jx-desc__body"><ul>%s</ul></div></section>' % ''.join(
+                '<li>%s</li>' % esc(x) for x in deliv)
+        same = [o for o in ITEMS if o['group'] == g and o['slug'] != it['slug']]
+        k0 = next((k for k, o in enumerate(same) if ITEMS.index(o) > idx), 0)
+        others = (same[k0:] + same[:k0])[:5]
         more = '<section class="jx-more-cols"><h2>%s</h2><div class="jx-grid">%s</div></section>' % (
             'Другие коллекции панелей' if g == 'panels' else 'Другая мебель', ''.join(card(o, False) for o in others))
-        content = '''<main class="jx-page jx-col">
+        actions = '<button type="button" class="jx-btn order-button">Заказать</button>'
+        if it.get('projects'):
+            actions += '<a class="jx-btn jx-btn--ghost" href="./JEREBTSOV_projects.html#%s">Смотреть в проектах</a>' % it['projects'][0]
+        if it['slug'] == 'stars':
+            actions += '<a class="jx-btn jx-btn--ghost" href="./JEREBTSOV_starsky.html">Собрать своё небо</a>'
+        params = it.get('params') or []
+        content = """<main class="jx-page jx-col">
 <div class="container">
 %s
 <div class="jx-col__top">
@@ -244,20 +360,24 @@ def build_collections():
 <div class="jx-col__info">
 <h1 class="jx-col__title">%s</h1>
 <span class="jx-col__type">%s</span>
-<div class="jx-col__div"></div>
-<p class="jx-col__text">%s</p>
-<ul class="jx-col__list">%s</ul>
-<div class="jx-col__actions"><button type="button" class="jx-btn order-button">Заказать</button>%s</div>
+%s<div class="jx-col__div"></div>
+%s%s<div class="jx-col__actions">%s</div>
 </div>
 </div>
+%s
+%s
+%s
 %s
 %s
 </div>
 </main>
-%s''' % (crumbs([('Главная', './index.html'), ('Каталог', './JEREBTSOV_catalog.html'),
+%s""" % (crumbs([('Главная', './index.html'), ('Каталог', './JEREBTSOV_catalog.html'),
                   (GROUP_NAME[g], './JEREBTSOV_catalog.html#' + g), (it['name'], None)]),
-             esc(it['name']), GROUP_NAME[g], esc(text), ''.join('<li>%s</li>' % esc(b) for b in bullets),
-             proj_btn, specs, more, jsonblock('jx-gallery', frames))
+             esc(it['name']), GROUP_NAME[g],
+             ('<p class="jx-col__price">%s</p>\n' % esc(it['price'])) if it.get('price') else '',
+             ('<p class="jx-col__text">%s</p>\n' % esc(lead)) if lead else '',
+             ('<ul class="jx-col__list">%s</ul>\n' % ''.join('<li>%s</li>' % esc(b) for b in params)) if params else '',
+             actions, about, vars_html, specs, delivery, more, jsonblock('jx-gallery', frames))
         fn = 'JEREBTSOV_col_%s.html' % it['slug']
         write(fn, page('%s — JEREBTSOV' % it['name'], './JEREBTSOV_catalog.html', content))
         made.append(fn)

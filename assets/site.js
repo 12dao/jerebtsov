@@ -131,8 +131,9 @@
       var inner = document.querySelector('.header__inner');
       if (!inner) return;
       host = document.createElement('div');
-      var burger = inner.querySelector('.burger');
-      if (burger) inner.insertBefore(host, burger); else inner.appendChild(host);
+      // сразу после логотипа: меню остаётся на своём месте справа
+      var logo = inner.querySelector('.header__logo');
+      if (logo && logo.nextSibling) inner.insertBefore(host, logo.nextSibling); else inner.appendChild(host);
     }
     host.className = (host.className + ' jx-sw').trim();
     var ver = document.documentElement.getAttribute('data-jx-main');
@@ -282,10 +283,51 @@
     if (!el) return;
     var frames = readJSON('jx-gallery') || [];
     var v = new Viewer(el, frames, { square: true });
+    var lb = initVariants();
     document.addEventListener('keydown', function (e) {
+      if (lb && lb.open()) return;
       if (e.key === 'ArrowRight') v.go(v.i + 1);
       if (e.key === 'ArrowLeft') v.go(v.i - 1);
     });
+  }
+
+  /* Варианты рисунка: плитки → крупный просмотр поверх страницы */
+  function initVariants() {
+    var grid = document.querySelector('[data-jx-vars]');
+    var data = readJSON('jx-variants');
+    if (!grid || !data || !data.length) return null;
+    var box = document.createElement('div');
+    box.className = 'jx-lb'; box.hidden = true;
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    box.innerHTML = '<button type="button" class="jx-lb__close" aria-label="' + tr('Закрыть') + '">×</button>' +
+      '<button type="button" class="jx-lb__arrow jx-lb__arrow--prev" aria-label="' + tr('Предыдущий кадр') + '">' + ARROW_L + '</button>' +
+      '<img alt=""><span class="jx-lb__name"></span>' +
+      '<button type="button" class="jx-lb__arrow jx-lb__arrow--next" aria-label="' + tr('Следующий кадр') + '">' + ARROW_R + '</button>';
+    document.body.appendChild(box);
+    var im = box.querySelector('img'), nm = box.querySelector('.jx-lb__name'), cur = 0, last = null;
+    function show(k) {
+      cur = (k + data.length) % data.length;
+      im.src = data[cur].src; im.alt = data[cur].name; nm.textContent = data[cur].name;
+    }
+    function close() { box.hidden = true; document.documentElement.style.overflow = ''; if (last) last.focus(); }
+    grid.querySelectorAll('.jx-var').forEach(function (b) {
+      b.addEventListener('click', function () {
+        last = b; show(+b.getAttribute('data-k'));
+        box.hidden = false; document.documentElement.style.overflow = 'hidden';
+        box.querySelector('.jx-lb__close').focus();
+      });
+    });
+    box.querySelector('.jx-lb__close').onclick = close;
+    box.querySelector('.jx-lb__arrow--prev').onclick = function () { show(cur - 1); };
+    box.querySelector('.jx-lb__arrow--next').onclick = function () { show(cur + 1); };
+    box.addEventListener('click', function (e) { if (e.target === box) close(); });
+    document.addEventListener('keydown', function (e) {
+      if (box.hidden) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowRight') show(cur + 1);
+      if (e.key === 'ArrowLeft') show(cur - 1);
+    });
+    return { open: function () { return !box.hidden; } };
   }
 
   function initCatalog() {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Общие правки во все страницы тестового сайта: красный логотип и фавикон,
+"""Общие правки во все страницы тестового сайта: красный фавикон,
 assets/site.css + site.js + словарь EN, ссылки каталога, видео с рабочего сайта."""
 import glob, os, re
 
@@ -28,9 +28,7 @@ LIVE = {
 def fix(name, s):
     # фавикон
     s = s.replace('https://jerebtsov.ru/local/templates/jerebtsov/img/favicon.svg', './assets/favicon-red.svg')
-    # красный логотип
-    s = re.sub(r'\./JEREBTSOV_[a-z_]+_files/logo(?:-white)?\.svg', './assets/logo-red.svg', s)
-    s = re.sub(r'\./v2_assets/logo(?:-white)?\.svg', './assets/logo-red.svg', s)
+    # логотип на страницах оставляем обычным, красный только фавикон
     # видео и картинки, которые лежат только на рабочем сайте
     s = re.sub(r'(["\'(])/upload/', r'\1https://jerebtsov.ru/upload/', s)
     s = s.replace('class="product-gallery__thumb-video" src=', 'class="product-gallery__thumb-video" preload="none" src=')
