@@ -3,7 +3,7 @@
 assets/site.css + site.js + словарь EN, ссылки каталога, видео с рабочего сайта."""
 import glob, os, re
 
-PAGES = (['index.html'] + sorted(glob.glob('JEREBTSOV_*.html')))
+PAGES = (['index-v1.html'] + sorted(glob.glob('JEREBTSOV_*.html')))
 SKIP = {'JEREBTSOV_tz_radiola.html', 'JEREBTSOV_tz_spacesound.html', 'JEREBTSOV_varianty.html',
         'JEREBTSOV_projects_variants.html'}
 PAGES = [p for p in PAGES if p not in SKIP and '.backup.' not in p]
@@ -33,26 +33,22 @@ LIVE = {
 NAV = [('./JEREBTSOV_catalog.html', 'Каталог'), ('./JEREBTSOV_projects.html', 'Проекты'),
        ('./JEREBTSOV_info.html', 'Информация'), ('./JEREBTSOV_contact.html', 'Контакты'),
        ('./mockups.html', 'Макеты')]
-# страницы, где логотип лежит на тёмном кадре
-DARK = {'index.html', 'JEREBTSOV_product_crilo.html', 'JEREBTSOV_product_radiola.html'}
 
 def section(name):
     if name.startswith('JEREBTSOV_projects'): return './JEREBTSOV_projects.html'
     if name.startswith('JEREBTSOV_info'): return './JEREBTSOV_info.html'
     if name.startswith('JEREBTSOV_contact'): return './JEREBTSOV_contact.html'
-    if name == 'index.html': return None
+    if name in ('index-v1.html', 'index.html'): return None
     return './JEREBTSOV_catalog.html'
 
-def header_html(name):
-    dark = name in DARK
-    act = section(name)
-    items = ''.join('                <li><a href="%s" class="header__nav-link%s">%s</a></li>\n'
-                    % (h, ' active' if h == act else '', t) for h, t in NAV)
-    return ('<header class="header header--glass header-contacts jx-header%s">\n'
+def v1_header(name):
+    """Шапка главной V1 (сплит-герой): логотип слева, меню справа, бургер."""
+    items = ''.join('                <li><a href="%s" class="header__nav-link">%s</a></li>\n' % (h, t) for h, t in NAV)
+    return ('<header class="header header--glass header-contacts jx-header header--on-dark">\n'
             '    <div class="container">\n'
             '        <div class="header__inner">\n'
-            '            <a class="header__logo" href="./index.html">\n'
-            '                <img src="./assets/%s" alt="Логотип" width="160">\n'
+            '            <a class="header__logo" href="./index-v1.html">\n'
+            '                <img src="./assets/logo-white.svg" alt="Логотип" width="160">\n'
             '            </a>\n'
             '            <nav>\n'
             '                <ul class="header__nav">\n%s'
@@ -63,10 +59,35 @@ def header_html(name):
             '            </div>\n'
             '        </div>\n'
             '    </div>\n'
-            '</header>') % (' header--on-dark' if dark else '', 'logo-white.svg' if dark else 'logo.svg', items)
+            '</header>') % items
+
+# Страницы, где шапка стоит в потоке (над тёмным сплит-героем или на главной V2);
+# на остальных она лежит поверх верха страницы, как раньше, — их вёрстка рассчитана на это.
+FLOW = {'index.html', 'JEREBTSOV_product_crilo.html', 'JEREBTSOV_product_radiola.html'}
+
+def header_html(name):
+    """Базовая шапка = шапка главной V2: логотип по центру, справа V1/V2 и RU/EN,
+    ниже меню. Одна разметка на все страницы; вид — в assets/site.css («Базовая шапка»)."""
+    if name == 'index-v1.html':
+        return v1_header(name)
+    act = section(name)
+    items = ''.join('        <li><a href="%s"%s>%s</a></li>\n'
+                    % (h, ' class="active" aria-current="page"' if h == act else '', t) for h, t in NAV)
+    return ('<header class="jx-top%s">\n'
+            '  <div class="jx-top__in">\n'
+            '    <a class="jx-top__logo" href="./index.html"><img src="./assets/logo.svg" alt="Логотип" width="124" height="30"></a>\n'
+            '    <div class="jx-top__sw"><div data-jx-ver></div><div data-jx-lang></div></div>\n'
+            '    <nav class="jx-top__nav" aria-label="Главное меню">\n'
+            '      <ul>\n%s'
+            '      </ul>\n'
+            '    </nav>\n'
+            '  </div>\n'
+            '</header>') % ('' if name in FLOW else ' jx-top--over', items)
+
+HEADER_RX = re.compile(r'<header class="(?:header header--glass[^"]*|jx-top[^"]*|v2-head)">.*?</header>', re.S)
 
 def put_header(name, s):
-    return re.sub(r'<header class="header header--glass[^"]*">.*?</header>', lambda m: header_html(name), s, count=1, flags=re.S)
+    return HEADER_RX.sub(lambda m: header_html(name), s, count=1)
 
 def fix(name, s):
     s = put_header(name, s)
@@ -99,7 +120,7 @@ def fix(name, s):
                   '<a href="./JEREBTSOV_catalog.html#panels" class="crumbs-bar__link">Стеновые панели</a>')
     s = s.replace('<a href="./JEREBTSOV_catalog.html" class="crumbs-bar__link">Мебель</a>',
                   '<a href="./JEREBTSOV_catalog.html#furniture" class="crumbs-bar__link">Мебель</a>')
-    if name == 'index.html':
+    if name == 'index-v1.html':
         s = s.replace('{"title":"Корень ореха","text":"Тумба из новой коллекции","link":"./JEREBTSOV_catalog.html#furniture"',
                       '{"title":"Корень ореха","text":"Тумба из новой коллекции","link":"./JEREBTSOV_col_koren-oreha.html"')
         s = s.replace('"text":"Тумба с фасадами изогнутой формы","link":"./JEREBTSOV_catalog.html#furniture"',
@@ -126,10 +147,25 @@ def fix(name, s):
         s = s[:i] + BODY_SNIP + s[i:]
     return s
 
+# метка версии в ссылках на общие файлы: браузер и GitHub Pages берут свежие стили и скрипты сразу
+import hashlib
+def asset_ver(path):
+    return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
+
+ASSET_RX = re.compile(r'(\./assets/(?:site\.css|site\.js|i18n-en\.js))(?:\?v=[0-9a-f]+)?')
+def bust(s):
+    return ASSET_RX.sub(lambda m: '%s?v=%s' % (m.group(1), asset_ver(m.group(1)[2:])), s)
+
 if __name__ == '__main__':
+    # главная V2 — своя страница, из общих правок ей нужна только шапка
+    s0 = open('index.html', encoding='utf-8').read()
+    n0 = bust(put_header('index.html', s0))
+    if n0 != s0:
+        open('index.html', 'w', encoding='utf-8').write(n0)
+        print('updated index.html')
     for p in PAGES:
         s = open(p, encoding='utf-8').read()
-        n = fix(p, s)
+        n = bust(fix(p, s))
         if n != s:
             open(p, 'w', encoding='utf-8').write(n)
             print('updated', p)

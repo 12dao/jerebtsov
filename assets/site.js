@@ -135,20 +135,38 @@
     if (after && after.parentNode === inner) inner.insertBefore(el, after.nextSibling);
     else inner.insertBefore(el, inner.querySelector('.burger'));
   }
-  // V1/V2 — сразу после логотипа (только на главной), RU/EN — справа от меню
+  // базовая шапка: V1/V2 и RU/EN в правом углу (места [data-jx-ver] и [data-jx-lang]);
+  // шапка V1: V1/V2 после логотипа, RU/EN справа от меню
   function buildSwitches() {
     var inner = document.querySelector('.header__inner');
-    var ver = document.documentElement.getAttribute('data-jx-main');
+    // V1/V2 — на всех страницах: внутренние страницы идут в шапке V2, поэтому V2 отмечена
+    var ver = document.documentElement.getAttribute('data-jx-main') || 'v2';
     if (ver) {
       place(group('jx-ver', [
-        { label: 'V1', href: withLang('./index.html'), on: ver === 'v1' },
-        { label: 'V2', href: withLang('./index-v2.html'), on: ver === 'v2' }
+        { label: 'V1', href: withLang('./index-v1.html'), on: ver === 'v1' },
+        { label: 'V2', href: withLang('./index.html'), on: ver === 'v2' }
       ]), document.querySelector('[data-jx-ver]'), inner && inner.querySelector('.header__logo'));
     }
     place(group('jx-lang', [
       { label: 'RU', href: setLangUrl('ru'), on: lang === 'ru', click: function () { remember('ru'); } },
       { label: 'EN', href: setLangUrl('en'), on: lang === 'en', click: function () { remember('en'); } }
     ]), document.querySelector('[data-jx-lang]'), inner && inner.querySelector('nav'));
+  }
+
+  /* ---------- Базовая шапка поверх страницы: место под неё ----------
+     Вёрстка шаблона рассчитана на шапку высотой 86 px (80 px на телефоне).
+     Новая шапка выше (логотип и меню в две строки), поэтому страницу сдвигаем ровно на разницу. */
+  function fitOverHeader() {
+    var h = document.querySelector('.jx-top--over');
+    if (!h) return;
+    function fit() {
+      var base = window.innerWidth <= 768 ? 80 : 86;
+      var extra = Math.max(0, Math.round(h.offsetHeight - base));
+      document.body.style.paddingTop = extra ? extra + 'px' : '';
+    }
+    fit();
+    window.addEventListener('resize', fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   }
 
   /* ---------- Меню «Информации»: черта едет к пункту под курсором ---------- */
@@ -238,7 +256,8 @@
     this.media.innerHTML = '';
     if (f.type === 'video') {
       var v = document.createElement('video');
-      v.controls = true; v.playsInline = true; v.muted = true; v.autoplay = true; v.loop = true;
+      v.controls = true; v.playsInline = true; v.muted = true; v.loop = true;
+      v.autoplay = !this.opts.lazy || !!this.visible;
       v.setAttribute('playsinline', ''); v.preload = 'metadata';
       if (f.poster) v.poster = f.poster;
       var media = this.media;
@@ -263,6 +282,15 @@
     }
   };
 
+  // для страниц с несколькими слайдерами: видео играет, только пока слайдер виден
+  Viewer.prototype.show = function (on) {
+    this.visible = on;
+    var v = this.media.querySelector('video');
+    if (!v) return;
+    if (on) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    else v.pause();
+  };
+
   function readJSON(id) {
     var el = document.getElementById(id);
     if (!el) return null;
@@ -273,40 +301,36 @@
     var root = document.querySelector('[data-jx-projects]');
     if (!root) return;
     var data = readJSON('jx-projects') || [];
-    var viewer = new Viewer(root.querySelector('[data-jx-viewer]'), []);
-    var num = root.querySelector('[data-jx-num]'), title = root.querySelector('[data-jx-title]'),
-      desc = root.querySelector('[data-jx-desc]'), link = root.querySelector('[data-jx-link]');
-    var tiles = document.querySelectorAll('.jx-tile');
-    var cur = -1;
-    function select(k, scroll) {
-      if (k < 0 || k >= data.length) k = 0;
-      var p = data[k];
-      cur = k;
-      num.textContent = (k + 1 < 10 ? '0' : '') + (k + 1) + ' / ' + (data.length < 10 ? '0' : '') + data.length;
-      title.textContent = p.title;
-      desc.textContent = p.desc;
-      if (p.link) { link.hidden = false; link.setAttribute('href', withLang(p.link)); }
-      else link.hidden = true;
-      viewer.set(p.frames);
-      tiles.forEach(function (t, j) { t.classList.toggle('is-on', j === k); t.setAttribute('aria-pressed', j === k ? 'true' : 'false'); });
-      if (history.replaceState) history.replaceState(null, '', location.pathname + location.search + '#' + p.slug);
-      if (scroll) {
-        var r = root.getBoundingClientRect();
-        if (r.top < 0 || r.top > window.innerHeight * 0.5) window.scrollTo({ top: window.scrollY + r.top - 90, behavior: 'smooth' });
-      }
+    var viewers = [];
+    root.querySelectorAll('.jx-proj').forEach(function (art) {
+      var p = data[+art.getAttribute('data-k')];
+      if (!p) return;
+      var v = new Viewer(art.querySelector('[data-jx-viewer]'), p.frames, { lazy: true });
+      v.art = art;
+      viewers.push(v);
+    });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          viewers.forEach(function (v) { if (v.root === e.target) v.show(e.isIntersecting); });
+        });
+      }, { threshold: 0.35 });
+      viewers.forEach(function (v) { io.observe(v.root); });
+    } else {
+      viewers.forEach(function (v) { v.show(true); });
     }
-    tiles.forEach(function (t, j) { t.addEventListener('click', function () { select(j, true); }); });
-    function fromHash() {
-      var h = location.hash.slice(1), k = 0;
-      data.forEach(function (p, j) { if (p.slug === h) k = j; });
-      return k;
-    }
-    select(fromHash(), false);
-    window.addEventListener('hashchange', function () { var k = fromHash(); if (k !== cur) select(k, true); });
+    // стрелки клавиатуры листают слайдер, который ближе всего к центру экрана
     document.addEventListener('keydown', function (e) {
       if (/INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return;
-      if (e.key === 'ArrowRight') viewer.go(viewer.i + 1);
-      if (e.key === 'ArrowLeft') viewer.go(viewer.i - 1);
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var best = null, bd = Infinity, mid = window.innerHeight / 2;
+      viewers.forEach(function (v) {
+        var r = v.root.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) return;
+        var d = Math.abs((r.top + r.bottom) / 2 - mid);
+        if (d < bd) { bd = d; best = v; }
+      });
+      if (best) best.go(best.i + (e.key === 'ArrowRight' ? 1 : -1));
     });
   }
 
@@ -421,6 +445,7 @@
   function boot() {
     if (lang === 'en') translatePage();
     buildSwitches();
+    fitOverHeader();
     initProjects();
     initCollection();
     initCatalog();

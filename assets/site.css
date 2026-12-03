@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap');
 /* Тестовый сайт JEREBTSOV: общие правки поверх сохранённых страниц.
    Переключатели RU/EN и V1/V2, простое меню «Информации»,
    новые страницы каталога, коллекций и проектов. */
@@ -12,12 +13,63 @@
   --jx-bronze: #6b5546;
   --jx-red: #d1222b;
   --jx-sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* шрифт верхнего меню: Futura (на Mac и iPhone системная), у остальных — Jost, свободный аналог */
+  --jx-menu: Futura, 'Futura PT', Jost, 'Helvetica Neue', Arial, sans-serif;
+  --jx-menu-ls: .2em;
 }
 
 html.jx-pending body { visibility: hidden; }
 
-/* ---------- Общая шапка всех страниц ----------
-   Разметку шапки проставляет tools/inject.py, вид задаётся только здесь.
+/* ---------- Базовая шапка всех страниц (как на главной V2) ----------
+   Разметку проставляет tools/inject.py (header_html), вид задаётся только здесь.
+   Логотип по центру, справа на его линии V1/V2 и RU/EN, ниже меню и тонкая линия.
+   .jx-top--over — шапка лежит поверх верха страницы (вёрстка шаблона под это рассчитана). */
+.jx-top { position: relative; z-index: 200; margin: 0; padding: 0 !important; background: none; font: 400 15px/1.55 var(--jx-sans); }
+.jx-top__nav ul, .jx-top__nav li { line-height: 1.3; margin: 0; padding: 0; }
+.jx-top__sw .jx-sw a { line-height: 1.2; }
+.jx-top--over { position: absolute; top: 0; left: 0; right: 0; }
+.jx-top__in {
+  max-width: 1152px; margin: 0 auto; padding: 10px 16px 0;
+  display: grid; grid-template-columns: 1fr auto 1fr; grid-template-areas: ". logo sw" "nav nav nav";
+  align-items: center; row-gap: 16px;
+}
+.v2 .jx-top__in { padding-left: 0; padding-right: 0; }
+.jx-top__logo { grid-area: logo; display: block; width: 124px; transition: opacity .2s; }
+.jx-top__logo:hover { opacity: .7; }
+.jx-top__logo img { display: block; width: 100%; height: auto; }
+.jx-top__sw { grid-area: sw; justify-self: end; display: flex; align-items: center; gap: 28px; }
+.jx-top__sw .jx-sw { margin: 0; }
+.jx-top__nav { grid-area: nav; padding-bottom: 10px; border-bottom: 1px solid rgba(26,26,26,.16); }
+.jx-top__nav ul { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 36px; margin: 0; padding: 0; list-style: none; }
+.jx-top__nav a {
+  position: relative; display: inline-block; padding: 4px 0;
+  font: 400 12px/1.3 var(--jx-menu); letter-spacing: var(--jx-menu-ls); text-transform: uppercase;
+  color: #040404; text-decoration: none; transition: color .18s;
+}
+/* как в меню V1: линия расходится из центра; у текущего раздела она стоит */
+.jx-top__nav a::before, .jx-top__nav a::after { content: ""; position: absolute; bottom: -2px; height: 1.5px; width: 0; background: currentColor; transition: width .2s linear; }
+.jx-top__nav a::before { right: 50%; } .jx-top__nav a::after { left: 50%; }
+.jx-top__nav a:hover { color: #55453a; }
+.jx-top__nav a:hover::before, .jx-top__nav a:hover::after,
+.jx-top__nav a.active::before, .jx-top__nav a.active::after { width: 50%; }
+@media (max-width: 760px) {
+  .jx-top__in { row-gap: 14px; padding-top: 8px; }
+  .jx-top__logo { width: 110px; }
+  .jx-top__nav ul { gap: 4px 18px; }
+  .jx-top__sw { gap: 14px; }
+  .jx-top__sw .jx-sw { gap: 10px; }
+}
+@media (max-width: 480px) {
+  .jx-top__sw .jx-sw a { font-size: 11px; letter-spacing: .08em; }
+}
+@media (max-width: 380px) {
+  .jx-top__logo { width: 96px; }
+  .jx-top__sw { gap: 10px; }
+  .jx-top__sw .jx-sw { gap: 8px; }
+}
+
+/* ---------- Шапка главной V1 (только index-v1.html) ----------
+   Разметку проставляет tools/inject.py (v1_header).
    Образец — шапка главной V1: логотип по левому краю, меню по правому,
    микро-капс Helvetica, бургер из двух квадратов, тёмное меню на телефоне.
    .header--on-dark — страницы, где логотип лежит на тёмном кадре (белый логотип). */
@@ -27,10 +79,10 @@ html.jx-pending body { visibility: hidden; }
 .jx-header nav { margin-left: auto; }
 .jx-header .header__nav a,
 .jx-sw a {
-  font-family: var(--jx-sans);
-  font-size: 11px;
+  font-family: var(--jx-menu);
+  font-size: 12px;
   font-weight: 400;
-  letter-spacing: 1.1px;
+  letter-spacing: var(--jx-menu-ls);
   text-transform: uppercase;
   color: #040404;
   text-shadow: none;
@@ -86,7 +138,7 @@ html.jx-pending body { visibility: hidden; }
 .jx-header .header__inner.active nav { margin-left: 0; }
 .jx-header .header__inner.active .header__nav { gap: 44px; }
 .jx-header .header__inner.active .header__nav a {
-  font-size: 26px; font-weight: 300; letter-spacing: .18em; color: #f6f4ef; text-shadow: none;
+  font-family: var(--jx-menu); font-size: 26px; font-weight: 300; letter-spacing: .2em; color: #f6f4ef; text-shadow: none;
 }
 .jx-header .header__inner.active .header__nav a:hover { color: #8a7161; }
 .jx-header .header__inner.active .jx-sw { display: none; }
@@ -198,8 +250,8 @@ html.jx-pending body { visibility: hidden; }
 .jx-crumbs a { color: var(--jx-faint); text-decoration: none; }
 .jx-crumbs a:hover { color: var(--jx-ink); }
 .jx-crumbs span:last-child { color: rgba(26,26,26,.7); }
-@media (max-width: 1024px) { .jx-crumbs { padding-top: 84px; } }
-@media (max-width: 600px) { .jx-crumbs { padding-top: 76px; padding-bottom: 16px; } }
+@media (max-width: 1024px) { .jx-crumbs { padding-top: 102px; } }
+@media (max-width: 600px) { .jx-crumbs { padding-top: 98px; padding-bottom: 16px; } }
 
 .jx-h1 { font: 300 clamp(30px, 4vw, 44px)/1.1 var(--jx-sans); letter-spacing: -.01em; margin: 0 0 10px; }
 .jx-lead { color: var(--jx-mute); font: 300 16px/1.6 var(--jx-sans); margin: 0 0 32px; max-width: 40em; }
@@ -280,7 +332,7 @@ html.jx-pending body { visibility: hidden; }
 .jx-stage--square .jx-stage__count { right: 12px; bottom: 12px; color: #fff; background: rgba(0,0,0,.35); padding: 6px 9px; border-radius: 100px; }
 .jx-thumbs { display: flex; gap: 10px; margin-top: 16px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
 .jx-thumbs::-webkit-scrollbar { display: none; }
-[data-jx-projects] .jx-thumbs { justify-content: center; }
+.jx-thumbs[hidden] { display: none; }
 .jx-thumb {
   position: relative; flex: 0 0 auto; width: 64px; height: 84px; padding: 0; border: 0; cursor: pointer;
   background: #2a2624 center / cover no-repeat; opacity: .5; transition: opacity .2s;
@@ -297,40 +349,37 @@ html.jx-pending body { visibility: hidden; }
   .jx-stage__arrow svg { width: 14px; height: 44px; }
   .jx-thumb { width: 52px; height: 68px; }
   .jx-stage--square ~ .jx-thumbs .jx-thumb { width: 64px; height: 64px; }
-  [data-jx-projects] .jx-thumbs { justify-content: flex-start; }
 }
 
-/* ---------- Проекты ---------- */
+/* ---------- Проекты: каждый проект — описание сверху, слайдер с плитками ниже ---------- */
+.jx-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .jx-pr { padding-bottom: 40px; }
-.jx-pr__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 28px; }
-.jx-pr__head .jx-lead { margin: 0; }
-.jx-pr__info { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 32px; align-items: start; padding: 26px 0 8px; border-top: 1px solid var(--jx-line); margin-top: 24px; }
-.jx-pr__num { font: 400 11px/1 var(--jx-sans); letter-spacing: 1.6px; color: var(--jx-bronze); text-transform: uppercase; margin-bottom: 10px; display: block; }
-.jx-pr__title { font: 300 30px/1.15 var(--jx-sans); margin: 0 0 8px; }
-.jx-pr__desc { color: var(--jx-mute); font: 300 16px/1.5 var(--jx-sans); margin: 0; }
-.jx-pr__actions { display: flex; gap: 12px; align-items: center; padding-top: 18px; }
-.jx-pr__all { margin-top: 56px; }
-.jx-pr__all h2 { font: 300 24px/1.2 var(--jx-sans); margin: 0 0 6px; }
-.jx-pr__all p { color: var(--jx-mute); margin: 0 0 22px; font: 300 15px/1.5 var(--jx-sans); }
-.jx-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
-.jx-tile { display: block; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; color: var(--jx-ink); font-family: var(--jx-sans); }
-.jx-tile__img { display: block; position: relative; aspect-ratio: 1 / 1; background: #2a2624 center / cover no-repeat; opacity: .82; transition: opacity .2s; }
-.jx-tile:hover .jx-tile__img { opacity: 1; }
-.jx-tile.is-on .jx-tile__img { opacity: 1; box-shadow: 0 0 0 1px #1a1a1a; outline: 3px solid var(--jx-bg); outline-offset: -4px; }
-.jx-tile__img--video::after { content: ""; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: rgba(255,255,255,.92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M11 9l9 5-9 5z' fill='%231a1a1a'/%3E%3C/svg%3E") center / 34px no-repeat; }
-.jx-tile__name { display: block; font-size: 14px; margin-top: 8px; }
-.jx-tile__desc { display: block; font-size: 12px; color: var(--jx-faint); margin-top: 2px; line-height: 1.35; }
-.jx-tile.is-on .jx-tile__name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.jx-proj { padding: 40px 0 8px; border-top: 1px solid var(--jx-line); scroll-margin-top: 16px; }
+.jx-proj:first-child { border-top: 0; padding-top: 8px; }
+.jx-proj + .jx-proj { margin-top: 48px; }
+.jx-proj__head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px 56px; align-items: start; margin-bottom: 28px; }
+.jx-proj__num { display: block; font: 400 11px/1 var(--jx-sans); letter-spacing: 1.6px; color: var(--jx-bronze); margin-bottom: 12px; }
+.jx-proj__title { font: 400 26px/1.25 var(--jx-sans); letter-spacing: 5px; text-transform: uppercase; margin: 0 0 8px; }
+.jx-proj__mat { display: block; color: var(--jx-faint); font: 400 12px/1.4 var(--jx-sans); letter-spacing: 1.4px; text-transform: uppercase; }
+.jx-proj__about { padding-top: 23px; }
+.jx-proj__desc { color: rgba(26,26,26,.75); font: 300 16px/1.65 var(--jx-sans); margin: 0 0 20px; max-width: 40em; }
+.jx-proj .jx-stage { height: clamp(340px, calc(100vh - 300px), 780px); }
+.jx-proj .jx-thumbs { justify-content: center; }
+@media (max-width: 900px) {
+  .jx-proj__head { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 20px; }
+  .jx-proj__about { padding-top: 0; }
+}
+@media (max-width: 600px) {
+  .jx-proj { padding-top: 32px; }
+  .jx-proj + .jx-proj { margin-top: 32px; }
+  .jx-proj__title { font-size: 21px; letter-spacing: 3.5px; }
+  .jx-proj__desc { font-size: 15px; }
+  .jx-proj .jx-stage { height: 62vh; }
+  .jx-proj .jx-thumbs { justify-content: flex-start; }
+}
 .jx-cta { text-align: center; padding: 72px 0 96px; border-top: 1px solid var(--jx-line); margin-top: 72px; }
 .jx-cta h2 { font: 300 clamp(26px, 3.4vw, 38px)/1.2 var(--jx-sans); margin: 8px 0 12px; }
 .jx-cta p { color: var(--jx-mute); max-width: 34em; margin: 0 auto 28px; font: 300 16px/1.6 var(--jx-sans); }
-@media (max-width: 1100px) { .jx-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 700px) {
-  .jx-pr__head { display: block; }
-  .jx-pr__info { grid-template-columns: 1fr; }
-  .jx-pr__title { font-size: 24px; }
-  .jx-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
-}
 
 /* ---------- Страница коллекции ---------- */
 .jx-col { padding-bottom: 40px; }
@@ -365,10 +414,6 @@ html.jx-pending body { visibility: hidden; }
   .jx-more-cols .jx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Проекты: большой кадр целиком в первом экране */
-.jx-pr .jx-stage { height: clamp(340px, calc(100vh - 290px), 820px); }
-.jx-pr__head { margin-bottom: 18px; }
-@media (max-width: 600px) { .jx-pr .jx-stage { height: 66vh; } }
 
 /* ---------- каталог с рабочего сайта: цена, описание, варианты рисунка ---------- */
 .jx-card__price { display: block; margin-top: 6px; font: 300 13px/1.3 var(--jx-sans); color: var(--jx-mute); letter-spacing: .3px; }
@@ -469,4 +514,44 @@ html.jx-pending body { visibility: hidden; }
 @media (max-width: 900px) {
   .hero-split--overlay .jx-go { --jx-go-bg: #fff; --jx-go-fg: #040404; text-shadow: 0 1px 12px rgba(0,0,0,.45); }
   .hero-split--overlay .jx-go:hover { text-shadow: none; }
+}
+
+/* ---------- Фирменные квадратики: пока только в подвале ----------
+   Со страниц убраны (display: none — вернуть можно здесь же), в подвале —
+   два шагающих квадрата под логотипом. Активный слайд в пагинаторе — просто квадрат. */
+.info-head__divider, .showcase__divider, .faq-v2__divider, .reviews-v2__divider, .studio__mark,
+.product-hero__mark, .silence__mark, .hiend__mark, .info-note__mark, .sky__mark,
+.corner-squares { display: none !important; }
+.hero-split__dot--active::before { animation: none !important; transform: none !important; left: 50% !important; top: 50% !important; right: auto !important; bottom: auto !important; margin: -3px 0 0 -3px !important; }
+.hero-split__dot--active::after { display: none !important; }
+
+@keyframes jx-walk-a { 0%, 19% { transform: none; } 25%, 44% { transform: translate(-8px, 0); } 50%, 69% { transform: translate(-8px, 8px); } 75%, 94% { transform: translate(0, 8px); } 100% { transform: none; } }
+@keyframes jx-walk-b { 0%, 19% { transform: none; } 25%, 44% { transform: translate(8px, 0); } 50%, 69% { transform: translate(8px, -8px); } 75%, 94% { transform: translate(0, -8px); } 100% { transform: none; } }
+
+/* ---------- Подвал: тёмная шахматка, как в блоке «Обсудим ваш проект» ---------- */
+body > footer, footer.jx-footer {
+  background-color: #232323 !important;
+  background-image:
+    linear-gradient(45deg, rgba(85,69,58,.28) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.28) 75%),
+    linear-gradient(45deg, rgba(85,69,58,.28) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.28) 75%) !important;
+  background-size: 48px 48px !important;
+  background-position: 0 0, 24px 24px !important;
+}
+footer .footer__top { border-bottom-color: rgba(255,255,255,.12) !important; }
+/* квадратики — в левом нижнем углу колонки с логотипом */
+footer .footer__logo { position: relative; min-height: 100%; padding-bottom: 40px; }
+footer .footer__logo::before,
+footer .footer__logo::after {
+  content: ""; position: absolute; width: 8px; height: 8px; background: #b09a89;
+  animation: 7.2s cubic-bezier(.65,0,.35,1) infinite;
+}
+footer .footer__logo::before { left: 8px; bottom: 8px; animation-name: jx-walk-a; }
+footer .footer__logo::after { left: 0; bottom: 0; animation-name: jx-walk-b; }
+@media (max-width: 768px) {
+  footer .footer__logo { min-height: 0; }
+  footer .footer__logo::before { left: calc(50% + 0px); }
+  footer .footer__logo::after { left: calc(50% - 8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  footer .footer__logo::before, footer .footer__logo::after { animation: none; }
 }

@@ -387,40 +387,41 @@ def build_collections():
     return made
 
 # ---------------- проекты ----------------
+def item_lead(it):
+    """Первый абзац описания коллекции (как на её странице, рядом с фото)."""
+    for h, body in sorted(it.get('faq', []), key=lambda x: x[0] != 'Информация'):
+        paras, _ = parse_body(body)
+        if paras and paras[0][0] == 'p':
+            return paras[0][1]
+    return ''
+
+GO = ('<a class="jx-go" href="%s"><span class="jx-go__circle" aria-hidden="true"><span class="jx-go__arrow"></span></span>'
+      '<span class="jx-go__text">%s</span></a>')
+
 def build_projects():
-    tiles = ''
+    n = len(PROJECTS)
+    arts = ''
     for k, p in enumerate(PROJECTS):
-        first = next((f for f in p['frames'] if f['type'] == 'img'), None)
-        thumb = first['src'] if first else (p['frames'][0].get('thumb') or p['frames'][0].get('poster'))
-        only_video = all(f['type'] == 'video' for f in p['frames'])
-        style = ' style="background-image:url(\'%s\')"' % thumb if thumb else ''
-        tiles += ('<button type="button" class="jx-tile" aria-pressed="false" data-slug="%s"><span class="jx-tile__img%s"%s></span>'
-                  '<span class="jx-tile__name">%s</span><span class="jx-tile__desc">%s</span></button>') % (
-            p['slug'], ' jx-tile__img--video' if only_video else '', style, esc(p['title']), esc(p['desc']))
-    data = [dict(slug=p['slug'], title=p['title'], desc=p['desc'], link=p['link'], frames=p['frames']) for p in PROJECTS]
+        it = next((i for i in ITEMS if item_href(i) == p['link']), None)
+        lead = item_lead(it) if it else ''
+        arts += ('<article class="jx-proj" id="%s" data-k="%d">'
+                 '<header class="jx-proj__head">'
+                 '<div class="jx-proj__name"><span class="jx-proj__num">%02d / %02d</span><h2 class="jx-proj__title">%s</h2>'
+                 '<span class="jx-proj__mat">%s</span></div>'
+                 '<div class="jx-proj__about">%s%s</div>'
+                 '</header>'
+                 '<div class="jx-proj__viewer" data-jx-viewer></div>'
+                 '</article>\n') % (
+            p['slug'], k, k + 1, n, esc(p['title']), esc(p['desc']),
+            ('<p class="jx-proj__desc">%s</p>' % esc(lead)) if lead else '',
+            GO % (p['link'], 'Смотреть в каталоге'))
+    data = [dict(slug=p['slug'], frames=p['frames']) for p in PROJECTS]
     content = '''<main class="jx-page jx-pr">
 <div class="container">
 %s
-<div class="jx-pr__head">
-<div><h1 class="jx-h1">Проекты</h1>
-<p class="jx-lead">Панели и мебель мастерской в интерьерах и в студии. Выберите проект в плитках ниже — фото и видео откроются в большом окне.</p></div>
-</div>
-<section data-jx-projects aria-label="Просмотр проекта">
-<div data-jx-viewer></div>
-<div class="jx-pr__info">
-<div>
-<span class="jx-pr__num" data-jx-num></span>
-<h2 class="jx-pr__title" data-jx-title></h2>
-<p class="jx-pr__desc" data-jx-desc></p>
-</div>
-<div class="jx-pr__actions"><a class="jx-more" data-jx-link href="./JEREBTSOV_catalog.html">Смотреть в каталоге →</a></div>
-</div>
-</section>
-<section class="jx-pr__all" aria-label="Все проекты">
-<h2>Все проекты</h2>
-<p>%d работ. Видео играют только в большом окне.</p>
-<div class="jx-tiles">%s</div>
-</section>
+<h1 class="jx-sr">Проекты</h1>
+<div class="jx-projs" data-jx-projects>
+%s</div>
 <section class="jx-cta">
 <span class="jx-label">12 проект</span>
 <h2>Следующий — ваш</h2>
@@ -429,7 +430,7 @@ def build_projects():
 </section>
 </div>
 </main>
-%s''' % (crumbs([('Главная', './index.html'), ('Проекты', None)]), len(PROJECTS), tiles, jsonblock('jx-projects', data))
+%s''' % (crumbs([('Главная', './index.html'), ('Проекты', None)]), arts, jsonblock('jx-projects', data))
     write('JEREBTSOV_projects.html', page('Проекты — JEREBTSOV', './JEREBTSOV_projects.html', content))
 
 if __name__ == '__main__':
