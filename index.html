@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link href="./JEREBTSOV_main_files/css2" rel="stylesheet">
-<link rel="stylesheet" href="./assets/site.css?v=ee8c0c88">
+<link rel="stylesheet" href="./assets/site.css?v=a1ac824b">
 <style>
 /* Главная V2: логотип по центру, меню с тонкой линией, одна фотография
    по центру с тонкими стрелками, слоган, «Концепция» в три колонки,
@@ -49,8 +49,8 @@ a { color: inherit; text-decoration: none; }
 .v2-tagline { text-align: center; margin: 40px 0 0; padding: 0 0 44px; border-bottom: 1px solid var(--v2-line); font: 400 clamp(14px, 1.7vw, 19px)/1.6 Jost, 'Helvetica Neue', Arial, sans-serif; letter-spacing: .26em; text-transform: uppercase; }
 
 /* Секции ниже первого экрана: один ритм — отступ 72px, тонкая линия, заголовок по центру */
-.v2-concept, .v2-cols-sec, .v2-faq { padding: 72px 0; border-bottom: 1px solid var(--v2-line); }
-.v2-concept h2, .v2-cols-sec h2, .v2-faq .faq-v2__title { text-align: center; margin: 0 0 56px; font: 400 18px/1.3 Jost, 'Helvetica Neue', Arial, sans-serif; letter-spacing: .24em; text-transform: uppercase; color: var(--v2-ink); background: none; -webkit-text-fill-color: currentColor; }
+.v2-concept, .v2-cols-sec, .v2-faq, .v2-pubs, .v2-reviews { padding: 72px 0; border-bottom: 1px solid var(--v2-line); }
+.v2-concept h2, .v2-cols-sec h2, .v2-faq .faq-v2__title, .v2-pubs h2, .v2-reviews h2 { text-align: center; margin: 0 0 56px; font: 400 18px/1.3 Jost, 'Helvetica Neue', Arial, sans-serif; letter-spacing: .24em; text-transform: uppercase; color: var(--v2-ink); background: none; -webkit-text-fill-color: currentColor; }
 .v2-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px; }
 .v2-col h3 { margin: 0 0 18px; font: 500 17px/1.35 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: .01em; }
 .v2-col p { margin: 0 0 22px; color: rgba(26,26,26,.78); font-size: 15px; line-height: 1.5; }
@@ -196,6 +196,76 @@ a { color: inherit; text-decoration: none; }
   .v2-concept h2 { margin-bottom: 32px; }
   .v2-cols { grid-template-columns: 1fr; gap: 36px; }
 }
+
+/* ===== Блоки из V1: тёмный «Материал» с фото «Рождено в тишине», публикации, отзывы ===== */
+.v2-story { margin: 0 calc(50% - 50vw); background: #2e2622; color: #f6f1ec; }
+.v2-story__in { max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 540px; }
+.v2-story__text { padding: 80px 64px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.v2-story__label { font: 400 11px/1.2 'Helvetica Neue', Arial, sans-serif; letter-spacing: 1.1px; text-transform: uppercase; color: #b09a89; margin-bottom: 18px; }
+.v2-story__title { font: 300 clamp(24px, 2.6vw, 30px)/1.3 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #f6f1ec; max-width: 20ch; margin: 0 0 18px; }
+.v2-story__text p { font: 300 16px/1.7 'Helvetica Neue', Helvetica, Arial, sans-serif; color: rgba(246,241,236,.75); margin: 0 0 26px; max-width: 36em; }
+.v2-story .jx-arr { color: #b09a89; }
+.v2-story .jx-arr:hover { color: #f6f1ec; }
+.v2-story__media { position: relative; margin: 0; overflow: hidden; min-height: 360px; }
+.v2-story__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 22% center; }
+.v2-story__media figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 80px 40px 34px; background: linear-gradient(to top, rgba(20,16,14,.78), rgba(20,16,14,0)); display: flex; flex-direction: column; gap: 8px; color: rgba(246,241,236,.82); font: 300 14px/1.6 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 520px; }
+.v2-story__hook { font: 400 13px/1.3 Jost, 'Helvetica Neue', Arial, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #f6f1ec; }
+
+.v2-pubs__item { position: relative; display: block; width: 100%; padding: 0; border: 0; background: #e8e4dc; cursor: zoom-in; overflow: hidden; }
+.v2-pubs__item img, .v2-pubs__main img { display: block; width: 100%; aspect-ratio: 960 / 1196; object-fit: cover; transition: transform .6s ease; }
+.v2-pubs__item:hover img { transform: scale(1.03); }
+.v2-pubs__main { display: none; }
+.v2-pubs__nav, .v2-reviews__nav { display: none; justify-content: center; gap: 24px; margin-top: 24px; }
+.v2-pubs__nav button, .v2-reviews__nav button { width: 44px; height: 60px; padding: 0; border: 0; background: none; cursor: pointer; color: #8f8a83; display: flex; align-items: center; justify-content: center; transition: color .2s; }
+.v2-pubs__nav button:hover, .v2-reviews__nav button:hover { color: var(--v2-ink); }
+.v2-pubs__nav svg, .v2-reviews__nav svg { width: 14px; height: 44px; }
+/* вариант A — лента: по четыре в ряд, листается стрелками и пальцем */
+.v2-pubs--a .v2-pubs__list { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.v2-pubs--a .v2-pubs__list::-webkit-scrollbar { display: none; }
+.v2-pubs--a .v2-pubs__item { flex: 0 0 calc((100% - 48px) / 4); scroll-snap-align: start; }
+.v2-pubs--a .v2-pubs__nav { display: flex; }
+/* вариант B — акцент: две главные фото крупно, остальные шесть одним рядом */
+.v2-pubs--b .v2-pubs__list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.v2-pubs--b .v2-pubs__item:nth-child(-n+2) { grid-column: span 3; }
+/* вариант C — разворот: большое фото слева, плитки справа */
+.v2-pubs--c .v2-pubs__body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: start; }
+.v2-pubs--c .v2-pubs__main { display: block; cursor: zoom-in; background: #e8e4dc; }
+.v2-pubs--c .v2-pubs__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.v2-pubs--c .v2-pubs__item { cursor: pointer; opacity: .55; transition: opacity .2s; }
+.v2-pubs--c .v2-pubs__item:hover, .v2-pubs--c .v2-pubs__item.is-on { opacity: 1; }
+.v2-pubs--c .v2-pubs__item.is-on { box-shadow: 0 0 0 1px var(--v2-ink); }
+
+.v2-reviews__list { display: flex; gap: 28px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.v2-reviews__list::-webkit-scrollbar { display: none; }
+.v2-review { flex: 0 0 calc((100% - 56px) / 3); scroll-snap-align: start; margin: 0; padding: 28px 0 0; border-top: 1px solid var(--v2-line); display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+.v2-review blockquote { margin: 0; font: 300 19px/1.5 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--v2-ink); }
+.v2-review blockquote::before { content: "\201C"; display: block; font: 400 40px/0.8 Jost, Georgia, serif; color: #b09a89; margin-bottom: 12px; }
+.v2-review figcaption { display: flex; align-items: center; gap: 12px; font: 400 12px/1.3 'Helvetica Neue', Arial, sans-serif; letter-spacing: .08em; color: var(--v2-mute); }
+.v2-review__av { flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: #e8e4dc; display: inline-flex; align-items: center; justify-content: center; font: 400 14px/1 Jost, Arial, sans-serif; color: #6b5546; }
+.v2-review__av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.v2-reviews__nav { display: flex; }
+
+@media (max-width: 900px) {
+  .v2-story__in { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .v2-story__text { padding: 48px 16px; }
+  .v2-story__media { width: 100%; min-height: 0; aspect-ratio: 4 / 3; }
+  .v2-story__media figcaption { padding: 56px 16px 18px; font-size: 13px; }
+  .v2-pubs--b .v2-pubs__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .v2-pubs--b .v2-pubs__item:nth-child(-n+2) { grid-column: auto; }
+  .v2-pubs--b .v2-pubs__item:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+  .v2-pubs--c .v2-pubs__body { grid-template-columns: 1fr; }
+  .v2-pubs--a .v2-pubs__item { flex-basis: 44%; }
+  .v2-review { flex-basis: 70%; }
+}
+@media (max-width: 600px) {
+  .v2-pubs, .v2-reviews { padding: 44px 0; }
+  .v2-pubs h2, .v2-reviews h2 { margin-bottom: 32px; }
+  .v2-pubs--b .v2-pubs__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .v2-pubs--b .v2-pubs__item:nth-child(1) { grid-column: auto; grid-row: auto; }
+  .v2-pubs--a .v2-pubs__item { flex-basis: 72%; }
+  .v2-review { flex-basis: 84%; }
+  .v2-review blockquote { font-size: 17px; }
+}
 </style>
 </head>
 <body>
@@ -286,7 +356,37 @@ a { color: inherit; text-decoration: none; }
     <div class="v2-all"><a href="./JEREBTSOV_catalog.html" class="jx-go"><span class="jx-go__circle" aria-hidden="true"><span class="jx-go__arrow"></span></span><span class="jx-go__text">Весь каталог</span></a></div>
   </section>
 
+  <section class="v2-story" aria-label="Материал">
+    <div class="v2-story__in">
+      <div class="v2-story__text">
+        <span class="v2-story__label">Материал</span>
+        <h2 class="v2-story__title">Природа всё сделала за&nbsp;нас — мы&nbsp;лишь оформили материал</h2>
+        <p>Рисунок шпона нельзя придумать: он&nbsp;растёт внутри дерева десятилетиями. Мы&nbsp;выбираем срез, раскрываем его в&nbsp;разворот, выстраиваем ритм изогнутых фасадов и&nbsp;доводим стыки вручную — чтобы не&nbsp;мешать материалу говорить.</p>
+        <a class="jx-arr" href="./JEREBTSOV_info.html"><span>О подходе к дизайну</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a>
+      </div>
+      <figure class="v2-story__media">
+        <img src="./JEREBTSOV_main_files/author.webp" alt="Основатель мастерской у комода HORSES" loading="lazy">
+        <figcaption><span class="v2-story__hook">Рождено в&nbsp;тишине</span><span>Основатель мастерской — глухой мастер. Всё, что он хочет сказать, он говорит формой, фактурой и&nbsp;деталью.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="v2-banner"><img src="./JEREBTSOV_main_files/lwgrw3jb6r9ju5zam942o7mrx1r05kab.webp" alt="Нас выбирают звезды" loading="lazy"></section>
+
+  <section class="v2-pubs v2-pubs--b" data-jx-pubs aria-labelledby="v2-pubs-h">
+    <h2 id="v2-pubs-h">Публикации</h2>
+    <div class="v2-pubs__body">
+      <div class="v2-pubs__main"><img src="./JEREBTSOV_main_files/pmio8k695271yzdlopdy8mki6x6k30f3.webp" alt="" loading="lazy"></div>
+      <div class="v2-pubs__list"><button type="button" class="v2-pubs__item" data-k="0"><img src="./JEREBTSOV_main_files/pmio8k695271yzdlopdy8mki6x6k30f3.webp" alt="Панели JEREBTSOV в интерьере" data-name="" loading="lazy"></button><button type="button" class="v2-pubs__item" data-k="1"><img src="./JEREBTSOV_main_files/3q6nkcc6cn3da333nzh1dsn51wm28v0s.webp" alt="Панели JEREBTSOV в интерьере" data-name="" loading="lazy"></button><button type="button" class="v2-pubs__item" data-k="2"><img src="./JEREBTSOV_main_files/m5z9m9owvlbhijxeqzo3a88jlafgvzi9.webp" alt="Публикация в журнале AD" data-name="AD" loading="lazy"></button><button type="button" class="v2-pubs__item" data-k="3"><img src="./JEREBTSOV_main_files/92n1lp40g4v6shgkta4a3ym0vqo2bu5g.webp" alt="Публикация в журнале ELLE Decoration" data-name="ELLE Decoration" loading="lazy"></button><button type="button" class="v2-pubs__item" data-k="4"><img src="./JEREBTSOV_main_files/52q9em6zi1idmmx3x063xcxunwqeim4o.webp" alt="Публикация в журнале Interior+Design" data-name="Interior+Design" loading="lazy"></button><button type="button" class="v2-pubs__item" data-k="5"><img src="./JEREBTSOV_main_files/6b7ovcoe93krknt6qb0xq72u8oddczml.webp" alt="Публикация в журнале Интерьерный" data-name="Интерьерный" loading="lazy"></button><button type="button" class="v2-pubs__item" data-k="6"><img src="./JEREBTSOV_main_files/a3rl9o3m8n7mpnwufp5xz5fdl1yj9oob.webp" alt="Публикация в журнале mydecor" data-name="mydecor" loading="lazy"></button><button type="button" class="v2-pubs__item" data-k="7"><img src="./JEREBTSOV_main_files/f0sxt7kyws3hkmgx1bkpivchfc6x8dqq.webp" alt="Публикация в журнале DOM Интерьер" data-name="DOM Интерьер" loading="lazy"></button></div>
+    </div>
+    <div class="v2-pubs__nav"><button type="button" data-pubs-go="-1" aria-label="Назад"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M21 1 2 35l19 34"/></svg></button><button type="button" data-pubs-go="1" aria-label="Вперёд"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="m1 1 19 34L1 69"/></svg></button></div>
+  </section>
+
+  <section class="v2-reviews" data-jx-reviews aria-labelledby="v2-rev-h">
+    <h2 id="v2-rev-h">Отзывы</h2>
+    <div class="v2-reviews__list"><figure class="v2-review"><blockquote>One love. Эстетический экстаз у меня выглядит так.</blockquote><figcaption><span class="v2-review__av"><img src="./JEREBTSOV_main_files/4jkp73w1dx2u952ky7d33lnumjnmc1c2.webp" alt="" loading="lazy"></span>@duditatyana</figcaption></figure><figure class="v2-review"><blockquote>Спасибо большое компании! Всегда безупречный результат.</blockquote><figcaption><span class="v2-review__av"><img src="./JEREBTSOV_main_files/ahu4x2l1fvj5xd7rda4sq8gxq5bheghw.webp" alt="" loading="lazy"></span>@lid.studio</figcaption></figure><figure class="v2-review"><blockquote>Как всегда чудесны! Качество рисунка на высоте.</blockquote><figcaption><span class="v2-review__av"><img src="./JEREBTSOV_main_files/c0nbh86alvwcweqtksncq50n97f1s815.webp" alt="" loading="lazy"></span>@inga_design</figcaption></figure><figure class="v2-review"><blockquote>Восхищаюсь! Ручная работа — это всегда про энергетику, душу и уникальность</blockquote><figcaption><span class="v2-review__av"><img src="./JEREBTSOV_main_files/labp7sgjr0k65jji8rsngox0jjoyphv6.webp" alt="" loading="lazy"></span>@lenapovorova</figcaption></figure><figure class="v2-review"><blockquote>Знак высочайшего качества!</blockquote><figcaption><span class="v2-review__av"><img src="./JEREBTSOV_main_files/ovp7hd4urbcla5kjalhh1gsrrezviwat.webp" alt="" loading="lazy"></span>@helenka_design</figcaption></figure><figure class="v2-review"><blockquote>Во время автоматизации всего ручная работа ценится ещё больше, ведь в этом есть душа.</blockquote><figcaption><span class="v2-review__av"><span aria-hidden="true">A</span></span>@asia_design_centre</figcaption></figure><figure class="v2-review"><blockquote>Клиенты прислали фото. Это любовь. Ручная работа.</blockquote><figcaption><span class="v2-review__av"><img src="./JEREBTSOV_main_files/6bo8l3s3f4ckc54gux8ed75j5qgdjmpf.webp" alt="" loading="lazy"></span>@kmdesign_spb</figcaption></figure><figure class="v2-review"><blockquote>Всё вручную – ну кайф же?! Работаем с ними не первый год и каждый проект в радость!</blockquote><figcaption><span class="v2-review__av"><img src="./JEREBTSOV_main_files/joyj1sxedcod3pb80xkfrk25xmecvthr.webp" alt="" loading="lazy"></span>@cavojeraf</figcaption></figure><figure class="v2-review"><blockquote>Красота и качество.</blockquote><figcaption><span class="v2-review__av"><img src="./JEREBTSOV_main_files/qyenajmutv9evx33p2218otbeozur23a.webp" alt="" loading="lazy"></span>@ceram.ru</figcaption></figure><figure class="v2-review"><blockquote>Как в них не влюбиться!</blockquote><figcaption><span class="v2-review__av"><img src="./JEREBTSOV_main_files/wrhkvyq6eigsx6k3fns6kunsrckf404d.webp" alt="" loading="lazy"></span>@tsisarvalentina</figcaption></figure></div>
+    <div class="v2-reviews__nav"><button type="button" data-rev-go="-1" aria-label="Назад"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M21 1 2 35l19 34"/></svg></button><button type="button" data-rev-go="1" aria-label="Вперёд"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="m1 1 19 34L1 69"/></svg></button></div>
+  </section>
 
   <section class="v2-faq">
         <div class="faq-v2">
@@ -443,7 +543,7 @@ a { color: inherit; text-decoration: none; }
         });
     })();
     </script>
-<script src="./assets/i18n-en.js?v=6d511ee0"></script>
-<script src="./assets/site.js?v=9f6ad5ae"></script>
+<script src="./assets/i18n-en.js?v=992e57e4"></script>
+<script src="./assets/site.js?v=5f84fc17"></script>
 </body>
 </html>

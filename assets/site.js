@@ -371,10 +371,8 @@
   }
 
   /* Варианты рисунка: плитки → крупный просмотр поверх страницы */
-  function initVariants() {
-    var grid = document.querySelector('[data-jx-vars]');
-    var data = readJSON('jx-variants');
-    if (!grid || !data || !data.length) return null;
+  // общий просмотр картинок во весь экран: data = [{src, name}]
+  function makeLightbox(data) {
     var box = document.createElement('div');
     box.className = 'jx-lb'; box.hidden = true;
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
@@ -386,16 +384,9 @@
     var im = box.querySelector('img'), nm = box.querySelector('.jx-lb__name'), cur = 0, last = null;
     function show(k) {
       cur = (k + data.length) % data.length;
-      im.src = data[cur].src; im.alt = data[cur].name; nm.textContent = data[cur].name;
+      im.src = data[cur].src; im.alt = data[cur].name || ''; nm.textContent = data[cur].name || '';
     }
     function close() { box.hidden = true; document.documentElement.style.overflow = ''; if (last) last.focus(); }
-    grid.querySelectorAll('.jx-var').forEach(function (b) {
-      b.addEventListener('click', function () {
-        last = b; show(+b.getAttribute('data-k'));
-        box.hidden = false; document.documentElement.style.overflow = 'hidden';
-        box.querySelector('.jx-lb__close').focus();
-      });
-    });
     box.querySelector('.jx-lb__close').onclick = close;
     box.querySelector('.jx-lb__arrow--prev').onclick = function () { show(cur - 1); };
     box.querySelector('.jx-lb__arrow--next').onclick = function () { show(cur + 1); };
@@ -406,8 +397,72 @@
       if (e.key === 'ArrowRight') show(cur + 1);
       if (e.key === 'ArrowLeft') show(cur - 1);
     });
-    return { open: function () { return !box.hidden; } };
+    return {
+      open: function (k, from) {
+        last = from || null; show(k);
+        box.hidden = false; document.documentElement.style.overflow = 'hidden';
+        box.querySelector('.jx-lb__close').focus();
+      },
+      isOpen: function () { return !box.hidden; }
+    };
   }
+
+  function initVariants() {
+    var grid = document.querySelector('[data-jx-vars]');
+    var data = readJSON('jx-variants');
+    if (!grid || !data || !data.length) return null;
+    var lb = makeLightbox(data);
+    grid.querySelectorAll('.jx-var').forEach(function (b) {
+      b.addEventListener('click', function () { lb.open(+b.getAttribute('data-k'), b); });
+    });
+    return { open: lb.isOpen };
+  }
+
+  /* ---------- Главная V2: публикации. Три вида вёрстки, выбор — классом v2-pubs--a/b/c
+     или параметром ?pubs=a|b|c в адресе (для сравнения вариантов). ---------- */
+  function initPubs() {
+    var root = document.querySelector('[data-jx-pubs]');
+    if (!root) return;
+    var m = /[?&]pubs=([abc])/.exec(location.search);
+    if (m) root.className = root.className.replace(/v2-pubs--[abc]/, 'v2-pubs--' + m[1]);
+    var items = [].slice.call(root.querySelectorAll('.v2-pubs__item'));
+    var data = items.map(function (b) { var i = b.querySelector('img'); return { src: i.getAttribute('src'), name: i.getAttribute('data-name') || '' }; });
+    var lb = makeLightbox(data);
+    var main = root.querySelector('.v2-pubs__main img'), cur = 0;
+    function isC() { return /v2-pubs--c/.test(root.className); }
+    function pick(k) {
+      cur = k;
+      if (main) { main.src = data[k].src; main.alt = items[k].querySelector('img').alt; }
+      items.forEach(function (b, j) { b.classList.toggle('is-on', j === k); });
+    }
+    items.forEach(function (b, k) {
+      b.addEventListener('click', function () { if (isC()) pick(k); else lb.open(k, b); });
+    });
+    if (main) main.parentNode.addEventListener('click', function () { lb.open(cur, main.parentNode); });
+    pick(0);
+    var list = root.querySelector('.v2-pubs__list');
+    root.querySelectorAll('[data-pubs-go]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var step = (items[0] ? items[0].getBoundingClientRect().width : 300) + 16;
+        list.scrollBy({ left: step * +btn.getAttribute('data-pubs-go'), behavior: 'smooth' });
+      });
+    });
+  }
+
+  /* ---------- Главная V2: отзывы — лента карточек со стрелками ---------- */
+  function initReviews() {
+    var root = document.querySelector('[data-jx-reviews]');
+    if (!root) return;
+    var list = root.querySelector('.v2-reviews__list');
+    root.querySelectorAll('[data-rev-go]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var card = list.querySelector('.v2-review');
+        var step = (card ? card.getBoundingClientRect().width : 320) + 28;
+        list.scrollBy({ left: step * +btn.getAttribute('data-rev-go'), behavior: 'smooth' });
+      });
+    });
+  }
+
 
   function initCatalog() {
     var nav = document.querySelector('[data-jx-catnav]');
@@ -487,6 +542,8 @@
     initCatalog();
     initSlider();
     initInfoSide();
+    initPubs();
+    initReviews();
     document.documentElement.classList.remove('jx-pending');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
