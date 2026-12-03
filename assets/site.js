@@ -9,10 +9,13 @@
   var MISS = window.JX_MISS = [];
   var lang = detectLang();
 
+  // по умолчанию русский: выбор языка помнится только до закрытия вкладки
+  function remember(l) { try { sessionStorage.setItem(KEY, l); } catch (e) {} }
   function detectLang() {
+    try { localStorage.removeItem(KEY); } catch (e) {}
     var m = location.search.match(/[?&]lang=(ru|en)\b/);
-    if (m) { try { localStorage.setItem(KEY, m[1]); } catch (e) {} return m[1]; }
-    try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'ru'; } catch (e) { return 'ru'; }
+    if (m) { remember(m[1]); return m[1]; }
+    try { return sessionStorage.getItem(KEY) === 'en' ? 'en' : 'ru'; } catch (e) { return 'ru'; }
   }
   function norm(s) { return s.replace(/ /g, ' ').replace(/\s+/g, ' ').trim(); }
   var LOW = null, FRX = null, FMAP = null, RX = null;
@@ -113,40 +116,69 @@
     u.searchParams.set('lang', l);
     return u.pathname.split('/').pop() + u.search + u.hash;
   }
-  function group(items) {
+  function group(cls, items) {
     var g = document.createElement('div');
-    g.className = 'jx-sw__grp';
+    g.className = 'jx-sw ' + cls;
     items.forEach(function (it) {
       var a = document.createElement('a');
-      a.href = it.href; a.innerHTML = '<span>' + it.label + '</span>';
+      a.href = it.href; a.textContent = it.label;
       if (it.on) { a.className = 'is-on'; a.setAttribute('aria-current', 'true'); }
       if (it.click) a.addEventListener('click', it.click);
       g.appendChild(a);
     });
     return g;
   }
+  function place(el, host, after) {
+    if (host) { host.parentNode.replaceChild(el, host); return; }
+    var inner = document.querySelector('.header__inner');
+    if (!inner) return;
+    if (after && after.parentNode === inner) inner.insertBefore(el, after.nextSibling);
+    else inner.insertBefore(el, inner.querySelector('.burger'));
+  }
+  // V1/V2 — сразу после логотипа (только на главной), RU/EN — справа от меню
   function buildSwitches() {
-    var host = document.querySelector('[data-jx-sw]');
-    if (!host) {
-      var inner = document.querySelector('.header__inner');
-      if (!inner) return;
-      host = document.createElement('div');
-      // сразу после логотипа: меню остаётся на своём месте справа
-      var logo = inner.querySelector('.header__logo');
-      if (logo && logo.nextSibling) inner.insertBefore(host, logo.nextSibling); else inner.appendChild(host);
-    }
-    host.className = (host.className + ' jx-sw').trim();
+    var inner = document.querySelector('.header__inner');
     var ver = document.documentElement.getAttribute('data-jx-main');
     if (ver) {
-      host.appendChild(group([
+      place(group('jx-ver', [
         { label: 'V1', href: withLang('./index.html'), on: ver === 'v1' },
         { label: 'V2', href: withLang('./index-v2.html'), on: ver === 'v2' }
-      ]));
+      ]), document.querySelector('[data-jx-ver]'), inner && inner.querySelector('.header__logo'));
     }
-    host.appendChild(group([
-      { label: 'RU', href: setLangUrl('ru'), on: lang === 'ru', click: function () { try { localStorage.setItem(KEY, 'ru'); } catch (e) {} } },
-      { label: 'EN', href: setLangUrl('en'), on: lang === 'en', click: function () { try { localStorage.setItem(KEY, 'en'); } catch (e) {} } }
-    ]));
+    place(group('jx-lang', [
+      { label: 'RU', href: setLangUrl('ru'), on: lang === 'ru', click: function () { remember('ru'); } },
+      { label: 'EN', href: setLangUrl('en'), on: lang === 'en', click: function () { remember('en'); } }
+    ]), document.querySelector('[data-jx-lang]'), inner && inner.querySelector('nav'));
+  }
+
+  /* ---------- Меню «Информации»: черта едет к пункту под курсором ---------- */
+  function initInfoSide() {
+    var nav = document.querySelector('.info-side__nav');
+    if (!nav) return;
+    var items = [].slice.call(nav.querySelectorAll('.info-side__item'));
+    var active = nav.querySelector('.info-side__item--active') || items[0];
+    if (!active) return;
+    var bar = document.createElement('span');
+    bar.className = 'info-side__bar';
+    nav.appendChild(bar);
+    nav.classList.add('has-bar');
+    var cur = null;
+    function move(el) {
+      if (cur && cur !== el) cur.classList.remove('is-cur');
+      cur = el; el.classList.add('is-cur');
+      bar.style.transform = 'translateY(' + el.offsetTop + 'px)';
+      bar.style.height = el.offsetHeight + 'px';
+    }
+    items.forEach(function (el) {
+      el.addEventListener('mouseenter', function () { move(el); });
+      el.addEventListener('focus', function () { move(el); });
+    });
+    nav.addEventListener('mouseleave', function () { move(active); });
+    // первая позиция без анимации
+    bar.style.transition = 'none';
+    move(active);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { bar.style.transition = ''; }); });
+    window.addEventListener('resize', function () { if (cur) move(cur); });
   }
 
   /* ---------- Просмотрщик: большой кадр + плитки ---------- */
@@ -351,6 +383,10 @@
     if (!root) return;
     var slides = root.querySelectorAll('.v2-slide'), n = slides.length, i = 0;
     var cap = document.querySelector('[data-jx-cap]');
+    var more = document.querySelector('[data-jx-go]');
+    // каждый кадр ведёт на свою страницу каталога: и подпись, и кнопка, и само фото
+    var frame = root.querySelector('.v2-frame');
+    if (frame) frame.addEventListener('click', function () { location.href = withLang(slides[i].getAttribute('data-href')); });
     function show(k) {
       i = (k + n) % n;
       slides.forEach(function (s, j) { s.classList.toggle('is-on', j === i); s.setAttribute('aria-hidden', j === i ? 'false' : 'true'); });
@@ -362,6 +398,7 @@
         a.textContent = tr(s.getAttribute('data-cap'));
         cap.appendChild(a);
       }
+      if (more) more.href = withLang(slides[i].getAttribute('data-href'));
       var nx = slides[(i + 1) % n].querySelector('img');
       if (nx && nx.loading === 'lazy') nx.loading = 'eager';
     }
@@ -388,6 +425,7 @@
     initCollection();
     initCatalog();
     initSlider();
+    initInfoSide();
     document.documentElement.classList.remove('jx-pending');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

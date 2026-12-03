@@ -8,8 +8,10 @@ SKIP = {'JEREBTSOV_tz_radiola.html', 'JEREBTSOV_tz_spacesound.html', 'JEREBTSOV_
         'JEREBTSOV_projects_variants.html'}
 PAGES = [p for p in PAGES if p not in SKIP and '.backup.' not in p]
 
-HEAD_SNIP = ('<link rel="stylesheet" href="./assets/site.css">\n'
-             '<script>try{if(/[?&]lang=en\\b/.test(location.search)||(localStorage.getItem(\'jx-lang\')===\'en\'&&!/[?&]lang=ru\\b/.test(location.search))){document.documentElement.className+=\' jx-pending\';setTimeout(function(){document.documentElement.classList.remove(\'jx-pending\')},2500)}}catch(e){}</script>\n')
+PENDING_OLD = "<script>try{if(/[?&]lang=en\\b/.test(location.search)||(localStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>"
+# английский прячет страницу до перевода; язык помнится только в пределах вкладки, по умолчанию русский
+PENDING = "<script>try{if(/[?&]lang=en\\b/.test(location.search)||(sessionStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>"
+HEAD_SNIP = '<link rel="stylesheet" href="./assets/site.css">\n' + PENDING + '\n'
 BODY_SNIP = '<script src="./assets/i18n-en.js"></script>\n<script src="./assets/site.js"></script>\n'
 
 COL = {
@@ -25,7 +27,50 @@ LIVE = {
     'https://jerebtsov.ru/catalog/': './JEREBTSOV_catalog.html',
 }
 
+# ---------- Общая шапка ----------
+# Одна разметка шапки для всех страниц; вид — в assets/site.css (блок «Общая шапка»).
+# Поменять пункты меню или логотип — здесь, затем запустить inject.py.
+NAV = [('./JEREBTSOV_catalog.html', 'Каталог'), ('./JEREBTSOV_projects.html', 'Проекты'),
+       ('./JEREBTSOV_info.html', 'Информация'), ('./JEREBTSOV_contact.html', 'Контакты'),
+       ('./mockups.html', 'Макеты')]
+# страницы, где логотип лежит на тёмном кадре
+DARK = {'index.html', 'JEREBTSOV_product_crilo.html', 'JEREBTSOV_product_radiola.html'}
+
+def section(name):
+    if name.startswith('JEREBTSOV_projects'): return './JEREBTSOV_projects.html'
+    if name.startswith('JEREBTSOV_info'): return './JEREBTSOV_info.html'
+    if name.startswith('JEREBTSOV_contact'): return './JEREBTSOV_contact.html'
+    if name == 'index.html': return None
+    return './JEREBTSOV_catalog.html'
+
+def header_html(name):
+    dark = name in DARK
+    act = section(name)
+    items = ''.join('                <li><a href="%s" class="header__nav-link%s">%s</a></li>\n'
+                    % (h, ' active' if h == act else '', t) for h, t in NAV)
+    return ('<header class="header header--glass header-contacts jx-header%s">\n'
+            '    <div class="container">\n'
+            '        <div class="header__inner">\n'
+            '            <a class="header__logo" href="./index.html">\n'
+            '                <img src="./assets/%s" alt="Логотип" width="160">\n'
+            '            </a>\n'
+            '            <nav>\n'
+            '                <ul class="header__nav">\n%s'
+            '                </ul>\n'
+            '            </nav>\n'
+            '            <div class="burger">\n'
+            '                <span></span>\n'
+            '            </div>\n'
+            '        </div>\n'
+            '    </div>\n'
+            '</header>') % (' header--on-dark' if dark else '', 'logo-white.svg' if dark else 'logo.svg', items)
+
+def put_header(name, s):
+    return re.sub(r'<header class="header header--glass[^"]*">.*?</header>', lambda m: header_html(name), s, count=1, flags=re.S)
+
 def fix(name, s):
+    s = put_header(name, s)
+    s = s.replace(PENDING_OLD, PENDING)
     # фавикон
     s = s.replace('https://jerebtsov.ru/local/templates/jerebtsov/img/favicon.svg', './assets/favicon-red.svg')
     # логотип на страницах оставляем обычным, красный только фавикон

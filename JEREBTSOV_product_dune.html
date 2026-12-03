@@ -33,26 +33,26 @@
 
     <style>.header__nav{row-gap:18px!important}</style>
 <link rel="stylesheet" href="./assets/site.css">
-<script>try{if(/[?&]lang=en\b/.test(location.search)||(localStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>
+<script>try{if(/[?&]lang=en\b/.test(location.search)||(sessionStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>
 </head>
 
 
 <body>
 <div id="panel"></div>
-<header class="header header--glass header-contacts">
+<header class="header header--glass header-contacts jx-header">
     <div class="container">
         <div class="header__inner">
             <a class="header__logo" href="./index.html">
-                <img src="./JEREBTSOV_product_dune_files/logo.svg" alt="Логотип" width="160">
+                <img src="./assets/logo.svg" alt="Логотип" width="160">
             </a>
             <nav>
                 <ul class="header__nav">
-                                            <li><a href="./JEREBTSOV_catalog.html" class="header__nav-link active">Каталог</a></li>
-                                            <li><a href="./JEREBTSOV_projects.html" class="header__nav-link">Проекты</a></li>
-                                            <li><a href="./JEREBTSOV_info.html" class="header__nav-link">Информация</a></li>
-                                            <li><a href="./JEREBTSOV_contact.html" class="header__nav-link">Контакты</a></li>
-                                            <li><a href="./mockups.html" class="header__nav-link">Макеты</a></li>
-                                    </ul>
+                <li><a href="./JEREBTSOV_catalog.html" class="header__nav-link active">Каталог</a></li>
+                <li><a href="./JEREBTSOV_projects.html" class="header__nav-link">Проекты</a></li>
+                <li><a href="./JEREBTSOV_info.html" class="header__nav-link">Информация</a></li>
+                <li><a href="./JEREBTSOV_contact.html" class="header__nav-link">Контакты</a></li>
+                <li><a href="./mockups.html" class="header__nav-link">Макеты</a></li>
+                </ul>
             </nav>
             <div class="burger">
                 <span></span>
@@ -161,7 +161,7 @@
                 </div>
                 <div class="detail-product__info">
                     <h1 class="detail-product__title">Тумба DUNE</h1>
-                    <span class="detail-product__price">720000 р.</span>
+                    <span class="detail-product__price">от 850&nbsp;000 р</span>
                     <div class="detail-product__divider"></div>
                     <ul class="detail-product__params">
                                                     <li>• Шпон американского ореха</li>

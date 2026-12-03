@@ -30,25 +30,25 @@
 
     <style>.header__nav{row-gap:18px!important}</style>
 <link rel="stylesheet" href="./assets/site.css">
-<script>try{if(/[?&]lang=en\b/.test(location.search)||(localStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>
+<script>try{if(/[?&]lang=en\b/.test(location.search)||(sessionStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>
 </head>
 
 
 <body>
 <div id="panel"></div>
-<header class="header header--glass header-contacts header--on-dark">
+<header class="header header--glass header-contacts jx-header header--on-dark">
     <div class="container">
         <div class="header__inner">
             <a class="header__logo" href="./index.html">
-                <img src="./JEREBTSOV_product_radiola_files/logo-white.svg" alt="Логотип" width="160">
+                <img src="./assets/logo-white.svg" alt="Логотип" width="160">
             </a>
             <nav>
                 <ul class="header__nav">
-                    <li><a href="./JEREBTSOV_catalog.html" class="header__nav-link active">Каталог</a></li>
-                    <li><a href="./JEREBTSOV_projects.html" class="header__nav-link">Проекты</a></li>
-                    <li><a href="./JEREBTSOV_info.html" class="header__nav-link">Информация</a></li>
-                    <li><a href="./JEREBTSOV_contact.html" class="header__nav-link">Контакты</a></li>
-                                            <li><a href="./mockups.html" class="header__nav-link">Макеты</a></li>
+                <li><a href="./JEREBTSOV_catalog.html" class="header__nav-link active">Каталог</a></li>
+                <li><a href="./JEREBTSOV_projects.html" class="header__nav-link">Проекты</a></li>
+                <li><a href="./JEREBTSOV_info.html" class="header__nav-link">Информация</a></li>
+                <li><a href="./JEREBTSOV_contact.html" class="header__nav-link">Контакты</a></li>
+                <li><a href="./mockups.html" class="header__nav-link">Макеты</a></li>
                 </ul>
             </nav>
             <div class="burger">
@@ -135,160 +135,6 @@ footer {
 
 
 
-/* Шапка поверх сплит-героя, как на главной: без плашки, логотип лежит на кадре.
-   Теней нет — читаемость даёт тёмная панель и тёмные кадры. */
-.header--on-dark {
-    z-index: 100;
-    background: none;
-    box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-}
-
-.header--on-dark.scrolled {
-    background: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-}
-
-.header--on-dark .container {
-    max-width: none;
-    padding-left: 40px;
-    padding-right: 40px;
-}
-
-/* Пункты меню — как на главной: Helvetica-масштаб 15px, без капса */
-.header--on-dark .header__nav a {
-    color: #fff;
-    font-family: var(--hn);
-    font-size: 15px;
-    font-weight: 400;
-    letter-spacing: 0.03em;
-    transition: color 0.25s;
-}
-
-.header--on-dark .header__nav a:hover {
-    color: #8a7161;
-}
-
-/* На десктопе меню лежит над белой панелью — тёмный микро-капс, как на главной */
-@media (min-width: 901px) {
-    .header--on-dark .header__nav a {
-        color: #040404;
-        text-shadow: none;
-        font-size: 11px;
-        font-weight: 400;
-        letter-spacing: 1.1px;
-        text-transform: uppercase;
-    }
-}
-
-@media (max-width: 1024px) {
-    .header--on-dark .container {
-        padding-left: 28px;
-        padding-right: 28px;
-    }
-}
-
-@media (max-width: 768px) {
-    .header--on-dark .container {
-        padding-left: 20px;
-        padding-right: 20px;
-    }
-}
-
-/* Бургер в стиле фирменного знака: два квадрата 11×11 по диагонали «/».
-   Крупный, статичный, оба квадрата всегда различимы; шаг клетки 14px. */
-.header--on-dark .burger {
-    width: 40px;
-    height: 40px;
-    filter: none;
-}
-
-.header--on-dark .burger span {
-    width: 11px;
-    height: 11px;
-    top: 50%;
-    left: 50%;
-    margin: -13px 0 0 2px;
-    transform: none;
-    background-color: #fff;
-    transition: background-color 0.25s;
-}
-
-.header--on-dark .burger span::before {
-    content: "";
-    position: absolute;
-    width: 11px;
-    height: 11px;
-    top: auto;
-    bottom: -14px;
-    left: -14px;
-    transform: none;
-    background-color: #fff;
-    transition: background-color 0.25s;
-}
-
-.header--on-dark .burger:hover span,
-.header--on-dark .burger:hover span::before {
-    background-color: #c4ad97;
-}
-
-.header--on-dark .burger span::after {
-    display: none;
-}
-
-/* Раскрытое меню — тёмный бронзовый оверлей, графика светлая */
-.header--on-dark .header__inner.active {
-    background-color: rgba(26, 20, 15, 0.97);
-}
-
-.header--on-dark .header__inner.active .burger {
-    filter: none;
-    /* в оверлее бургер остаётся в правом верхнем углу, а не в флекс-колонке */
-    position: absolute;
-    top: 26px;
-    right: 20px;
-}
-
-.header--on-dark .header__inner.active .burger span {
-    width: 11px;
-    margin: -13px 0 0 -13px;
-    background-color: #fff;
-    animation: none;
-}
-
-.header--on-dark .header__inner.active .burger span::before {
-    left: 14px;
-    bottom: -14px;
-    top: auto;
-    transform: none;
-    background-color: #fff;
-    animation: none;
-}
-
-.header--on-dark .header__inner.active .burger span::after {
-    display: none;
-}
-
-.header--on-dark .header__inner.active .header__nav {
-    gap: 44px;
-}
-
-.header--on-dark .header__inner.active .header__nav a {
-    font-family: var(--hn);
-    font-size: 26px;
-    font-weight: 300;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: #f6f4ef;
-    text-shadow: none;
-    transition: color 0.25s;
-}
-
-.header--on-dark .header__inner.active .header__nav a:hover {
-    color: #c4ad97;
-}
 </style>
 
 <style>

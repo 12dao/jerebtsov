@@ -34,26 +34,26 @@
 
     <style>.header__nav{row-gap:18px!important}</style>
 <link rel="stylesheet" href="./assets/site.css">
-<script>try{if(/[?&]lang=en\b/.test(location.search)||(localStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>
+<script>try{if(/[?&]lang=en\b/.test(location.search)||(sessionStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>
 </head>
 
 
 <body>
 <div id="panel"></div>
-<header class="header header--glass header-contacts header--on-dark">
+<header class="header header--glass header-contacts jx-header header--on-dark">
     <div class="container">
         <div class="header__inner">
             <a class="header__logo" href="./index.html">
-                <img src="./JEREBTSOV_main_files/logo-white.svg" alt="Логотип" width="160">
+                <img src="./assets/logo-white.svg" alt="Логотип" width="160">
             </a>
             <nav>
                 <ul class="header__nav">
-                                            <li><a href="./JEREBTSOV_catalog.html" class="header__nav-link">Каталог</a></li>
-                                            <li><a href="./JEREBTSOV_projects.html" class="header__nav-link">Проекты</a></li>
-                                            <li><a href="./JEREBTSOV_info.html" class="header__nav-link">Информация</a></li>
-                                            <li><a href="./JEREBTSOV_contact.html" class="header__nav-link">Контакты</a></li>
-                                            <li><a href="./mockups.html" class="header__nav-link">Макеты</a></li>
-                                    </ul>
+                <li><a href="./JEREBTSOV_catalog.html" class="header__nav-link">Каталог</a></li>
+                <li><a href="./JEREBTSOV_projects.html" class="header__nav-link">Проекты</a></li>
+                <li><a href="./JEREBTSOV_info.html" class="header__nav-link">Информация</a></li>
+                <li><a href="./JEREBTSOV_contact.html" class="header__nav-link">Контакты</a></li>
+                <li><a href="./mockups.html" class="header__nav-link">Макеты</a></li>
+                </ul>
             </nav>
             <div class="burger">
                 <span></span>
@@ -62,170 +62,6 @@
     </div>
 </header>
 
-<style>
-/* Шапка поверх тёмного героя главной */
-.header--on-dark {
-    z-index: 100;
-    /* никакой полупрозрачной плашки — шапка лежит прямо на кадре */
-    background: none;
-    box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-}
-
-.header--on-dark.scrolled {
-    background: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-}
-
-/* Шапка во всю ширину: логотип — по краю кадра, меню — по правому краю */
-.header--on-dark .container {
-    max-width: none;
-    padding-left: 40px;
-    padding-right: 40px;
-}
-
-.header--on-dark .burger {
-    /* мягкая тень — читаемость на светлых кадрах; у логотипа тени нет */
-    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.55))
-            drop-shadow(0 2px 20px rgba(0, 0, 0, 0.6));
-}
-
-.header--on-dark .header__nav a {
-    color: #fff;
-    /* тот же стиль и размер, что у описания в первом блоке */
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    font-size: 15px;
-    font-weight: 400;
-    letter-spacing: 0.03em;
-    text-shadow: 0 0 2px rgba(0, 0, 0, 0.4), 0 2px 20px rgba(0, 0, 0, 0.6);
-}
-
-@media (max-width: 1024px) {
-    .header--on-dark .container {
-        padding-left: 28px;
-        padding-right: 28px;
-    }
-}
-
-@media (max-width: 768px) {
-    .header--on-dark .container {
-        padding-left: 20px;
-        padding-right: 20px;
-    }
-}
-
-/* Бургер как на странице товара: статичная диагональ «/»,
-   квадраты 11×11 с шагом 14px в поле 40×40. Без анимации. */
-.header--on-dark .burger {
-    width: 40px;
-    height: 40px;
-}
-
-.header--on-dark .burger span {
-    width: 40px;
-    height: 40px;
-    top: 50%;
-    left: 50%;
-    margin: -20px 0 0 -20px;
-    transform: none;
-    background-color: transparent;
-    animation: none;
-}
-
-.header--on-dark .burger span::before,
-.header--on-dark .burger span::after {
-    content: "";
-    display: block;
-    position: absolute;
-    width: 11px;
-    height: 11px;
-    background-color: #fff;
-    transition: background-color 0.25s;
-    animation: none;
-    transform: none;
-}
-
-.header--on-dark .burger span::before {
-    top: 7px;
-    right: 7px;
-    bottom: auto;
-    left: auto;
-}
-
-.header--on-dark .burger span::after {
-    bottom: 7px;
-    left: 7px;
-    top: auto;
-    right: auto;
-}
-
-/* Маусовер — квадраты подсвечиваются светлой бронзой */
-.header--on-dark .burger:hover span::before,
-.header--on-dark .burger:hover span::after {
-    background-color: #c4ad97;
-}
-
-/* Раскрытое меню — премиальный тёмный оверлей, графика остаётся белой */
-.header--on-dark .header__inner.active {
-    background-color: rgba(20, 18, 17, 0.97);
-}
-
-.header--on-dark .header__inner.active .burger {
-    filter: none;
-}
-
-/* В открытом меню квадраты держат диагональ «\» — жест «закрыть» */
-.header--on-dark .header__inner.active .burger {
-    position: absolute;
-    top: 26px;
-    right: 20px;
-}
-
-.header--on-dark .header__inner.active .burger span::before {
-    top: 7px;
-    right: auto;
-    left: 7px;              /* верхний-ЛЕВЫЙ угол */
-}
-
-.header--on-dark .header__inner.active .burger span::after {
-    bottom: 7px;
-    left: auto;
-    right: 7px;             /* нижний-ПРАВЫЙ угол */
-}
-
-/* Пункты меню — Helvetica Light в разрядку, бронзовый ховер */
-.header--on-dark .header__inner.active .header__nav {
-    gap: 44px;
-}
-
-.header--on-dark .header__inner.active .header__nav a {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    font-size: 26px;
-    font-weight: 300;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: #f6f4ef;
-    text-shadow: none;
-    transition: color 0.25s;
-}
-
-.header--on-dark .header__inner.active .header__nav a:hover {
-    color: #8a7161;
-}
-@media (min-width: 901px) {
-    .header--on-dark .header__nav a {
-        color: #040404;
-        text-shadow: none;
-        font-size: 11px;
-        font-weight: 400;
-        letter-spacing: 1.1px;
-        text-transform: uppercase;
-    }
-}
-
-</style>
 
 <!-- ==========  HERO SPLIT  ========== -->
 <section class="hero-split hero-split--overlay" id="heroSplit">
@@ -281,7 +117,7 @@
             <h1 class="hero-split__title">Корень ореха</h1>
             <span class="hero-split__eyebrow">Тумба из новой коллекции</span>
             <div class="hero-split__actions">
-                <a href="./JEREBTSOV_col_koren-oreha.html" class="btn hero-split__btn">Подробнее</a>
+                <a href="./JEREBTSOV_col_koren-oreha.html" class="jx-go hero-split__btn"><span class="jx-go__circle" aria-hidden="true"><span class="jx-go__arrow"></span></span><span class="jx-go__text">Смотреть в каталоге</span></a>
             </div>
         </div>
 

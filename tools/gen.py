@@ -141,12 +141,15 @@ def nice_name(t):
         out.append(w)
     return ' '.join(out)
 
-def nice_price(p):
+def nice_price(p, group):
+    """Формат цены: панели «от 82 200 р / м²», мебель «от 270 000 р»."""
     m = re.match(r'^(\d+)(\+?)\s*р\.$', p.strip())
     if not m:
         return None
-    n = '{:,}'.format(int(m.group(1))).replace(',', ' ')
-    return ('от %s р.' if m.group(2) else '%s р.') % n
+    n = '{:,}'.format(int(m.group(1))).replace(',', '\u00a0')
+    if group == 'panels':
+        return 'от %s р / м²' % n
+    return ('от %s р' if m.group(2) else '%s р') % n
 
 # готовые страницы, которые уже есть на тестовом сайте
 PAGE_FOR = {
@@ -177,7 +180,7 @@ def live_items():
                 frames.append(f)
         out.append(dict(
             slug=slug, live=u, name=name, group=group, img=live_url(card_src),
-            page=PAGE_FOR.get(u), price=nice_price(price), params=LIVE['T'][pi],
+            page=PAGE_FOR.get(u), price=nice_price(price, group), params=LIVE['T'][pi],
             faq=[(h, LIVE['T'][ti]) for h, ti in faq], frames=frames,
             tex=[(live_url(t[0]), t[1]) for t in tex], projects=PROJECTS_FOR.get(slug, [])))
     return out
