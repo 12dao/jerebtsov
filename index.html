@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link href="./JEREBTSOV_main_files/css2" rel="stylesheet">
-<link rel="stylesheet" href="./assets/site.css?v=35114d7e">
+<link rel="stylesheet" href="./assets/site.css?v=ee8c0c88">
 <style>
 /* Главная V2: логотип по центру, меню с тонкой линией, одна фотография
    по центру с тонкими стрелками, слоган, «Концепция» в три колонки,
@@ -27,9 +27,9 @@ a { color: inherit; text-decoration: none; }
 /* Первый экран: шапка, фото и подпись. Блок не ниже окна (с запасом на скрытую
    адресную строку телефона), поэтому слоган всегда начинается ниже первого экрана. */
 .v2-first { min-height: 100vh; min-height: 100lvh; }
-.v2-slider { position: relative; margin: 22px auto 0; width: 100%; max-width: 1000px; }
-/* фото целиком в первом экране: высота от окна, ширина по пропорции 2:3 */
-.v2-frame { position: relative; height: clamp(360px, calc(100svh - 186px), 1100px); aspect-ratio: 2 / 3; max-width: 100%; margin: 0 auto; background: #e8e4dc; overflow: hidden; }
+.v2-slider { position: relative; margin: var(--jx-line-gap) auto 0; width: 100%; max-width: none; }
+/* квадратное фото целиком в первом экране: сторона от высоты окна (минус шапка и подпись) */
+.v2-frame { position: relative; width: min(100%, clamp(360px, calc(100svh - 196px), 1000px)); height: auto; aspect-ratio: 1 / 1; margin: 0 auto; background: #e8e4dc; overflow: hidden; }
 .v2-slide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity .7s ease; }
 .v2-slide.is-on { opacity: 1; }
 .v2-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -187,8 +187,8 @@ a { color: inherit; text-decoration: none; }
   .v2-faq .faq-v2__answer-grid { grid-template-columns: 1fr; gap: 16px; }
 }
 @media (max-width: 760px) {
-  .v2-slider { margin-top: 16px; }
-  .v2-frame { width: 100%; height: auto; max-height: calc(100svh - 204px); }
+  .v2-slider { margin-top: var(--jx-line-gap); }
+  .v2-frame { width: calc(100% + 32px); max-width: none; height: auto; margin: 0 -16px; max-height: calc(100svh - 214px); }
   .v2-arrow { width: 44px; color: #fff; filter: drop-shadow(0 1px 6px rgba(0,0,0,.5)); }
   .v2-arrow svg { width: 16px; height: 52px; }
   .v2-tagline { margin-top: 30px; padding-bottom: 32px; letter-spacing: .18em; }
@@ -409,7 +409,7 @@ a { color: inherit; text-decoration: none; }
             </div>
         </div>
         <div class="footer__bottom">
-            <span class="footer__copy">© 2026 Jerebtsov. Все права защищены. <a href="https://jerebtsov.ru/privacy-policy.html" class="footer__privacy">Политика конфиденциальности</a></span>
+            <span class="footer__copy">© 2027 Jerebtsov. Все права защищены. <a href="https://jerebtsov.ru/privacy-policy.html" class="footer__privacy">Политика конфиденциальности</a></span>
         </div>
     </div>
 </footer>
@@ -443,7 +443,7 @@ a { color: inherit; text-decoration: none; }
         });
     })();
     </script>
-<script src="./assets/i18n-en.js?v=dbf470ab"></script>
-<script src="./assets/site.js?v=71b5dd71"></script>
+<script src="./assets/i18n-en.js?v=6d511ee0"></script>
+<script src="./assets/site.js?v=9f6ad5ae"></script>
 </body>
 </html>

@@ -154,6 +154,7 @@ def asset_ver(path):
 
 ASSET_RX = re.compile(r'(\./assets/(?:site\.css|site\.js|i18n-en\.js|logo\.svg))(?:\?v=[0-9a-f]+)?')
 def bust(s):
+    s = s.replace('© 2026 Jerebtsov', '© 2027 Jerebtsov')   # год в подвале
     return ASSET_RX.sub(lambda m: '%s?v=%s' % (m.group(1), asset_ver(m.group(1)[2:])), s)
 
 if __name__ == '__main__':

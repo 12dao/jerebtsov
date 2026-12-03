@@ -233,29 +233,43 @@ def jsonblock(id_, data):
     return '<script type="application/json" id="%s">%s</script>' % (id_, s)
 
 # ---------------- каталог ----------------
+# подпись-ссылка с маленькой стрелкой справа (как подпись слайдера на главной)
+ARR = ('<svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">'
+       '<path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg>')
+def arr_link(href, text, cls=''):
+    return '<a class="jx-arr%s" href="%s"><span>%s</span>%s</a>' % ((' ' + cls) if cls else '', href, esc(text), ARR)
+
+CAT_HOME = [('panels', 'Стеновые панели', './JEREBTSOV_catalog_files/p1zz33z19j1izfwufyyjm9j70ehnj54y.webp'),
+            ('furniture', 'Мебель', './JEREBTSOV_catalog_files/lj4uezo51n1xixk7axbrikzw06pt5zas.webp')]
+
 def build_catalog():
+    """Каталог как на рабочем сайте: боковое меню и разводящая «Стеновые панели / Мебель»;
+    раздел открывается по #panels / #furniture, «Все» — разводящая."""
     groups = ''
     for g in ('panels', 'furniture'):
         its = [it for it in ITEMS if it['group'] == g]
-        groups += ('<section class="jx-cat__group" data-g="%s" id="g-%s"><div class="jx-cat__gh"><h2>%s</h2><span>%d</span></div>'
+        groups += ('<section class="jx-cat__group" data-g="%s" id="g-%s" hidden><div class="jx-cat__gh"><h2>%s</h2><span>%d</span></div>'
                    '<div class="jx-grid">%s</div></section>') % (g, g, GROUP_NAME[g], len(its), ''.join(card(it, False) for it in its))
-    n_p = sum(1 for it in ITEMS if it['group'] == 'panels')
-    n_f = sum(1 for it in ITEMS if it['group'] == 'furniture')
+    home = ''.join(('<a class="jx-cat__tile" href="#%s"><figure><img src="%s" alt="%s"></figure>'
+                    '<span class="jx-arr"><span>%s</span>%s</span></a>') % (g, img_, esc(name), esc(name), ARR)
+                   for g, name, img_ in CAT_HOME)
+    side = ''.join('<a class="info-side__item" href="#%s" data-f="%s"><span class="info-side__text">%s</span></a>' % (f, f, esc(t))
+                   for f, t in (('all', 'Все'), ('panels', 'Стеновые панели'), ('furniture', 'Мебель')))
     content = '''<main class="jx-page jx-cat">
 <div class="container">
 %s
-<h1 class="jx-h1">Каталог</h1>
-<p class="jx-lead">Стеновые панели и мебель из натурального шпона ценных пород дерева. Нажмите на коллекцию, чтобы открыть её страницу.</p>
+<h1 class="jx-sr">Каталог</h1>
 <div class="jx-cat__layout">
-<nav class="jx-cat__nav" data-jx-catnav aria-label="Разделы каталога">
-<a href="#all" data-f="all">Все<small>%d</small></a>
-<a href="#panels" data-f="panels">Стеновые панели<small>%d</small></a>
-<a href="#furniture" data-f="furniture">Мебель<small>%d</small></a>
-</nav>
-<div>%s</div>
+<aside class="info-side jx-cat__side">
+<span class="info-side__label">Каталог</span>
+<nav class="info-side__nav" data-jx-catnav aria-label="Разделы каталога">%s</nav>
+</aside>
+<div>
+<section class="jx-cat__home" data-g="all" aria-label="Разделы каталога">%s</section>
+%s</div>
 </div>
 </div>
-</main>''' % (crumbs([('Главная', './index.html'), ('Каталог', None)]), len(ITEMS), n_p, n_f, groups)
+</main>''' % (crumbs([('Главная', './index.html'), ('Каталог', None)]), side, home, groups)
     write('JEREBTSOV_catalog.html', page('Каталог — JEREBTSOV', './JEREBTSOV_catalog.html', content))
 
 # ---------------- страницы коллекций ----------------
@@ -395,9 +409,6 @@ def item_lead(it):
             return paras[0][1]
     return ''
 
-GO = ('<a class="jx-go" href="%s"><span class="jx-go__circle" aria-hidden="true"><span class="jx-go__arrow"></span></span>'
-      '<span class="jx-go__text">%s</span></a>')
-
 def build_projects():
     n = len(PROJECTS)
     arts = ''
@@ -414,7 +425,7 @@ def build_projects():
                  '</article>\n') % (
             p['slug'], k, k + 1, n, esc(p['title']), esc(p['desc']),
             ('<p class="jx-proj__desc">%s</p>' % esc(lead)) if lead else '',
-            GO % (p['link'], 'Смотреть в каталоге'))
+            arr_link(p['link'], 'Смотреть в каталоге'))
     data = [dict(slug=p['slug'], frames=p['frames']) for p in PROJECTS]
     content = '''<main class="jx-page jx-pr">
 <div class="container">

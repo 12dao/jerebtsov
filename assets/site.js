@@ -169,13 +169,35 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   }
 
+  /* Хлебные крошки на любой странице — на одном расстоянии от линии под меню (--jx-line-gap),
+     сколько бы отступов ни задавал шаблон страницы. */
+  function fitCrumbs() {
+    var nav = document.querySelector('.jx-top__nav');
+    var c = document.querySelector('.jx-crumbs, .bx-breadcrumb.breadcrumbs, .breadcrumbs-contacts, .detail-breadcrumbs');
+    if (!nav || !c) return;
+    function fit() {
+      c.style.marginTop = '';
+      var gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--jx-line-gap')) || 24;
+      var r = document.createRange(); r.selectNodeContents(c);
+      var rects = r.getClientRects(), top = null;
+      for (var k = 0; k < rects.length; k++) if (rects[k].height > 0) { top = rects[k].top; break; }
+      if (top == null) return;
+      var delta = gap - (top - nav.getBoundingClientRect().bottom);
+      if (Math.abs(delta) < 1) return;
+      c.style.marginTop = (parseFloat(getComputedStyle(c).marginTop) || 0) + delta + 'px';
+    }
+    fit();
+    window.addEventListener('resize', fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  }
+
   /* ---------- Меню «Информации»: черта едет к пункту под курсором ---------- */
   function initInfoSide() {
     var nav = document.querySelector('.info-side__nav');
     if (!nav) return;
     var items = [].slice.call(nav.querySelectorAll('.info-side__item'));
-    var active = nav.querySelector('.info-side__item--active') || items[0];
-    if (!active) return;
+    function activeEl() { return nav.querySelector('.info-side__item--active') || items[0]; }
+    if (!activeEl()) return;
     var bar = document.createElement('span');
     bar.className = 'info-side__bar';
     nav.appendChild(bar);
@@ -191,10 +213,11 @@
       el.addEventListener('mouseenter', function () { move(el); });
       el.addEventListener('focus', function () { move(el); });
     });
-    nav.addEventListener('mouseleave', function () { move(active); });
+    nav.addEventListener('mouseleave', function () { move(activeEl()); });
+    nav.jxMove = function () { move(activeEl()); };   // каталог меняет текущий раздел без перезагрузки
     // первая позиция без анимации
     bar.style.transition = 'none';
-    move(active);
+    move(activeEl());
     requestAnimationFrame(function () { requestAnimationFrame(function () { bar.style.transition = ''; }); });
     window.addEventListener('resize', function () { if (cur) move(cur); });
   }
@@ -390,14 +413,23 @@
     var nav = document.querySelector('[data-jx-catnav]');
     if (!nav) return;
     var links = nav.querySelectorAll('a[data-f]');
-    var groups = document.querySelectorAll('[data-g]');
+    var groups = document.querySelectorAll('.jx-cat [data-g]');
     function apply() {
       var f = (location.hash || '#all').slice(1);
       if (!/^(all|panels|furniture)$/.test(f)) f = 'all';
-      links.forEach(function (a) { a.classList.toggle('is-on', a.getAttribute('data-f') === f); });
-      groups.forEach(function (g) { g.hidden = !(f === 'all' || g.getAttribute('data-g') === f); });
+      links.forEach(function (a) {
+        var on = a.getAttribute('data-f') === f;
+        a.classList.toggle('info-side__item--active', on);
+        if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      });
+      groups.forEach(function (g) { g.hidden = g.getAttribute('data-g') !== f; });
+      if (nav.jxMove) nav.jxMove();
     }
-    window.addEventListener('hashchange', apply);
+    window.addEventListener('hashchange', function () {
+      apply();
+      var top = document.querySelector('.jx-cat__layout');
+      if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ behavior: 'smooth' });
+    });
     apply();
   }
 
@@ -449,6 +481,7 @@
     if (lang === 'en') translatePage();
     buildSwitches();
     fitOverHeader();
+    fitCrumbs();
     initProjects();
     initCollection();
     initCatalog();
