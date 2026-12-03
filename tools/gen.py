@@ -415,13 +415,14 @@ def build_projects():
     for k, p in enumerate(PROJECTS):
         it = next((i for i in ITEMS if item_href(i) == p['link']), None)
         lead = item_lead(it) if it else ''
+        # сначала квадратный слайдер, под ним название и описание
         arts += ('<article class="jx-proj" id="%s" data-k="%d">'
+                 '<div class="jx-proj__viewer" data-jx-viewer></div>'
                  '<header class="jx-proj__head">'
                  '<div class="jx-proj__name"><span class="jx-proj__num">%02d / %02d</span><h2 class="jx-proj__title">%s</h2>'
                  '<span class="jx-proj__mat">%s</span></div>'
                  '<div class="jx-proj__about">%s%s</div>'
                  '</header>'
-                 '<div class="jx-proj__viewer" data-jx-viewer></div>'
                  '</article>\n') % (
             p['slug'], k, k + 1, n, esc(p['title']), esc(p['desc']),
             ('<p class="jx-proj__desc">%s</p>' % esc(lead)) if lead else '',

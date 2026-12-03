@@ -163,6 +163,7 @@
       var base = window.innerWidth <= 768 ? 80 : 86;
       var extra = Math.max(0, Math.round(h.offsetHeight - base));
       document.body.style.paddingTop = extra ? extra + 'px' : '';
+      document.documentElement.style.setProperty('--jx-over-pad', extra + 'px');
     }
     fit();
     window.addEventListener('resize', fit);
@@ -189,37 +190,6 @@
     fit();
     window.addEventListener('resize', fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-  }
-
-  /* ---------- Меню «Информации»: черта едет к пункту под курсором ---------- */
-  function initInfoSide() {
-    var nav = document.querySelector('.info-side__nav');
-    if (!nav) return;
-    var items = [].slice.call(nav.querySelectorAll('.info-side__item'));
-    function activeEl() { return nav.querySelector('.info-side__item--active') || items[0]; }
-    if (!activeEl()) return;
-    var bar = document.createElement('span');
-    bar.className = 'info-side__bar';
-    nav.appendChild(bar);
-    nav.classList.add('has-bar');
-    var cur = null;
-    function move(el) {
-      if (cur && cur !== el) cur.classList.remove('is-cur');
-      cur = el; el.classList.add('is-cur');
-      bar.style.transform = 'translateY(' + el.offsetTop + 'px)';
-      bar.style.height = el.offsetHeight + 'px';
-    }
-    items.forEach(function (el) {
-      el.addEventListener('mouseenter', function () { move(el); });
-      el.addEventListener('focus', function () { move(el); });
-    });
-    nav.addEventListener('mouseleave', function () { move(activeEl()); });
-    nav.jxMove = function () { move(activeEl()); };   // каталог меняет текущий раздел без перезагрузки
-    // первая позиция без анимации
-    bar.style.transition = 'none';
-    move(activeEl());
-    requestAnimationFrame(function () { requestAnimationFrame(function () { bar.style.transition = ''; }); });
-    window.addEventListener('resize', function () { if (cur) move(cur); });
   }
 
   /* ---------- Просмотрщик: большой кадр + плитки ---------- */
@@ -328,7 +298,7 @@
     root.querySelectorAll('.jx-proj').forEach(function (art) {
       var p = data[+art.getAttribute('data-k')];
       if (!p) return;
-      var v = new Viewer(art.querySelector('[data-jx-viewer]'), p.frames, { lazy: true });
+      var v = new Viewer(art.querySelector('[data-jx-viewer]'), p.frames, { lazy: true, square: true });
       v.art = art;
       viewers.push(v);
     });
@@ -478,7 +448,6 @@
         if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       });
       groups.forEach(function (g) { g.hidden = g.getAttribute('data-g') !== f; });
-      if (nav.jxMove) nav.jxMove();
     }
     window.addEventListener('hashchange', function () {
       apply();
@@ -541,7 +510,6 @@
     initCollection();
     initCatalog();
     initSlider();
-    initInfoSide();
     initPubs();
     initReviews();
     document.documentElement.classList.remove('jx-pending');

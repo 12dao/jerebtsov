@@ -186,63 +186,36 @@ html.jx-pending body { visibility: hidden; }
   .jx-lang { margin-right: 8px; gap: 10px; }
 }
 
-/* ---------- Меню «Информации»: высокая черта слева, как в образце ----------
-   Тонкая линия-направляющая слева, на ней тёмная черта во всю высоту пункта.
-   При наведении черта переезжает к пункту, пункт темнеет и сдвигается вправо.
-   Черту двигает site.js (initInfoSide); без скрипта она стоит у текущего раздела. */
-.info-side__label { border-bottom: 0 !important; padding-bottom: 14px !important; }
-.info-side__nav { position: relative; border-left: 1px solid rgba(4,4,4,.12); }
+/* ---------- Боковое меню («Информация», «Каталог») ----------
+   Простой список без анимации черты: подчёркивание как у верхнего меню —
+   линия расходится из центра слова при наведении и стоит у текущего раздела. */
+.info-side__label { border-bottom: 0 !important; padding-bottom: 10px !important; }
+.info-side__nav { position: relative; border: 0 !important; }
 .info-side__item {
   position: relative;
-  align-items: flex-start !important;
-  gap: 6px !important;
-  padding: 13px 0 13px 18px !important;
-  border-bottom: 1px solid rgba(4,4,4,.08) !important;
-  font-size: 15px !important;
-  font-weight: 400 !important;
-  color: rgba(4,4,4,.42) !important;
+  display: flex !important; align-items: baseline !important; gap: 0 !important;
+  padding: 7px 0 !important;
+  border: 0 !important;
+  font-size: 15px !important; font-weight: 400 !important; line-height: 1.35 !important;
+  color: rgba(4,4,4,.55) !important;
   text-decoration: none !important;
-  transition: color .35s ease !important;
+  transition: color .18s !important;
 }
-/* сдвиг вправо — трансформом, чтобы высота пунктов не менялась и черта не промахивалась */
-.info-side__item > span { transition: transform .45s cubic-bezier(.65,0,.35,1); }
-.info-side__item.is-cur > span { transform: translateX(10px); }
-.info-side__item:last-child { border-bottom: 0 !important; }
-/* нумерацию пунктов не показываем (просьба 03.12) */
-.info-side__num { display: none !important; }
-.info-side__item--active,
-.info-side__item.is-cur { color: #040404 !important; }
-/* черта: без скрипта — у текущего раздела, со скриптом — отдельный бегунок */
-.info-side__item--active::before {
-  content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; background: #040404;
+.info-side__num, .info-side__bar { display: none !important; }
+.info-side__item::before { content: none !important; }
+.info-side__text { position: relative; display: inline-block; }
+.info-side__text::before, .info-side__text::after {
+  content: ""; position: absolute; bottom: -3px; height: 1.5px; width: 0; background: currentColor; transition: width .2s linear;
 }
-.info-side__nav.has-bar .info-side__item--active::before { display: none; }
-.info-side__bar {
-  position: absolute; left: -1px; top: 0; width: 2px; height: 0; background: #040404; pointer-events: none;
-  transition: transform .45s cubic-bezier(.65,0,.35,1), height .45s cubic-bezier(.65,0,.35,1);
-}
-@media (prefers-reduced-motion: reduce) {
-  .info-side__bar, .info-side__item { transition: none !important; }
-}
+.info-side__text::before { right: 50%; } .info-side__text::after { left: 50%; }
+.info-side__item:hover { color: #55453a !important; }
+.info-side__item--active { color: #040404 !important; }
+.info-side__item:hover .info-side__text::before, .info-side__item:hover .info-side__text::after,
+.info-side__item--active .info-side__text::before, .info-side__item--active .info-side__text::after { width: 50%; }
 @media (max-width: 900px) {
-  /* без линии во всю строку: подчёркнут только текущий раздел */
   .info-side { position: static !important; background: transparent !important; border-bottom: 0 !important; padding: 0 0 14px !important; margin-left: 0 !important; margin-right: 0 !important; }
-  .info-side__nav { flex-wrap: wrap !important; overflow: visible !important; column-gap: 20px !important; row-gap: 2px !important; border-left: 0; }
-  .info-side__nav.has-bar .info-side__item--active::before,
-  .info-side__item--active::before { display: block; left: 0; right: 0; top: auto; bottom: 2px; width: auto; height: 1px; }
-  .info-side__bar, .info-side__num { display: none !important; }
-  .info-side__item.is-cur > span { transform: none; }
-  .info-side__item,
-  .info-side__item.is-cur {
-    padding: 6px 0 !important;
-    border-bottom: 0 !important;
-    font-size: 14px !important;
-    letter-spacing: .2px !important;
-    text-transform: none !important;
-    white-space: nowrap;
-    color: rgba(4,4,4,.55) !important;
-  }
-  .info-side__item--active { color: #040404 !important; }
+  .info-side__nav { flex-wrap: wrap !important; overflow: visible !important; column-gap: 20px !important; row-gap: 2px !important; }
+  .info-side__item { padding: 6px 0 !important; font-size: 14px !important; letter-spacing: .2px !important; text-transform: none !important; white-space: nowrap; }
 }
 
 /* ---------- Общие элементы новых страниц ---------- */
@@ -279,7 +252,7 @@ html.jx-pending body { visibility: hidden; }
 /* ---------- Каталог ---------- */
 .jx-cat { padding-bottom: 96px; }
 .jx-cat__layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; align-items: start; }
-/* боковое меню каталога — то же, что в «Информации»: высокая черта слева, без номеров */
+/* боковое меню каталога — то же, что в «Информации»: простой список с подчёркиванием */
 .jx-cat__side { position: sticky; top: 32px; }
 .jx-cat .info-side__label { display: block; font: 400 11px/1.2 var(--jx-sans); letter-spacing: 1.1px; text-transform: uppercase; color: var(--jx-bronze); }
 .jx-cat .info-side__nav { display: flex; flex-direction: column; }
@@ -326,7 +299,7 @@ html.jx-pending body { visibility: hidden; }
   height: clamp(360px, 76vh, 820px);
   user-select: none;
 }
-.jx-stage--square { height: auto; aspect-ratio: 1 / 1; background: var(--jx-card); }
+.jx-stage--square, .jx-stage.jx-stage--square { height: auto; aspect-ratio: 1 / 1; background: var(--jx-card); }
 .jx-stage__media { position: absolute; inset: 0 64px; display: flex; align-items: center; justify-content: center; }
 .jx-stage--square .jx-stage__media { inset: 0; }
 .jx-stage__media img, .jx-stage__media video { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; }
@@ -371,27 +344,32 @@ html.jx-pending body { visibility: hidden; }
 /* ---------- Проекты: каждый проект — описание сверху, слайдер с плитками ниже ---------- */
 .jx-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .jx-pr { padding-bottom: 40px; }
-.jx-proj { padding: 36px 0 8px; border-top: 1px solid var(--jx-line); scroll-margin-top: 16px; }
+.jx-proj { padding: 40px 0 8px; border-top: 1px solid var(--jx-line); scroll-margin-top: 16px; }
 .jx-proj:first-child { border-top: 0; padding-top: 0; }
 .jx-proj + .jx-proj { margin-top: 40px; }
-.jx-proj__head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 10px 56px; align-items: start; margin-bottom: 20px; }
+/* квадратный кадр, как карточки каталога, — такой большой, какой позволяет экран;
+   текст стоит под слайдером в той же ширине */
+.jx-proj__viewer, .jx-proj__head { width: min(100%, max(360px, calc(100svh - 200px))); margin-left: auto; margin-right: auto; }
+.jx-proj .jx-stage--square .jx-stage__media img,
+.jx-proj .jx-stage--square .jx-stage__media video { width: 100%; height: 100%; max-width: none; max-height: none; min-width: 0; min-height: 0; object-fit: cover; }
+.jx-proj .jx-thumbs { justify-content: center; }
+.jx-proj__head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 10px 40px; align-items: start; margin-top: 28px; }
 .jx-proj__num { display: block; font: 400 11px/1 var(--jx-sans); letter-spacing: 1.6px; color: var(--jx-bronze); margin-bottom: 10px; }
 .jx-proj__title { font: 400 16px/1.3 var(--jx-menu); letter-spacing: .2em; text-transform: uppercase; margin: 0 0 6px; }
 .jx-proj__mat { display: block; color: var(--jx-faint); font: 400 11px/1.4 var(--jx-sans); letter-spacing: 1.4px; text-transform: uppercase; }
 .jx-proj__about { padding-top: 21px; }
 .jx-proj__desc { color: rgba(26,26,26,.75); font: 300 15px/1.6 var(--jx-sans); margin: 0 0 12px; max-width: 42em; }
-.jx-proj .jx-stage { height: clamp(340px, calc(100vh - 250px), 780px); }
-.jx-proj .jx-thumbs { justify-content: center; }
 @media (max-width: 900px) {
-  .jx-proj__head { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 20px; }
+  .jx-proj__head { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .jx-proj__about { padding-top: 0; }
 }
 @media (max-width: 600px) {
   .jx-proj { padding-top: 32px; }
   .jx-proj + .jx-proj { margin-top: 32px; }
+  .jx-proj__viewer, .jx-proj__head { width: 100%; }
+  .jx-proj__head { margin-top: 22px; }
   .jx-proj__title { font-size: 15px; }
   .jx-proj__desc { font-size: 14px; }
-  .jx-proj .jx-stage { height: 62vh; }
   .jx-proj .jx-thumbs { justify-content: flex-start; }
 }
 .jx-cta { text-align: center; padding: 72px 0 96px; border-top: 1px solid var(--jx-line); margin-top: 72px; }
@@ -481,6 +459,16 @@ html.jx-pending body { visibility: hidden; }
    В CSS шаблона фон задан путём от корня сайта (/local/templates/…/contacts-background.jpg),
    при сохранении страницы такие картинки не скачиваются, поэтому берём её с рабочего сайта. */
 .contacts { background-image: url('https://jerebtsov.ru/local/templates/jerebtsov/img/contacts-background.jpg'); }
+/* фото на весь первый экран, от самого верха страницы (шапка лежит поверх, без белой полосы сверху);
+   svh — чтобы на телефоне высота не прыгала вместе с адресной строкой */
+.contacts {
+  height: auto !important; min-height: 100vh; min-height: 100svh;
+  margin-top: calc(-1 * var(--jx-over-pad, 0px)); padding: 0 !important; box-sizing: border-box;
+  background-size: cover !important; background-position: center center !important; background-repeat: no-repeat !important;
+}
+.contacts .container { padding-top: 0 !important; padding-bottom: 0 !important; }
+.contacts__inner { height: auto !important; min-height: 100vh; min-height: 100svh; }
+.breadcrumbs-contacts { left: 16px !important; }
 
 /* ---------- Кнопка «Смотреть в каталоге» (образец — Button Hover с Pinterest) ----------
    В покое: тёмный круг со стрелкой и подпись рядом. При наведении круг
@@ -531,6 +519,7 @@ html.jx-pending body { visibility: hidden; }
 @media (max-width: 900px) {
   .hero-split--overlay .jx-go { --jx-go-bg: #fff; --jx-go-fg: #040404; text-shadow: 0 1px 12px rgba(0,0,0,.45); }
   .hero-split--overlay .jx-go:hover { text-shadow: none; }
+  .hero-split--overlay .jx-arr { color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.45); }
 }
 
 /* ---------- Фирменные квадратики: пока только в подвале ----------
@@ -551,8 +540,8 @@ body > footer, footer.jx-footer {
   background-image:
     linear-gradient(45deg, rgba(85,69,58,.28) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.28) 75%),
     linear-gradient(45deg, rgba(85,69,58,.28) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.28) 75%) !important;
-  background-size: 288px 288px !important;
-  background-position: 0 0, 144px 144px !important;
+  background-size: 144px 144px !important;
+  background-position: 0 0, 72px 72px !important;
 }
 footer .footer__top { border-bottom-color: rgba(255,255,255,.12) !important; }
 /* квадратики — в левом нижнем углу колонки с логотипом */
@@ -615,4 +604,27 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 /* каталог: без внутренних отступов секций шаблона, раздел начинается вровень с боковым меню */
 .jx-cat__home, .jx-cat__group { padding: 0 !important; }
 .jx-cat__gh h2 { font: 400 15px/1.3 var(--jx-menu); letter-spacing: .2em; text-transform: uppercase; }
-@media (max-width: 900px) { .info-layout { padding-left: 12px !important; padding-right: 12px !important; } }
+
+/* ---------- Единая сетка ----------
+   Колонка контента = колонка шапки: max 1152px, поля 16px на любой ширине.
+   Так линия под меню, хлебные крошки, боковое меню и контент начинаются с одного края.
+   Шире — только конструктор Starsky (.sky__container) и шапка V1. */
+.container:not(.sky__container) { max-width: 1152px !important; padding-left: 16px !important; padding-right: 16px !important; }
+.header.jx-header .container { max-width: none !important; padding-left: 40px !important; padding-right: 40px !important; }
+@media (max-width: 1024px) { .header.jx-header .container { padding-left: 28px !important; padding-right: 28px !important; } }
+@media (max-width: 768px) { .header.jx-header .container { padding-left: 20px !important; padding-right: 20px !important; } }
+
+/* ---------- Вопросы и ответы (все страницы) ----------
+   Без номеров: только вопрос и фирменная стрелка слайдера, повёрнутая вниз.
+   Ответ — коротко, ниже ссылка-стрелка на раздел «Информации». */
+.faq-v2__question-num { display: none !important; }
+.faq-v2__question-icon { width: 30px; height: 10px; }
+.faq-v2__question-icon svg { display: block; width: 30px !important; height: 10px !important; }
+.faq-v2__answer-inner { padding-left: 0 !important; }
+.faq-v2__answer-inner p { margin: 0 0 12px; }
+.faq-v2__more { margin-top: 2px; }
+/* крошки шаблона: на узком экране пункт целиком переносится на новую строку, а не ломается внутри */
+.bx-breadcrumb.breadcrumbs { display: flex !important; flex-wrap: wrap; row-gap: 4px; }
+.bx-breadcrumb.breadcrumbs .bx-breadcrumb-item { flex: none; white-space: nowrap; }
+.jx-page a.jx-arr { color: rgba(26,26,26,.62); }
+.jx-page a.jx-arr:hover, .jx-page a.jx-arr:focus-visible { color: var(--jx-ink); }

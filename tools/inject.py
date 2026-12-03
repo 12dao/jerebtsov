@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Общие правки во все страницы тестового сайта: красный фавикон,
 assets/site.css + site.js + словарь EN, ссылки каталога, видео с рабочего сайта."""
-import glob, os, re
+import glob, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from faq import put_faq, CHEV
 
 PAGES = (['index-v1.html'] + sorted(glob.glob('JEREBTSOV_*.html')))
 SKIP = {'JEREBTSOV_tz_radiola.html', 'JEREBTSOV_tz_spacesound.html', 'JEREBTSOV_varianty.html',
@@ -89,8 +91,16 @@ HEADER_RX = re.compile(r'<header class="(?:header header--glass[^"]*|jx-top[^"]*
 def put_header(name, s):
     return HEADER_RX.sub(lambda m: header_html(name), s, count=1)
 
+# «Вопросы и ответы»: без номеров, фирменная стрелка вместо круглой галочки (на всех страницах)
+FAQ_NUM_RX = re.compile(r'\s*<span class="faq-v2__question-num">\d+</span>')
+FAQ_ICON_OLD = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
+def put_faq_look(s):
+    s = FAQ_NUM_RX.sub('', s)
+    return s.replace(FAQ_ICON_OLD, CHEV)
+
 def fix(name, s):
     s = put_header(name, s)
+    s = put_faq_look(put_faq(s))
     s = s.replace(PENDING_OLD, PENDING)
     # фавикон
     s = s.replace('https://jerebtsov.ru/local/templates/jerebtsov/img/favicon.svg', './assets/favicon-red.svg')
@@ -160,7 +170,7 @@ def bust(s):
 if __name__ == '__main__':
     # главная V2 — своя страница, из общих правок ей нужна только шапка
     s0 = open('index.html', encoding='utf-8').read()
-    n0 = bust(put_header('index.html', s0))
+    n0 = bust(put_faq_look(put_faq(put_header('index.html', s0))))
     if n0 != s0:
         open('index.html', 'w', encoding='utf-8').write(n0)
         print('updated index.html')

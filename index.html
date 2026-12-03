@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link href="./JEREBTSOV_main_files/css2" rel="stylesheet">
-<link rel="stylesheet" href="./assets/site.css?v=a1ac824b">
+<link rel="stylesheet" href="./assets/site.css?v=e4923e98">
 <style>
 /* Главная V2: логотип по центру, меню с тонкой линией, одна фотография
    по центру с тонкими стрелками, слоган, «Концепция» в три колонки,
@@ -46,7 +46,7 @@ a { color: inherit; text-decoration: none; }
 .v2-cap a:hover .v2-cap__arr, .v2-cap a:focus-visible .v2-cap__arr { transform: translateX(4px); }
 .v2-frame { cursor: pointer; }
 
-.v2-tagline { text-align: center; margin: 40px 0 0; padding: 0 0 44px; border-bottom: 1px solid var(--v2-line); font: 400 clamp(14px, 1.7vw, 19px)/1.6 Jost, 'Helvetica Neue', Arial, sans-serif; letter-spacing: .26em; text-transform: uppercase; }
+.v2-tagline { color: #6b5546; text-align: center; margin: 40px 0 0; padding: 0 0 44px; border-bottom: 1px solid var(--v2-line); font: 400 clamp(14px, 1.7vw, 19px)/1.6 Jost, 'Helvetica Neue', Arial, sans-serif; letter-spacing: .26em; text-transform: uppercase; }
 
 /* Секции ниже первого экрана: один ритм — отступ 72px, тонкая линия, заголовок по центру */
 .v2-concept, .v2-cols-sec, .v2-faq, .v2-pubs, .v2-reviews { padding: 72px 0; border-bottom: 1px solid var(--v2-line); }
@@ -72,7 +72,10 @@ a { color: inherit; text-decoration: none; }
 
 /* Баннер с конём — как на основном сайте */
 .v2-banner { padding: 72px 0; border-bottom: 1px solid var(--v2-line); }
-.v2-banner img { display: block; width: 100%; height: auto; }
+.v2-banner__in { position: relative; }
+/* рамка как у линий сайта; конь лежит поверх и выходит за неё (в картинке рамка стёрта) */
+.v2-banner__in::before { content: ""; position: absolute; left: 0; right: 0; top: 7.54%; bottom: 7.54%; border: 1px solid var(--v2-line); pointer-events: none; }
+.v2-banner img { position: relative; display: block; width: 100%; height: auto; }
 
 /* Вопросы и ответы — разметка и поведение как на V1 */
 .v2-faq { border-bottom: 0; padding-bottom: 96px; }
@@ -86,13 +89,13 @@ a { color: inherit; text-decoration: none; }
 .v2-faq .faq-v2__list { max-width: none; margin: 0; }
 .v2-faq .faq-v2__item { border-bottom: 1px solid var(--v2-line); }
 .v2-faq .faq-v2__item:first-child { border-top: 1px solid var(--v2-line); }
-.v2-faq .faq-v2__question { display: flex; align-items: center; gap: 28px; width: 100%; padding: 26px 0; border: 0; background: none; cursor: pointer; text-align: left; font-family: inherit; color: inherit; }
-.v2-faq .faq-v2__question-num { flex-shrink: 0; font-size: 11px; font-weight: 400; letter-spacing: .1em; color: #55453a; font-variant-numeric: tabular-nums; }
+.v2-faq .faq-v2__question { display: flex; align-items: center; gap: 28px; width: 100%; padding: 24px 0; border: 0; background: none; cursor: pointer; text-align: left; font-family: inherit; color: inherit; }
 .v2-faq .faq-v2__question-text { flex: 1; font: 400 18px/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: .02em; color: #1a1a1a; }
-.v2-faq .faq-v2__question-icon { flex-shrink: 0; display: flex; color: #55453a; transition: transform .3s ease; }
+.v2-faq .faq-v2__question-icon { flex-shrink: 0; display: flex; color: #8f8a83; transition: transform .3s ease, color .2s; }
+.v2-faq .faq-v2__question:hover .faq-v2__question-icon { color: var(--v2-ink); }
 .v2-faq .faq-v2__item--open .faq-v2__question-icon { transform: rotate(180deg); }
 .v2-faq .faq-v2__answer { max-height: 0; overflow: hidden; transition: max-height .4s cubic-bezier(.4,0,.2,1); }
-.v2-faq .faq-v2__answer-inner { max-width: 900px; padding: 0 0 30px 46px; font-size: 15px; font-weight: 300; line-height: 1.7; color: rgba(26,26,26,.6); letter-spacing: .3px; }
+.v2-faq .faq-v2__answer-inner { max-width: 760px; padding: 0 0 26px; font-size: 15px; font-weight: 300; line-height: 1.7; color: rgba(26,26,26,.66); letter-spacing: .3px; }
 .v2-faq .faq-v2__answer-inner p { margin: 0 0 12px; }
 .v2-faq .faq-v2__answer-inner p:last-child { margin-bottom: 0; }
 .v2-faq .faq-v2__answer-inner strong { font-weight: 500; color: rgba(26,26,26,.75); }
@@ -183,7 +186,7 @@ a { color: inherit; text-decoration: none; }
   .v2-faq { padding-bottom: 64px; }
   .v2-faq .faq-v2__question { gap: 14px; padding: 20px 0; }
   .v2-faq .faq-v2__question-text { font-size: 16px; }
-  .v2-faq .faq-v2__answer-inner { padding-left: 38px; font-size: 14px; }
+  .v2-faq .faq-v2__answer-inner { font-size: 14px; }
   .v2-faq .faq-v2__answer-grid { grid-template-columns: 1fr; gap: 16px; }
 }
 @media (max-width: 760px) {
@@ -197,19 +200,26 @@ a { color: inherit; text-decoration: none; }
   .v2-cols { grid-template-columns: 1fr; gap: 36px; }
 }
 
-/* ===== Блоки из V1: тёмный «Материал» с фото «Рождено в тишине», публикации, отзывы ===== */
+/* ===== Блоки из V1: «Рождено в тишине», тёмный «Материал», публикации, отзывы ===== */
+/* «Рождено в тишине» — портрет мастера во всю колонку, подпись поверх, как в V1 */
+.v2-author { padding: 72px 0; }
+.v2-author__fig { position: relative; margin: 0; overflow: hidden; background: #2e2622; }
+.v2-author__fig img { display: block; width: 100%; height: auto; min-height: 300px; object-fit: cover; filter: grayscale(1); }
+.v2-author__fig::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.65) 100%); }
+.v2-author__hook { position: absolute; left: clamp(20px, 4vw, 56px); right: 20px; bottom: clamp(20px, 4vw, 52px); z-index: 1; max-width: 440px; display: flex; flex-direction: column; gap: 12px; }
+.v2-author__title { font: 300 clamp(24px, 2.6vw, 32px)/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #fff; }
+.v2-author__text { font: 300 16px/1.6 'Helvetica Neue', Helvetica, Arial, sans-serif; color: rgba(255,255,255,.85); }
+/* «Материал» — тёмная полоса во всю ширину экрана: текст и фото, как в V1 */
 .v2-story { margin: 0 calc(50% - 50vw); background: #2e2622; color: #f6f1ec; }
 .v2-story__in { max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 540px; }
-.v2-story__text { padding: 80px 64px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.v2-story__text { padding: clamp(48px, 6vw, 96px) clamp(24px, 4vw, 72px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
 .v2-story__label { font: 400 11px/1.2 'Helvetica Neue', Arial, sans-serif; letter-spacing: 1.1px; text-transform: uppercase; color: #b09a89; margin-bottom: 18px; }
 .v2-story__title { font: 300 clamp(24px, 2.6vw, 30px)/1.3 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #f6f1ec; max-width: 20ch; margin: 0 0 18px; }
 .v2-story__text p { font: 300 16px/1.7 'Helvetica Neue', Helvetica, Arial, sans-serif; color: rgba(246,241,236,.75); margin: 0 0 26px; max-width: 36em; }
 .v2-story .jx-arr { color: #b09a89; }
 .v2-story .jx-arr:hover { color: #f6f1ec; }
-.v2-story__media { position: relative; margin: 0; overflow: hidden; min-height: 360px; }
-.v2-story__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 22% center; }
-.v2-story__media figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 80px 40px 34px; background: linear-gradient(to top, rgba(20,16,14,.78), rgba(20,16,14,0)); display: flex; flex-direction: column; gap: 8px; color: rgba(246,241,236,.82); font: 300 14px/1.6 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 520px; }
-.v2-story__hook { font: 400 13px/1.3 Jost, 'Helvetica Neue', Arial, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #f6f1ec; }
+.v2-story__media { position: relative; margin: 0; overflow: hidden; min-height: 320px; }
+.v2-story__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 .v2-pubs__item { position: relative; display: block; width: 100%; padding: 0; border: 0; background: #e8e4dc; cursor: zoom-in; overflow: hidden; }
 .v2-pubs__item img, .v2-pubs__main img { display: block; width: 100%; aspect-ratio: 960 / 1196; object-fit: cover; transition: transform .6s ease; }
@@ -238,19 +248,21 @@ a { color: inherit; text-decoration: none; }
 
 .v2-reviews__list { display: flex; gap: 28px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .v2-reviews__list::-webkit-scrollbar { display: none; }
-.v2-review { flex: 0 0 calc((100% - 56px) / 3); scroll-snap-align: start; margin: 0; padding: 28px 0 0; border-top: 1px solid var(--v2-line); display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+.v2-review { flex: 0 0 calc((100% - 56px) / 3); scroll-snap-align: start; margin: 0; padding: 28px 0 0; border-top: 1px solid var(--v2-line); display: flex; flex-direction: column; justify-content: flex-start; gap: 14px; }
 .v2-review blockquote { margin: 0; font: 300 19px/1.5 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--v2-ink); }
 .v2-review blockquote::before { content: "\201C"; display: block; font: 400 40px/0.8 Jost, Georgia, serif; color: #b09a89; margin-bottom: 12px; }
-.v2-review figcaption { display: flex; align-items: center; gap: 12px; font: 400 12px/1.3 'Helvetica Neue', Arial, sans-serif; letter-spacing: .08em; color: var(--v2-mute); }
-.v2-review__av { flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: #e8e4dc; display: inline-flex; align-items: center; justify-content: center; font: 400 14px/1 Jost, Arial, sans-serif; color: #6b5546; }
+.v2-review figcaption { display: flex; align-items: center; gap: 8px; font: 400 12px/1.3 'Helvetica Neue', Arial, sans-serif; letter-spacing: .08em; color: var(--v2-mute); }
+.v2-review__av { flex: none; width: 14px; height: 14px; border-radius: 50%; overflow: hidden; background: #e8e4dc; display: inline-flex; align-items: center; justify-content: center; font: 400 8px/1 Jost, Arial, sans-serif; color: #6b5546; }
 .v2-review__av img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .v2-reviews__nav { display: flex; }
 
 @media (max-width: 900px) {
   .v2-story__in { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .v2-story__text { padding: 48px 16px; }
-  .v2-story__media { width: 100%; min-height: 0; aspect-ratio: 4 / 3; }
-  .v2-story__media figcaption { padding: 56px 16px 18px; font-size: 13px; }
+  .v2-story__media { order: -1; width: 100%; min-height: 0; aspect-ratio: 4 / 3; }
+  .v2-author { padding: 44px 0; }
+  .v2-author__fig img { min-height: 260px; object-position: 30% center; }
+  .v2-author__text { font-size: 14px; }
   .v2-pubs--b .v2-pubs__list { gap: 12px; }
   .v2-pubs--c .v2-pubs__body { grid-template-columns: 1fr; }
   .v2-pubs--a .v2-pubs__item { flex-basis: 44%; }
@@ -356,7 +368,14 @@ a { color: inherit; text-decoration: none; }
         <a class="v2-colcard" href="./JEREBTSOV_col_komod-horses.html"><figure><img src="https://jerebtsov.ru/upload/dev2fun.imagecompress/webp/iblock/762/p1ibzltr8smghkiqdnzbtac5dwmfydd9.webp" alt="Комод Horses" loading="lazy"></figure><span>Комод Horses</span></a>
       </div>
     </div>
-    <div class="v2-all"><a href="./JEREBTSOV_catalog.html" class="jx-go"><span class="jx-go__circle" aria-hidden="true"><span class="jx-go__arrow"></span></span><span class="jx-go__text">Весь каталог</span></a></div>
+    <div class="v2-all"><a class="jx-arr" href="./JEREBTSOV_catalog.html"><span>Весь каталог</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a></div>
+  </section>
+
+  <section class="v2-author" aria-label="Рождено в тишине">
+    <figure class="v2-author__fig">
+      <img src="./JEREBTSOV_main_files/author.webp" alt="Основатель мастерской у комода HORSES" loading="lazy">
+      <figcaption class="v2-author__hook"><span class="v2-author__title">Рождено в&nbsp;тишине</span><span class="v2-author__text">Основатель мастерской — глухой мастер. Всё, что он хочет сказать, он говорит формой, фактурой и&nbsp;деталью.</span></figcaption>
+    </figure>
   </section>
 
   <section class="v2-story" aria-label="Материал">
@@ -367,14 +386,11 @@ a { color: inherit; text-decoration: none; }
         <p>Рисунок шпона нельзя придумать: он&nbsp;растёт внутри дерева десятилетиями. Мы&nbsp;выбираем срез, раскрываем его в&nbsp;разворот, выстраиваем ритм изогнутых фасадов и&nbsp;доводим стыки вручную — чтобы не&nbsp;мешать материалу говорить.</p>
         <a class="jx-arr" href="./JEREBTSOV_info.html"><span>О подходе к дизайну</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a>
       </div>
-      <figure class="v2-story__media">
-        <img src="./JEREBTSOV_main_files/author.webp" alt="Основатель мастерской у комода HORSES" loading="lazy">
-        <figcaption><span class="v2-story__hook">Рождено в&nbsp;тишине</span><span>Основатель мастерской — глухой мастер. Всё, что он хочет сказать, он говорит формой, фактурой и&nbsp;деталью.</span></figcaption>
-      </figure>
+      <figure class="v2-story__media"><img src="./JEREBTSOV_main_files/hero-06.jpg" alt="Изогнутые фасады коллекции Крылья — деталь" loading="lazy"></figure>
     </div>
   </section>
 
-  <section class="v2-banner"><img src="./JEREBTSOV_main_files/lwgrw3jb6r9ju5zam942o7mrx1r05kab.webp" alt="Нас выбирают звезды" loading="lazy"></section>
+  <section class="v2-banner"><div class="v2-banner__in"><img src="./assets/banner-stars.webp" alt="Нас выбирают лучшие архитекторы и дизайнеры" loading="lazy"></div></section>
 
   <section class="v2-pubs v2-pubs--b" data-jx-pubs aria-labelledby="v2-pubs-h">
     <h2 id="v2-pubs-h">Публикации</h2>
@@ -397,76 +413,21 @@ a { color: inherit; text-decoration: none; }
                 <h2 class="faq-v2__title">Вопросы и ответы</h2>
             </div>
             <div class="faq-v2__list">
-                <div class="faq-v2__item">
-                    <button class="faq-v2__question" aria-expanded="false">
-                        <span class="faq-v2__question-num">01</span>
-                        <span class="faq-v2__question-text">Информация о панелях</span>
-                        <span class="faq-v2__question-icon">
-                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                        </span>
-                    </button>
-                    <div class="faq-v2__answer">
-                        <div class="faq-v2__answer-inner">
-                            <div class="faq-v2__answer-grid">
-                                <div>
-                                    <p>Минимальный заказ – 6 панелей.</p>
-                                    <p><strong>Срок изготовления:</strong> от 30 рабочих дней.</p>
-                                    <p><strong>Размеры:</strong> Стандартные панели — Ш 900 мм × В 1370 мм. Кастомные размеры по спецзаказу.</p>
-                                    <p><strong>Состав:</strong> Натуральный шпон ценных пород дерева, основа МДФ.</p>
-                                </div>
-                                <div>
-                                    <p><strong>Уход:</strong> Панели можно протирать неабразивной бытовой ветошью. Рекомендуется средство «Mr Muscle».</p>
-                                    <p><strong>Монтаж:</strong> Система креплений (толщина 10 мм). Толщина панели ONE OF ONE 17 мм. Общая толщина с креплением — 27 мм.</p>
-                                    <p><strong>Возможности:</strong> сокращение сроков, изменение композиции, тонировка по спецзаказу, индивидуальный раскрой.</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="faq-v2__item">
-                    <button class="faq-v2__question" aria-expanded="false">
-                        <span class="faq-v2__question-num">02</span>
-                        <span class="faq-v2__question-text">Как заказать?</span>
-                        <span class="faq-v2__question-icon">
-                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                        </span>
-                    </button>
-                    <div class="faq-v2__answer">
-                        <div class="faq-v2__answer-inner">
-                            <p>Свяжитесь с нами любым удобным способом — по телефону, через форму на сайте или мессенджеры. Мы обсудим ваш проект, подберём оптимальное решение и рассчитаем стоимость. После согласования деталей приступим к производству.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="faq-v2__item">
-                    <button class="faq-v2__question" aria-expanded="false">
-                        <span class="faq-v2__question-num">03</span>
-                        <span class="faq-v2__question-text">Доставка</span>
-                        <span class="faq-v2__question-icon">
-                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                        </span>
-                    </button>
-                    <div class="faq-v2__answer">
-                        <div class="faq-v2__answer-inner">
-                            <p>Доставка осуществляется по всей России и международно. Панели надёжно упаковываются в специализированную тару для безопасной транспортировки. Сроки и стоимость доставки рассчитываются индивидуально в зависимости от региона.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="faq-v2__item">
-                    <button class="faq-v2__question" aria-expanded="false">
-                        <span class="faq-v2__question-num">04</span>
-                        <span class="faq-v2__question-text">Технические условия</span>
-                        <span class="faq-v2__question-icon">
-                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                        </span>
-                    </button>
-                    <div class="faq-v2__answer">
-                        <div class="faq-v2__answer-inner">
-                            <p>Образец и финальная панель могут отличаться по тону и текстуре — это зависит от природных особенностей древесины. Под прямыми солнечными лучами древесина может менять цвет. Допустимые зазоры на стыках — 1–1,5 мм.</p>
-                            <p>Перед началом работы рекомендуется выполнить профессиональный замер стен.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<!-- jx-faq -->
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Сколько стоят панели?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Цена зависит от коллекции и указана в карточке каждой работы. Точный расчёт под ваш проект сделает менеджер.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_catalog.html"><span>Каталог</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Какой минимальный заказ и срок?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>От 6 панелей. Изготовление — от 30 рабочих дней.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_info_tech.html"><span>Техническая информация</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Какие размеры панелей?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Стандарт — 900 × 1370 мм, толщина 17 мм, с креплением 27 мм. Под ваш проект раскроим по чертежам, с нишами и проёмами.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_info_tech.html"><span>Техническая информация</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Можно изменить рисунок или тон?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Да: изменим композицию и тонируем по спецзаказу. Перед запуском согласуем макет.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_info_service.html"><span>Сервис</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Как монтируются панели?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>На скрытые крепления, без видимого крепежа. К заказу прикладываем инструкцию, можем установить своими силами.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_info_service.html"><span>Сервис</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Можно посмотреть образцы?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Да, образцы шпона и визуализацию в вашем интерьере делаем бесплатно.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_info_service.html"><span>Сервис</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Как оплатить заказ?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>70% после подписания договора, 30% перед отгрузкой. Безналичный перевод для компаний и частных лиц.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_info_payment.html"><span>Оплата и доставка</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Доставляете в другие города и страны?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Да, по всей России и за рубеж, в жёсткой многослойной таре. Москва — 1–2 дня, регионы — 3–14 дней.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_info_payment.html"><span>Оплата и доставка</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Как ухаживать за панелями?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Протирать мягкой тканью без абразива, без избытка влаги. Подойдёт «Mr Muscle» для дерева.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_info_service.html"><span>Сервис</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Подходят ли панели для общественных объектов?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Да, во всех коллекциях есть исполнение с сертификатом пожарной безопасности КМ1.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_info_certificates.html"><span>Сертификаты</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Что делать, если панель пришла с дефектом?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Сообщите в течение 5 рабочих дней и приложите фото — заменим за свой счёт.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_info_return.html"><span>Возврат</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Работаете с дизайнерами и архитекторами?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Да: партнёрские цены, приоритетные сроки, бесплатные образцы и 3D-текстуры панелей.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_info_partners.html"><span>Сотрудничество</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a></div></div></div>
+<!-- /jx-faq -->
+</div>
         </div>
   </section>
 
@@ -546,7 +507,7 @@ a { color: inherit; text-decoration: none; }
         });
     })();
     </script>
-<script src="./assets/i18n-en.js?v=992e57e4"></script>
-<script src="./assets/site.js?v=5f84fc17"></script>
+<script src="./assets/i18n-en.js?v=73fe9182"></script>
+<script src="./assets/site.js?v=8205ffdd"></script>
 </body>
 </html>
