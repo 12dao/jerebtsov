@@ -628,3 +628,64 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 .bx-breadcrumb.breadcrumbs .bx-breadcrumb-item { flex: none; white-space: nowrap; }
 .jx-page a.jx-arr { color: rgba(26,26,26,.62); }
 .jx-page a.jx-arr:hover, .jx-page a.jx-arr:focus-visible { color: var(--jx-ink); }
+
+/* ---------- Прелоадер (черновой, дизайн потом) ----------
+   Разметку ставит tools/inject.py сразу после <body>, убирает site.js (hidePreloader).
+   Логотип и два фирменных квадратика, которые ходят по кругу, как в подвале. */
+.jx-pre {
+  position: fixed; inset: 0; z-index: 10000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+  background: var(--jx-bg);
+  transition: opacity .45s ease, visibility .45s;
+  animation: jx-pre-off .45s ease 6s forwards;
+}
+.jx-pre.is-off { opacity: 0; visibility: hidden; pointer-events: none; }
+@keyframes jx-pre-off { to { opacity: 0; visibility: hidden; } }
+.jx-pre__logo { display: block; width: var(--jx-logo-w); height: auto; }
+.jx-pre__mark { position: relative; width: 16px; height: 16px; }
+.jx-pre__mark i { position: absolute; width: 8px; height: 8px; background: #6b5546; animation: 2.4s cubic-bezier(.65,0,.35,1) infinite; }
+.jx-pre__mark i:first-child { right: 0; top: 0; animation-name: jx-walk-a; }
+.jx-pre__mark i:last-child { left: 0; bottom: 0; animation-name: jx-walk-b; }
+@media (prefers-reduced-motion: reduce) { .jx-pre__mark i { animation: none; } }
+
+/* ---------- Контакты: шапка лежит на фото — логотип чёрный, чтобы читался ---------- */
+.jx-top--photo .jx-top__logo img { filter: brightness(0); }
+/* каталог: заголовок раздела («Мебель», «Стеновые панели») — на одной строке с хлебными крошками */
+@media (min-width: 901px) { .jx-cat__group .jx-cat__gh { margin-top: -41px; } }
+/* рисунок панели с габаритами в ответе про размеры */
+.faq-v2__fig { margin: 10px 0 22px; width: min(100%, 260px); }
+.faq-v2__fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.faq-v2__fig figcaption { margin-top: 8px; font: 400 12px/1.4 var(--jx-sans); color: var(--jx-faint); }
+
+/* ---------- «Вопросы и ответы» — отдельная страница в «Информации» ----------
+   Тот же вид, что на главной: крупный вопрос, ответ чёрным, фирменная стрелка. */
+.jx-faq { margin-top: 8px; }
+.jx-faq .faq-v2__item { border-bottom: 1px solid var(--jx-line); }
+.jx-faq .faq-v2__item:first-child { border-top: 1px solid var(--jx-line); }
+.jx-faq .faq-v2__question { display: flex; align-items: center; gap: 24px; width: 100%; padding: 24px 0; border: 0; background: none; cursor: pointer; text-align: left; font-family: inherit; color: inherit; }
+.jx-faq .faq-v2__question-text { flex: 1; font: 300 clamp(21px, 2vw, 28px)/1.25 var(--jx-sans); color: #1a1a1a; }
+.jx-faq .faq-v2__question-icon { flex-shrink: 0; display: flex; color: #8f8a83; transition: transform .3s ease, color .2s; }
+.jx-faq .faq-v2__question:hover .faq-v2__question-icon { color: #1a1a1a; }
+.jx-faq .faq-v2__item--open .faq-v2__question-icon { transform: rotate(180deg); }
+.jx-faq .faq-v2__answer { max-height: 0; overflow: hidden; transition: max-height .4s cubic-bezier(.4,0,.2,1); }
+.jx-faq .faq-v2__answer-inner { padding: 0 0 28px; font: 400 16px/1.6 var(--jx-sans); color: #1a1a1a; }
+
+/* «Оплата и доставка»: одна колонка, простыми списками (без двух колонок и крупных 70/30) */
+.info-simple { max-width: 760px; }
+.info-simple .info-h3 { margin: 0 0 14px; }
+.info-simple .info-h3 ~ .info-h3 { margin-top: 44px; }
+.info-list--pay { list-style: none; margin: 0 0 22px; padding: 0; }
+.info-list--pay li { margin: 0 !important; padding-left: 0 !important; display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--jx-line); font: 300 16px/1.5 var(--jx-sans); color: #1a1a1a; }
+.info-list--pay li::before { content: none !important; display: none !important; }
+.info-list--pay li:first-child { border-top: 1px solid var(--jx-line); }
+.info-list--pay strong { font-weight: 500; min-width: 4em; }
+
+/* ---------- Подвал почти чёрный: клетки шахматки едва заметны; «Связаться с нами» — белая кнопка ---------- */
+body > footer, footer.jx-footer {
+  background-color: #141414 !important;
+  background-image:
+    linear-gradient(45deg, rgba(85,69,58,.09) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.09) 75%),
+    linear-gradient(45deg, rgba(85,69,58,.09) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.09) 75%) !important;
+}
+body footer .footer__contacts-btn, footer.jx-footer .footer__contacts-btn { background: #fff !important; color: #1a1a1a !important; border-color: #fff !important; }
+body footer .footer__contacts-btn:hover, footer.jx-footer .footer__contacts-btn:hover { background: #e9e4dd !important; border-color: #e9e4dd !important; color: #1a1a1a !important; }

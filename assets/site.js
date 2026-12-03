@@ -501,7 +501,46 @@
     show(0);
   }
 
+  /* ---------- Прелоадер (черновой) ----------
+     Закрывает страницу, пока грузятся картинки; уходит по событию load,
+     но не позже чем через 3 с. Если скрипт не сработал, CSS сам прячет его через 6 с. */
+  function hidePreloader() {
+    var pre = document.querySelector('.jx-pre');
+    if (!pre) return;
+    var done = false;
+    function off() {
+      if (done) return; done = true;
+      pre.classList.add('is-off');
+      setTimeout(function () { if (pre.parentNode) pre.parentNode.removeChild(pre); }, 600);
+    }
+    if (document.readyState === 'complete') off();
+    else window.addEventListener('load', off);
+    setTimeout(off, 3000);
+  }
+
+  /* ---------- Вопросы и ответы на странице «Информации» (на главных — свой скрипт) ---------- */
+  function initFaq() {
+    var root = document.querySelector('[data-jx-faq]');
+    if (!root) return;
+    var items = [].slice.call(root.querySelectorAll('.faq-v2__item'));
+    function set(it, open) {
+      it.classList.toggle('faq-v2__item--open', open);
+      it.querySelector('.faq-v2__question').setAttribute('aria-expanded', open ? 'true' : 'false');
+      var a = it.querySelector('.faq-v2__answer');
+      a.style.maxHeight = open ? a.scrollHeight + 'px' : '0';
+    }
+    items.forEach(function (it) {
+      it.querySelector('.faq-v2__question').addEventListener('click', function () {
+        var open = !it.classList.contains('faq-v2__item--open');
+        items.forEach(function (o) { if (o !== it) set(o, false); });
+        set(it, open);
+      });
+    });
+  }
+
   function boot() {
+    hidePreloader();
+    initFaq();
     if (lang === 'en') translatePage();
     buildSwitches();
     fitOverHeader();

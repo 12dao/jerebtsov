@@ -142,14 +142,15 @@ def nice_name(t):
     return ' '.join(out)
 
 def nice_price(p, group):
-    """Формат цены: панели «от 82 200 р / м²», мебель «от 270 000 р»."""
+    """Формат цены: панели «от 82 200 р / м²», мебель «от 270 000 р / шт».
+    «р» есть всегда; если цены на сайте нет (например «ххх р.») — «Цена по запросу»."""
     m = re.match(r'^(\d+)(\+?)\s*р\.$', p.strip())
     if not m:
-        return None
+        return 'Цена по запросу'
     n = '{:,}'.format(int(m.group(1))).replace(',', '\u00a0')
     if group == 'panels':
         return 'от %s р / м²' % n
-    return ('от %s р' if m.group(2) else '%s р') % n
+    return ('от %s р / шт' if m.group(2) else '%s р / шт') % n
 
 # готовые страницы, которые уже есть на тестовом сайте
 PAGE_FOR = {
@@ -248,8 +249,8 @@ def build_catalog():
     groups = ''
     for g in ('panels', 'furniture'):
         its = [it for it in ITEMS if it['group'] == g]
-        groups += ('<section class="jx-cat__group" data-g="%s" id="g-%s" hidden><div class="jx-cat__gh"><h2>%s</h2><span>%d</span></div>'
-                   '<div class="jx-grid">%s</div></section>') % (g, g, GROUP_NAME[g], len(its), ''.join(card(it, False) for it in its))
+        groups += ('<section class="jx-cat__group" data-g="%s" id="g-%s" hidden><div class="jx-cat__gh"><h2>%s</h2></div>'
+                   '<div class="jx-grid">%s</div></section>') % (g, g, GROUP_NAME[g], ''.join(card(it, False) for it in its))
     home = ''.join(('<a class="jx-cat__tile" href="#%s"><figure><img src="%s" alt="%s"></figure>'
                     '<span class="jx-arr"><span>%s</span>%s</span></a>') % (g, img_, esc(name), esc(name), ARR)
                    for g, name, img_ in CAT_HOME)

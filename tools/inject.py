@@ -3,7 +3,7 @@
 assets/site.css + site.js + словарь EN, ссылки каталога, видео с рабочего сайта."""
 import glob, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from faq import put_faq, CHEV
+from faq import put_faq, CHEV, put_side_item, build_page, FAQ_PAGE
 
 PAGES = (['index-v1.html'] + sorted(glob.glob('JEREBTSOV_*.html')))
 SKIP = {'JEREBTSOV_tz_radiola.html', 'JEREBTSOV_tz_spacesound.html', 'JEREBTSOV_varianty.html',
@@ -84,7 +84,18 @@ def header_html(name):
             '      </ul>\n'
             '    </nav>\n'
             '  </div>\n'
-            '</header>') % ('' if name in FLOW else ' jx-top--over', items)
+            '</header>') % (('' if name in FLOW else ' jx-top--over') + (' jx-top--photo' if name in PHOTO_TOP else ''), items)
+
+# страницы, где шапка лежит прямо на фотографии (логотип делаем чёрным)
+PHOTO_TOP = {'JEREBTSOV_contact.html'}
+
+# черновой прелоадер: сразу после <body>, вид — в site.css («Прелоадер»), убирает site.js
+PRELOADER = ('<div class="jx-pre" aria-hidden="true"><img class="jx-pre__logo" src="./assets/logo.svg" alt="" width="124" height="30">'
+             '<span class="jx-pre__mark"><i></i><i></i></span></div>')
+def put_preloader(s):
+    if 'class="jx-pre"' in s:
+        return s
+    return re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n' + PRELOADER, s, count=1)
 
 HEADER_RX = re.compile(r'<header class="(?:header header--glass[^"]*|jx-top[^"]*|v2-head)">.*?</header>', re.S)
 
@@ -98,9 +109,32 @@ def put_faq_look(s):
     s = FAQ_NUM_RX.sub('', s)
     return s.replace(FAQ_ICON_OLD, CHEV)
 
+# «Вопросы и ответы» в колонке «Информация» подвала — первым пунктом
+FOOT_FAQ = '<li><a href="./JEREBTSOV_info_faq.html">Вопросы и ответы</a></li>'
+def put_footer_faq(s):
+    if FOOT_FAQ in s:
+        return s
+    return re.sub(r'(\s*)(<li><a href="\./JEREBTSOV_info\.html">О нас</a></li>)', lambda m: m.group(1) + FOOT_FAQ + m.group(1) + m.group(2), s, count=1)
+
+# баннер «Обсудим ваш проект» на тёмном фоне внизу «Информации» убран (просьба 03.12)
+FINAL_RX = re.compile(r'\n?[ \t]*<div class="info-wrap">\s*<section class="info-final">.*?</section>\s*</div>', re.S)
+
 def fix(name, s):
     s = put_header(name, s)
     s = put_faq_look(put_faq(s))
+    s = put_preloader(s)
+    s = put_footer_faq(s)
+    s = FINAL_RX.sub('', s)
+    if name.startswith('JEREBTSOV_info'):
+        s = put_side_item(s)
+        if name == 'JEREBTSOV_info.html' and 'info-pager__link--prev' not in s:
+            # «О нас» теперь второй раздел: слева ссылка на «Вопросы и ответы»
+            s = s.replace('<nav class="info-pager" aria-label="Соседние разделы">\n',
+                          '<nav class="info-pager" aria-label="Соседние разделы">\n'
+                          '            <a class="info-pager__link info-pager__link--prev" href="./JEREBTSOV_info_faq.html">\n'
+                          '                <span class="info-pager__dir">Предыдущий раздел</span>\n'
+                          '                <span class="info-pager__name">Вопросы и ответы</span>\n'
+                          '            </a>\n', 1)
     s = s.replace(PENDING_OLD, PENDING)
     # фавикон
     s = s.replace('https://jerebtsov.ru/local/templates/jerebtsov/img/favicon.svg', './assets/favicon-red.svg')
@@ -168,9 +202,13 @@ def bust(s):
     return ASSET_RX.sub(lambda m: '%s?v=%s' % (m.group(1), asset_ver(m.group(1)[2:])), s)
 
 if __name__ == '__main__':
+    # страница «Вопросы и ответы» собирается заново из «Сервиса» (до общих правок)
+    open(FAQ_PAGE, 'w', encoding='utf-8').write(build_page())
+    if FAQ_PAGE not in PAGES:
+        PAGES.append(FAQ_PAGE)
     # главная V2 — своя страница, из общих правок ей нужна только шапка
     s0 = open('index.html', encoding='utf-8').read()
-    n0 = bust(put_faq_look(put_faq(put_header('index.html', s0))))
+    n0 = bust(put_footer_faq(put_preloader(put_faq_look(put_faq(put_header('index.html', s0))))))
     if n0 != s0:
         open('index.html', 'w', encoding='utf-8').write(n0)
         print('updated index.html')
