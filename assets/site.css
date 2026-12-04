@@ -689,3 +689,18 @@ body > footer, footer.jx-footer {
 }
 body footer .footer__contacts-btn, footer.jx-footer .footer__contacts-btn { background: #fff !important; color: #1a1a1a !important; border-color: #fff !important; }
 body footer .footer__contacts-btn:hover, footer.jx-footer .footer__contacts-btn:hover { background: #e9e4dd !important; border-color: #e9e4dd !important; color: #1a1a1a !important; }
+
+/* ---- «Упаковка и отгрузка» на «Технической информации» (tools/pack.py) ---- */
+.jx-pack { margin-top: clamp(40px, 6vw, 72px); border-top: 1px solid rgba(4,4,4,.14); padding-top: 20px; }
+.jx-pack__title { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 22px; font-weight: 300; line-height: 1.3; letter-spacing: normal; text-transform: none; color: #040404; margin: 0 0 10px; }
+.jx-pack__lead { font-size: 15px; font-weight: 300; line-height: 1.65; color: rgba(4,4,4,.65); margin: 0 0 28px; max-width: 640px; }
+.jx-pack__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: center; }
+.jx-pack__fig { margin: 0; }
+.jx-pack__fig svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
+.jx-pack__fig figcaption { font-size: 12px; font-weight: 300; line-height: 1.5; color: rgba(4,4,4,.5); margin-top: 12px; text-align: center; }
+.info-specs.jx-pack__specs { max-width: none; margin: 0; }
+.jx-tbd { font-style: italic; font-weight: 300; color: #8a7161; }
+@media (max-width: 900px) {
+  .jx-pack__body { grid-template-columns: minmax(0, 1fr); }
+  .jx-pack__fig svg { max-width: 340px; }
+}

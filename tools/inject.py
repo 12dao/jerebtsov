@@ -4,6 +4,7 @@ assets/site.css + site.js + словарь EN, ссылки каталога, в
 import glob, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from faq import put_faq, CHEV, put_side_item, build_page, FAQ_PAGE
+from pack import put_pack
 
 PAGES = (['index-v1.html'] + sorted(glob.glob('JEREBTSOV_*.html')))
 SKIP = {'JEREBTSOV_tz_radiola.html', 'JEREBTSOV_tz_spacesound.html', 'JEREBTSOV_varianty.html',
@@ -127,6 +128,7 @@ def fix(name, s):
     s = FINAL_RX.sub('', s)
     if name.startswith('JEREBTSOV_info'):
         s = put_side_item(s)
+        s = put_pack(s)   # «Упаковка и отгрузка» — только где стоят метки (техинформация)
         if name == 'JEREBTSOV_info.html' and 'info-pager__link--prev' not in s:
             # «О нас» теперь второй раздел: слева ссылка на «Вопросы и ответы»
             s = s.replace('<nav class="info-pager" aria-label="Соседние разделы">\n',
