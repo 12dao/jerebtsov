@@ -704,3 +704,18 @@ body footer .footer__contacts-btn:hover, footer.jx-footer .footer__contacts-btn:
   .jx-pack__body { grid-template-columns: minmax(0, 1fr); }
   .jx-pack__fig svg { max-width: 340px; }
 }
+
+/* ---- «Подготовка стены»: схема слоями (tools/walls.py), в FAQ и на «Технической информации» ---- */
+.jx-walls { margin: 10px 0 22px; }
+.faq-v2__fig.jx-walls { width: min(100%, 540px); }
+.jx-walls__row { display: flex; gap: 24px; }
+.jx-walls__v { flex: 1 1 0; min-width: 0; }
+.jx-walls__v svg, .jx-walls__cell svg { display: block; width: 100%; height: auto; }
+.jx-walls__cap { display: block; margin-top: 6px; font-size: 13px; font-weight: 400; line-height: 1.4; color: #1a1a1a; }
+.jx-walls figcaption { margin-top: 10px; font-size: 12px; line-height: 1.4; color: rgba(4,4,4,.5); }
+.jx-walls__grid { gap: clamp(28px, 4vw, 64px); }
+.jx-walls__cell svg { max-width: 300px; margin: 0 0 18px; }
+@media (max-width: 520px) {
+  .jx-walls__row { flex-direction: column; gap: 18px; }
+  .jx-walls__v { max-width: 300px; }
+}
