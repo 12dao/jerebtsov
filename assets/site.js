@@ -467,8 +467,20 @@
     // каждый кадр ведёт на свою страницу каталога: и подпись со стрелкой, и само фото
     var frame = root.querySelector('.v2-frame');
     if (frame) frame.addEventListener('click', function () { location.href = withLang(slides[i].getAttribute('data-href')); });
+    // кадры со 2-го ждут в data-src/data-srcset (tools/optimize.py), чтобы не мешать первому
+    function wake(s) {
+      var im = s && s.querySelector('img[data-src]');
+      if (!im) return;
+      if (im.getAttribute('data-srcset')) im.srcset = im.getAttribute('data-srcset');
+      im.src = im.getAttribute('data-src');
+      im.removeAttribute('data-src'); im.removeAttribute('data-srcset');
+    }
+    function wakeAll() { [].forEach.call(slides, wake); }
+    if (document.readyState === 'complete') setTimeout(wakeAll, 0);
+    else window.addEventListener('load', wakeAll);
     function show(k) {
       i = (k + n) % n;
+      wake(slides[i]); if (document.readyState === 'complete') wake(slides[(i + 1) % n]);
       slides.forEach(function (s, j) { s.classList.toggle('is-on', j === i); s.setAttribute('aria-hidden', j === i ? 'false' : 'true'); });
       if (cap) {
         var s = slides[i];
@@ -502,8 +514,9 @@
   }
 
   /* ---------- Прелоадер (черновой) ----------
-     Закрывает страницу, пока грузятся картинки; уходит по событию load,
-     но не позже чем через 3 с. Если скрипт не сработал, CSS сам прячет его через 6 с. */
+     Закрывает страницу, пока грузится первый экран: на главной — до первого кадра
+     слайдера, на остальных — до события load; не дольше 3 с.
+     Если скрипт не сработал, CSS сам прячет его через 6 с. */
   function hidePreloader() {
     var pre = document.querySelector('.jx-pre');
     if (!pre) return;
@@ -512,6 +525,11 @@
       if (done) return; done = true;
       pre.classList.add('is-off');
       setTimeout(function () { if (pre.parentNode) pre.parentNode.removeChild(pre); }, 600);
+    }
+    var hero = document.querySelector('.v2-slide img');
+    if (hero) {
+      if (hero.complete) off();
+      else { hero.addEventListener('load', off); hero.addEventListener('error', off); }
     }
     if (document.readyState === 'complete') off();
     else window.addEventListener('load', off);

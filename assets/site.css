@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap');
+@import url('fonts/fonts.css'); /* Jost с нашего сайта (tools/optimize.py) */
 /* Тестовый сайт JEREBTSOV: общие правки поверх сохранённых страниц.
    Переключатели RU/EN и V1/V2, простое меню «Информации»,
    новые страницы каталога, коллекций и проектов. */
