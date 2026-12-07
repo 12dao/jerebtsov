@@ -35,6 +35,7 @@ SIZES = [
     ('v2-slide', 'min(calc(100vw - 32px), max(360px, calc(100vh - 250px)), 1000px)'),
     ('v2-review__av', '14px'),
     ('v2-colcard', '(max-width: 700px) 50vw, 360px'),
+    ('v2-entry__media', '(max-width: 760px) 50vw, 560px'),
     ('v2-pubs__item', '(max-width: 700px) 50vw, 370px'),
     ('v2-story__media', '(max-width: 700px) 100vw, 660px'),
     ('v2-banner', '(max-width: 1152px) 100vw, 1120px'),
