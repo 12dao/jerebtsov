@@ -58,17 +58,58 @@ a { color: inherit; text-decoration: none; }
 .v2-colgroup h3 a:hover { border-bottom-color: currentColor; }
 
 
-/* Коллекции: квадратные баннеры без скруглений */
-/* по три в ряд с воздухом: каждое изделие читается отдельно; заголовок группы по центру */
-.v2-colgroup + .v2-colgroup { margin-top: 72px; }
-.v2-colgroup h3 { text-align: center; margin: 0 0 28px; font: 400 11px/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: .18em; text-transform: uppercase; }
-.v2-colgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 40px; }
-.v2-colcard { display: block; }
-.v2-colcard figure { margin: 0; aspect-ratio: 1 / 1; overflow: hidden; background: #e8e4dc; border-radius: 0; }
-.v2-colcard img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.22,.61,.36,1); }
-.v2-colcard:hover img { transform: scale(1.03); }
-.v2-colcard .jx-arr { margin-top: 14px; }
-.v2-all { display: flex; justify-content: center; margin: 56px 0 0; }
+/* Каталог: два входа первого уровня — «Стеновые панели» и «Мебель».
+   Три вида: a — два крупных баннера, b — круги, c — книги с обложкой.
+   Выбор — классом v2-entry--a/b/c или ?cat=a|b|c в адресе (для сравнения). */
+.v2-entry { padding: 72px 0; border-bottom: 1px solid var(--v2-line); }
+.v2-entry h2 { text-align: center; margin: 0 0 56px; font: 400 18px/1.3 Jost, 'Helvetica Neue', Arial, sans-serif; letter-spacing: .24em; text-transform: uppercase; color: var(--v2-ink); }
+.v2-entry__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+.v2-entry__item { display: flex; flex-direction: column; color: inherit; text-decoration: none; }
+.v2-entry__media { position: relative; display: block; overflow: hidden; background: #e8e4dc; }
+.v2-entry__media img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.22,.61,.36,1); }
+.v2-entry__item:hover .v2-entry__media img { transform: scale(1.04); }
+.v2-entry__cover { display: none; }
+.v2-entry__body { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 24px; }
+.v2-entry__title { font: 300 clamp(26px, 2.6vw, 36px)/1.15 Jost, 'Helvetica Neue', Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--v2-ink); }
+.v2-entry__text { font-size: 15px; line-height: 1.5; color: rgba(26,26,26,.72); }
+.v2-entry__count { font: 400 11px/1.6 Jost, 'Helvetica Neue', Arial, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #6b5546; }
+.v2-entry__body .jx-arr { margin-top: 8px; }
+.v2-entry__item:hover .jx-arr { color: var(--v2-ink); }
+.v2-entry__item:hover .jx-arr__i { transform: translateX(4px); }
+
+/* a — два крупных баннера: высокое фото в рамку линий сайта, подпись под ним */
+.v2-entry--a .v2-entry__media { aspect-ratio: 4 / 5; border: 1px solid var(--v2-line); background: none; }
+.v2-entry--a .v2-entry__media img { inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); }
+.v2-entry--a .v2-entry__media { transition: border-color .3s; }
+.v2-entry--a .v2-entry__item:hover .v2-entry__media { border-color: #6b5546; }
+.v2-entry--a .v2-entry__item:hover .v2-entry__media img { transform: none; }
+
+/* b — круги: фото в круге с тонким кольцом вокруг, подпись по центру */
+.v2-entry--b .v2-entry__list { max-width: 900px; margin: 0 auto; gap: 72px; }
+.v2-entry--b .v2-entry__item { align-items: center; text-align: center; }
+.v2-entry--b .v2-entry__media { width: min(100%, 380px); aspect-ratio: 1; border-radius: 50%; overflow: visible; background: none; }
+.v2-entry--b .v2-entry__media img { border-radius: 50%; }
+.v2-entry--b .v2-entry__media::after { content: ""; position: absolute; inset: -14px; border: 1px solid var(--v2-line); border-radius: 50%; pointer-events: none; transition: inset .6s cubic-bezier(.22,.61,.36,1), border-color .3s; }
+.v2-entry--b .v2-entry__item:hover .v2-entry__media::after { inset: -20px; border-color: #6b5546; }
+.v2-entry--b .v2-entry__item:hover .v2-entry__media img { transform: scale(1.02); }
+.v2-entry--b .v2-entry__body { align-items: center; padding-top: 40px; }
+
+/* c — книги: обложка-фото с корешком и обрезом страниц, при наведении приоткрывается */
+.v2-entry--c .v2-entry__list { max-width: 860px; margin: 0 auto; gap: 96px; }
+.v2-entry--c .v2-entry__item { align-items: center; text-align: center; }
+.v2-entry--c .v2-entry__media { width: min(100%, 320px); aspect-ratio: 3 / 4; overflow: visible; background: #f3efe7; perspective: 1400px;
+  box-shadow: 6px 0 0 -1px #efeae0, 7px 0 0 -1px #d9d2c5, 11px 0 0 -2px #efeae0, 12px 0 0 -2px #d9d2c5, 0 24px 36px -18px rgba(40,28,18,.45); }
+.v2-entry--c .v2-entry__media img { position: absolute; inset: 0; transform-origin: left center; transition: transform .9s cubic-bezier(.22,.61,.36,1); backface-visibility: hidden; }
+.v2-entry--c .v2-entry__media::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 16px; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0,0,0,.38), rgba(0,0,0,.08) 55%, rgba(255,255,255,.18) 70%, rgba(0,0,0,.12)); transform-origin: left center; transition: transform .9s cubic-bezier(.22,.61,.36,1); }
+.v2-entry--c .v2-entry__cover { display: flex; align-items: flex-start; justify-content: center; position: absolute; inset: 0; z-index: 1; padding: 13% 10% 0 14%; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,0) 38%); transform-origin: left center; transition: transform .9s cubic-bezier(.22,.61,.36,1); }
+.v2-entry--c .v2-entry__cover span { font: 400 15px/1.4 Jost, 'Helvetica Neue', Arial, sans-serif; letter-spacing: .32em; text-transform: uppercase; color: #fff; border-top: 1px solid rgba(255,255,255,.6); border-bottom: 1px solid rgba(255,255,255,.6); padding: 10px 0; }
+.v2-entry--c .v2-entry__item:hover .v2-entry__media img,
+.v2-entry--c .v2-entry__item:hover .v2-entry__cover,
+.v2-entry--c .v2-entry__item:hover .v2-entry__media::before { transform: rotateY(-22deg); }
+.v2-entry--c .v2-entry__title { display: none; }
+.v2-entry--c .v2-entry__body { align-items: center; padding-top: 44px; }
 
 /* Баннер с конём — как на основном сайте */
 .v2-banner { padding: 72px 0; border-bottom: 1px solid var(--v2-line); }
@@ -184,6 +225,23 @@ a { color: inherit; text-decoration: none; }
   .v2-colgroup + .v2-colgroup { margin-top: 36px; }
   .v2-colcard span { margin-top: 8px; letter-spacing: .14em; }
   .v2-banner { padding: 36px 0; }
+  .v2-entry { padding: 44px 0; }
+  .v2-entry h2 { margin-bottom: 32px; }
+  .v2-entry__list { gap: 20px; }
+  .v2-entry__body { gap: 6px; padding-top: 16px; }
+  .v2-entry__title { font-size: 17px; letter-spacing: .1em; }
+  .v2-entry__text { display: none; }
+  .v2-entry__count { font-size: 10px; letter-spacing: .14em; }
+  .v2-entry__body .jx-arr { margin-top: 4px; white-space: nowrap; letter-spacing: .1em; font-size: 10px; }
+  .v2-entry--b .v2-entry__media, .v2-entry--c .v2-entry__media { width: 84%; }
+  .v2-entry--a .v2-entry__media img { inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }
+  .v2-entry--b .v2-entry__list { gap: 28px; }
+  .v2-entry--b .v2-entry__media::after { inset: -8px; }
+  .v2-entry--b .v2-entry__item:hover .v2-entry__media::after { inset: -8px; }
+  .v2-entry--b .v2-entry__body { padding-top: 24px; }
+  .v2-entry--c .v2-entry__list { gap: 28px; }
+  .v2-entry--c .v2-entry__cover span { font-size: 10px; letter-spacing: .2em; padding: 6px 0; }
+  .v2-entry--c .v2-entry__body { padding-top: 28px; }
   .v2-faq { padding-bottom: 64px; }
   .v2-faq .faq-v2__question { gap: 14px; padding: 20px 0; }
   .v2-faq .faq-v2__question-text { font-size: 22px; }
@@ -344,37 +402,28 @@ a { color: inherit; text-decoration: none; }
     </div>
   </section>
 
-  <section class="v2-cols-sec" aria-labelledby="v2-cols-h">
-    <h2 id="v2-cols-h">Коллекции</h2>
-    <div class="v2-colgroup">
-      <h3><a href="./JEREBTSOV_catalog.html#panels">Стеновые панели</a></h3>
-      <div class="v2-colgrid">
-        <a class="v2-colcard" href="./JEREBTSOV_product_crilo.html"><figure><img src="./JEREBTSOV_main_files/hero-02.jpg" alt="Крылья" loading="lazy" srcset="./assets/img/hero-02-360.webp 360w, ./assets/img/hero-02-540.webp 540w, ./assets/img/hero-02-720.webp 720w, ./assets/img/hero-02-1080.webp 1080w, ./assets/img/hero-02-1440.webp 1440w" sizes="(max-width: 700px) 50vw, 360px" decoding="async"></figure><span class="jx-arr"><span>Крылья</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a>
-        <a class="v2-colcard" href="./JEREBTSOV_col_horses.html"><figure><img src="./JEREBTSOV_main_files/7g53owkyf1cg1v1x3pv982i7gm54lzrz.webp" alt="Horses" loading="lazy" srcset="./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-360.webp 360w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-540.webp 540w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-720.webp 720w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-900.webp 900w" sizes="(max-width: 700px) 50vw, 360px" decoding="async"></figure><span class="jx-arr"><span>Horses</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a>
-        <a class="v2-colcard" href="./JEREBTSOV_col_flow.html"><figure><img src="./JEREBTSOV_main_files/0nw3o8aa3j3j2yy47vdgx9za7q03xckx.webp" alt="Flow" loading="lazy" srcset="./assets/img/0nw3o8aa3j3j2yy47vdgx9za7q03xckx-360.webp 360w, ./assets/img/0nw3o8aa3j3j2yy47vdgx9za7q03xckx-540.webp 540w, ./assets/img/0nw3o8aa3j3j2yy47vdgx9za7q03xckx-700.webp 700w" sizes="(max-width: 700px) 50vw, 360px" decoding="async"></figure><span class="jx-arr"><span>Flow</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a>
-        <a class="v2-colcard" href="./JEREBTSOV_col_dune.html"><figure><img src="./JEREBTSOV_main_files/u0lnve1i8aczr4yzp0gdsyle68fcvazw.webp" alt="Dune" loading="lazy" srcset="./assets/img/u0lnve1i8aczr4yzp0gdsyle68fcvazw-360.webp 360w, ./assets/img/u0lnve1i8aczr4yzp0gdsyle68fcvazw-540.webp 540w, ./assets/img/u0lnve1i8aczr4yzp0gdsyle68fcvazw-700.webp 700w" sizes="(max-width: 700px) 50vw, 360px" decoding="async"></figure><span class="jx-arr"><span>Dune</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a>
-        <a class="v2-colcard" href="./JEREBTSOV_col_suprematism.html"><figure><img src="./JEREBTSOV_main_files/4g2nf1cm45kvbpmxgbbs1a1mo8gp9d0c.webp" alt="Suprematism" loading="lazy" srcset="./assets/img/4g2nf1cm45kvbpmxgbbs1a1mo8gp9d0c-360.webp 360w, ./assets/img/4g2nf1cm45kvbpmxgbbs1a1mo8gp9d0c-540.webp 540w, ./assets/img/4g2nf1cm45kvbpmxgbbs1a1mo8gp9d0c-700.webp 700w" sizes="(max-width: 700px) 50vw, 360px" decoding="async"></figure><span class="jx-arr"><span>Suprematism</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a>
-        <a class="v2-colcard" href="./JEREBTSOV_col_forest.html"><figure><img src="./JEREBTSOV_main_files/49sn8jtv2pdk3ql7a3t9uan71aohoc8f.webp" alt="Forest" loading="lazy" srcset="./assets/img/49sn8jtv2pdk3ql7a3t9uan71aohoc8f-360.webp 360w, ./assets/img/49sn8jtv2pdk3ql7a3t9uan71aohoc8f-540.webp 540w, ./assets/img/49sn8jtv2pdk3ql7a3t9uan71aohoc8f-700.webp 700w" sizes="(max-width: 700px) 50vw, 360px" decoding="async"></figure><span class="jx-arr"><span>Forest</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a>
-        <a class="v2-colcard" href="./JEREBTSOV_col_pinball.html"><figure><img src="./JEREBTSOV_main_files/mesbo0vng5l8t7i5yg0r0f2x1q3103nw.webp" alt="Pinball" loading="lazy" srcset="./assets/img/mesbo0vng5l8t7i5yg0r0f2x1q3103nw-360.webp 360w, ./assets/img/mesbo0vng5l8t7i5yg0r0f2x1q3103nw-540.webp 540w, ./assets/img/mesbo0vng5l8t7i5yg0r0f2x1q3103nw-700.webp 700w" sizes="(max-width: 700px) 50vw, 360px" decoding="async"></figure><span class="jx-arr"><span>Pinball</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a>
-        <a class="v2-colcard" href="./JEREBTSOV_col_rain.html"><figure><img src="./JEREBTSOV_main_files/wvaxxkkmi0r6nz6brjv62wttzepna7fv.webp" alt="Rain" loading="lazy" srcset="./assets/img/wvaxxkkmi0r6nz6brjv62wttzepna7fv-360.webp 360w, ./assets/img/wvaxxkkmi0r6nz6brjv62wttzepna7fv-540.webp 540w, ./assets/img/wvaxxkkmi0r6nz6brjv62wttzepna7fv-700.webp 700w" sizes="(max-width: 700px) 50vw, 360px" decoding="async"></figure><span class="jx-arr"><span>Rain</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a>
-        <a class="v2-colcard" href="./JEREBTSOV_col_cats.html"><figure><img src="./JEREBTSOV_main_files/c3fpc90zmzi2egj2lkwube8yff8es365.webp" alt="Cats" loading="lazy" srcset="./assets/img/c3fpc90zmzi2egj2lkwube8yff8es365-360.webp 360w, ./assets/img/c3fpc90zmzi2egj2lkwube8yff8es365-540.webp 540w, ./assets/img/c3fpc90zmzi2egj2lkwube8yff8es365-700.webp 700w" sizes="(max-width: 700px) 50vw, 360px" decoding="async"></figure><span class="jx-arr"><span>Cats</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a>
-        <a class="v2-colcard" href="./JEREBTSOV_col_leaves.html"><figure><img src="./JEREBTSOV_main_files/vvj1dw2jvlvex8z58j793ntohv0wpps7.webp" alt="Leaves" loading="lazy" srcset="./assets/img/vvj1dw2jvlvex8z58j793ntohv0wpps7-360.webp 360w, ./assets/img/vvj1dw2jvlvex8z58j793ntohv0wpps7-540.webp 540w, ./assets/img/vvj1dw2jvlvex8z58j793ntohv0wpps7-700.webp 700w" sizes="(max-width: 700px) 50vw, 360px" decoding="async"></figure><span class="jx-arr"><span>Leaves</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a>
-        <a class="v2-colcard" href="./JEREBTSOV_col_cranes.html"><figure><img src="https://jerebtsov.ru/upload/dev2fun.imagecompress/webp/iblock/2a8/3i6i8pd27swcccnzouzo1b4byrebc5bg.webp" alt="Cranes" loading="lazy"></figure><span class="jx-arr"><span>Cranes</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a>
-        <a class="v2-colcard" href="./JEREBTSOV_col_sun.html"><figure><img src="https://jerebtsov.ru/upload/dev2fun.imagecompress/webp/iblock/2db/xcmtztun8ymcmw0zmf3jyo0krjr1nrxi.webp" alt="Sun" loading="lazy"></figure><span class="jx-arr"><span>Sun</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a>
-      </div>
+  <section class="v2-entry v2-entry--b" data-jx-entry aria-labelledby="v2-entry-h">
+    <h2 id="v2-entry-h">Каталог</h2>
+    <div class="v2-entry__list">
+      <a class="v2-entry__item" href="./JEREBTSOV_catalog.html#panels">
+        <span class="v2-entry__media"><img src="./JEREBTSOV_main_files/7g53owkyf1cg1v1x3pv982i7gm54lzrz.webp" alt="Стеновые панели Horses с инкрустацией" loading="lazy" srcset="./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-360.webp 360w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-540.webp 540w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-720.webp 720w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-900.webp 900w" sizes="(max-width: 760px) 50vw, 560px" decoding="async"><span class="v2-entry__cover" aria-hidden="true"><span>Стеновые панели</span></span></span>
+        <span class="v2-entry__body">
+          <span class="v2-entry__title">Стеновые панели</span>
+          <span class="v2-entry__text">Натуральный шпон, рельеф и металлические вставки</span>
+          <span class="v2-entry__count">29 коллекций</span>
+          <span class="jx-arr"><span>Перейти в раздел</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span>
+        </span>
+      </a>
+      <a class="v2-entry__item" href="./JEREBTSOV_catalog.html#furniture">
+        <span class="v2-entry__media"><img src="./JEREBTSOV_main_files/hero-05.jpg" alt="Шкаф Корень ореха" loading="lazy" srcset="./assets/img/hero-05-360.webp 360w, ./assets/img/hero-05-540.webp 540w, ./assets/img/hero-05-720.webp 720w, ./assets/img/hero-05-1080.webp 1080w, ./assets/img/hero-05-1440.webp 1440w" sizes="(max-width: 760px) 50vw, 560px" decoding="async"><span class="v2-entry__cover" aria-hidden="true"><span>Мебель</span></span></span>
+        <span class="v2-entry__body">
+          <span class="v2-entry__title">Мебель</span>
+          <span class="v2-entry__text">Тумбы, комоды и шкафы из натурального шпона</span>
+          <span class="v2-entry__count">10 предметов</span>
+          <span class="jx-arr"><span>Перейти в раздел</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span>
+        </span>
+      </a>
     </div>
-    <div class="v2-colgroup">
-      <h3><a href="./JEREBTSOV_catalog.html#furniture">Мебель</a></h3>
-      <div class="v2-colgrid">
-        <a class="v2-colcard" href="./JEREBTSOV_product_dune.html"><figure><img src="./JEREBTSOV_main_files/hero-03.jpg" alt="Тумба Dune" loading="lazy" srcset="./assets/img/hero-03-360.webp 360w, ./assets/img/hero-03-540.webp 540w, ./assets/img/hero-03-720.webp 720w, ./assets/img/hero-03-1080.webp 1080w, ./assets/img/hero-03-1440.webp 1440w" sizes="(max-width: 700px) 50vw, 360px" decoding="async"></figure><span class="jx-arr"><span>Тумба Dune</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a>
-        <a class="v2-colcard" href="./JEREBTSOV_col_koren-oreha.html"><figure><img src="./JEREBTSOV_main_files/hero-05.jpg" alt="Корень ореха" loading="lazy" srcset="./assets/img/hero-05-360.webp 360w, ./assets/img/hero-05-540.webp 540w, ./assets/img/hero-05-720.webp 720w, ./assets/img/hero-05-1080.webp 1080w, ./assets/img/hero-05-1440.webp 1440w" sizes="(max-width: 700px) 50vw, 360px" decoding="async"></figure><span class="jx-arr"><span>Корень ореха</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a>
-        <a class="v2-colcard" href="./JEREBTSOV_col_tumba-krylya.html"><figure><img src="./JEREBTSOV_main_files/hero-04.jpg" alt="Тумба Крылья" loading="lazy" srcset="./assets/img/hero-04-360.webp 360w, ./assets/img/hero-04-540.webp 540w, ./assets/img/hero-04-720.webp 720w, ./assets/img/hero-04-1080.webp 1080w, ./assets/img/hero-04-1440.webp 1440w" sizes="(max-width: 700px) 50vw, 360px" decoding="async"></figure><span class="jx-arr"><span>Тумба Крылья</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a>
-        <a class="v2-colcard" href="./JEREBTSOV_col_komod-horses.html"><figure><img src="https://jerebtsov.ru/upload/dev2fun.imagecompress/webp/iblock/762/p1ibzltr8smghkiqdnzbtac5dwmfydd9.webp" alt="Комод Horses" loading="lazy"></figure><span class="jx-arr"><span>Комод Horses</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a>
-        <a class="v2-colcard" href="./JEREBTSOV_col_komod-stars.html"><figure><img src="https://jerebtsov.ru/upload/dev2fun.imagecompress/webp/resize_cache/iblock/02a/900_1200_1/z4nahp6xy93cb5leviy0t5a3nw5son8l.webp" alt="Комод Stars" loading="lazy"></figure><span class="jx-arr"><span>Комод Stars</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a>
-        <a class="v2-colcard" href="./JEREBTSOV_col_tumba-flow.html"><figure><img src="https://jerebtsov.ru/upload/dev2fun.imagecompress/webp/iblock/065/iq373hbdqyq92mrlab61jyua86i10rgn.webp" alt="Тумба Flow" loading="lazy"></figure><span class="jx-arr"><span>Тумба Flow</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a>
-      </div>
-    </div>
-    <div class="v2-all"><a class="jx-arr" href="./JEREBTSOV_catalog.html"><span>Весь каталог</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a></div>
   </section>
 
   <section class="v2-author" aria-label="Рождено в тишине">
@@ -515,7 +564,7 @@ a { color: inherit; text-decoration: none; }
         });
     })();
     </script>
-<script src="./assets/i18n-en.js?v=9c6245d2" defer></script>
-<script src="./assets/site.js?v=4d478456" defer></script>
+<script src="./assets/i18n-en.js?v=f53aa6f3" defer></script>
+<script src="./assets/site.js?v=fdf7001c" defer></script>
 </body>
 </html>

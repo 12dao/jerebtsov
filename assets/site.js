@@ -388,6 +388,15 @@
     return { open: lb.isOpen };
   }
 
+  /* ---------- Главная V2: каталог — два входа. Вид: класс v2-entry--a/b/c
+     или ?cat=a|b|c в адресе (для сравнения вариантов). ---------- */
+  function initEntry() {
+    var root = document.querySelector('[data-jx-entry]');
+    if (!root) return;
+    var m = /[?&]cat=([abc])/.exec(location.search);
+    if (m) root.className = root.className.replace(/v2-entry--[abc]/, 'v2-entry--' + m[1]);
+  }
+
   /* ---------- Главная V2: публикации. Три вида вёрстки, выбор — классом v2-pubs--a/b/c
      или параметром ?pubs=a|b|c в адресе (для сравнения вариантов). ---------- */
   function initPubs() {
@@ -568,6 +577,7 @@
     initCatalog();
     initSlider();
     initPubs();
+    initEntry();
     initReviews();
     document.documentElement.classList.remove('jx-pending');
   }
