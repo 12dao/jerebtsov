@@ -6,6 +6,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from faq import put_faq, CHEV, put_side_item, build_page, FAQ_PAGE
 from pack import put_pack
 from walls import put_walls
+from styles import build as build_styles, PAGE as STYLES_PAGE
+from parts import footer_html, entry_html, contact_btn, foot_pattern, phones_html
 
 PAGES = (['index-v1.html'] + sorted(glob.glob('JEREBTSOV_*.html')))
 SKIP = {'JEREBTSOV_tz_radiola.html', 'JEREBTSOV_tz_spacesound.html', 'JEREBTSOV_varianty.html',
@@ -43,6 +45,7 @@ def section(name):
     if name.startswith('JEREBTSOV_info'): return './JEREBTSOV_info.html'
     if name.startswith('JEREBTSOV_contact'): return './JEREBTSOV_contact.html'
     if name in ('index-v1.html', 'index.html'): return None
+    if name == 'JEREBTSOV_styles.html': return './mockups.html'
     return './JEREBTSOV_catalog.html'
 
 def v1_header(name):
@@ -121,14 +124,72 @@ def put_footer_faq(s):
 # баннер «Обсудим ваш проект» на тёмном фоне внизу «Информации» убран (просьба 03.12)
 FINAL_RX = re.compile(r'\n?[ \t]*<div class="info-wrap">\s*<section class="info-final">.*?</section>\s*</div>', re.S)
 
+# ---------- Подвал: одна разметка на все страницы (tools/parts.py) ----------
+FOOTER_RX = re.compile(r'<footer[^>]*>.*?</footer>', re.S)
+def put_footer(s):
+    return FOOTER_RX.sub(lambda m: footer_html(), s, count=1)
+
+# ---------- «Информация»: без заголовка «Информация» над меню (он уже в крошках),
+# вместо блока «Связаться» с телефоном и почтой — одна кнопка «Связаться с нами» ----------
+SIDE_LABEL_RX = re.compile(r'\n?[ \t]*<span class="info-side__label">[^<]*</span>')
+SIDE_CONTACT_RX = re.compile(r'<div class="info-side__contact">.*?</div>', re.S)
+def put_side(s):
+    s = SIDE_LABEL_RX.sub('', s, count=1)
+    return SIDE_CONTACT_RX.sub(lambda m: '<div class="info-side__contact">%s</div>' % contact_btn(), s, count=1)
+
+# соседние разделы: стрелки слева и справа, название — как пункт меню
+PAGER_L = '<svg class="info-pager__arr" viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M21 1 2 35l19 34"/></svg>'
+PAGER_R = '<svg class="info-pager__arr" viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="m1 1 19 34L1 69"/></svg>'
+PAGER_RX = re.compile(r'(<a class="info-pager__link info-pager__link--(prev|next)"[^>]*>)(.*?)(</a>)', re.S)
+def put_pager(s):
+    def one(m):
+        name = re.search(r'info-pager__name">([^<]*)<', m.group(3)).group(1)
+        prev = m.group(2) == 'prev'
+        txt = ('<span class="info-pager__txt"><span class="info-pager__dir">%s</span>'
+               '<span class="info-pager__name">%s</span></span>') % ('Предыдущий раздел' if prev else 'Следующий раздел', name)
+        return m.group(1) + (PAGER_L + txt if prev else txt + PAGER_R) + m.group(4)
+    return PAGER_RX.sub(one, s)
+
+# ---------- Фоновая подгрузка: соседние страницы браузер берёт заранее ----------
+SPEC = ('<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"eager"}],'
+        '"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>')
+# прелоадер — только на первой странице за визит: дальше страницы открываются сразу
+SEEN = "<script>try{if(sessionStorage.getItem('jx-seen'))document.documentElement.classList.add('jx-seen');sessionStorage.setItem('jx-seen','1')}catch(e){}</script>"
+def put_spec(s):
+    if 'type="speculationrules"' in s:
+        return s
+    return s.replace('</head>', SEEN + '\n' + SPEC + '\n</head>', 1)
+
+# «Контакты»: те же телефоны, что в подвале (tools/parts.py CONTACTS), без почты
+CONTACTS_RX = re.compile(r'(<div class="contacts__inner">).*?(</div>)', re.S)
+def put_contacts(s):
+    return CONTACTS_RX.sub(lambda m: m.group(1) + '\n ' + phones_html('jx-phone') +
+                           ' <a href="./JEREBTSOV_contact.html" class="jx-btn order-button">Связаться с нами</a>\n\t' + m.group(2), s, count=1)
+
+# карточки товаров (Крылья): вместо «Другие коллекции» — стрелка «Вернуться в каталог», как в «Информации»
+OTHERS_RX = re.compile(r'<section class="dark-sec">\s*<div class="dark-sec__container">\s*<h2 class="dark-sec__title">Другие коллекции</h2>.*?</section>', re.S)
+def back_html(href, name):
+    return ('<div class="container"><nav class="info-pager jx-back" aria-label="Назад"><a class="info-pager__link info-pager__link--prev" href="%s">%s'
+            '<span class="info-pager__txt"><span class="info-pager__dir">Вернуться в каталог</span><span class="info-pager__name">%s</span></span></a></nav></div>'
+            % (href, PAGER_L, name))
+def put_back(s):
+    return OTHERS_RX.sub(lambda m: back_html('./JEREBTSOV_catalog.html#panels', 'Стеновые панели'), s, count=1)
+
 def fix(name, s):
     s = put_header(name, s)
+    s = put_back(s)
+    if name == 'JEREBTSOV_contact.html':
+        s = put_contacts(s)
+    s = put_footer(s)
+    s = put_spec(s)
     s = put_faq_look(put_faq(s))
     s = put_preloader(s)
     s = put_footer_faq(s)
     s = FINAL_RX.sub('', s)
     if name.startswith('JEREBTSOV_info'):
         s = put_side_item(s)
+        s = put_side(s)
+        s = put_pager(s)
         s = put_pack(s)   # «Упаковка и отгрузка» — только где стоят метки (техинформация)
         s = put_walls(s)  # «Подготовка стены» — там же
         if name == 'JEREBTSOV_info.html' and 'info-pager__link--prev' not in s:
@@ -195,12 +256,15 @@ def fix(name, s):
         s = s[:i] + BODY_SNIP + s[i:]
     return s
 
+# вход в каталог на главной (между метками; первый раз — вместо старого блока v2-entry)
+ENTRY_RX = re.compile(r'<!-- jx-entry -->.*?<!-- /jx-entry -->|<section class="v2-entry[^"]*" data-jx-entry.*?</section>', re.S)
+
 # метка версии в ссылках на общие файлы: браузер и GitHub Pages берут свежие стили и скрипты сразу
 import hashlib
 def asset_ver(path):
     return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
 
-ASSET_RX = re.compile(r'(\./assets/(?:site\.css|site\.js|i18n-en\.js|logo\.svg))(?:\?v=[0-9a-f]+)?')
+ASSET_RX = re.compile(r'(\./assets/(?:site\.css|site\.js|i18n-en\.js|logo\.svg|logo-white\.svg))(?:\?v=[0-9a-f]+)?')
 def bust(s):
     s = s.replace('© 2026 Jerebtsov', '© 2027 Jerebtsov')   # год в подвале
     return ASSET_RX.sub(lambda m: '%s?v=%s' % (m.group(1), asset_ver(m.group(1)[2:])), s)
@@ -210,9 +274,16 @@ if __name__ == '__main__':
     open(FAQ_PAGE, 'w', encoding='utf-8').write(build_page())
     if FAQ_PAGE not in PAGES:
         PAGES.append(FAQ_PAGE)
+    # страница стилей — тоже заново (tools/styles.py)
+    open(STYLES_PAGE, 'w', encoding='utf-8').write(build_styles())
+    if STYLES_PAGE not in PAGES:
+        PAGES.append(STYLES_PAGE)
     # главная V2 — своя страница, из общих правок ей нужна только шапка
     s0 = open('index.html', encoding='utf-8').read()
-    n0 = bust(put_footer_faq(put_preloader(put_faq_look(put_faq(put_header('index.html', s0))))))
+    foot_pattern()
+    n0 = put_footer(put_spec(put_preloader(put_faq_look(put_faq(put_header('index.html', s0))))))
+    n0 = ENTRY_RX.sub(lambda m: '<!-- jx-entry -->\n  ' + entry_html(True) + '\n  <!-- /jx-entry -->', n0, count=1)
+    n0 = bust(n0)
     if n0 != s0:
         open('index.html', 'w', encoding='utf-8').write(n0)
         print('updated index.html')
