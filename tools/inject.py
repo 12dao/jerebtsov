@@ -280,7 +280,6 @@ if __name__ == '__main__':
         PAGES.append(STYLES_PAGE)
     # главная V2 — своя страница, из общих правок ей нужна только шапка
     s0 = open('index.html', encoding='utf-8').read()
-    foot_pattern()
     n0 = put_footer(put_spec(put_preloader(put_faq_look(put_faq(put_header('index.html', s0))))))
     n0 = ENTRY_RX.sub(lambda m: '<!-- jx-entry -->\n  ' + entry_html(True) + '\n  <!-- /jx-entry -->', n0, count=1)
     n0 = bust(n0)

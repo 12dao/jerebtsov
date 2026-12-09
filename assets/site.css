@@ -8,7 +8,7 @@
   --jx-mute: rgba(26, 26, 26, .55);
   --jx-faint: rgba(26, 26, 26, .35);
   --jx-line: rgba(26, 26, 26, .12);
-  --jx-bg: #fbfaf7;            /* фон всех страниц = фон главной V2 */
+  --jx-bg: #fff;               /* фон всех страниц — белый (DJ 09.12) */
   --jx-card: #ebe7df;
   --jx-bronze: #6b5546;
   --jx-red: #d1222b;
@@ -434,7 +434,7 @@ html.jx-pending body { visibility: hidden; }
 .jx-var__img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
 .jx-var:hover .jx-var__img img { transform: scale(1.05); }
 .jx-var__name { display: block; margin-top: 8px; font: 400 10px/1.4 var(--jx-sans); letter-spacing: 1.2px; text-transform: uppercase; color: var(--jx-mute); }
-.jx-lb { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 48px 72px; background: rgba(251,250,247,.97); }
+.jx-lb { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 48px 72px; background: rgba(255,255,255,.97); }
 .jx-lb[hidden] { display: none; }
 .jx-lb img { max-width: 100%; max-height: calc(100vh - 140px); object-fit: contain; display: block; }
 .jx-lb__name { font: 400 12px/1.4 var(--jx-sans); letter-spacing: 1.6px; text-transform: uppercase; color: var(--jx-mute); }
@@ -819,10 +819,16 @@ body footer .footer__contacts-btn:hover, footer.jx-footer .footer__contacts-btn:
 }
 .jx-cat__home .jx-entry { margin-top: -8px; }
 
-/* ===================== Подвал: один на все страницы (tools/parts.py), шрифты — как на сайте ===================== */
+/* ===================== Подвал: один на все страницы (tools/parts.py), шрифты — как на сайте; фон — тёмная шахматка ===================== */
 body > footer.jx-foot, footer.jx-foot {
   padding: 64px 0 0 !important; margin: 0 !important; color: #fff;
-  background: #141414 url("foot-grid.svg") 0 0 / 864px 576px repeat !important;
+  /* шахматка 72 px, как было до 09.12 (DJ вернул) */
+  background-color: #141414 !important;
+  background-image:
+    linear-gradient(45deg, rgba(85,69,58,.09) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.09) 75%),
+    linear-gradient(45deg, rgba(85,69,58,.09) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.09) 75%) !important;
+  background-size: 144px 144px !important;
+  background-position: 0 0, 72px 72px !important;
   font: var(--jx-text); -webkit-font-smoothing: antialiased;
 }
 .jx-foot * { box-sizing: border-box; }
@@ -963,3 +969,5 @@ html.jx-seen .jx-pre { display: none !important; }
   .jx-top__in { grid-template-areas: "sw sw sw" ". logo ." "nav nav nav"; row-gap: 12px; padding-top: 12px; }
   .jx-top__sw { justify-self: end; }
 }
+/* белый фон (DJ 09.12): правая половина главной V1 тоже белая */
+.hero-split__panel { background-color: var(--jx-bg) !important; }
