@@ -71,7 +71,7 @@ def build():
         'Тот же блок, что на главной и в «Каталоге». V1 — книги, V2 — круги; выбор запоминается и действует на обеих страницах.'))
     secs.append(sec(8, 'Узоры и рамки',
         '<div class="sg-patterns">'
-        '<figure><span class="sg-pat sg-pat--foot"></span><figcaption class="jx-cap">Подвал: квадраты 1×1, 2×1, 2×2, 2×4 на сетке 72 px</figcaption></figure>'
+        '<figure><span class="sg-pat sg-pat--foot"></span><figcaption class="jx-cap">Подвал: шахматка, клетка 72 px</figcaption></figure>'
         '<figure><span class="sg-pat sg-pat--mark"><span class="jx-foot__mark"><i></i><i></i></span></span><figcaption class="jx-cap">Фирменные квадратики</figcaption></figure>'
         '<figure><span class="sg-pat sg-pat--frame"><img src="./JEREBTSOV_main_files/hero-05.jpg" alt="" loading="lazy"></span><figcaption class="jx-cap">Рамка картинки 1 px</figcaption></figure>'
         '</div>'))
@@ -127,7 +127,7 @@ code:empty { display: none; }
 .sg-patterns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .sg-patterns figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .sg-pat { position: relative; display: block; height: 220px; }
-.sg-pat--foot { background: #141414 url("./assets/foot-grid.svg") 0 0 / 864px 576px repeat; }
+.sg-pat--foot { background-color: #141414; background-image: linear-gradient(45deg, rgba(85,69,58,.09) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.09) 75%), linear-gradient(45deg, rgba(85,69,58,.09) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.09) 75%); background-size: 144px 144px; background-position: 0 0, 72px 72px; }
 .sg-pat--mark { display: flex; align-items: center; justify-content: center; background: #141414; }
 .sg-pat--mark .jx-foot__mark { position: relative; }
 .sg-pat--frame { padding: 12px; border: 1px solid var(--jx-line); }
