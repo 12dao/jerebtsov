@@ -1,0 +1,75 @@
+Вид входа в каталог	Catalogue entry view
+Разделы каталога	Catalogue sections
+Следующий проект — ваш	The next project is yours
+Обсудить проект	Discuss a project
+Вернуться в каталог	Back to catalogue
+Связаться с нами	Contact us
+Основатель	Founder
+Денис Жеребцов	Denis Jerebtsov
+Стили — JEREBTSOV	Styles — JEREBTSOV
+Стили	Styles
+Стили сайта	Site styles
+Исходная страница, от которой верстаются все элементы сайта. Образцы ниже собраны из тех же стилей, что и страницы, поэтому любая правка в assets/site.css видна здесь и сразу на всём сайте.	The source page every element of the site is built from. The samples below use the same styles as the pages, so any change in assets/site.css shows here and across the whole site at once.
+Разделы гайда	Guide sections
+Размеры	Sizes
+Начертания	Text styles
+Цвета	Colours
+Меню	Menu
+Кнопки	Buttons
+Контакты	Contacts
+Каталог	Catalogue
+Узоры	Patterns
+Размеры шрифта	Font sizes
+Четыре размера на весь сайт. Меняются только здесь, в переменных assets/site.css.	Four sizes for the whole site. They are changed only here, in the assets/site.css variables.
+Аа	Aa
+Размер 1	Size 1
+Размер 2	Size 2
+Размер 3	Size 3
+Размер 4	Size 4
+заголовки разделов, название работы	section titles, work name
+подзаголовки, вопросы, цитаты, телефоны	subheadings, questions, quotes, phones
+основной текст, боковое меню, подвал	body text, side menu, footer
+меню, подписи, крошки, кнопки, ссылки	menu, captions, breadcrumbs, buttons, links
+В одном блоке — не больше трёх начертаний: заголовок, подпись капсом, текст.	No more than three text styles per block: title, caps caption, text.
+Заголовок раздела · jx-t1	Section title · jx-t1
+Заголовок блока · jx-t2	Block title · jx-t2
+Подзаголовок, вопрос · jx-t3	Subheading, question · jx-t3
+Текст · jx-text	Text · jx-text
+Подпись капсом · jx-cap	Caps caption · jx-cap
+Натуральный шпон ценных пород дерева, рельеф и металлические вставки. Каждая панель — в единственном экземпляре.	Natural veneer of fine wood species, relief and metal inserts. Every panel is one of a kind.
+Шпон американского ореха	American walnut veneer
+Текст	Text
+Второстепенный	Secondary
+Бледный	Faint
+Линии	Lines
+Фон страниц	Page background
+Фон картинок	Image background
+Светлый	Light
+Бронза	Bronze
+Меню и переключатели	Menu and switches
+Меню — одно на все страницы (tools/inject.py → header_html). Подчёркивание расходится из центра.	One menu for all pages (tools/inject.py → header_html). The underline grows from the centre.
+Пункт меню · обычный / текущий	Menu item · normal / current
+Язык · RU / EN	Language · RU / EN
+Варианты вёрстки (служебный)	Layout variants (service)
+Хлебные крошки	Breadcrumbs
+Боковое меню	Side menu
+Кнопки и ссылки	Buttons and links
+Кнопка-«таблетка» — только для действий (связаться, заказать, обсудить). Переходы — ссылка со стрелкой.	The pill button is only for actions (contact, order, discuss). Navigation uses the arrow link.
+Кнопка · обычная	Button · normal
+Кнопка · наведение	Button · hover
+Кнопка на тёмном · обычная / наведение	Button on dark · normal / hover
+Ссылка со стрелкой · обычная / наведение	Arrow link · normal / hover
+Стрелки слайдера · обычная / наведение	Slider arrows · normal / hover
+Соседние разделы, «назад»	Neighbouring sections, “back”
+Один список для подвала, страницы «Контакты» и этого гайда — tools/parts.py (CONTACTS). Личную почту на сайте не показываем.	One list for the footer, the Contacts page and this guide — tools/parts.py (CONTACTS). No personal e-mail on the site.
+Телефоны и кнопка	Phones and button
+Вход в каталог	Catalogue entry
+Тот же блок, что на главной и в «Каталоге». V1 — книги, V2 — круги; выбор запоминается и действует на обеих страницах.	The same block as on the home page and in the Catalogue. V1 — books, V2 — circles; the choice is remembered on both pages.
+Узоры и рамки	Patterns and frames
+Подвал: квадраты 1×1, 2×1, 2×2, 2×4 на сетке 72 px	Footer: 1×1, 2×1, 2×2, 2×4 squares on a 72 px grid
+Фирменные квадратики	Brand squares
+Рамка картинки 1 px	1 px image frame
+Вопрос и ответ	Question and answer
+Вопрос — подзаголовок (размер 2), ответ — текст (размер 3). Заголовок раздела всегда крупнее вопроса.	The question is a subheading (size 2), the answer is text (size 3). A section title is always larger than a question.
+Как заказать?	How to order?
+Пришлите размеры помещения, город и дизайн, который вы хотите.	Send us the room dimensions, your city and the design you want.

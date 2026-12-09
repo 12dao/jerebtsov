@@ -199,7 +199,9 @@ def item_href(it):
     return it.get('page') or './JEREBTSOV_col_%s.html' % it['slug']
 
 # ---------------- оболочка страниц ----------------
-import subprocess
+import subprocess, sys
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from parts import entry_html
 SHELL = subprocess.run(['git', 'show', 'dd3fcf6:JEREBTSOV_catalog.html'], capture_output=True, text=True, check=True).stdout
 HEAD = SHELL[:SHELL.index('</head>')]
 BODY_OPEN = SHELL[SHELL.index('<body'):SHELL.index('</header>') + len('</header>')]
@@ -237,6 +239,14 @@ def jsonblock(id_, data):
 # подпись-ссылка с маленькой стрелкой справа (как подпись слайдера на главной)
 ARR = ('<svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">'
        '<path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg>')
+PAGER_L = ('<svg class="info-pager__arr" viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">'
+           '<path d="M21 1 2 35l19 34"/></svg>')
+def back_link(href, dir_, name):
+    """Стрелка «назад» — тот же вид, что «Предыдущий раздел» в «Информации»."""
+    return ('<nav class="info-pager jx-back" aria-label="Назад"><a class="info-pager__link info-pager__link--prev" href="%s">%s'
+            '<span class="info-pager__txt"><span class="info-pager__dir">%s</span><span class="info-pager__name">%s</span></span></a></nav>'
+            % (href, PAGER_L, esc(dir_), esc(name)))
+
 def arr_link(href, text, cls=''):
     return '<a class="jx-arr%s" href="%s"><span>%s</span>%s</a>' % ((' ' + cls) if cls else '', href, esc(text), ARR)
 
@@ -251,9 +261,7 @@ def build_catalog():
         its = [it for it in ITEMS if it['group'] == g]
         groups += ('<section class="jx-cat__group" data-g="%s" id="g-%s" hidden><div class="jx-cat__gh"><h2>%s</h2></div>'
                    '<div class="jx-grid">%s</div></section>') % (g, g, GROUP_NAME[g], ''.join(card(it, False) for it in its))
-    home = ''.join(('<a class="jx-cat__tile" href="#%s"><figure><img src="%s" alt="%s"></figure>'
-                    '<span class="jx-arr"><span>%s</span>%s</span></a>') % (g, img_, esc(name), esc(name), ARR)
-                   for g, name, img_ in CAT_HOME)
+    home = entry_html(False)   # тот же блок, что на главной (tools/parts.py)
     side = ''.join('<a class="info-side__item" href="#%s" data-f="%s"><span class="info-side__text">%s</span></a>' % (f, f, esc(t))
                    for f, t in (('all', 'Все'), ('panels', 'Стеновые панели'), ('furniture', 'Мебель')))
     content = '''<main class="jx-page jx-cat">
@@ -262,11 +270,10 @@ def build_catalog():
 <h1 class="jx-sr">Каталог</h1>
 <div class="jx-cat__layout">
 <aside class="info-side jx-cat__side">
-<span class="info-side__label">Каталог</span>
 <nav class="info-side__nav" data-jx-catnav aria-label="Разделы каталога">%s</nav>
 </aside>
 <div>
-<section class="jx-cat__home" data-g="all" aria-label="Разделы каталога">%s</section>
+<div class="jx-cat__home" data-g="all">%s</div>
 %s</div>
 </div>
 </div>
@@ -342,34 +349,34 @@ def build_collections():
             if len(sections) > 1:
                 body_html += '<h3 class="jx-desc__h">%s</h3>' % esc(h)
             body_html += ''.join(para_html(p) for p in ps)
-        about = ('<section class="jx-specs jx-desc"><h2>Описание</h2><div class="jx-desc__body">%s</div></section>' % body_html) if body_html else ''
+        # описание и характеристики — одним блоком сразу после первого экрана
+        specs_dl = ''
+        if g == 'panels':
+            specs_dl = '<h3 class="jx-t2 jx-desc__sub">Характеристики панелей</h3><dl class="jx-dl">%s</dl>' % ''.join(
+                '<dt>%s</dt><dd>%s</dd>' % (esc(a), esc(b)) for a, b in PANEL_SPECS)
+        about = ('<section class="jx-specs jx-desc"><h2 class="jx-t2">Описание</h2><div class="jx-desc__body">%s%s</div></section>'
+                 % (body_html, specs_dl)) if (body_html or specs_dl) else ''
         vars_html = ''
         if it.get('tex'):
-            vars_html = ('<section class="jx-vars"><div class="jx-vars__head"><h2>Варианты рисунка</h2><span>%d</span></div>'
+            vars_html = ('<section class="jx-vars"><div class="jx-vars__head"><h2 class="jx-t2">Варианты рисунка</h2><span>%d</span></div>'
                          '<div class="jx-vars__grid" data-jx-vars>%s</div></section>%s') % (
                 len(it['tex']),
                 ''.join('<button type="button" class="jx-var" data-k="%d"><span class="jx-var__img"><img src="%s" alt="%s" loading="lazy"></span>'
                         '<span class="jx-var__name">%s</span></button>' % (k, src, esc(nm), esc(nm)) for k, (src, nm) in enumerate(it['tex'])),
                 jsonblock('jx-variants', [dict(src=src, name=nm) for src, nm in it['tex']]))
         specs = ''
-        if g == 'panels':
-            specs = '<section class="jx-specs"><h2>Характеристики панелей</h2><dl>%s</dl></section>' % ''.join(
-                '<dt>%s</dt><dd>%s</dd>' % (esc(a), esc(b)) for a, b in PANEL_SPECS)
         delivery = ''
         if deliv:
-            delivery = '<section class="jx-specs jx-desc"><h2>Доставка и оплата</h2><div class="jx-desc__body"><ul>%s</ul></div></section>' % ''.join(
+            delivery = '<section class="jx-specs jx-desc"><h2 class="jx-t2">Доставка и оплата</h2><div class="jx-desc__body"><ul>%s</ul></div></section>' % ''.join(
                 '<li>%s</li>' % esc(x) for x in deliv)
-        same = [o for o in ITEMS if o['group'] == g and o['slug'] != it['slug']]
-        k0 = next((k for k, o in enumerate(same) if ITEMS.index(o) > idx), 0)
-        others = (same[k0:] + same[:k0])[:5]
-        more = '<section class="jx-more-cols"><h2>%s</h2><div class="jx-grid">%s</div></section>' % (
-            'Другие коллекции панелей' if g == 'panels' else 'Другая мебель', ''.join(card(o, False) for o in others))
+        # внизу — не «другие коллекции», а стрелка назад в каталог (как «соседние разделы» в «Информации»)
+        more = back_link('./JEREBTSOV_catalog.html#' + g, 'Вернуться в каталог', GROUP_NAME[g])
         actions = '<button type="button" class="jx-btn order-button">Заказать</button>'
         if it.get('projects'):
             actions += '<a class="jx-btn jx-btn--ghost" href="./JEREBTSOV_projects.html#%s">Смотреть в проектах</a>' % it['projects'][0]
         if it['slug'] == 'stars':
             actions += '<a class="jx-btn jx-btn--ghost" href="./JEREBTSOV_starsky.html">Собрать своё небо</a>'
-        params = it.get('params') or []
+        params = [b for b in (it.get('params') or []) if 'сертификат' not in b.lower()]   # сертификатов пока нет
         content = """<main class="jx-page jx-col">
 <div class="container">
 %s
@@ -416,16 +423,17 @@ def build_projects():
     for k, p in enumerate(PROJECTS):
         it = next((i for i in ITEMS if item_href(i) == p['link']), None)
         lead = item_lead(it) if it else ''
-        # сначала квадратный слайдер, под ним название и описание
+        # сначала текст (название, подпись, описание), под ним слайдер; три начертания:
+        # заголовок (jx-t1), подпись капсом (номер, материал, ссылка) и обычный текст
         arts += ('<article class="jx-proj" id="%s" data-k="%d">'
-                 '<div class="jx-proj__viewer" data-jx-viewer></div>'
                  '<header class="jx-proj__head">'
-                 '<div class="jx-proj__name"><span class="jx-proj__num">%02d / %02d</span><h2 class="jx-proj__title">%s</h2>'
-                 '<span class="jx-proj__mat">%s</span></div>'
-                 '<div class="jx-proj__about">%s%s</div>'
+                 '<span class="jx-proj__num">%02d / %02d · <span>%s</span></span>'
+                 '<h2 class="jx-t1 jx-proj__title">%s</h2>'
+                 '%s%s'
                  '</header>'
+                 '<div class="jx-proj__viewer" data-jx-viewer></div>'
                  '</article>\n') % (
-            p['slug'], k, k + 1, n, esc(p['title']), esc(p['desc']),
+            p['slug'], k, k + 1, n, esc(p['desc']), esc(p['title']),
             ('<p class="jx-proj__desc">%s</p>' % esc(lead)) if lead else '',
             arr_link(p['link'], 'Смотреть в каталоге'))
     data = [dict(slug=p['slug'], frames=p['frames']) for p in PROJECTS]
@@ -436,9 +444,7 @@ def build_projects():
 <div class="jx-projs" data-jx-projects>
 %s</div>
 <section class="jx-cta">
-<span class="jx-label">12 проект</span>
-<h2>Следующий — ваш</h2>
-<p>Авторская мастерская полного цикла: проектируем, производим и монтируем сами — от эскиза и подбора шпона до последней кромки. Работаем с архитекторами, дизайнерами и частными заказчиками.</p>
+<p class="jx-cta__t">Следующий проект — ваш</p>
 <button type="button" class="jx-btn order-button">Обсудить проект</button>
 </section>
 </div>

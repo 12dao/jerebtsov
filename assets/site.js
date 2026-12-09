@@ -141,12 +141,15 @@
     var inner = document.querySelector('.header__inner');
     // V1/V2 — на всех страницах: внутренние страницы идут в шапке V2, поэтому V2 отмечена
     var ver = document.documentElement.getAttribute('data-jx-main') || 'v2';
-    if (ver) {
-      place(group('jx-ver', [
-        { label: 'V1', href: withLang('./index-v1.html'), on: ver === 'v1' },
-        { label: 'V2', href: withLang('./index.html'), on: ver === 'v2' }
-      ]), document.querySelector('[data-jx-ver]'), inner && inner.querySelector('.header__logo'));
-    }
+    var hero = document.documentElement.getAttribute('data-jx-hero');
+    if (ver === 'v2' && hero) ver = 'v' + hero;
+    // V1 — сплит-герой, V2 — квадратный кадр, V3 и V4 — первый экран с большим фото (index.html?hero=3|4)
+    place(group('jx-ver', [
+      { label: 'V1', href: withLang('./index-v1.html'), on: ver === 'v1' },
+      { label: 'V2', href: withLang('./index.html'), on: ver === 'v2' },
+      { label: 'V3', href: withLang('./index.html?hero=3'), on: ver === 'v3' },
+      { label: 'V4', href: withLang('./index.html?hero=4'), on: ver === 'v4' }
+    ]), document.querySelector('[data-jx-ver]'), inner && inner.querySelector('.header__logo'));
     place(group('jx-lang', [
       { label: 'RU', href: setLangUrl('ru'), on: lang === 'ru', click: function () { remember('ru'); } },
       { label: 'EN', href: setLangUrl('en'), on: lang === 'en', click: function () { remember('en'); } }
@@ -391,10 +394,34 @@
   /* ---------- Главная V2: каталог — два входа. Вид: класс v2-entry--a/b/c
      или ?cat=a|b|c в адресе (для сравнения вариантов). ---------- */
   function initEntry() {
-    var root = document.querySelector('[data-jx-entry]');
-    if (!root) return;
-    var m = /[?&]cat=([abc])/.exec(location.search);
-    if (m) root.className = root.className.replace(/v2-entry--[abc]/, 'v2-entry--' + m[1]);
+    // Вход в каталог (главная и «Каталог», tools/parts.py): V1 — книги, V2 — круги.
+    // Выбор помнится, поэтому на обеих страницах вид один и тот же. ?cat=c|b — книги|круги.
+    var roots = document.querySelectorAll('[data-jx-entry]');
+    if (!roots.length) return;
+    var KEY_E = 'jx-entry', look = 'books';
+    try { look = localStorage.getItem(KEY_E) || look; } catch (e) {}
+    var m = /[?&]cat=([bc])/.exec(location.search);
+    if (m) look = m[1] === 'b' ? 'circles' : 'books';
+    function apply(l) {
+      look = l;
+      [].forEach.call(roots, function (r) {
+        r.classList.toggle('jx-entry--books', l === 'books');
+        r.classList.toggle('jx-entry--circles', l === 'circles');
+        r.querySelectorAll('[data-look]').forEach(function (b) {
+          var on = b.getAttribute('data-look') === l;
+          b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      });
+    }
+    [].forEach.call(roots, function (r) {
+      r.querySelectorAll('[data-look]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          apply(b.getAttribute('data-look'));
+          try { localStorage.setItem(KEY_E, look); } catch (e) {}
+        });
+      });
+    });
+    apply(look);
   }
 
   /* ---------- Главная V2: публикации. Три вида вёрстки, выбор — классом v2-pubs--a/b/c
@@ -473,6 +500,11 @@
     var slides = root.querySelectorAll('.v2-slide'), n = slides.length, i = 0;
     var cap = document.querySelector('[data-jx-cap]');
     var more = document.querySelector('[data-jx-go]');
+    var big = document.documentElement.getAttribute('data-jx-hero');   // V3/V4: большой кадр, листается сам
+    var count = big && document.querySelector('[data-jx-count]');
+    var bar = big && document.querySelector('[data-jx-bar]');
+    var timer = null;
+    if (big) [].forEach.call(root.querySelectorAll('.v2-slide img'), function (im) { im.sizes = '100vw'; });
     // каждый кадр ведёт на свою страницу каталога: и подпись со стрелкой, и само фото
     var frame = root.querySelector('.v2-frame');
     if (frame) frame.addEventListener('click', function () { location.href = withLang(slides[i].getAttribute('data-href')); });
@@ -496,13 +528,20 @@
         cap.innerHTML = '';
         var a = document.createElement('a');
         a.href = withLang(s.getAttribute('data-href'));
-        var t = document.createElement('span');
-        t.textContent = tr(s.getAttribute('data-cap'));
-        a.appendChild(t);
+        var parts = s.getAttribute('data-cap').split(' · ');
+        parts.forEach(function (txt, j) {
+          var t = document.createElement('span');
+          t.className = j ? 'v2-cap__s' : 'v2-cap__t';
+          t.textContent = tr(txt);
+          a.appendChild(t);
+        });
         a.insertAdjacentHTML('beforeend', '<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg>');
         cap.appendChild(a);
       }
       if (more) more.href = withLang(slides[i].getAttribute('data-href'));
+      if (count) count.textContent = ('0' + (i + 1)).slice(-2) + ' / ' + ('0' + n).slice(-2);
+      if (bar) { bar.classList.remove('is-run'); void bar.offsetWidth; bar.classList.add('is-run'); }
+      if (big) { clearTimeout(timer); timer = setTimeout(function () { show(i + 1); }, 6000); }
       var nx = slides[(i + 1) % n].querySelector('img');
       if (nx && nx.loading === 'lazy') nx.loading = 'eager';
     }
@@ -529,6 +568,7 @@
   function hidePreloader() {
     var pre = document.querySelector('.jx-pre');
     if (!pre) return;
+    if (document.documentElement.classList.contains('jx-seen')) { pre.parentNode.removeChild(pre); return; }
     var done = false;
     function off() {
       if (done) return; done = true;
