@@ -55,7 +55,7 @@ def v1_header(name):
             '    <div class="container">\n'
             '        <div class="header__inner">\n'
             '            <a class="header__logo" href="./index-v1.html">\n'
-            '                <img src="./assets/logo-white.svg" alt="Логотип" width="160">\n'
+            '                <img src="./assets/logo-brown-light.svg" alt="Логотип" width="160">\n'
             '            </a>\n'
             '            <nav>\n'
             '                <ul class="header__nav">\n%s'
@@ -77,19 +77,20 @@ def header_html(name):
     ниже меню. Одна разметка на все страницы; вид — в assets/site.css («Базовая шапка»)."""
     if name == 'index-v1.html':
         return v1_header(name)
+    logo = 'logo-brown.svg' if name == 'index.html' else 'logo.svg'
     act = section(name)
     items = ''.join('        <li><a href="%s"%s>%s</a></li>\n'
                     % (h, ' class="active" aria-current="page"' if h == act else '', t) for h, t in NAV)
     return ('<header class="jx-top%s">\n'
             '  <div class="jx-top__in">\n'
-            '    <a class="jx-top__logo" href="./index.html"><img src="./assets/logo.svg" alt="Логотип" width="124" height="30"></a>\n'
+            '    <a class="jx-top__logo" href="./index.html"><img src="./assets/%s" alt="Логотип" width="124" height="30"></a>\n'
             '    <div class="jx-top__sw"><div data-jx-ver></div><div data-jx-lang></div></div>\n'
             '    <nav class="jx-top__nav" aria-label="Главное меню">\n'
             '      <ul>\n%s'
             '      </ul>\n'
             '    </nav>\n'
             '  </div>\n'
-            '</header>') % (('' if name in FLOW else ' jx-top--over') + (' jx-top--photo' if name in PHOTO_TOP else ''), items)
+            '</header>') % (('' if name in FLOW else ' jx-top--over') + (' jx-top--photo' if name in PHOTO_TOP else ''), logo, items)
 
 # страницы, где шапка лежит прямо на фотографии (логотип делаем чёрным)
 PHOTO_TOP = {'JEREBTSOV_contact.html'}
@@ -264,7 +265,7 @@ import hashlib
 def asset_ver(path):
     return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
 
-ASSET_RX = re.compile(r'(\./assets/(?:site\.css|site\.js|i18n-en\.js|logo\.svg|logo-white\.svg))(?:\?v=[0-9a-f]+)?')
+ASSET_RX = re.compile(r'(\./assets/(?:site\.css|site\.js|i18n-en\.js|logo(?:-white|-brown(?:-light)?)?\.svg))(?:\?v=[0-9a-f]+)?')
 def bust(s):
     s = s.replace('© 2026 Jerebtsov', '© 2027 Jerebtsov')   # год в подвале
     return ASSET_RX.sub(lambda m: '%s?v=%s' % (m.group(1), asset_ver(m.group(1)[2:])), s)
