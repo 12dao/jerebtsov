@@ -1,0 +1,31 @@
+/* Панорама Leaves идёт от края до края, вне сетки карточки товара. */
+.jx-veneer {
+  position: relative;
+  margin-top: var(--jx-line-gap);
+  width: 100%;
+  height: min(32vw, 48vh);
+  overflow: hidden;
+  background: #c7ad99;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  .jx-veneer { height: 54vw; }
+}
+.jx-veneer > img[hidden] { display: none; }
+.jx-veneer > img:first-child, .jx-veneer > canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.jx-veneer[role="slider"] { touch-action: pan-y pinch-zoom; cursor: ew-resize; }
+.jx-veneer:focus-visible { outline: 2px solid var(--jx-ink); outline-offset: -4px; }
+/* На остальных страницах fitCrumbs() привязывает крошки прямо к меню. */
+.jx-veneer + .container > .jx-crumbs {
+  margin-top: 0 !important;
+  padding-top: var(--jx-line-gap);
+}

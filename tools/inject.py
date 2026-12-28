@@ -70,7 +70,7 @@ def v1_header(name):
 
 # Страницы, где шапка стоит в потоке (над тёмным сплит-героем или на главной V2);
 # на остальных она лежит поверх верха страницы, как раньше, — их вёрстка рассчитана на это.
-FLOW = {'index.html', 'JEREBTSOV_product_crilo.html', 'JEREBTSOV_product_radiola.html'}
+FLOW = {'index.html', 'JEREBTSOV_product_crilo.html', 'JEREBTSOV_product_radiola.html', 'JEREBTSOV_col_leaves.html'}
 
 def header_html(name):
     """Базовая шапка = шапка главной V2: логотип по центру, справа V1/V2 и RU/EN,
@@ -265,7 +265,7 @@ import hashlib
 def asset_ver(path):
     return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
 
-ASSET_RX = re.compile(r'(\./assets/(?:site\.css|site\.js|i18n-en\.js|logo(?:-white|-brown(?:-light)?)?\.svg))(?:\?v=[0-9a-f]+)?')
+ASSET_RX = re.compile(r'(\./assets/(?:site\.css|site\.js|i18n-en\.js|logo(?:-white|-brown(?:-light)?)?\.svg|leaves/(?:veneer\.css|veneer\.js|wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
 def bust(s):
     s = s.replace('© 2026 Jerebtsov', '© 2027 Jerebtsov')   # год в подвале
     return ASSET_RX.sub(lambda m: '%s?v=%s' % (m.group(1), asset_ver(m.group(1)[2:])), s)
