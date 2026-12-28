@@ -316,6 +316,16 @@ def para_html(p):
         return '<p><strong>%s</strong> %s</p>' % (esc(p[1]), esc(p[2]))
     return '<p>%s</p>' % esc(p[1])
 
+LEAVES_HEAD = '''<link rel="stylesheet" href="./assets/leaves/veneer.css">
+<script defer src="./assets/leaves/veneer.js"></script>
+'''
+LEAVES_HERO = '''<div class="jx-veneer" data-strength="0.75" data-angle="150">
+  <img src="./assets/leaves/wood.webp" width="3072" height="1080" alt="Leaves" fetchpriority="high" draggable="false">
+  <img src="./assets/leaves/angle.png" alt="" hidden>
+  <img src="./assets/leaves/roughness.webp" alt="" hidden>
+</div>
+'''
+
 def build_collections():
     made = []
     for idx, it in enumerate(ITEMS):
@@ -377,8 +387,9 @@ def build_collections():
         if it['slug'] == 'stars':
             actions += '<a class="jx-btn jx-btn--ghost" href="./JEREBTSOV_starsky.html">Собрать своё небо</a>'
         params = [b for b in (it.get('params') or []) if 'сертификат' not in b.lower()]   # сертификатов пока нет
+        leaves = it['slug'] == 'leaves'
         content = """<main class="jx-page jx-col">
-<div class="container">
+%s<div class="container">
 %s
 <div class="jx-col__top">
 <div class="jx-col__gallery" data-jx-gallery></div>
@@ -396,7 +407,8 @@ def build_collections():
 %s
 </div>
 </main>
-%s""" % (crumbs([('Главная', './index.html'), ('Каталог', './JEREBTSOV_catalog.html'),
+%s""" % (LEAVES_HERO if leaves else '',
+             crumbs([('Главная', './index.html'), ('Каталог', './JEREBTSOV_catalog.html'),
                   (GROUP_NAME[g], './JEREBTSOV_catalog.html#' + g), (it['name'], None)]),
              esc(it['name']), GROUP_NAME[g],
              ('<p class="jx-col__price">%s</p>\n' % esc(it['price'])) if it.get('price') else '',
@@ -404,7 +416,8 @@ def build_collections():
              ('<ul class="jx-col__list">%s</ul>\n' % ''.join('<li>%s</li>' % esc(b) for b in params)) if params else '',
              actions, about, vars_html, specs, delivery, more, jsonblock('jx-gallery', frames))
         fn = 'JEREBTSOV_col_%s.html' % it['slug']
-        write(fn, page('%s — JEREBTSOV' % it['name'], './JEREBTSOV_catalog.html', content))
+        write(fn, page('%s — JEREBTSOV' % it['name'], './JEREBTSOV_catalog.html', content,
+                       LEAVES_HEAD if leaves else ''))
         made.append(fn)
     return made
 
