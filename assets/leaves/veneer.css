@@ -2,6 +2,10 @@
 body > .jx-top {
   position: absolute;
   inset: 0 0 auto;
+  background: rgb(246 244 239 / 68%);
+}
+body > .jx-top .jx-top__nav {
+  border-bottom-color: rgb(26 26 26 / 40%);
 }
 .jx-veneer {
   position: relative;
@@ -9,7 +13,8 @@ body > .jx-top {
   height: min(32vw, 48vh);
   min-height: 186px;
   overflow: hidden;
-  background: #c7ad99;
+  isolation: isolate;
+  background: #a48a71;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -37,12 +42,12 @@ body > .jx-top {
   object-fit: cover;
   pointer-events: none;
 }
-.jx-veneer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(255,255,255,.46), rgba(255,255,255,.18) 100px, transparent 170px);
-  pointer-events: none;
+.jx-veneer > img:first-child {
+  filter: contrast(1.34) brightness(.77) url("./grain.svg#detail");
+}
+/* Поверх фотографии меняется только свет — волокна остаются в исходном разрешении. */
+.jx-veneer > canvas {
+  mix-blend-mode: screen;
 }
 .jx-veneer[role="slider"] { touch-action: pan-y pinch-zoom; cursor: ew-resize; }
 .jx-veneer:focus-visible { outline: 2px solid var(--jx-ink); outline-offset: -4px; }

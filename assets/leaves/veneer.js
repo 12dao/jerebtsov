@@ -4,6 +4,7 @@
   const panel = document.querySelector('.jx-veneer');
   if (!panel) return;
   const images = [...panel.querySelectorAll('img')];
+  const lightMaps = images.slice(1);
   const strength = Number(panel.dataset.strength);
   const stretch = Math.exp(1.82 * strength);
   const initial = Number(panel.dataset.angle);
@@ -28,12 +29,11 @@
     attach(gl.FRAGMENT_SHADER, `#version 300 es
       precision highp float;
       in vec2 uv;
-      uniform sampler2D wood, rotation, roughness;
+      uniform sampler2D rotation, roughness;
       uniform vec2 light;
       uniform float stretch;
       out vec4 color;
       void main() {
-        vec3 base = pow(texture(wood, uv).rgb, vec3(2.2));
         float a = -6.2831853 * texture(rotation, uv).r;
         vec2 grain = vec2(cos(a), sin(a));
         vec2 h = light - 0.125 * (uv - 0.5) * vec2(1.0, 1080.0 / 3072.0);
@@ -42,14 +42,14 @@
         vec2 axes = (r*r*r*r) * vec2(1.0 / stretch, stretch) + 0.0015;
         float d = 1.0 - dot(h,h) + dot(local * local, 1.0 / axes);
         float sheen = 0.0079 / (sqrt(axes.x * axes.y) * d*d);
-        color = vec4(pow((base + sheen) * vec3(1.0625, 1.00625, 0.93333), vec3(1.0/2.2)), 1.0);
+        color = vec4(1.0, 0.92, 0.82, min(0.30, 1.25 * sheen));
       }`);
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error('Leaves shader');
     gl.useProgram(program);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-    const names = ['wood', 'rotation', 'roughness'];
-    images.forEach((image, i) => {
+    const names = ['rotation', 'roughness'];
+    lightMaps.forEach((image, i) => {
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
@@ -79,18 +79,16 @@
     };
   }
 
-  // На устройствах без WebGL 2 считаем тот же блик на меньшем холсте.
+  // Без WebGL 2 уменьшаем только слой света. Изображение под ним остаётся чётким.
   function cpu(canvas) {
     const w = canvas.width = 1024, h = canvas.height = 360;
-    const ctx = canvas.getContext('2d', {willReadFrequently: true, alpha: false});
-    const [base, rot, rough] = images.map((img, i) => {
-      ctx.imageSmoothingEnabled = i !== 1;
+    const ctx = canvas.getContext('2d', {willReadFrequently: true});
+    const [rot, rough] = lightMaps.map((img, i) => {
+      ctx.imageSmoothingEnabled = i !== 0;
       ctx.drawImage(img, 0, 0, w, h);
       return ctx.getImageData(0, 0, w, h).data;
     });
     const output = ctx.createImageData(w, h);
-    const linear = Float32Array.from({length: 256}, (_, n) => (n / 255) ** 2.2);
-    const srgb = Uint8ClampedArray.from({length: 32768}, (_, n) => 255 * (n / 24000) ** (1 / 2.2));
     const sin = [], cos = [], ax = [], ay = [], spec = [];
     for (let n = 0; n < 256; n++) {
       sin[n] = Math.sin(-2 * Math.PI * n / 255);
@@ -100,6 +98,11 @@
       spec[n] = 0.0079 * Math.sqrt(ax[n] * ay[n]);
     }
     const dst = output.data;
+    for (let k = 0; k < dst.length; k += 4) {
+      dst[k] = 255;
+      dst[k+1] = 235;
+      dst[k+2] = 209;
+    }
     return (lx, ly) => {
       for (let y = 0, k = 0; y < h; y++) {
         const hy = ly - 0.125 * (y - h / 2) / w;
@@ -107,10 +110,7 @@
           const hx = lx - 0.125 * (x - w / 2) / w, a = rot[k], r = rough[k];
           const u = hx * cos[a] + hy * sin[a], v = hy * cos[a] - hx * sin[a];
           const d = 1 - hx*hx - hy*hy + u*u * ax[r] + v*v * ay[r], s = spec[r] / (d*d);
-          dst[k] = srgb[Math.min(32767, (25500 * (linear[base[k]] + s)) | 0)];
-          dst[k+1] = srgb[Math.min(32767, (24150 * (linear[base[k+1]] + s)) | 0)];
-          dst[k+2] = srgb[Math.min(32767, (22400 * (linear[base[k+2]] + s)) | 0)];
-          dst[k+3] = 255;
+          dst[k+3] = 255 * Math.min(0.30, 1.25 * s);
         }
       }
       ctx.putImageData(output, 0, 0);
@@ -120,7 +120,7 @@
   function start() {
     let canvas = document.createElement('canvas');
     let draw, resize;
-    const gl = canvas.getContext('webgl2', {alpha: false, antialias: false, depth: false});
+    const gl = canvas.getContext('webgl2', {premultipliedAlpha: false, antialias: false, depth: false});
     if (gl) {
       try { draw = gpu(canvas, gl); } catch { /* Используем Canvas 2D. */ }
     }
