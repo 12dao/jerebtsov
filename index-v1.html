@@ -106,7 +106,7 @@
                 </div>
 
                 <div class="swiper-slide">
-                    <div class="hero-split__figure">
+                    <div class="hero-split__figure hero-split__figure--light">
                         <img class="hero-split__img" src="./JEREBTSOV_main_files/hero-06.jpg" alt="КРЫЛЬЯ — детали" loading="lazy" srcset="./assets/img/hero-06-360.webp 360w, ./assets/img/hero-06-540.webp 540w, ./assets/img/hero-06-720.webp 720w, ./assets/img/hero-06-1080.webp 1080w, ./assets/img/hero-06-1440.webp 1440w" sizes="(max-width: 900px) max(100vh, 100vw), (max-width: 1152px) 100vw, 1120px" decoding="async">
                     </div>
                 </div>
@@ -628,11 +628,22 @@
         max-width: 400px;
     }
 
+    /* На светлом кадре оставляем контраст под шапкой V7. */
+    html[data-jx-main="v7"] .hero-split__figure--light::after {
+        content: ""; position: absolute; inset: 0 0 auto; height: 150px;
+        background: linear-gradient(rgba(0,0,0,.8), rgba(0,0,0,.66) 52px, transparent);
+        pointer-events: none;
+    }
+
     /* Фото держит акцент, но текст крупнее, чем в тесной колонке сплита */
-    /* Поверх фотографии все шрифты белые */
     .hero-split--overlay .hero-split__title {
         font-size: clamp(30px, 8vw, 40px);
         color: #fff;
+    }
+
+    html[data-jx-main="v7"] .hero-split__title {
+        color: #ead1b3;
+        text-shadow: 0 1px 8px rgba(0,0,0,.65);
     }
 
     .hero-split--overlay .hero-split__eyebrow {
@@ -664,6 +675,22 @@
     .hero-split--overlay { min-height: 320px; }
     .hero-split--overlay .hero-split__panel { padding-bottom: 88px; }
 }
+/* В V7 при свёрнутом меню доступен прямой переход в каталог. */
+.jx-header .jx-catalog { display: none; }
+@media (max-width: 768px) {
+    .jx-header .jx-catalog { display: flex; margin-inline: auto; padding-inline: 8px; }
+    html[data-jx-main="v7"] .jx-header .jx-lang { margin-left: 0; }
+    .jx-header .jx-catalog a {
+        display: inline-flex; align-items: center; min-height: 44px; opacity: 1;
+        font-size: clamp(11px, 3vw, 13px); letter-spacing: .12em;
+        text-decoration: underline; text-underline-offset: .32em;
+        color: #c4deff; text-shadow: 0 1px 5px rgba(0,0,0,.85);
+    }
+    .jx-header .jx-catalog a::after { content: "↗"; margin-left: .35em; font-family: Arial, sans-serif; }
+    .jx-header .jx-catalog a:hover { color: #fff; }
+}
+.v7-studio-note { display: none; }
+html[data-jx-main="v7"] .v7-studio-note { display: inline; }
 /* Семь версий и переключатель языка помещаются в одну строку. */
 @media (max-width: 430px) {
     .jx-header .jx-sw.jx-ver { margin: 0 10px; gap: 4px; }
@@ -699,7 +726,7 @@
             <span class="studio__label">Jerebtsov</span>
             <h2 class="studio__title">Весь интерьер — из&nbsp;одного дерева</h2>
             <p class="studio__text">Капсульный интерьер — это комната, зашитая в&nbsp;панели целиком: стены, двери, мебель и&nbsp;скрытые проёмы из&nbsp;одного дерева. Изнутри она устроена как драгоценная шкатулка — цельная тёплая оболочка, без случайных стыков и&nbsp;чужих деталей.</p>
-            <p class="studio__text">Проектируем, производим и&nbsp;монтируем сами — от&nbsp;эскиза до&nbsp;последней кромки.</p>
+            <p class="studio__text"><span class="v7-studio-note">Каждое изделие создаём в единственном экземпляре. </span>Проектируем, производим и&nbsp;монтируем сами — от&nbsp;эскиза до&nbsp;последней кромки.</p>
             <div class="studio__mark" aria-hidden="true"><span></span><span></span></div>
             <a class="jx-arr studio__link" href="./JEREBTSOV_info.html">
                 Подробнее о нас
@@ -2457,6 +2484,6 @@
 </script>
 
 
-<script src="./assets/i18n-en.js?v=7a5a8353" defer></script>
-<script src="./assets/site.js?v=40a42a7e" defer></script>
+<script src="./assets/i18n-en.js?v=8d086c71" defer></script>
+<script src="./assets/site.js?v=609ba7bc" defer></script>
 </body><!--06d70776ebe1a49d1f939c6ecab04b6c--></html>

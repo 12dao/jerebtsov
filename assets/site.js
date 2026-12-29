@@ -149,15 +149,22 @@
         a.href = withLang(home + '?hero=' + ver.slice(1));
       });
     }
-    place(group('jx-ver', [
-      { label: 'V1', href: withLang('./index-v1.html'), on: ver === 'v1' },
-      { label: 'V2', href: withLang('./index.html'), on: ver === 'v2' },
-      { label: 'V3', href: withLang('./index.html?hero=3'), on: ver === 'v3' },
-      { label: 'V4', href: withLang('./index.html?hero=4'), on: ver === 'v4' },
-      { label: 'V5', href: withLang('./index.html?hero=5'), on: ver === 'v5' },
-      { label: 'V6', href: withLang(home + '?hero=6'), on: ver === 'v6' },
-      { label: 'V7', href: withLang(home + '?hero=7'), on: ver === 'v7' }
-    ]), document.querySelector('[data-jx-ver]'), inner && inner.querySelector('.header__logo'));
+    if (ver === 'v7' && inner) {
+      // На телефоне открываем каталог напрямую. На планшете он уже есть в меню.
+      place(group('jx-catalog', [
+        { label: tr('Каталог'), href: withLang('./JEREBTSOV_catalog.html') }
+      ]), null, inner.querySelector('.header__logo'));
+    } else {
+      place(group('jx-ver', [
+        { label: 'V1', href: withLang('./index-v1.html'), on: ver === 'v1' },
+        { label: 'V2', href: withLang('./index.html'), on: ver === 'v2' },
+        { label: 'V3', href: withLang('./index.html?hero=3'), on: ver === 'v3' },
+        { label: 'V4', href: withLang('./index.html?hero=4'), on: ver === 'v4' },
+        { label: 'V5', href: withLang('./index.html?hero=5'), on: ver === 'v5' },
+        { label: 'V6', href: withLang(home + '?hero=6'), on: ver === 'v6' },
+        { label: 'V7', href: withLang(home + '?hero=7'), on: ver === 'v7' }
+      ]), document.querySelector('[data-jx-ver]'), inner && inner.querySelector('.header__logo'));
+    }
     place(group('jx-lang', [
       { label: 'RU', href: setLangUrl('ru'), on: lang === 'ru', click: function () { remember('ru'); } },
       { label: 'EN', href: setLangUrl('en'), on: lang === 'en', click: function () { remember('en'); } }

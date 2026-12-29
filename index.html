@@ -301,7 +301,9 @@ html[data-jx-main="v6"] .v2-frame::after {
 
 /* V7: шапка V2, квадрат от нижнего края меню, обе надписи внизу кадра. */
 .v2-caption-group { display: contents; }
-.v7-tagline { display: none; }
+.v7-tagline, .v7-concept-title { display: none; }
+html[data-jx-hero="7"] .v7-concept-title { display: block; }
+html[data-jx-hero="7"] .v2-concept-title { display: none; }
 html[data-jx-hero="7"] .jx-top__nav { border-bottom: 0; }
 html[data-jx-hero="7"] .v2-tagline { display: none; }
 html[data-jx-hero="7"] .v2-slider {
@@ -320,7 +322,8 @@ html[data-jx-hero="7"] .v2-caption-group {
 }
 html[data-jx-hero="7"] .v7-tagline {
   display: block; margin: 0; padding: 0 20px; text-align: center; text-transform: uppercase;
-  font: 400 clamp(11px, calc(1.95svh - 2.8px), 15px)/1.5 var(--jx-menu);
+  color: #ead1b3;
+  font: 400 calc(1.15 * clamp(11px, 1.95svh - 2.8px, 15px))/1.5 var(--jx-menu);
   letter-spacing: .11em; text-wrap: balance;
 }
 html[data-jx-hero="7"] .v2-cap { margin: 3px 0 0; color: rgba(255,255,255,.86); }
@@ -381,7 +384,8 @@ html[data-jx-hero="7"] .v2-cap a:hover { color: #fff; text-decoration: underline
         <a class="jx-arr" href="./JEREBTSOV_info.html"><span>Подробнее</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a>
       </div>
       <div class="v2-col">
-        <h3>Природа всё сделала за нас.</h3>
+        <h3 class="v2-concept-title">Природа всё сделала за нас.</h3>
+        <h3 class="v7-concept-title">В единственном экземпляре.</h3>
         <p>Рисунок шпона нельзя придумать: он растёт внутри дерева десятилетиями. Мы выбираем срез, раскрываем его в разворот и доводим стыки вручную — чтобы не мешать материалу говорить.</p>
         <a class="jx-arr" href="./JEREBTSOV_catalog.html"><span>Подробнее</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a>
       </div>
@@ -486,7 +490,7 @@ html[data-jx-hero="7"] .v2-cap a:hover { color: #fff; text-decoration: underline
         });
     })();
     </script>
-<script src="./assets/i18n-en.js?v=afa28dd8" defer></script>
-<script src="./assets/site.js?v=a2ebdc20" defer></script>
+<script src="./assets/i18n-en.js?v=8d086c71" defer></script>
+<script src="./assets/site.js?v=609ba7bc" defer></script>
 </body>
 </html>
