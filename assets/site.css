@@ -775,10 +775,10 @@ body footer .footer__contacts-btn:hover, footer.jx-footer .footer__contacts-btn:
 .jx-entry { padding: var(--jx-sec-pad) 0; border-bottom: 1px solid var(--jx-line); }
 .jx-entry--bare { padding: 0; border: 0; }
 .jx-entry__head { text-align: center; margin: 0 0 16px; }
-.jx-entry__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 4vw, 56px); }
+.jx-entry__list { --entry-gap: clamp(16px, 4vw, 56px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--entry-gap); }
 .jx-entry__item { display: flex; flex-direction: column; align-items: center; text-align: center; color: inherit; text-decoration: none; }
 .jx-entry__media { display: block; width: 100%; aspect-ratio: 3 / 4; }
-.jx-cat__home .jx-entry__media { max-height: max(360px, calc(100svh - 224px)); }
+.jx-cat__home .jx-entry__media { max-height: max(180px, calc(50svh - 112px)); }
 .jx-entry__media img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .jx-entry__name { margin-top: 16px; font: 400 clamp(15px, 1.65vw, 24px)/1.3 var(--jx-sans); letter-spacing: .045em; }
 .jx-entry__item:hover .jx-entry__name,
@@ -790,6 +790,69 @@ body footer .footer__contacts-btn:hover, footer.jx-footer .footer__contacts-btn:
 @media (max-width: 600px) {
   .jx-entry__media { aspect-ratio: 823 / 721; }
   .jx-entry__name { margin-top: 12px; }
+}
+
+/* У входов в каталог и на главной V6 уменьшаем вдвое сами баннеры, сохраняя зазор. */
+:is([data-jx-main="v6"], .jx-cat__home) .jx-entry__list {
+  width: calc(50% + var(--entry-gap) / 2); margin-inline: auto;
+}
+:is([data-jx-main="v6"], .jx-cat__home) .jx-entry__name { font-size: var(--jx-fs-2); }
+@media (max-width: 760px) {
+  .jx-cat__home .jx-entry__list { width: 100%; }
+  .jx-cat__home .jx-entry__media { width: 50%; }
+  .jx-cat__home .jx-entry__name { font-size: var(--jx-fs-3); }
+}
+
+/* Отзывы V6: текст и подпись разделены, стрелки стоят по бокам карусели. */
+html[data-jx-main="v6"] :is(.v2-reviews, .reviews-v2) {
+  --rev-side: 56px;
+  --rev-pad: 24px;
+  display: grid; grid-template-columns: minmax(0, 1fr);
+}
+html[data-jx-main="v6"] .v2-reviews {
+  padding-inline: max(0px, calc(var(--rev-side) - (100vw - 1120px) / 2 + 8px));
+}
+html[data-jx-main="v6"] :is(.v2-reviews__list, .reviews-v2__swiper) {
+  grid-area: 2 / 1; width: 100%; min-width: 0;
+}
+html[data-jx-main="v6"] :is(.v2-review, .reviews-v2__card) {
+  border: 0; padding: 0; gap: 22px; box-shadow: none;
+}
+html[data-jx-main="v6"] .reviews-v2__quote { display: none; }
+html[data-jx-main="v6"] :is(.v2-review blockquote, .reviews-v2__text) {
+  position: relative; flex: 1; margin: 0; padding: var(--rev-pad);
+  background: #fff; border-radius: 20px; letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+html[data-jx-main="v6"] :is(.v2-review blockquote, .reviews-v2__text)::before {
+  content: "\201C"; display: block; margin: 0 0 8px;
+  font: 400 36px/.65 Jost, Georgia, serif; color: #b09a89;
+}
+html[data-jx-main="v6"] :is(.v2-review blockquote, .reviews-v2__text)::after {
+  content: ""; position: absolute; top: calc(100% - 1px); left: calc(var(--rev-pad) + 6px);
+  width: 19px; height: 15px; background: #fff;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+html[data-jx-main="v6"] :is(.v2-review figcaption, .reviews-v2__author) {
+  margin: 0; padding-left: var(--rev-pad); gap: 8px;
+}
+html[data-jx-main="v6"] :is(.v2-review__av, .reviews-v2__avatar) {
+  display: inline-flex; width: 18px; height: 18px;
+}
+html[data-jx-main="v6"] :is(.v2-reviews__nav, .reviews-v2__nav) {
+  grid-area: 2 / 1; align-self: center; justify-self: center; z-index: 2;
+  width: calc(100% + 2 * var(--rev-side)); margin: 0; transform: translateY(-20px);
+  justify-content: space-between; pointer-events: none;
+}
+html[data-jx-main="v6"] :is(.v2-reviews__nav, .reviews-v2__nav) button {
+  pointer-events: auto; width: var(--rev-side); height: 56px;
+}
+html[data-jx-main="v6"] .v2-reviews__nav svg { width: 13px; height: 38px; stroke-width: 1.9; }
+html[data-jx-main="v6"] .reviews-v2 { --rev-side: 40px; --rev-pad: 20px; padding-inline: var(--rev-side); }
+html[data-jx-main="v6"] .reviews-v2__counter { display: none; }
+html[data-jx-main="v6"] .reviews-v2__arrow svg { width: 30px; height: 30px; }
+@media (min-width: 901px) and (max-width: 1000px) {
+  html[data-jx-main="v6"] .v2-review { flex-basis: calc((100% - 28px) / 2); }
 }
 
 /* ===================== Подвал: один на все страницы (tools/parts.py), шрифты — как на сайте; фон — тёмная шахматка ===================== */

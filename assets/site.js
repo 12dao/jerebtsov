@@ -437,8 +437,17 @@
     root.querySelectorAll('[data-rev-go]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var card = list.querySelector('.v2-review');
-        var step = (card ? card.getBoundingClientRect().width : 320) + 28;
-        list.scrollBy({ left: step * +btn.getAttribute('data-rev-go'), behavior: 'smooth' });
+        if (!card) return;
+        var step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(list).columnGap);
+        var dir = Number(btn.getAttribute('data-rev-go'));
+        if (document.documentElement.dataset.jxMain === 'v6') {
+          var end = list.scrollWidth - list.clientWidth;
+          // На краях сразу показываем противоположную группу, без прокрутки всей ленты.
+          if (dir < 0 && list.scrollLeft < 1) { list.scrollLeft = end; return; }
+          if (dir > 0 && list.scrollLeft >= end - 1) { list.scrollLeft = 0; return; }
+        }
+        var motion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+        list.scrollBy({ left: step * dir, behavior: motion });
       });
     });
   }
