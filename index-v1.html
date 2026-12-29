@@ -3,7 +3,7 @@
 <html data-jx-main="v1" xmlns="http://www.w3.org/1999/xhtml" xml:lang="ru" lang="ru" class="bx-core bx-mac bx-no-touch bx-retina bx-chrome"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="./assets/home-variant.js"></script>
+    <script src="./assets/home-variant.js?v=3990716f"></script>
     <link type="image/svg+xml" href="./assets/favicon-red.svg" rel="shortcut icon">
     <link type="Image/svg+xml" href="./assets/favicon-red.svg" rel="icon">
     <link rel="preconnect" href="https://fonts.googleapis.com/">
@@ -34,7 +34,7 @@
     <style>.header__nav{row-gap:18px!important}</style>
 <link rel="preload" href="./assets/fonts/jost-v20-92zatBhPNqw73oDd4iYl.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/fonts/fonts.css">
-<link rel="stylesheet" href="./assets/site.css?v=464d2cf1">
+<link rel="stylesheet" href="./assets/site.css?v=abdd43b3">
 <script>try{if(/[?&]lang=en\b/.test(location.search)||(sessionStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>
 <script>try{if(sessionStorage.getItem('jx-seen'))document.documentElement.classList.add('jx-seen');sessionStorage.setItem('jx-seen','1')}catch(e){}</script>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"eager"}],"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -591,18 +591,18 @@
         min-height: 0;
     }
 
-    /* V6: сохраним затемнение снизу, а жесты передадим слайдеру под текстом. */
-    html[data-jx-main="v6"] .hero-split--overlay .hero-split__panel {
+    /* V6 и V7: сохраним затемнение снизу, а жесты передадим слайдеру под текстом. */
+    html.jx-adaptive .hero-split--overlay .hero-split__panel {
         background-color: transparent !important;
         pointer-events: none;
     }
-    html[data-jx-main="v6"] .hero-split__btn,
-    html[data-jx-main="v6"] .hero-split__pager {
+    html.jx-adaptive .hero-split__btn,
+    html.jx-adaptive .hero-split__pager {
         pointer-events: auto;
     }
-    html[data-jx-main="v6"] .hero-split__arrow { color: #fff; }
-    html[data-jx-main="v6"] .hero-split__dot::after,
-    html[data-jx-main="v6"] .hero-split__dot--active::before { background-color: #fff; }
+    html.jx-adaptive .hero-split__arrow { color: #fff; }
+    html.jx-adaptive .hero-split__dot::after,
+    html.jx-adaptive .hero-split__dot--active::before { background-color: #fff; }
 
     /* Кадру возвращаем полную яркость — он теперь главный */
     .hero-split--overlay .hero-split__img,
@@ -664,13 +664,13 @@
     .hero-split--overlay { min-height: 320px; }
     .hero-split--overlay .hero-split__panel { padding-bottom: 88px; }
 }
-/* Шесть версий и переключатель языка помещаются в одну строку. */
+/* Семь версий и переключатель языка помещаются в одну строку. */
 @media (max-width: 430px) {
-    .jx-header .jx-sw.jx-ver { margin: 0 12px; gap: 6px; }
+    .jx-header .jx-sw.jx-ver { margin: 0 10px; gap: 4px; }
 }
 @media (max-width: 360px) {
     .header.jx-header .container { padding-inline: 12px; }
-    .jx-header .jx-sw.jx-ver { margin: 0 8px; gap: 4px; }
+    .jx-header .jx-sw.jx-ver { margin: 0 8px; gap: 2px; }
     .jx-header .jx-lang { gap: 6px; margin-right: 4px; }
 }
 @media (min-width: 769px) and (max-width: 1024px) {
@@ -2458,5 +2458,5 @@
 
 
 <script src="./assets/i18n-en.js?v=7a5a8353" defer></script>
-<script src="./assets/site.js?v=40e9dacc" defer></script>
+<script src="./assets/site.js?v=40a42a7e" defer></script>
 </body><!--06d70776ebe1a49d1f939c6ecab04b6c--></html>

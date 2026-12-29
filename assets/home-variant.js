@@ -1,9 +1,9 @@
-// Выбираем главную до отрисовки. V6 использует обе существующие страницы.
+// Выбираем главную до отрисовки. Варианты V6 и V7 используют общую мобильную страницу.
 (function () {
   var root = document.documentElement;
   var hero = new URLSearchParams(location.search).get('hero');
   var isV1 = root.dataset.jxMain === 'v1';
-  if (hero !== '6') {
+  if (hero !== '6' && hero !== '7') {
     if (!isV1 && /^[345]$/.test(hero)) root.dataset.jxHero = hero;
     return;
   }
@@ -15,8 +15,9 @@
     location.replace(page + location.search + location.hash);
   }
 
-  root.dataset.jxMain = 'v6';
-  if (!isV1) root.dataset.jxHero = '5';
+  root.dataset.jxMain = 'v' + hero;
+  root.classList.add('jx-adaptive');
+  if (!isV1) root.dataset.jxHero = hero === '6' ? '5' : '7';
   selectLayout();
   if (mobile.addEventListener) mobile.addEventListener('change', selectLayout);
   else mobile.addListener(selectLayout);

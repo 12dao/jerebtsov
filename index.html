@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>JEREBTSOV</title>
-<script src="./assets/home-variant.js"></script>
+<script src="./assets/home-variant.js?v=3990716f"></script>
 <link rel="icon" type="image/svg+xml" href="./assets/favicon-red.svg">
 <script>try{if(/[?&]lang=en\b/.test(location.search)||(sessionStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>
 <link rel="preload" as="image" imagesrcset="./assets/img/hero-05-360.webp 360w, ./assets/img/hero-05-540.webp 540w, ./assets/img/hero-05-720.webp 720w, ./assets/img/hero-05-1080.webp 1080w, ./assets/img/hero-05-1440.webp 1440w" imagesizes="min(calc(100vw - 32px), max(360px, calc(100vh - 250px)), 1000px)" fetchpriority="high">
 <link rel="preload" href="./assets/fonts/jost-v20-92zatBhPNqw73oDd4iYl.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/fonts/fonts.css">
-<link rel="stylesheet" href="./assets/site.css?v=464d2cf1">
+<link rel="stylesheet" href="./assets/site.css?v=abdd43b3">
 <style>
 /* Главная V2: логотип по центру, меню с тонкой линией, одна фотография
    по центру с тонкими стрелками, слоган, «Концепция» в три колонки,
@@ -298,6 +298,34 @@ html[data-jx-main="v6"] .v2-frame::after {
   html[data-jx-main="v6"] .jx-top__nav ul { gap: 2px 14px; }
   html[data-jx-main="v6"] .jx-top__nav a { letter-spacing: .1em; }
 }
+
+/* V7: шапка V2, квадрат от нижнего края меню, обе надписи внутри кадра. */
+html[data-jx-hero="7"] .jx-top__nav { border-bottom: 0; }
+html[data-jx-hero="7"] .v2-first {
+  --v7-side: min(calc(100% - 144px), max(320px, calc(100svh - 144px)));
+  display: grid; grid-template-columns: minmax(0, 1fr);
+}
+html[data-jx-hero="7"] .v2-slider,
+html[data-jx-hero="7"] .v2-tagline { grid-area: 2 / 1; margin: 0; }
+html[data-jx-hero="7"] .v2-frame { width: var(--v7-side); }
+html[data-jx-hero="7"] .v2-frame::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.72), rgba(0,0,0,.58) max(8%, 50px),
+    transparent max(21%, 94px), transparent 79%, rgba(0,0,0,.56) 92%, rgba(0,0,0,.7));
+}
+html[data-jx-hero="7"] .v2-tagline {
+  z-index: 1; pointer-events: none; place-self: start center;
+  width: var(--v7-side); padding: clamp(14px, 3svh, 32px) 20px 0;
+  color: #fff; font-size: clamp(11px, calc(1.95svh - 2.8px), 15px);
+  letter-spacing: .14em; text-wrap: balance; text-shadow: 0 1px 5px rgba(0,0,0,.6);
+}
+html[data-jx-hero="7"] .v2-cap {
+  position: absolute; inset-inline: 0; bottom: clamp(12px, 2.6svh, 28px);
+  margin: 0 auto; width: var(--v7-side); color: #fff; pointer-events: none;
+  text-shadow: 0 1px 5px rgba(0,0,0,.6);
+}
+html[data-jx-hero="7"] .v2-cap a { pointer-events: auto; padding: 6px 12px; }
+html[data-jx-hero="7"] .v2-cap a:hover { color: #fff; text-decoration: underline; text-underline-offset: .3em; }
 </style>
 <script>try{if(sessionStorage.getItem('jx-seen'))document.documentElement.classList.add('jx-seen');sessionStorage.setItem('jx-seen','1')}catch(e){}</script>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"eager"}],"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -456,6 +484,6 @@ html[data-jx-main="v6"] .v2-frame::after {
     })();
     </script>
 <script src="./assets/i18n-en.js?v=7a5a8353" defer></script>
-<script src="./assets/site.js?v=40e9dacc" defer></script>
+<script src="./assets/site.js?v=40a42a7e" defer></script>
 </body>
 </html>

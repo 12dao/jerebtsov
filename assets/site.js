@@ -143,10 +143,10 @@
     var ver = document.documentElement.getAttribute('data-jx-main') || 'v2';
     var hero = document.documentElement.getAttribute('data-jx-hero');
     if (ver === 'v2' && hero) ver = 'v' + hero;
-    var v6 = withLang((inner ? './index-v1.html' : './index.html') + '?hero=6');
-    if (ver === 'v6') {
+    var home = inner ? './index-v1.html' : './index.html';
+    if (ver === 'v6' || ver === 'v7') {
       document.querySelectorAll('.jx-top__logo, .jx-header .header__logo, .jx-foot a[href^="./index.html"]').forEach(function (a) {
-        a.href = v6;
+        a.href = withLang(home + '?hero=' + ver.slice(1));
       });
     }
     place(group('jx-ver', [
@@ -155,7 +155,8 @@
       { label: 'V3', href: withLang('./index.html?hero=3'), on: ver === 'v3' },
       { label: 'V4', href: withLang('./index.html?hero=4'), on: ver === 'v4' },
       { label: 'V5', href: withLang('./index.html?hero=5'), on: ver === 'v5' },
-      { label: 'V6', href: v6, on: ver === 'v6' }
+      { label: 'V6', href: withLang(home + '?hero=6'), on: ver === 'v6' },
+      { label: 'V7', href: withLang(home + '?hero=7'), on: ver === 'v7' }
     ]), document.querySelector('[data-jx-ver]'), inner && inner.querySelector('.header__logo'));
     place(group('jx-lang', [
       { label: 'RU', href: setLangUrl('ru'), on: lang === 'ru', click: function () { remember('ru'); } },
@@ -440,7 +441,7 @@
         if (!card) return;
         var step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(list).columnGap);
         var dir = Number(btn.getAttribute('data-rev-go'));
-        if (document.documentElement.dataset.jxMain === 'v6') {
+        if (document.documentElement.classList.contains('jx-adaptive')) {
           var end = list.scrollWidth - list.clientWidth;
           // На краях сразу показываем противоположную группу, без прокрутки всей ленты.
           if (dir < 0 && list.scrollLeft < 1) { list.scrollLeft = end; return; }
@@ -489,6 +490,7 @@
     var bar = big && document.querySelector('[data-jx-bar]');
     var timer = null;
     var imageSize = big ? '100vw' : hero === '5' ? 'min(calc(100vw - 16px), max(300px, calc(100svh - 56px)))' : null;
+    if (hero === '7') imageSize = 'min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))';
     if (imageSize) [].forEach.call(root.querySelectorAll('.v2-slide img'), function (im) { im.sizes = imageSize; });
     // каждый кадр ведёт на свою страницу каталога: и подпись со стрелкой, и само фото
     var frame = root.querySelector('.v2-frame');
