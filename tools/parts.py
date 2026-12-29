@@ -58,10 +58,11 @@ ENTRY = [
 def entry_html(heading=True):
     """heading=True — с заголовком «Каталог» (главная); на странице каталога заголовка нет."""
     head = '<h2 class="jx-t1 jx-entry__head" id="jx-entry-h">Каталог</h2>' if heading else ''
+    arrow = '<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg>' if heading else ''
     items = ''.join(
         ('<a class="jx-entry__item" href="./JEREBTSOV_catalog.html#%s">'
          '<span class="jx-entry__media"><img src="%s" alt="" width="823" height="721" loading="lazy" decoding="async"></span>'
-         '<span class="jx-entry__name">%s</span></a>') % (group, src, html.escape(name))
+         '<span class="jx-entry__name">%s%s</span></a>') % (group, src, html.escape(name), arrow)
         for group, name, src in ENTRY)
     return ('<section class="jx-entry%s"%s>%s<div class="jx-entry__list">%s</div></section>'
             % ('' if heading else ' jx-entry--bare', ' aria-labelledby="jx-entry-h"' if heading else ' aria-label="Разделы каталога"', head, items))

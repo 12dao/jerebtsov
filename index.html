@@ -37,12 +37,16 @@ a { color: inherit; text-decoration: none; }
 .v2-arrow svg { width: 22px; height: 70px; }
 .v2-arrow--prev { left: 0; }
 .v2-arrow--next { right: 0; }
-.v2-cap { text-align: center; margin: 12px 0 0; min-height: 20px; font: 400 var(--jx-fs-4)/1.6 var(--jx-sans); letter-spacing: .18em; text-transform: uppercase; color: var(--v2-mute); }
+.v2-cap, html[data-jx-hero="7"] .jx-entry__name {
+  font: 400 var(--jx-fs-4)/1.6 var(--jx-sans); letter-spacing: .18em; text-transform: uppercase;
+}
+.v2-cap { text-align: center; margin: 12px 0 0; min-height: 20px; color: var(--v2-mute); }
 /* подпись кадра — ссылка в каталог, справа маленькая стрелка высотой со строчную букву */
 .v2-cap a { display: inline-flex; align-items: center; gap: .9em; color: inherit; text-decoration: none; transition: color .2s; }
 .v2-cap__arr { width: 1.7em; height: .8em; flex: none; transition: transform .3s ease; }
 .v2-cap a:hover, .v2-cap a:focus-visible { color: var(--v2-ink); }
-.v2-cap a:hover .v2-cap__arr, .v2-cap a:focus-visible .v2-cap__arr { transform: translateX(4px); }
+.v2-cap a:is(:hover, :focus-visible) .v2-cap__arr,
+.jx-entry__item:is(:hover, :focus-visible) .v2-cap__arr { transform: translateX(4px); }
 .v2-frame { cursor: pointer; }
 
 /* слоган — над слайдером, цвета логотипа */
@@ -330,6 +334,15 @@ html[data-jx-hero="7"] .v2-cap { margin: 3px 0 0; color: rgba(255,255,255,.86); 
 html[data-jx-hero="7"] .v2-cap a { pointer-events: auto; padding: 6px 12px; }
 html[data-jx-hero="7"] .v2-cap a:hover { color: #fff; text-decoration: underline; text-underline-offset: .3em; }
 
+/* Входы в каталог: раздвигаем баннеры, сохраняя размер изображений. */
+html[data-jx-hero="7"] .jx-entry__list {
+  --spread: min(5vw, 72px);
+  width: calc(50% + var(--entry-gap) / 2 + var(--spread));
+  column-gap: calc(var(--entry-gap) + var(--spread));
+}
+html[data-jx-hero="7"] .jx-entry__name { display: inline-flex; align-items: center; }
+html:not([data-jx-hero="7"]) .jx-entry__name .v2-cap__arr { display: none; }
+
 /* На планшете стрелки и отзывы остаются по бокам, на телефоне фото занимает всю ширину. */
 @media (max-width: 900px) {
   html[data-jx-hero="7"] .v2-slider {
@@ -345,9 +358,11 @@ html[data-jx-hero="7"] .v2-cap a:hover { color: #fff; text-decoration: underline
   }
   html[data-jx-hero="7"] .v2-reviews { --rev-side: 44px; --rev-pad: 20px; padding-inline: 32px; }
   html[data-jx-hero="7"] .v2-review { flex-basis: calc((100% - 28px) / 2); }
-  html[data-jx-hero="7"] .jx-entry__list { width: 100%; }
-  html[data-jx-hero="7"] .jx-entry__media { width: 50%; }
-  html[data-jx-hero="7"] .jx-entry__name { font-size: var(--jx-fs-3); letter-spacing: .01em; }
+  html[data-jx-hero="7"] .jx-entry__list {
+    --spread: min(3vw, 24px); width: 100%;
+    grid-template-columns: repeat(2, minmax(max-content, 1fr));
+  }
+  html[data-jx-hero="7"] .jx-entry__media { width: 22vw; }
 }
 /* На телефоне фотография заполняет видимую область, включая место за шапкой. */
 @media (max-width: 600px), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
@@ -464,7 +479,7 @@ html[data-jx-hero="7"] .v2-cap a:hover { color: #fff; text-decoration: underline
   </section>
 
   <!-- jx-entry -->
-  <section class="jx-entry" aria-labelledby="jx-entry-h"><h2 class="jx-t1 jx-entry__head" id="jx-entry-h">Каталог</h2><div class="jx-entry__list"><a class="jx-entry__item" href="./JEREBTSOV_catalog.html#panels"><span class="jx-entry__media"><img src="./JEREBTSOV_catalog_files/p1zz33z19j1izfwufyyjm9j70ehnj54y.webp" alt="" width="823" height="721" loading="lazy" decoding="async"></span><span class="jx-entry__name">Стеновые панели</span></a><a class="jx-entry__item" href="./JEREBTSOV_catalog.html#furniture"><span class="jx-entry__media"><img src="./JEREBTSOV_catalog_files/lj4uezo51n1xixk7axbrikzw06pt5zas.webp" alt="" width="823" height="721" loading="lazy" decoding="async"></span><span class="jx-entry__name">Мебель</span></a></div></section>
+  <section class="jx-entry" aria-labelledby="jx-entry-h"><h2 class="jx-t1 jx-entry__head" id="jx-entry-h">Каталог</h2><div class="jx-entry__list"><a class="jx-entry__item" href="./JEREBTSOV_catalog.html#panels"><span class="jx-entry__media"><img src="./JEREBTSOV_catalog_files/p1zz33z19j1izfwufyyjm9j70ehnj54y.webp" alt="" width="823" height="721" loading="lazy" decoding="async"></span><span class="jx-entry__name">Стеновые панели<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a><a class="jx-entry__item" href="./JEREBTSOV_catalog.html#furniture"><span class="jx-entry__media"><img src="./JEREBTSOV_catalog_files/lj4uezo51n1xixk7axbrikzw06pt5zas.webp" alt="" width="823" height="721" loading="lazy" decoding="async"></span><span class="jx-entry__name">Мебель<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a></div></section>
   <!-- /jx-entry -->
 
   <section class="v2-author" aria-label="Рождено в тишине">
