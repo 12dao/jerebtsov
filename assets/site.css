@@ -244,11 +244,35 @@ html.jx-pending body { visibility: hidden; }
 .jx-btn--ghost { background: transparent; color: #1a1a1a !important; }
 .jx-btn--ghost:hover { background: #1a1a1a; color: #fff !important; }
 
+/* На страницах каталога шапка сразу занимает своё место над контентом. */
+html { overflow-y: scroll; }
+@media (max-width: 600px) {
+  body > .jx-top .jx-top__sw { min-height: 40px; }
+}
+.jx-cat .jx-crumbs, .jx-col .jx-crumbs,
+.jx-top:not(.jx-top--over) ~ .row .detail-breadcrumbs,
+.jx-top:not(.jx-top--over) ~ .bx-breadcrumb.breadcrumbs {
+  margin-top: 0; padding-top: var(--jx-line-gap) !important;
+}
+
 /* ---------- Каталог ---------- */
 .jx-cat { padding-bottom: 96px; }
-.jx-cat__layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; align-items: start; }
-.jx-cat__layout:has(.jx-cat__home:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
-.jx-cat__layout:has(.jx-cat__home:not([hidden])) .jx-cat__side { display: none; }
+/* На входе и в обоих разделах каталога меню остаётся на одном месте. */
+.jx-cat__layout {
+  --side: 220px; --gap: 56px;
+  display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: var(--gap); align-items: start;
+}
+@media (min-width: 901px) {
+  /* Сохраняем исходную ширину пары баннеров рядом с меню. */
+  .jx-cat .jx-cat__home .jx-entry__list {
+    width: calc((100% + var(--side) + var(--gap) + var(--entry-gap)) / 2);
+    margin-inline: 0;
+  }
+}
+/* При переходе по прямой ссылке показываем нужный раздел до запуска site.js. */
+html[data-jx-start] .jx-cat__home { display: none; }
+html[data-jx-start="panels"] #g-panels,
+html[data-jx-start="furniture"] #g-furniture { display: block; }
 /* боковое меню каталога — то же, что в «Информации»: простой список с подчёркиванием */
 .jx-cat__side { position: sticky; top: 32px; }
 .jx-cat .info-side__label { display: block; font: 400 11px/1.2 var(--jx-sans); letter-spacing: 1.1px; text-transform: uppercase; color: var(--jx-bronze); }
@@ -365,6 +389,31 @@ html.jx-pending body { visibility: hidden; }
 .jx-cta { text-align: center; padding: 72px 0 96px; border-top: 1px solid var(--jx-line); margin-top: 72px; }
 .jx-cta h2 { font: 300 clamp(26px, 3.4vw, 38px)/1.2 var(--jx-sans); margin: 8px 0 12px; }
 .jx-cta p { color: var(--jx-mute); max-width: 34em; margin: 0 auto 28px; font: 300 16px/1.6 var(--jx-sans); }
+
+/* Первый кадр и место для миниатюр доступны до сборки галереи. */
+.jx-col__gallery > img {
+  display: block; width: 100%; height: auto; aspect-ratio: 1;
+  background: var(--jx-card); object-fit: contain;
+}
+.jx-col__gallery:has(> img)::after {
+  content: ""; display: block; height: 104px; /* миниатюры 84px + отступы 16px и 2 × 2px */
+}
+@media (max-width: 600px) {
+  .jx-col__gallery:has(> img)::after { height: 84px; }
+}
+
+/* Начальный размер миниатюр «Крылья» и DUNE совпадает с сеткой Swiper. */
+.product-gallery__thumbs-slider:not(.swiper-initialized) {
+  --tiles: 3; --tile-gap: 6px;
+}
+@media (min-width: 480px) { .product-gallery__thumbs-slider:not(.swiper-initialized) { --tiles: 4; } }
+@media (min-width: 640px) { .product-gallery__thumbs-slider:not(.swiper-initialized) { --tiles: 5; --tile-gap: 8px; } }
+@media (min-width: 768px) { .product-gallery__thumbs-slider:not(.swiper-initialized) { --tile-gap: 10px; } }
+@media (min-width: 1024px) { .product-gallery__thumbs-slider:not(.swiper-initialized) { --tiles: 6; --tile-gap: 12px; } }
+.product-gallery__thumbs-slider:not(.swiper-initialized) .swiper-slide {
+  width: calc((100% + var(--tile-gap)) / var(--tiles) - var(--tile-gap));
+  margin-right: var(--tile-gap);
+}
 
 /* ---------- Страница коллекции ---------- */
 .jx-col { padding-bottom: 40px; }

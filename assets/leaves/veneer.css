@@ -25,7 +25,7 @@ body > .jx-top {
     padding-top: 12px;
   }
   body > .jx-top .jx-top__sw { justify-self: center; }
-  body > .jx-top .jx-top__nav ul { gap: 2px 12px; }
+  body > .jx-top .jx-top__nav { justify-self: stretch; }
 }
 .jx-veneer > img[hidden] { display: none; }
 .jx-veneer > img:first-child, .jx-veneer > canvas {

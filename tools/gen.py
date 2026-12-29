@@ -279,6 +279,7 @@ def build_catalog():
 </div>
 </main>''' % (crumbs([('Главная', './index.html'), ('Каталог', None)]), side, home, groups)
     write('JEREBTSOV_catalog.html', page('Каталог — JEREBTSOV', './JEREBTSOV_catalog.html', content,
+                                         "<script>if (location.hash === '#panels' || location.hash === '#furniture') document.documentElement.dataset.jxStart = location.hash.slice(1)</script>\n"
                                          '<link rel="stylesheet" href="./assets/acoustic.css">\n'))
 
 # ---------------- страницы коллекций ----------------
@@ -393,7 +394,7 @@ def build_collections():
 %s<div class="container">
 %s
 <div class="jx-col__top">
-<div class="jx-col__gallery" data-jx-gallery></div>
+<div class="jx-col__gallery" data-jx-gallery><img src="%s" alt="%s" width="1000" height="1000" fetchpriority="high"></div>
 <div class="jx-col__info">
 <h1 class="jx-col__title">%s</h1>
 <span class="jx-col__type">%s</span>
@@ -411,6 +412,7 @@ def build_collections():
 %s""" % (LEAVES_HERO if leaves else '',
              crumbs([('Главная', './index.html'), ('Каталог', './JEREBTSOV_catalog.html'),
                   (GROUP_NAME[g], './JEREBTSOV_catalog.html#' + g), (it['name'], None)]),
+             esc(frames[0]['src']), esc(frames[0].get('alt', '')),
              esc(it['name']), GROUP_NAME[g],
              ('<p class="jx-col__price">%s</p>\n' % esc(it['price'])) if it.get('price') else '',
              ('<p class="jx-col__text">%s</p>\n' % esc(lead)) if lead else '',

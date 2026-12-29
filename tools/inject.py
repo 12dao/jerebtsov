@@ -68,9 +68,9 @@ def v1_header(name):
             '    </div>\n'
             '</header>') % items
 
-# Страницы, где шапка стоит в потоке (над тёмным сплит-героем или на главной V2);
+# Шапка в потоке на главной V2, в каталоге и на страницах товаров;
 # на остальных она лежит поверх верха страницы, как раньше, — их вёрстка рассчитана на это.
-FLOW = {'index.html', 'JEREBTSOV_product_crilo.html', 'JEREBTSOV_product_radiola.html', 'JEREBTSOV_col_leaves.html'}
+FLOW = {'index.html', 'JEREBTSOV_catalog.html', 'JEREBTSOV_starsky.html'}
 
 def header_html(name):
     """Базовая шапка: логотип по центру, справа RU/EN,
@@ -90,7 +90,7 @@ def header_html(name):
             '      </ul>\n'
             '    </nav>\n'
             '  </div>\n'
-            '</header>') % (('' if name in FLOW else ' jx-top--over') + (' jx-top--photo' if name in PHOTO_TOP else ''), logo, items)
+            '</header>') % (('' if name in FLOW or name.startswith(('JEREBTSOV_col_', 'JEREBTSOV_product_')) else ' jx-top--over') + (' jx-top--photo' if name in PHOTO_TOP else ''), logo, items)
 
 # страницы, где шапка лежит прямо на фотографии (логотип делаем чёрным)
 PHOTO_TOP = {'JEREBTSOV_contact.html'}

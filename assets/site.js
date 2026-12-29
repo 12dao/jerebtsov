@@ -172,7 +172,7 @@
   function fitCrumbs() {
     var nav = document.querySelector('.jx-top__nav');
     var c = document.querySelector('.jx-crumbs, .bx-breadcrumb.breadcrumbs, .breadcrumbs-contacts, .detail-breadcrumbs');
-    if (!nav || !c) return;
+    if (!nav || !c || !nav.closest('.jx-top--over')) return;
     function fit() {
       c.style.marginTop = '';
       var gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--jx-line-gap')) || 24;
@@ -454,6 +454,7 @@
         if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       });
       groups.forEach(function (g) { g.hidden = g.getAttribute('data-g') !== f; });
+      delete document.documentElement.dataset.jxStart;
     }
     window.addEventListener('hashchange', function () {
       apply();
