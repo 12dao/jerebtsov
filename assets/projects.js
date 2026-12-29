@@ -10,6 +10,7 @@
   let current = 0;
   let view = new URLSearchParams(location.search).get('view') === 'full' ? 'full' : 'strip';
   let touchStart;
+  let touchStartedAt;
 
   function render() {
     const focusedCard = document.activeElement?.closest('.jx-pr-card');
@@ -56,6 +57,7 @@
 
   track.addEventListener('touchstart', event => {
     touchStart = event.touches.length === 1 ? event.touches[0] : null;
+    touchStartedAt = event.timeStamp;
   }, { passive: true });
   track.addEventListener('touchend', event => {
     if (!touchStart) return;
@@ -64,9 +66,16 @@
     const dx = touch.clientX - touchStart.clientX;
     const dy = touch.clientY - touchStart.clientY;
     touchStart = null;
-    if (Math.abs(dx) < 44 || Math.abs(dx) < 1.4 * Math.abs(dy)) return;
-    event.preventDefault();
-    step(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) >= 44 && Math.abs(dx) >= 1.4 * Math.abs(dy)) {
+      if (event.cancelable) event.preventDefault();
+      step(dx < 0 ? 1 : -1);
+    } else if (event.cancelable && Math.hypot(dx, dy) < 10 && event.timeStamp - touchStartedAt < 450) {
+      // После свайпа браузер может пропустить синтетический click следующего касания.
+      const card = event.target.closest('.jx-pr-card');
+      if (!card || card.hidden) return;
+      event.preventDefault();
+      card.click();
+    }
   });
   track.addEventListener('touchcancel', () => { touchStart = null; });
 
