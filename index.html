@@ -11,7 +11,7 @@
 <link rel="preload" as="image" imagesrcset="./assets/img/hero-05-360.webp 360w, ./assets/img/hero-05-540.webp 540w, ./assets/img/hero-05-720.webp 720w, ./assets/img/hero-05-1080.webp 1080w, ./assets/img/hero-05-1440.webp 1440w" imagesizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" fetchpriority="high">
 <link rel="preload" href="./assets/fonts/jost-v20-92zatBhPNqw73oDd4iYl.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/fonts/fonts.css">
-<link rel="stylesheet" href="./assets/site.css?v=3a455e2a">
+<link rel="stylesheet" href="./assets/site.css?v=7cea3c27">
 <style>
 /* Главная V2: логотип по центру, меню с тонкой линией, одна фотография
    по центру с тонкими стрелками, слоган, «Концепция» в три колонки,
@@ -334,12 +334,6 @@ html[data-jx-hero="7"] .v2-cap { margin: 3px 0 0; color: rgba(255,255,255,.86); 
 html[data-jx-hero="7"] .v2-cap a { pointer-events: auto; padding: 6px 12px; }
 html[data-jx-hero="7"] .v2-cap a:hover { color: #fff; text-decoration: underline; text-underline-offset: .3em; }
 
-/* Входы в каталог: раздвигаем баннеры, сохраняя размер изображений. */
-html[data-jx-hero="7"] .jx-entry__list {
-  --spread: min(5vw, 72px);
-  width: calc(50% + var(--entry-gap) / 2 + var(--spread));
-  column-gap: calc(var(--entry-gap) + var(--spread));
-}
 html[data-jx-hero="7"] .jx-entry__name { display: inline-flex; align-items: center; }
 html:not([data-jx-hero="7"]) .jx-entry__name .v2-cap__arr { display: none; }
 
@@ -376,11 +370,6 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   }
   html[data-jx-hero="7"] .v2-reviews { --rev-pad: 16px; }
   html[data-jx-hero="7"] .v2-review { flex-basis: calc((100% - 28px) / 2); }
-  html[data-jx-hero="7"] .jx-entry__list {
-    --spread: min(3vw, 24px); width: 100%;
-    grid-template-columns: repeat(2, minmax(max-content, 1fr));
-  }
-  html[data-jx-hero="7"] .jx-entry__media { width: 22vw; }
 }
 /* На телефоне фотография заполняет видимую область, включая место за шапкой. */
 @media (max-width: 600px), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
@@ -434,7 +423,7 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"eager"}],"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
-<div class="jx-pre" aria-hidden="true"><img class="jx-pre__logo" src="./assets/logo.svg?v=c6ed4752" alt="" width="124" height="30"><span class="jx-pre__mark"><i></i><i></i></span></div>
+<div class="jx-pre" aria-hidden="true"><img class="jx-pre__logo" src="./assets/logo.svg?v=5e9781d3" alt="" width="124" height="30"><span class="jx-pre__mark"><i></i><i></i></span></div>
 <div class="v2">
 <div class="v2-first">
   <header class="jx-top">
@@ -444,7 +433,6 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
     <nav class="jx-top__nav" aria-label="Главное меню">
       <ul>
         <li><a href="./JEREBTSOV_catalog.html">Каталог</a></li>
-        <li><a href="./JEREBTSOV_projects.html">Проекты</a></li>
         <li><a href="./JEREBTSOV_info.html">Информация</a></li>
         <li><a href="./JEREBTSOV_contact.html">Контакты</a></li>
         <li><a href="./mockups.html">Макеты</a></li>
@@ -498,7 +486,7 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   </section>
 
   <!-- jx-entry -->
-  <section class="jx-entry" aria-labelledby="jx-entry-h"><h2 class="jx-t1 jx-entry__head" id="jx-entry-h">Каталог</h2><div class="jx-entry__list"><a class="jx-entry__item" href="./JEREBTSOV_catalog.html#panels"><span class="jx-entry__media"><img src="./JEREBTSOV_catalog_files/p1zz33z19j1izfwufyyjm9j70ehnj54y.webp" alt="" width="823" height="721" loading="lazy" decoding="async"></span><span class="jx-entry__name">Стеновые панели<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a><a class="jx-entry__item" href="./JEREBTSOV_catalog.html#furniture"><span class="jx-entry__media"><img src="./JEREBTSOV_catalog_files/lj4uezo51n1xixk7axbrikzw06pt5zas.webp" alt="" width="823" height="721" loading="lazy" decoding="async"></span><span class="jx-entry__name">Мебель<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a></div></section>
+  <section class="jx-entry jx-entry--home" aria-labelledby="jx-entry-h"><h2 class="jx-t1 jx-entry__head" id="jx-entry-h">Каталог</h2><div class="jx-entry__list"><a class="jx-entry__item" href="./JEREBTSOV_catalog.html#panels"><span class="jx-entry__media"><img src="./JEREBTSOV_catalog_files/p1zz33z19j1izfwufyyjm9j70ehnj54y.webp" alt="" width="823" height="721" loading="lazy" decoding="async"></span><span class="jx-entry__name">Стеновые панели<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a><a class="jx-entry__item" href="./JEREBTSOV_catalog.html#furniture"><span class="jx-entry__media"><img src="./JEREBTSOV_catalog_files/lj4uezo51n1xixk7axbrikzw06pt5zas.webp" alt="" width="823" height="721" loading="lazy" decoding="async"></span><span class="jx-entry__name">Мебель<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a><a class="jx-entry__item jx-entry__item--project" href="./JEREBTSOV_projects.html"><span class="jx-entry__media"><img src="./JEREBTSOV_projects_files/gi35hnvcbwj8dczrkyv5szboxyged2nn.webp" alt="" loading="lazy" decoding="async"></span><span class="jx-entry__name">Проекты<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a></div></section>
   <!-- /jx-entry -->
 
   <section class="v2-author" aria-label="Рождено в тишине">
@@ -582,7 +570,7 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
         });
     })();
     </script>
-<script src="./assets/i18n-en.js?v=b247ec5f" defer></script>
+<script src="./assets/i18n-en.js?v=bce256f6" defer></script>
 <script src="./assets/site.js?v=53a3f518" defer></script>
 </body>
 </html>

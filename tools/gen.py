@@ -49,6 +49,7 @@ PROJECTS = [
                  img(PRJ + 'rf2e8fzkw43x6uyi5v5dmrxe7cnhq27j.webp', 'Панели Крылья — деталь рельефа'),
                  img(PRJ + 'qfao5qxaxadhibzv5ophb3ogr8nramld.webp', 'Панели Крылья — общий план')]),
     dict(slug='horses-oak', title='Horses', link='./JEREBTSOV_col_horses.html',
+         cover=PRJ + 'gi35hnvcbwj8dczrkyv5szboxyged2nn.webp',
          desc='Дуб, инкрустация золотыми вставками',
          frames=[img(PRJ + 'n6ujgi0nnpe5w0uqdhe5lyiclm9mnc5x.webp', 'Панели Horses в интерьере — кадр с объекта'),
                  img(PRJ + 'q6t2c1xoedubusrlm4t2m5sq2lclrrr4.webp', 'Панели Horses — деталь инкрустации'),
@@ -71,7 +72,7 @@ PROJECTS = [
          desc='Ясень, инкрустация золотыми вставками',
          frames=[img(PRJ + 'rze3e928gvzlv8mk0b606zxdgm0zeio0.webp', 'Панели Horses из ясеня — кадр с объекта'),
                  img(PRJ + '58gfeqy7m3xyv3syurc8v1rcjyo8qxcj.webp', 'Панели Horses из ясеня — деталь')]),
-    dict(slug='stars', title='Stars', link='./JEREBTSOV_col_stars.html',
+    dict(slug='stars', title='Stars', link='./JEREBTSOV_col_stars.html', cover='./assets/banner-stars.webp',
          desc='Дуб, инкрустация золотыми вставками',
          frames=[vid('/upload/iblock/177/61k3rvf14no33m998ngqaav7nkgku1bg.mp4')]),
     dict(slug='sun', title='Sun', link='./JEREBTSOV_col_sun.html',
@@ -205,7 +206,7 @@ def item_href(it):
 import subprocess, sys
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from parts import entry_html
-SHELL = subprocess.run(['git', 'show', 'dd3fcf6:JEREBTSOV_catalog.html'], capture_output=True, text=True, check=True).stdout
+SHELL = subprocess.run(['git', 'show', 'dd3fcf6:JEREBTSOV_catalog.html'], capture_output=True, encoding='utf-8', check=True).stdout
 HEAD = SHELL[:SHELL.index('</head>')]
 BODY_OPEN = SHELL[SHELL.index('<body'):SHELL.index('</header>') + len('</header>')]
 TAIL = SHELL[SHELL.index('<footer'):]
@@ -433,10 +434,44 @@ def item_lead(it):
             return paras[0][1]
     return ''
 
+def project_gallery(projects):
+    cards = []
+    for k, project in enumerate(projects):
+        cover = project.get('cover') or next(
+            frame['src'] if frame['type'] == 'img' else frame['thumb']
+            for frame in project['frames'] if frame['type'] == 'img' or frame.get('thumb'))
+        slot = (' data-slot="lead"', ' data-slot="next"')[k] if k < 2 else ' hidden'
+        loading = 'fetchpriority="high"' if k == 0 else 'loading="lazy"'
+        cards.append(f'''<a class="jx-pr-card" href="#{project['slug']}"{slot}>
+  <span class="jx-pr-card__media"><img src="{esc(cover)}" alt="" {loading} decoding="async"></span>
+  <span class="jx-pr-card__name"><span>{esc(project['title'])}</span>{ARR}</span>
+  <span class="jx-pr-card__desc">{esc(project['desc'])}</span>
+</a>''')
+    cards = '\n'.join(cards)
+    return f'''<section class="jx-pr-gallery" data-project-gallery data-view="strip" aria-labelledby="jx-projects-title">
+  <div class="jx-pr-gallery__bar" hidden>
+    <div class="jx-pr-gallery__modes" role="group" aria-label="Вид проектов">
+      <button type="button" data-project-view="strip" aria-pressed="true">Лента</button>
+      <button type="button" data-project-view="full" aria-pressed="false">На весь экран</button>
+    </div>
+    <span class="jx-pr-gallery__count" aria-live="polite" aria-atomic="true" data-project-count>1 / {len(projects)}</span>
+  </div>
+  <div class="jx-pr-gallery__body">
+    <div class="jx-pr-gallery__cards">
+{cards}
+    </div>
+    <button class="jx-pr-gallery__arrow" type="button" aria-label="Предыдущий проект" data-project-step="-1" hidden>{PAGER_L}</button>
+    <button class="jx-pr-gallery__arrow" type="button" aria-label="Следующий проект" data-project-step="1" hidden>{PAGER_L}</button>
+  </div>
+</section>'''
+
+
 def build_projects():
-    n = len(PROJECTS)
+    featured = ('horses-oak', 'tumba-krylya')
+    projects = [P(slug) for slug in featured] + [p for p in PROJECTS if p['slug'] not in featured]
+    n = len(projects)
     arts = ''
-    for k, p in enumerate(PROJECTS):
+    for k, p in enumerate(projects):
         it = next((i for i in ITEMS if item_href(i) == p['link']), None)
         lead = item_lead(it) if it else ''
         # сначала текст (название, подпись, описание), под ним слайдер; три начертания:
@@ -452,11 +487,11 @@ def build_projects():
             p['slug'], k, k + 1, n, esc(p['desc']), esc(p['title']),
             ('<p class="jx-proj__desc">%s</p>' % esc(lead)) if lead else '',
             arr_link(p['link'], 'Смотреть в каталоге'))
-    data = [dict(slug=p['slug'], frames=p['frames']) for p in PROJECTS]
+    data = [dict(slug=p['slug'], frames=p['frames']) for p in projects]
     content = '''<main class="jx-page jx-pr">
-<div class="container">
+<h1 id="jx-projects-title" class="jx-sr">Проекты</h1>
 %s
-<h1 class="jx-sr">Проекты</h1>
+<div class="container jx-pr__details">
 <div class="jx-projs" data-jx-projects>
 %s</div>
 <section class="jx-cta">
@@ -465,8 +500,10 @@ def build_projects():
 </section>
 </div>
 </main>
-%s''' % (crumbs([('Главная', './index.html'), ('Проекты', None)]), arts, jsonblock('jx-projects', data))
-    write('JEREBTSOV_projects.html', page('Проекты — JEREBTSOV', './JEREBTSOV_projects.html', content))
+%s''' % (project_gallery(projects), arts, jsonblock('jx-projects', data))
+    assets = ('<link rel="stylesheet" href="./assets/projects.css">\n'
+              '<script src="./assets/projects.js" defer></script>\n')
+    write('JEREBTSOV_projects.html', page('Проекты — JEREBTSOV', None, content, assets))
 
 if __name__ == '__main__':
     build_catalog()
