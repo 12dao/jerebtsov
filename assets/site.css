@@ -856,7 +856,7 @@ html.jx-adaptive .reviews-v2__arrow svg { width: 30px; height: 30px; }
 
 /* Подвал и образец узора в справочнике. Клетка 72 px, светлый фон. */
 body > footer.jx-foot, footer.jx-foot, .sg-pat--foot {
-  background: #fff repeating-conic-gradient(rgba(107,85,70,.045) 0 25%, transparent 25% 50%) center top / 144px 144px !important;
+  background: #fff repeating-conic-gradient(var(--jx-bg) 0 25%, transparent 25% 50%) center top / 144px 144px !important;
 }
 body > footer.jx-foot, footer.jx-foot {
   padding: 64px 0 0 !important; margin: 0 !important; color: var(--jx-ink);

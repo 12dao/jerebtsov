@@ -1,47 +1,23 @@
-/* «О нас» — широкая полоса набора и парные фотографии. */
-body {
-  --jx-bg: #f5f2eb;
+/* «О нас» — оформление только внутри основной колонки «Информации». */
+.atelier {
   --serif: Georgia, "Times New Roman", serif;
-  --gutter: clamp(18px, 3.35vw, 64px);
-  --spread: min(1440px, 100% - 2 * var(--gutter));
-  --section-gap: clamp(70px, 8.2vw, 128px);
-  margin: 0;
+  --section-gap: 72px;
   color: #302f2c;
+  font: 400 16px/1.5 var(--serif);
   -webkit-font-smoothing: antialiased;
+  container-type: inline-size;
 }
-*, *::before, *::after { box-sizing: border-box; }
-.jx-top__in, .atelier { width: var(--spread); max-width: none; margin-inline: auto; }
-.jx-top__in { padding-inline: 0; }
-.jx-top__nav { border-bottom: 0; }
-.jx-sections { position: relative; grid-area: 1 / 1; justify-self: start; z-index: 1; }
-.jx-sections summary {
-  display: flex; align-items: center; gap: 18px; min-height: 36px;
-  list-style: none; cursor: pointer; font: 400 15px/1.3 var(--jx-menu); letter-spacing: .06em;
-}
-.jx-sections summary::-webkit-details-marker { display: none; }
-.jx-sections nav {
-  position: absolute; top: calc(100% + 8px); left: 0;
-  width: min(288px, 100vw - 2 * var(--gutter)); max-height: 72vh;
-  overflow-y: auto; padding: 14px 24px;
-  background: white; box-shadow: 0 8px 36px rgba(55,43,30,.1);
-}
-.jx-sections nav a {
-  display: block; padding-block: 10px; text-decoration: none; color: var(--jx-ink);
-  font: var(--jx-text);
-}
-.jx-sections a:is(:hover, [aria-current]) { text-decoration: underline; text-underline-offset: .3em; }
-.jx-sections summary:hover, .jx-sections[open] summary { color: var(--jx-bronze); }
-
-.atelier { padding: clamp(42px, 4vw, 68px) 0 var(--section-gap); font: 400 clamp(16px, 1.15vw, 18px)/1.52 var(--serif); }
-.atelier :where(h1, h2, p, dl, dd, blockquote) { margin: 0; }
-.atelier h1 { margin-bottom: clamp(44px, 4vw, 68px); font: 400 clamp(54px, 5.2vw, 84px)/1.06 var(--serif); letter-spacing: -.015em; }
-.atelier h2 { font: 400 clamp(22px, 1.73vw, 28px)/1.24 var(--serif); text-wrap: balance; }
+.atelier :is(h1, h2, p, dl, dd, blockquote) { margin: 0; }
+.atelier :is(header, section) { padding: 0; }
+.atelier :is(p, dl, dd) { font: inherit; color: inherit; }
+.atelier h1 { margin-bottom: 36px; font: 400 clamp(44px, 6.6cqw, 56px)/1.06 var(--serif); letter-spacing: -.015em; }
+.atelier h2 { font: 400 22px/1.24 var(--serif); text-wrap: balance; }
 .atelier h2 + p { margin-top: 16px; }
 .atelier p, .atelier dd { letter-spacing: .012em; text-wrap: pretty; }
 .atelier img { display: block; width: 100%; height: auto; }
 .atelier-columns {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: clamp(32px, 4.5vw, 76px); row-gap: 30px;
+  column-gap: 40px; row-gap: 30px;
 }
 .atelier-label {
   display: block; margin-bottom: 16px; font: 400 11px/1.45 var(--jx-menu);
@@ -55,36 +31,30 @@ body {
 .atelier-link::after { content: "↗"; font: 14px/1 var(--jx-sans); margin-inline-start: .55em; }
 .atelier-link:hover { color: #0c357f; }
 .atelier-intro .atelier-link { font: italic 1em/1.4 var(--serif); letter-spacing: normal; }
-.atelier-intro .atelier-columns { align-items: baseline; }
-.atelier-founder { margin-top: clamp(66px, 7.3vw, 114px); }
+.atelier-intro .atelier-columns { grid-template-columns: 2fr 3fr; align-items: baseline; }
+.atelier-founder { margin-top: 48px; }
 .atelier-hero { aspect-ratio: 1.93; object-fit: cover; object-position: 50% 61%; }
 .atelier-founder .atelier-columns { margin-top: 34px; }
-.atelier-founder h2 { font-size: clamp(30px, 2.65vw, 44px); }
+.atelier-founder h2 { font-size: 31px; }
 .atelier-founder p { max-width: 57ch; }
-.atelier blockquote { font: italic clamp(19px, 1.52vw, 25px)/1.46 var(--serif); }
+.atelier blockquote { font: italic 18px/1.46 var(--serif); }
 .atelier-pair, .atelier-history { margin-top: var(--section-gap); }
-.atelier-pair { column-gap: clamp(24px, 3.2vw, 56px); }
+.atelier-pair { column-gap: 28px; }
 .atelier-pair section { display: flex; flex-direction: column; align-items: flex-start; }
 .atelier-pair img { aspect-ratio: 1.8; object-fit: cover; margin-bottom: 22px; }
 .atelier-pair p { margin-bottom: 32px; }
 .atelier-pair .atelier-link { margin-top: auto; }
 .atelier-history img { margin-top: 30px; }
-.atelier-history h2 { font-size: clamp(30px, 2.65vw, 44px); }
-.atelier-history dl { display: grid; grid-template-columns: auto 1fr; gap: 26px clamp(20px, 2.6vw, 44px); align-items: baseline; }
+.atelier-history h2 { font-size: 31px; }
+.atelier-history dl { display: grid; grid-template-columns: auto 1fr; gap: 26px 24px; align-items: baseline; }
 .atelier-history dt { font-size: 1.38em; line-height: 1; font-variant-numeric: lining-nums; }
-@media (max-width: 760px) {
-  .jx-sections summary { min-width: 44px; min-height: 44px; }
-  .jx-sections summary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .jx-top__in { width: calc(100% - 32px); }
-  .atelier { padding-top: 34px; }
-  .atelier h1 { font-size: clamp(38px, 10.1vw, 56px); margin-bottom: 30px; }
-  .atelier h2 { font-size: 22px; }
-  .atelier-columns { grid-template-columns: 1fr; gap: 22px; }
+@container (max-width: 650px) {
+  .atelier h1 { font-size: clamp(38px, 11cqw, 56px); margin-bottom: 30px; }
+  .atelier-columns, .atelier-intro .atelier-columns { grid-template-columns: 1fr; gap: 22px; }
   .atelier-intro .atelier-columns { align-items: start; }
   .atelier-intro .atelier-columns > div { display: contents; }
   .atelier-intro .atelier-link { order: 1; justify-self: start; margin-top: 0; }
   .atelier-founder { margin-top: 38px; }
-  .atelier-hero { aspect-ratio: 1.14; object-position: 70% center; }
   .atelier-founder .atelier-columns { margin-top: 22px; }
   .atelier-label { margin-bottom: 10px; }
   .atelier-founder h2, .atelier-history h2 { font-size: 30px; }
@@ -93,4 +63,7 @@ body {
   .atelier-pair p { margin-bottom: 18px; }
   .atelier-history img { margin-top: 22px; }
   .atelier-history dl { row-gap: 22px; }
+}
+@container (max-width: 480px) {
+  .atelier-hero { aspect-ratio: 1.14; object-position: 70% center; }
 }
