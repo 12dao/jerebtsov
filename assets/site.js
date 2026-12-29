@@ -143,12 +143,19 @@
     var ver = document.documentElement.getAttribute('data-jx-main') || 'v2';
     var hero = document.documentElement.getAttribute('data-jx-hero');
     if (ver === 'v2' && hero) ver = 'v' + hero;
+    var v6 = withLang((inner ? './index-v1.html' : './index.html') + '?hero=6');
+    if (ver === 'v6') {
+      document.querySelectorAll('.jx-top__logo, .jx-header .header__logo, .jx-foot a[href^="./index.html"]').forEach(function (a) {
+        a.href = v6;
+      });
+    }
     place(group('jx-ver', [
       { label: 'V1', href: withLang('./index-v1.html'), on: ver === 'v1' },
       { label: 'V2', href: withLang('./index.html'), on: ver === 'v2' },
       { label: 'V3', href: withLang('./index.html?hero=3'), on: ver === 'v3' },
       { label: 'V4', href: withLang('./index.html?hero=4'), on: ver === 'v4' },
-      { label: 'V5', href: withLang('./index.html?hero=5'), on: ver === 'v5' }
+      { label: 'V5', href: withLang('./index.html?hero=5'), on: ver === 'v5' },
+      { label: 'V6', href: v6, on: ver === 'v6' }
     ]), document.querySelector('[data-jx-ver]'), inner && inner.querySelector('.header__logo'));
     place(group('jx-lang', [
       { label: 'RU', href: setLangUrl('ru'), on: lang === 'ru', click: function () { remember('ru'); } },

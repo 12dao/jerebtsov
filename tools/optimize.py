@@ -32,6 +32,7 @@ UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
 
 # ширина картинки на экране по классу ближайшего родителя (для атрибута sizes)
 SIZES = [
+    ('hero-split__img', '(max-width: 900px) max(100vh, 100vw), (max-width: 1152px) 100vw, 1120px'),
     ('v2-slide', 'min(calc(100vw - 32px), max(360px, calc(100vh - 250px)), 1000px)'),
     ('v2-review__av', '14px'),
     ('v2-colcard', '(max-width: 700px) 50vw, 360px'),
