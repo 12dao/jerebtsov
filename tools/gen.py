@@ -191,7 +191,7 @@ ITEMS = live_items()
 ITEMS.insert(next(i for i, it in enumerate(ITEMS) if it['group'] == 'furniture'),
              dict(slug='starsky', name='Звёздное небо', group='panels', img='./assets/starsky-card.jpg', page='./JEREBTSOV_starsky.html'))
 ITEMS.insert(next(i for i, it in enumerate(ITEMS) if it['group'] == 'furniture'),
-             dict(slug='acoustic', name='Acoustic', group='furniture',
+             dict(slug='acoustic', name='STEREO', group='furniture',
                   img='./assets/acoustic/acoustic-640.webp', page='./JEREBTSOV_product_acoustic.html'))
 ITEMS.append(dict(slug='radiola', name='Радиола Космос-001', group='furniture', img='./JEREBTSOV_product_radiola_files/hero-01.jpg', page='./JEREBTSOV_product_radiola.html'))
 
