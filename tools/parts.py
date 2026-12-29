@@ -39,7 +39,7 @@ def _links(items):
 def footer_html():
     return ('<footer class="jx-foot" id="footer">\n'
             '  <div class="jx-foot__in">\n'
-            '    <div class="jx-foot__brand"><a class="jx-foot__logo" href="./index.html"><img src="./assets/logo.svg" alt="JEREBTSOV" width="124" height="30"></a>'
+            '    <div class="jx-foot__brand"><a class="jx-foot__logo" href="./index.html"><img src="./assets/logo-white.svg" alt="JEREBTSOV" width="124" height="30"></a>'
             '<p class="jx-foot__tag">Панели из натурального шпона ценных пород дерева</p></div>\n'
             '    <nav class="jx-foot__col" aria-label="Навигация"><span class="jx-foot__h">Навигация</span><ul>%s</ul></nav>\n'
             '    <nav class="jx-foot__col" aria-label="Информация"><span class="jx-foot__h">Информация</span><ul>%s</ul></nav>\n'
@@ -47,7 +47,7 @@ def footer_html():
             '  </div>\n'
             '  <div class="jx-foot__bottom"><span>© 2027 Jerebtsov. Все права защищены.</span>'
             '<a href="https://jerebtsov.ru/privacy-policy.html">Политика конфиденциальности</a></div>\n'
-            '</footer>') % (_links(FOOT_NAV), _links(FOOT_INFO), phones_html('jx-foot__phone'), contact_btn())
+            '</footer>') % (_links(FOOT_NAV), _links(FOOT_INFO), phones_html('jx-foot__phone'), contact_btn('jx-btn--light'))
 
 # ---------- Вход в каталог: изображения на прозрачном фоне ----------
 ENTRY = [

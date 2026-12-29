@@ -7,7 +7,7 @@ from faq import put_faq, CHEV, put_side_item, build_page, FAQ_PAGE
 from pack import put_pack
 from walls import put_walls
 from styles import build as build_styles, PAGE as STYLES_PAGE
-from parts import footer_html, entry_html, contact_btn, foot_pattern, phones_html
+from parts import footer_html, entry_html, foot_pattern, phones_html
 
 PAGES = (['index-v1.html'] + sorted(glob.glob('JEREBTSOV_*.html')))
 SKIP = {'JEREBTSOV_tz_radiola.html', 'JEREBTSOV_tz_spacesound.html', 'JEREBTSOV_varianty.html',
@@ -131,12 +131,12 @@ def put_footer(s):
     return FOOTER_RX.sub(lambda m: footer_html(), s, count=1)
 
 # ---------- «Информация»: без заголовка «Информация» над меню (он уже в крошках),
-# вместо блока «Связаться» с телефоном и почтой — одна кнопка «Связаться с нами» ----------
+# Боковое меню «Информации» содержит только разделы. Контакты остаются в подвале.
 SIDE_LABEL_RX = re.compile(r'\n?[ \t]*<span class="info-side__label">[^<]*</span>')
-SIDE_CONTACT_RX = re.compile(r'<div class="info-side__contact">.*?</div>', re.S)
+SIDE_CONTACT_RX = re.compile(r'\n?[ \t]*<div class="info-side__contact">.*?</div>', re.S)
 def put_side(s):
     s = SIDE_LABEL_RX.sub('', s, count=1)
-    return SIDE_CONTACT_RX.sub(lambda m: '<div class="info-side__contact">%s</div>' % contact_btn(), s, count=1)
+    return SIDE_CONTACT_RX.sub('', s, count=1)
 
 # соседние разделы: стрелки слева и справа, название — как пункт меню
 PAGER_L = '<svg class="info-pager__arr" viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M21 1 2 35l19 34"/></svg>'
@@ -257,7 +257,7 @@ import hashlib
 def asset_ver(path):
     return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
 
-ASSET_RX = re.compile(r'(\./assets/(?:site\.css|about\.css|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-brown(?:-light)?)?\.svg|leaves/(?:veneer\.css|veneer\.js|wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
+ASSET_RX = re.compile(r'(\./assets/(?:site\.css|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-brown(?:-light)?)?\.svg|leaves/(?:veneer\.css|veneer\.js|wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
 def bust(s):
     s = s.replace('© 2026 Jerebtsov', '© 2027 Jerebtsov')   # год в подвале
     return ASSET_RX.sub(lambda m: '%s?v=%s' % (m.group(1), asset_ver(m.group(1)[2:])), s)

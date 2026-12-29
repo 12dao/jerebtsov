@@ -127,6 +127,7 @@ code:empty { display: none; }
 .sg-patterns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .sg-patterns figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .sg-pat { position: relative; display: block; height: 220px; }
+.sg-pat--foot { background-color: #141414; background-image: linear-gradient(45deg, rgba(85,69,58,.09) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.09) 75%), linear-gradient(45deg, rgba(85,69,58,.09) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.09) 75%); background-size: 144px 144px; background-position: 0 0, 72px 72px; }
 .sg-pat--mark { display: flex; align-items: center; justify-content: center; background: #141414; }
 .sg-pat--mark .jx-foot__mark { position: relative; }
 .sg-pat--frame { padding: 12px; border: 1px solid var(--jx-line); }
