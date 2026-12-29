@@ -391,39 +391,6 @@
     return { open: lb.isOpen };
   }
 
-  /* ---------- Главная V2: каталог — два входа. Вид: класс v2-entry--a/b/c
-     или ?cat=a|b|c в адресе (для сравнения вариантов). ---------- */
-  function initEntry() {
-    // Вход в каталог (главная и «Каталог», tools/parts.py): V1 — книги, V2 — круги.
-    // Выбор помнится, поэтому на обеих страницах вид один и тот же. ?cat=c|b — книги|круги.
-    var roots = document.querySelectorAll('[data-jx-entry]');
-    if (!roots.length) return;
-    var KEY_E = 'jx-entry', look = 'books';
-    try { look = localStorage.getItem(KEY_E) || look; } catch (e) {}
-    var m = /[?&]cat=([bc])/.exec(location.search);
-    if (m) look = m[1] === 'b' ? 'circles' : 'books';
-    function apply(l) {
-      look = l;
-      [].forEach.call(roots, function (r) {
-        r.classList.toggle('jx-entry--books', l === 'books');
-        r.classList.toggle('jx-entry--circles', l === 'circles');
-        r.querySelectorAll('[data-look]').forEach(function (b) {
-          var on = b.getAttribute('data-look') === l;
-          b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-      });
-    }
-    [].forEach.call(roots, function (r) {
-      r.querySelectorAll('[data-look]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          apply(b.getAttribute('data-look'));
-          try { localStorage.setItem(KEY_E, look); } catch (e) {}
-        });
-      });
-    });
-    apply(look);
-  }
-
   /* ---------- Главная V2: публикации. Три вида вёрстки, выбор — классом v2-pubs--a/b/c
      или параметром ?pubs=a|b|c в адресе (для сравнения вариантов). ---------- */
   function initPubs() {
@@ -619,7 +586,6 @@
     initCatalog();
     initSlider();
     initPubs();
-    initEntry();
     initReviews();
     document.documentElement.classList.remove('jx-pending');
   }

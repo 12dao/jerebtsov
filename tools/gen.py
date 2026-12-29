@@ -253,9 +253,6 @@ def back_link(href, dir_, name):
 def arr_link(href, text, cls=''):
     return '<a class="jx-arr%s" href="%s"><span>%s</span>%s</a>' % ((' ' + cls) if cls else '', href, esc(text), ARR)
 
-CAT_HOME = [('panels', 'Стеновые панели', './JEREBTSOV_catalog_files/p1zz33z19j1izfwufyyjm9j70ehnj54y.webp'),
-            ('furniture', 'Мебель', './JEREBTSOV_catalog_files/lj4uezo51n1xixk7axbrikzw06pt5zas.webp')]
-
 def build_catalog():
     """Каталог как на рабочем сайте: боковое меню и разводящая «Стеновые панели / Мебель»;
     раздел открывается по #panels / #furniture, «Все» — разводящая."""

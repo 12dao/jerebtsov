@@ -4,8 +4,7 @@
 Правится здесь — расходится везде после `python3 tools/inject.py`:
 - CONTACTS     — телефоны и подписи (подвал, «Контакты», страница стилей);
 - footer_html  — подвал всех страниц;
-- entry_html   — вход в каталог «Стеновые панели / Мебель» (главная и «Каталог»):
-                 два вида — V1 книги, V2 круги; выбор помнится и одинаков на обеих страницах;
+- entry_html   — вход в каталог «Стеновые панели / Мебель» (главная и «Каталог»);
 
 Вид всех блоков — в assets/site.css, образцы — на странице стилей (JEREBTSOV_styles.html).
 """
@@ -50,27 +49,21 @@ def footer_html():
             '<a href="https://jerebtsov.ru/privacy-policy.html">Политика конфиденциальности</a></div>\n'
             '</footer>') % (_links(FOOT_NAV), _links(FOOT_INFO), phones_html('jx-foot__phone'), contact_btn('jx-btn--light'))
 
-# ---------- Вход в каталог: книги (V1) и круги (V2) ----------
-ARR = ('<svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">'
-       '<path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg>')
+# ---------- Вход в каталог: изображения на прозрачном фоне ----------
 ENTRY = [
-    ('panels', 'Стеновые панели', './JEREBTSOV_main_files/7g53owkyf1cg1v1x3pv982i7gm54lzrz.webp', 'Стеновые панели Horses с инкрустацией',
-     './assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-360.webp 360w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-540.webp 540w'),
-    ('furniture', 'Мебель', './JEREBTSOV_main_files/hero-05.jpg', 'Шкаф Корень ореха',
-     './assets/img/hero-05-360.webp 360w, ./assets/img/hero-05-540.webp 540w'),
+    ('panels', 'Стеновые панели', './JEREBTSOV_catalog_files/p1zz33z19j1izfwufyyjm9j70ehnj54y.webp'),
+    ('furniture', 'Мебель', './JEREBTSOV_catalog_files/lj4uezo51n1xixk7axbrikzw06pt5zas.webp'),
 ]
 
 def entry_html(heading=True):
     """heading=True — с заголовком «Каталог» (главная); на странице каталога заголовка нет."""
-    sw = ('<div class="jx-vsw" data-jx-entry-sw role="group" aria-label="Вид входа в каталог">'
-          '<button type="button" data-look="books">V1</button><button type="button" data-look="circles">V2</button></div>')
-    head = ('<div class="jx-entry__head">%s%s</div>' % ('<h2 class="jx-t1" id="jx-entry-h">Каталог</h2>' if heading else '', sw))
+    head = '<h2 class="jx-t1 jx-entry__head" id="jx-entry-h">Каталог</h2>' if heading else ''
     items = ''.join(
         ('<a class="jx-entry__item" href="./JEREBTSOV_catalog.html#%s">'
-         '<span class="jx-entry__media"><img src="%s" alt="%s" loading="lazy" decoding="async" srcset="%s" sizes="260px"></span>'
-         '<span class="jx-arr"><span>%s</span>%s</span></a>') % (g, src, html.escape(alt), srcset, html.escape(name), ARR)
-        for g, name, src, alt, srcset in ENTRY)
-    return ('<section class="jx-entry jx-entry--books%s" data-jx-entry%s>%s<div class="jx-entry__list">%s</div></section>'
+         '<span class="jx-entry__media"><img src="%s" alt="" width="823" height="721" loading="lazy" decoding="async"></span>'
+         '<span class="jx-entry__name">%s</span></a>') % (group, src, html.escape(name))
+        for group, name, src in ENTRY)
+    return ('<section class="jx-entry%s"%s>%s<div class="jx-entry__list">%s</div></section>'
             % ('' if heading else ' jx-entry--bare', ' aria-labelledby="jx-entry-h"' if heading else ' aria-label="Разделы каталога"', head, items))
 
 # ---------- Подвал: «хаотичные» квадраты на общей сетке ----------

@@ -68,7 +68,7 @@ def build():
         row('Телефоны и кнопка', '', '<div class="sg-contacts">%s<a class="jx-btn" href="./JEREBTSOV_contact.html">Связаться с нами</a></div>' % phones_html('jx-phone')),
         'Один список для подвала, страницы «Контакты» и этого гайда — tools/parts.py (CONTACTS). Личную почту на сайте не показываем.'))
     secs.append(sec(7, 'Вход в каталог', entry_html(False),
-        'Тот же блок, что на главной и в «Каталоге». V1 — книги, V2 — круги; выбор запоминается и действует на обеих страницах.'))
+        'На главной и в каталоге используются те же изображения на общем фоне и подписи под ними.'))
     secs.append(sec(8, 'Узоры и рамки',
         '<div class="sg-patterns">'
         '<figure><span class="sg-pat sg-pat--foot"></span><figcaption class="jx-cap">Подвал: шахматка, клетка 72 px</figcaption></figure>'
