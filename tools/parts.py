@@ -37,10 +37,10 @@ def _links(items):
     return ''.join('<li><a href="%s">%s</a></li>' % (h, html.escape(t)) for h, t in items)
 
 def footer_html():
-    return ('<footer class="jx-foot">\n'
+    return ('<footer class="jx-foot" id="footer">\n'
             '  <div class="jx-foot__in">\n'
             '    <div class="jx-foot__brand"><a class="jx-foot__logo" href="./index.html"><img src="./assets/logo-white.svg" alt="JEREBTSOV" width="124" height="30"></a>'
-            '<p class="jx-foot__tag">Панели из натурального шпона ценных пород дерева</p><span class="jx-foot__mark" aria-hidden="true"><i></i><i></i></span></div>\n'
+            '<p class="jx-foot__tag">Панели из натурального шпона ценных пород дерева</p></div>\n'
             '    <nav class="jx-foot__col" aria-label="Навигация"><span class="jx-foot__h">Навигация</span><ul>%s</ul></nav>\n'
             '    <nav class="jx-foot__col" aria-label="Информация"><span class="jx-foot__h">Информация</span><ul>%s</ul></nav>\n'
             '    <div class="jx-foot__col jx-foot__contacts"><span class="jx-foot__h">Контакты</span>%s%s</div>\n'

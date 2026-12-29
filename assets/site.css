@@ -512,9 +512,6 @@ html.jx-pending body { visibility: hidden; }
   .hero-split--overlay .jx-arr { color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.45); }
 }
 
-/* ---------- Фирменные квадратики: пока только в подвале ----------
-   Со страниц убраны (display: none — вернуть можно здесь же), в подвале —
-   два шагающих квадрата под логотипом. Активный слайд в пагинаторе — просто квадрат. */
 .info-head__divider, .showcase__divider, .faq-v2__divider, .reviews-v2__divider, .studio__mark,
 .product-hero__mark, .silence__mark, .hiend__mark, .info-note__mark, .sky__mark,
 .corner-squares { display: none !important; }
@@ -534,24 +531,6 @@ body > footer, footer.jx-footer {
   background-position: 0 0, 72px 72px !important;
 }
 footer .footer__top { border-bottom-color: rgba(255,255,255,.12) !important; }
-/* квадратики — в левом нижнем углу колонки с логотипом */
-footer .footer__logo { position: relative; min-height: 100%; padding-bottom: 40px; }
-footer .footer__logo::before,
-footer .footer__logo::after {
-  content: ""; position: absolute; width: 8px; height: 8px; background: #b09a89;
-  animation: 7.2s cubic-bezier(.65,0,.35,1) infinite;
-}
-footer .footer__logo::before { left: 8px; bottom: 8px; animation-name: jx-walk-a; }
-footer .footer__logo::after { left: 0; bottom: 0; animation-name: jx-walk-b; }
-@media (max-width: 768px) {
-  footer .footer__logo { min-height: 0; }
-  footer .footer__logo::before { left: calc(50% + 0px); }
-  footer .footer__logo::after { left: calc(50% - 8px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  footer .footer__logo::before, footer .footer__logo::after { animation: none; }
-}
-
 /* ===================== Единые величины: логотип, кнопки, линия под меню =====================
    Значения — в :root (--jx-logo-w, --jx-btn-*, --jx-line-gap). Правило проекта:
    логотип в шапке и в подвале одного размера, все кнопки-«таблетки» одного размера. */
@@ -621,7 +600,7 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 
 /* ---------- Прелоадер (черновой, дизайн потом) ----------
    Разметку ставит tools/inject.py сразу после <body>, убирает site.js (hidePreloader).
-   Логотип и два фирменных квадратика, которые ходят по кругу, как в подвале. */
+   Логотип и два фирменных квадратика, которые ходят по кругу. */
 .jx-pre {
   position: fixed; inset: 0; z-index: 10000;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
@@ -862,11 +841,11 @@ body > footer.jx-foot, footer.jx-foot {
 .jx-foot a { color: inherit; text-decoration: none; }
 .jx-foot__in, .jx-foot__bottom { max-width: 1152px; margin: 0 auto; padding: 0 16px; }
 .jx-foot__in { display: grid; grid-template-columns: 1.3fr 1fr 1.4fr 1.1fr; gap: 40px; padding-bottom: 48px; }
-.jx-foot__brand { position: relative; padding-bottom: 48px; }
 .jx-foot__logo { display: inline-block; width: var(--jx-logo-w); transition: opacity .2s; }
 .jx-foot__logo:hover { opacity: .7; }
 .jx-foot__logo img { display: block; width: 100%; height: auto; }
 .jx-foot__tag { margin: 16px 0 0; max-width: 240px; font: var(--jx-text); color: rgba(255,255,255,.5); }
+/* Образец фирменного знака в справочнике стилей. */
 .jx-foot__mark { position: absolute; left: 0; bottom: 0; width: 16px; height: 16px; }
 .jx-foot__mark i { position: absolute; width: 8px; height: 8px; background: #b09a89; animation: 7.2s cubic-bezier(.65,0,.35,1) infinite; }
 .jx-foot__mark i:first-child { left: 8px; bottom: 8px; animation-name: jx-walk-a; }
