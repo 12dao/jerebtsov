@@ -619,24 +619,21 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 .jx-page a.jx-arr { color: rgba(26,26,26,.62); }
 .jx-page a.jx-arr:hover, .jx-page a.jx-arr:focus-visible { color: var(--jx-ink); }
 
-/* ---------- Прелоадер (черновой, дизайн потом) ----------
-   Разметку ставит tools/inject.py сразу после <body>, убирает site.js (hidePreloader).
-   Логотип и два фирменных квадратика, которые ходят по кругу, как в подвале. */
+/* Прелоадер: чёрный конь с прозрачным фоном. Если JS недоступен, убираем заставку через 6 с. */
 .jx-pre {
   position: fixed; inset: 0; z-index: 10000;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+  display: grid; place-items: center; visibility: visible;
   background: var(--jx-bg);
-  transition: opacity .45s ease, visibility .45s;
-  animation: jx-pre-off .45s ease 6s forwards;
+  transition: opacity .32s ease, visibility .32s;
+  animation: jx-pre-off .32s ease 6s forwards;
 }
 .jx-pre.is-off { opacity: 0; visibility: hidden; pointer-events: none; }
 @keyframes jx-pre-off { to { opacity: 0; visibility: hidden; } }
-.jx-pre__logo { display: block; width: var(--jx-logo-w); height: auto; }
-.jx-pre__mark { position: relative; width: 16px; height: 16px; }
-.jx-pre__mark i { position: absolute; width: 8px; height: 8px; background: #6b5546; animation: 2.4s cubic-bezier(.65,0,.35,1) infinite; }
-.jx-pre__mark i:first-child { right: 0; top: 0; animation-name: jx-walk-a; }
-.jx-pre__mark i:last-child { left: 0; bottom: 0; animation-name: jx-walk-b; }
-@media (prefers-reduced-motion: reduce) { .jx-pre__mark i { animation: none; } }
+.jx-pre__knight { display: block; width: clamp(72px, 13vmin, 100px); height: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .jx-pre { transition: none; animation-duration: 0s; }
+  .jx-pre__knight { filter: brightness(0); }
+}
 
 /* ---------- Контакты: шапка лежит на фото — логотип чёрный, чтобы читался ---------- */
 .jx-top--photo .jx-top__logo img { filter: brightness(0); }

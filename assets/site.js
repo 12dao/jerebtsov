@@ -540,28 +540,49 @@
     show(0);
   }
 
-  /* ---------- Прелоадер (черновой) ----------
-     Закрывает страницу, пока грузится первый экран: на главной — до первого кадра
-     слайдера, на остальных — до события load; не дольше 3 с.
-     Если скрипт не сработал, CSS сам прячет его через 6 с. */
+  /* Прелоадер: первый кадр главной или загрузка внутренней страницы.
+     При быстром ответе даём коню собраться один раз. Заставку можно пропустить. */
   function hidePreloader() {
     var pre = document.querySelector('.jx-pre');
     if (!pre) return;
-    if (document.documentElement.classList.contains('jx-seen')) { pre.parentNode.removeChild(pre); return; }
-    var done = false;
+    if (document.documentElement.classList.contains('jx-seen')) { pre.remove(); return; }
+
+    var knight = pre.querySelector('img');
+    var hero = document.querySelector('.v2-slide img, .hero-split__img');
+    var limit = setTimeout(off, 3000);
     function off() {
-      if (done) return; done = true;
+      if (pre.classList.contains('is-off')) return;
+      clearTimeout(limit);
+      document.removeEventListener('keydown', onKey);
       pre.classList.add('is-off');
-      setTimeout(function () { if (pre.parentNode) pre.parentNode.removeChild(pre); }, 600);
+      setTimeout(function () { pre.remove(); }, 350);
     }
-    var hero = document.querySelector('.v2-slide img');
-    if (hero) {
-      if (hero.complete) off();
-      else { hero.addEventListener('load', off); hero.addEventListener('error', off); }
+    function onKey(e) {
+      if (e.key === 'Escape' || e.key === 'Tab') off();
     }
-    if (document.readyState === 'complete') off();
-    else window.addEventListener('load', off);
-    setTimeout(off, 3000);
+    pre.addEventListener('click', off, { once: true });
+    document.addEventListener('keydown', onKey);
+
+    function loaded(target) {
+      if (target === window ? document.readyState === 'complete' : target.complete) return Promise.resolve();
+      return new Promise(function (resolve) {
+        target.addEventListener('load', resolve, { once: true });
+        target.addEventListener('error', resolve, { once: true });
+      });
+    }
+    var ready = loaded(hero || window);
+    if (!knight || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      ready.then(off);
+      return;
+    }
+    var motion = loaded(knight).then(function () {
+      if (!knight.naturalWidth) return;
+      // Последнее движение заканчивается на 88-м кадре при 60 кадрах/с.
+      var entry = performance.getEntriesByName(knight.currentSrc)[0];
+      var elapsed = entry ? performance.now() - entry.responseEnd : 0;
+      return new Promise(function (resolve) { setTimeout(resolve, Math.max(0, 1470 - elapsed)); });
+    });
+    Promise.all([ready, motion]).then(off, off);
   }
 
   /* ---------- Вопросы и ответы на странице «Информации» (на главных — свой скрипт) ---------- */
