@@ -190,6 +190,9 @@ ITEMS = live_items()
 # страницы тестового сайта, которых нет в каталоге рабочего сайта
 ITEMS.insert(next(i for i, it in enumerate(ITEMS) if it['group'] == 'furniture'),
              dict(slug='starsky', name='Звёздное небо', group='panels', img='./assets/starsky-card.jpg', page='./JEREBTSOV_starsky.html'))
+ITEMS.insert(next(i for i, it in enumerate(ITEMS) if it['group'] == 'furniture'),
+             dict(slug='acoustic', name='Acoustic', group='furniture',
+                  img='./assets/acoustic/acoustic-640.webp', page='./JEREBTSOV_product_acoustic.html'))
 ITEMS.append(dict(slug='radiola', name='Радиола Космос-001', group='furniture', img='./JEREBTSOV_product_radiola_files/hero-01.jpg', page='./JEREBTSOV_product_radiola.html'))
 
 GROUP_NAME = {'panels': PANEL, 'furniture': FURN}
@@ -278,7 +281,8 @@ def build_catalog():
 </div>
 </div>
 </main>''' % (crumbs([('Главная', './index.html'), ('Каталог', None)]), side, home, groups)
-    write('JEREBTSOV_catalog.html', page('Каталог — JEREBTSOV', './JEREBTSOV_catalog.html', content))
+    write('JEREBTSOV_catalog.html', page('Каталог — JEREBTSOV', './JEREBTSOV_catalog.html', content,
+                                         '<link rel="stylesheet" href="./assets/acoustic.css">\n'))
 
 # ---------------- страницы коллекций ----------------
 SKIP_LINES = {'Ваш браузер не поддерживает видео.'}

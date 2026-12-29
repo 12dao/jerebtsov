@@ -1,0 +1,105 @@
+body.acoustic-product { margin: 0; }
+
+.acoustic-shell {
+  width: min(1120px, calc(100% - 32px));
+  margin-inline: auto;
+  padding-bottom: clamp(56px, 8vw, 110px);
+}
+
+.acoustic .acoustic-cta,
+.acoustic .acoustic-back,
+.acoustic .jx-crumbs a,
+.jx-card[href*="JEREBTSOV_product_acoustic.html"] .jx-card__name {
+  color: #124fc2;
+  text-decoration: underline;
+  text-underline-offset: .23em;
+}
+
+.acoustic a:focus-visible {
+  outline: 2px solid #124fc2;
+  outline-offset: 4px;
+}
+
+.jx-card[href*="JEREBTSOV_product_acoustic.html"] .jx-card__name::after {
+  content: " ↗" / "";
+}
+
+.acoustic-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.95fr);
+  gap: clamp(26px, 4vw, 56px);
+  align-items: center;
+}
+
+.acoustic-intro h1 {
+  margin: 0 0 20px;
+  font: 500 clamp(42px, 6vw, 88px)/1 var(--jx-sans);
+  letter-spacing: -.055em;
+}
+
+.acoustic-intro p {
+  max-width: 24ch;
+  margin: 0 0 28px;
+  color: #494440;
+  font: 400 clamp(18px, 1.65vw, 23px)/1.45 var(--jx-sans);
+}
+
+.acoustic-cta, .acoustic-back {
+  display: inline-flex;
+  padding-block: 9px;
+  gap: .45em;
+  font: 400 15px/1.35 var(--jx-sans);
+}
+
+.acoustic-photo {
+  margin: 0;
+  background: #e1dcd8;
+}
+
+.acoustic-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.acoustic-specs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.95fr);
+  gap: clamp(24px, 4vw, 56px);
+  margin-top: clamp(52px, 8vw, 104px);
+  padding-block: 28px 34px;
+  border-top: 1px solid var(--jx-line);
+}
+
+.acoustic-specs h2 {
+  margin: 0;
+  font: 500 28px/1.2 var(--jx-sans);
+  letter-spacing: -.03em;
+}
+
+.acoustic-specs dl {
+  margin: 0;
+  font: 400 15px/1.55 var(--jx-sans);
+}
+
+.acoustic-specs dl > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(0, 1.85fr);
+  gap: 12px 24px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--jx-line);
+}
+
+.acoustic-specs dl > div:first-child {
+  padding-top: 0;
+}
+
+.acoustic-specs dt { color: #615951; }
+.acoustic-specs dd { margin: 0; }
+
+@media (max-width: 760px) {
+  .acoustic-hero, .acoustic-specs { grid-template-columns: 1fr; }
+  .acoustic-intro h1 { margin-bottom: 12px; }
+  .acoustic-intro p { margin-bottom: 12px; }
+  .acoustic-specs dl > div { gap: 12px; }
+}
