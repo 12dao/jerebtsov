@@ -133,7 +133,10 @@
     }
     if (!draw) use2d();
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    let angle = initial, goal = initial, frame = 0, last = 0;
+    let angle = initial, goal = initial, frame = 0, last = 0, visible = true;
+    function requestPaint() {
+      if (visible && !frame) frame = requestAnimationFrame(paint);
+    }
     function paint(now) {
       frame = 0;
       const delta = ((goal - angle) % 360 + 540) % 360 - 180;
@@ -144,7 +147,7 @@
       } else {
         angle += delta * (1 - Math.exp(-dt / 65));
         last = now;
-        frame = requestAnimationFrame(paint);
+        requestPaint();
       }
       draw(0.172 * Math.cos(angle * radians), 0.172 * Math.sin(angle * radians));
     }
@@ -153,13 +156,18 @@
       const degrees = Math.round(goal);
       panel.setAttribute('aria-valuenow', degrees);
       panel.setAttribute('aria-valuetext', degrees + '°');
-      if (!frame) frame = requestAnimationFrame(paint);
+      requestPaint();
     }
     function point(event) {
       if (!event.isPrimary) return;
-      const box = panel.getBoundingClientRect();
-      const x = (event.clientX - box.left) / box.width - 0.5;
-      const y = (event.clientY - box.top) / box.height - 0.5;
+      const touch = event.pointerType === 'touch';
+      if (touch && !panel.contains(event.target)) return;
+      // Мышь управляет светом со всей видимой страницы. Касания работают на образце.
+      const area = touch ? panel.getBoundingClientRect() : {
+        left: 0, top: 0, width: window.innerWidth, height: window.innerHeight
+      };
+      const x = (event.clientX - area.left) / area.width - 0.5;
+      const y = (event.clientY - area.top) / area.height - 0.5;
       aim(initial + 360 * x - 72 * y);
     }
     function show() {
@@ -169,11 +177,12 @@
     }
     if (gl && canvas === gl.canvas) {
       if ('ResizeObserver' in window) {
-        resize = new ResizeObserver(() => { if (!frame) frame = requestAnimationFrame(paint); });
+        resize = new ResizeObserver(requestPaint);
         resize.observe(panel);
       }
       canvas.addEventListener('webglcontextlost', () => {
         cancelAnimationFrame(frame);
+        frame = 0;
         use2d();
         show();
       }, {once: true});
@@ -186,8 +195,19 @@
     panel.setAttribute('aria-valuemin', '0');
     panel.setAttribute('aria-valuemax', '360');
     aim(initial);
-    panel.addEventListener('pointermove', point);
-    panel.addEventListener('pointerdown', point);
+    window.addEventListener('pointermove', point, {capture: true, passive: true});
+    panel.addEventListener('pointerdown', point, {passive: true});
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) requestPaint();
+        else {
+          cancelAnimationFrame(frame);
+          frame = 0;
+          last = 0;
+        }
+      }).observe(panel);
+    }
     panel.addEventListener('keydown', e => {
       const steps = {ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5};
       if (e.key === 'Home') aim(0);

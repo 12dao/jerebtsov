@@ -1,9 +1,13 @@
 /* Панорама Leaves идёт от края до края, вне сетки карточки товара. */
+body > .jx-top {
+  position: absolute;
+  inset: 0 0 auto;
+}
 .jx-veneer {
   position: relative;
-  margin-top: var(--jx-line-gap);
   width: 100%;
   height: min(32vw, 48vh);
+  min-height: 186px;
   overflow: hidden;
   background: #c7ad99;
   user-select: none;
@@ -11,6 +15,17 @@
 }
 @media (max-width: 720px) and (orientation: portrait) {
   .jx-veneer { height: 54vw; }
+}
+@media (max-width: 560px) {
+  body > .jx-top .jx-top__in {
+    grid-template-columns: 1fr;
+    grid-template-areas: "logo" "sw" "nav";
+    justify-items: center;
+    row-gap: 8px;
+    padding-top: 12px;
+  }
+  body > .jx-top .jx-top__sw { justify-self: center; }
+  body > .jx-top .jx-top__nav ul { gap: 2px 12px; }
 }
 .jx-veneer > img[hidden] { display: none; }
 .jx-veneer > img:first-child, .jx-veneer > canvas {
@@ -20,6 +35,13 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  pointer-events: none;
+}
+.jx-veneer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.46), rgba(255,255,255,.18) 100px, transparent 170px);
   pointer-events: none;
 }
 .jx-veneer[role="slider"] { touch-action: pan-y pinch-zoom; cursor: ew-resize; }
