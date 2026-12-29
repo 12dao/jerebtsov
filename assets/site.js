@@ -515,7 +515,7 @@
         cap.innerHTML = '';
         var a = document.createElement('a');
         a.href = withLang(s.getAttribute('data-href'));
-        var parts = s.getAttribute('data-cap').split(' · ');
+        var parts = s.getAttribute('data-cap').split(' · ', hero === '7' ? 1 : 2);
         parts.forEach(function (txt, j) {
           var t = document.createElement('span');
           t.className = j ? 'v2-cap__s' : 'v2-cap__t';
