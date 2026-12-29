@@ -73,7 +73,7 @@ def v1_header(name):
 FLOW = {'index.html', 'JEREBTSOV_product_crilo.html', 'JEREBTSOV_product_radiola.html', 'JEREBTSOV_col_leaves.html'}
 
 def header_html(name):
-    """Базовая шапка = шапка главной V2: логотип по центру, справа V1/V2 и RU/EN,
+    """Базовая шапка: логотип по центру, справа RU/EN,
     ниже меню. Одна разметка на все страницы; вид — в assets/site.css («Базовая шапка»)."""
     if name == 'index-v1.html':
         return v1_header(name)
@@ -84,7 +84,7 @@ def header_html(name):
     return ('<header class="jx-top%s">\n'
             '  <div class="jx-top__in">\n'
             '    <a class="jx-top__logo" href="./index.html"><img src="./assets/%s" alt="Логотип" width="124" height="30"></a>\n'
-            '    <div class="jx-top__sw"><div data-jx-ver></div><div data-jx-lang></div></div>\n'
+            '    <div class="jx-top__sw"><div data-jx-lang></div></div>\n'
             '    <nav class="jx-top__nav" aria-label="Главное меню">\n'
             '      <ul>\n%s'
             '      </ul>\n'
@@ -279,7 +279,7 @@ if __name__ == '__main__':
     open(STYLES_PAGE, 'w', encoding='utf-8').write(build_styles())
     if STYLES_PAGE not in PAGES:
         PAGES.append(STYLES_PAGE)
-    # главная V2 — своя страница, из общих правок ей нужна только шапка
+    # У основной главной своя раскладка.
     s0 = open('index.html', encoding='utf-8').read()
     n0 = put_footer(put_spec(put_preloader(put_faq_look(put_faq(put_header('index.html', s0))))))
     n0 = ENTRY_RX.sub(lambda m: '<!-- jx-entry -->\n  ' + entry_html(True) + '\n  <!-- /jx-entry -->', n0, count=1)

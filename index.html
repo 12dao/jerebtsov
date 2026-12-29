@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="ru" data-jx-main="v2">
+<html lang="ru" class="jx-adaptive" data-jx-main="v7" data-jx-hero="7">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>JEREBTSOV</title>
-<script src="./assets/home-variant.js?v=3990716f"></script>
+<script src="./assets/home-variant.js?v=c552f484"></script>
 <link rel="icon" type="image/svg+xml" href="./assets/favicon-red.svg">
 <script>try{if(/[?&]lang=en\b/.test(location.search)||(sessionStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>
-<link rel="preload" as="image" imagesrcset="./assets/img/hero-05-360.webp 360w, ./assets/img/hero-05-540.webp 540w, ./assets/img/hero-05-720.webp 720w, ./assets/img/hero-05-1080.webp 1080w, ./assets/img/hero-05-1440.webp 1440w" imagesizes="min(calc(100vw - 32px), max(360px, calc(100vh - 250px)), 1000px)" fetchpriority="high">
+<link rel="preload" as="image" imagesrcset="./assets/img/hero-05-360.webp 360w, ./assets/img/hero-05-540.webp 540w, ./assets/img/hero-05-720.webp 720w, ./assets/img/hero-05-1080.webp 1080w, ./assets/img/hero-05-1440.webp 1440w" imagesizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" fetchpriority="high">
 <link rel="preload" href="./assets/fonts/jost-v20-92zatBhPNqw73oDd4iYl.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/fonts/fonts.css">
-<link rel="stylesheet" href="./assets/site.css?v=abdd43b3">
+<link rel="stylesheet" href="./assets/site.css?v=1cf564bf">
 <style>
 /* Главная V2: логотип по центру, меню с тонкой линией, одна фотография
    по центру с тонкими стрелками, слоган, «Концепция» в три колонки,
@@ -183,7 +183,7 @@ a { color: inherit; text-decoration: none; }
   .v2-pubs--a .v2-pubs__item { flex-basis: 72%; }
   .v2-review { flex-basis: 84%; }
 }
-/* ===== Первый экран: варианты V3 и V4 (переключатель в шапке; ?hero=3|4) =====
+/* ===== Первый экран: варианты V3 и V4 (?hero=3|4) =====
    V2 — квадратный кадр по центру (как было).
    V3 — кадр во всю ширину окна и до низа первого экрана, медленный наезд камеры, подпись под кадром.
    V4 — кадр во всю ширину и высоту, крупное название работы поверх фото, счётчик и полоса времени. */
@@ -329,6 +329,72 @@ html[data-jx-hero="7"] .v7-tagline {
 html[data-jx-hero="7"] .v2-cap { margin: 3px 0 0; color: rgba(255,255,255,.86); }
 html[data-jx-hero="7"] .v2-cap a { pointer-events: auto; padding: 6px 12px; }
 html[data-jx-hero="7"] .v2-cap a:hover { color: #fff; text-decoration: underline; text-underline-offset: .3em; }
+
+/* На планшете стрелки и отзывы остаются по бокам, на телефоне фото занимает всю ширину. */
+@media (max-width: 900px) {
+  html[data-jx-hero="7"] .v2-slider {
+    --v7-side: min(calc(100% - 112px), max(320px, calc(100svh - 144px)));
+  }
+  html[data-jx-hero="7"] .v2-frame { margin: 0 auto; max-height: none; }
+  html[data-jx-hero="7"] .v2-arrow { width: 44px; color: #756c62; filter: none; }
+  html[data-jx-hero="7"] .v2-arrow svg { width: 16px; height: 52px; }
+  html[data-jx-hero="7"] .v7-tagline { font-size: clamp(13px, 2vw, 15px); }
+  html[data-jx-hero="7"] .v2-slider { touch-action: pan-y pinch-zoom; }
+  html[data-jx-hero="7"] .v2-author__fig::after {
+    background: linear-gradient(transparent 24%, rgba(0,0,0,.52) 60%, rgba(0,0,0,.8));
+  }
+  html[data-jx-hero="7"] .v2-reviews { --rev-side: 44px; --rev-pad: 20px; padding-inline: 32px; }
+  html[data-jx-hero="7"] .v2-review { flex-basis: calc((100% - 28px) / 2); }
+  html[data-jx-hero="7"] .jx-entry__list { width: 100%; }
+  html[data-jx-hero="7"] .jx-entry__media { width: 50%; }
+  html[data-jx-hero="7"] .jx-entry__name { font-size: var(--jx-fs-3); letter-spacing: .01em; }
+}
+/* На телефоне фотография заполняет видимую область, включая место за шапкой. */
+@media (max-width: 600px), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
+  html[data-jx-hero="7"] .v2-first { position: relative; border: 0; padding-bottom: 0; }
+  html[data-jx-hero="7"] .jx-top { position: absolute; inset: 0 0 auto; pointer-events: none; }
+  html[data-jx-hero="7"] .jx-top a {
+    color: #fff; pointer-events: auto; text-shadow: 0 1px 5px rgba(0,0,0,.7);
+  }
+  html[data-jx-hero="7"] .jx-top__logo img { filter: brightness(2.15); }
+  html[data-jx-hero="7"] .jx-top__sw a:not(.is-on) { opacity: .75; }
+  html[data-jx-hero="7"] .jx-top__in { padding-top: max(16px, env(safe-area-inset-top)); }
+  html[data-jx-hero="7"] .v2-slider {
+    --v7-side: 100%; margin-inline: -16px; width: auto; overflow: clip; touch-action: pan-y pinch-zoom;
+  }
+  html[data-jx-hero="7"] .v2-frame {
+    height: 100vh; height: 100dvh; max-height: none; aspect-ratio: auto;
+  }
+  html[data-jx-hero="7"] .v2-frame::after {
+    background: linear-gradient(to bottom, rgba(0,0,0,.78), rgba(0,0,0,.66) 88px, transparent min(36%, 206px)),
+                linear-gradient(to top, rgba(0,0,0,.86), rgba(0,0,0,.71) min(30%, 132px), transparent min(46%, 280px));
+  }
+  html[data-jx-hero="7"] .v2-arrow {
+    width: 44px; color: white; filter: drop-shadow(0 1px 2px #000) drop-shadow(0 0 1px #000);
+    transform: translateY(-50%);
+  }
+  html[data-jx-hero="7"] .v2-arrow svg { width: 15px; height: 46px; stroke-width: 1.65; }
+  html[data-jx-hero="7"] .v2-caption-group { bottom: max(clamp(20px, 5svh, 52px), env(safe-area-inset-bottom)); }
+  html[data-jx-hero="7"] .v7-tagline { font-size: clamp(13px, 3.65vw, 16px); line-height: 1.45; }
+  html[data-jx-hero="7"] .v2-cap { margin: 4px 0 0; color: white; }
+  html[data-jx-hero="7"] .v2-cap a { min-height: 44px; }
+}
+@media (max-width: 600px) {
+  html[data-jx-hero="7"] .v2-review { flex-basis: 100%; }
+  html[data-jx-hero="7"] .v2-concept h3 { margin-bottom: 10px; }
+  html[data-jx-hero="7"] .v2-col p { margin-bottom: 12px; }
+  html[data-jx-hero="7"] .v2-cols { gap: 28px; }
+}
+@media (orientation: landscape) and (max-height: 480px) and (max-width: 960px) {
+  html[data-jx-hero="7"] .jx-top__in { padding-top: 6px; row-gap: 0; grid-template-rows: 32px auto; }
+  html[data-jx-hero="7"] .jx-top__logo { width: 100px; }
+  html[data-jx-hero="7"] .jx-top__nav { padding-bottom: 4px; }
+  html[data-jx-hero="7"] .jx-top__nav a { display: flex; align-items: center; min-height: 36px; }
+  html[data-jx-hero="7"] .v2-caption-group { bottom: max(4px, env(safe-area-inset-bottom)); }
+  html[data-jx-hero="7"] .v7-tagline { font-size: 13px; }
+  html[data-jx-hero="7"] .v2-cap { margin: 0; }
+  html[data-jx-hero="7"] .v2-cap a { min-height: 38px; }
+}
 </style>
 <script>try{if(sessionStorage.getItem('jx-seen'))document.documentElement.classList.add('jx-seen');sessionStorage.setItem('jx-seen','1')}catch(e){}</script>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"eager"}],"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -340,7 +406,7 @@ html[data-jx-hero="7"] .v2-cap a:hover { color: #fff; text-decoration: underline
   <header class="jx-top">
   <div class="jx-top__in">
     <a class="jx-top__logo" href="./index.html"><img src="./assets/logo-brown.svg?v=cfe3ae1c" alt="Логотип" width="124" height="30"></a>
-    <div class="jx-top__sw"><div data-jx-ver></div><div data-jx-lang></div></div>
+    <div class="jx-top__sw"><div data-jx-lang></div></div>
     <nav class="jx-top__nav" aria-label="Главное меню">
       <ul>
         <li><a href="./JEREBTSOV_catalog.html">Каталог</a></li>
@@ -357,17 +423,17 @@ html[data-jx-hero="7"] .v2-cap a:hover { color: #fff; text-decoration: underline
 
   <section class="v2-slider" data-jx-slider aria-label="Работы мастерской">
     <div class="v2-frame">
-      <figure class="v2-slide" data-href="./JEREBTSOV_col_koren-oreha.html" data-cap="Корень ореха · Мебель"><img src="./JEREBTSOV_main_files/hero-05.jpg" alt="Шкаф из корня ореха" loading="eager" srcset="./assets/img/hero-05-360.webp 360w, ./assets/img/hero-05-540.webp 540w, ./assets/img/hero-05-720.webp 720w, ./assets/img/hero-05-1080.webp 1080w, ./assets/img/hero-05-1440.webp 1440w" sizes="min(calc(100vw - 32px), max(360px, calc(100vh - 250px)), 1000px)" decoding="async" fetchpriority="high"></figure>
-      <figure class="v2-slide" data-href="./JEREBTSOV_product_crilo.html" data-cap="Крылья · Стеновые панели"><img data-src="./JEREBTSOV_main_files/hero-02.jpg" alt="Крылья" loading="lazy" data-srcset="./assets/img/hero-02-360.webp 360w, ./assets/img/hero-02-540.webp 540w, ./assets/img/hero-02-720.webp 720w, ./assets/img/hero-02-1080.webp 1080w, ./assets/img/hero-02-1440.webp 1440w" sizes="min(calc(100vw - 32px), max(360px, calc(100vh - 250px)), 1000px)" decoding="async"></figure>
-      <figure class="v2-slide" data-href="./JEREBTSOV_col_tumba-krylya.html" data-cap="Тумба Крылья · Мебель"><img data-src="./JEREBTSOV_main_files/brand-01.jpg" alt="Тумба с рифлёными фасадами из бронзового шпона" loading="lazy" data-srcset="./assets/img/brand-01-360.webp 360w, ./assets/img/brand-01-540.webp 540w, ./assets/img/brand-01-720.webp 720w, ./assets/img/brand-01-1080.webp 1080w, ./assets/img/brand-01-1440.webp 1440w" sizes="min(calc(100vw - 32px), max(360px, calc(100vh - 250px)), 1000px)" decoding="async"></figure>
-      <figure class="v2-slide" data-href="./JEREBTSOV_product_crilo.html" data-cap="Крылья · Стеновые панели"><img data-src="./JEREBTSOV_main_files/hero-06.jpg" alt="Изогнутые фасады коллекции Крылья — деталь" loading="lazy" data-srcset="./assets/img/hero-06-360.webp 360w, ./assets/img/hero-06-540.webp 540w, ./assets/img/hero-06-720.webp 720w, ./assets/img/hero-06-1080.webp 1080w, ./assets/img/hero-06-1440.webp 1440w" sizes="min(calc(100vw - 32px), max(360px, calc(100vh - 250px)), 1000px)" decoding="async"></figure>
-      <figure class="v2-slide" data-href="./JEREBTSOV_product_radiola.html" data-cap="Радиола Космос-001 · Мебель"><img data-src="./JEREBTSOV_product_radiola_files/hero-01.jpg" alt="Радиола Космос-001" loading="lazy" data-srcset="./assets/img/hero-01-360.webp 360w, ./assets/img/hero-01-540.webp 540w, ./assets/img/hero-01-620.webp 620w" sizes="min(calc(100vw - 32px), max(360px, calc(100vh - 250px)), 1000px)" decoding="async"></figure>
-      <figure class="v2-slide" data-href="./JEREBTSOV_col_horses.html" data-cap="Horses · Стеновые панели"><img data-src="./JEREBTSOV_main_files/7g53owkyf1cg1v1x3pv982i7gm54lzrz.webp" alt="Horses" loading="lazy" data-srcset="./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-360.webp 360w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-540.webp 540w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-720.webp 720w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-900.webp 900w" sizes="min(calc(100vw - 32px), max(360px, calc(100vh - 250px)), 1000px)" decoding="async"></figure>
+      <figure class="v2-slide" data-href="./JEREBTSOV_col_koren-oreha.html" data-cap="Корень ореха · Мебель"><img src="./JEREBTSOV_main_files/hero-05.jpg" alt="Шкаф из корня ореха" loading="eager" srcset="./assets/img/hero-05-360.webp 360w, ./assets/img/hero-05-540.webp 540w, ./assets/img/hero-05-720.webp 720w, ./assets/img/hero-05-1080.webp 1080w, ./assets/img/hero-05-1440.webp 1440w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" decoding="async" fetchpriority="high"></figure>
+      <figure class="v2-slide" data-href="./JEREBTSOV_product_crilo.html" data-cap="Крылья · Стеновые панели"><img data-src="./JEREBTSOV_main_files/hero-02.jpg" alt="Крылья" loading="lazy" data-srcset="./assets/img/hero-02-360.webp 360w, ./assets/img/hero-02-540.webp 540w, ./assets/img/hero-02-720.webp 720w, ./assets/img/hero-02-1080.webp 1080w, ./assets/img/hero-02-1440.webp 1440w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" decoding="async"></figure>
+      <figure class="v2-slide" data-href="./JEREBTSOV_col_tumba-krylya.html" data-cap="Тумба Крылья · Мебель"><img data-src="./JEREBTSOV_main_files/brand-01.jpg" alt="Тумба с рифлёными фасадами из бронзового шпона" loading="lazy" data-srcset="./assets/img/brand-01-360.webp 360w, ./assets/img/brand-01-540.webp 540w, ./assets/img/brand-01-720.webp 720w, ./assets/img/brand-01-1080.webp 1080w, ./assets/img/brand-01-1440.webp 1440w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" decoding="async"></figure>
+      <figure class="v2-slide" data-href="./JEREBTSOV_product_crilo.html" data-cap="Крылья · Стеновые панели"><img data-src="./JEREBTSOV_main_files/hero-06.jpg" alt="Изогнутые фасады коллекции Крылья — деталь" loading="lazy" data-srcset="./assets/img/hero-06-360.webp 360w, ./assets/img/hero-06-540.webp 540w, ./assets/img/hero-06-720.webp 720w, ./assets/img/hero-06-1080.webp 1080w, ./assets/img/hero-06-1440.webp 1440w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" decoding="async"></figure>
+      <figure class="v2-slide" data-href="./JEREBTSOV_product_radiola.html" data-cap="Радиола Космос-001 · Мебель"><img data-src="./JEREBTSOV_product_radiola_files/hero-01.jpg" alt="Радиола Космос-001" loading="lazy" data-srcset="./assets/img/hero-01-360.webp 360w, ./assets/img/hero-01-540.webp 540w, ./assets/img/hero-01-620.webp 620w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" decoding="async"></figure>
+      <figure class="v2-slide" data-href="./JEREBTSOV_col_horses.html" data-cap="Horses · Стеновые панели"><img data-src="./JEREBTSOV_main_files/7g53owkyf1cg1v1x3pv982i7gm54lzrz.webp" alt="Horses" loading="lazy" data-srcset="./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-360.webp 360w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-540.webp 540w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-720.webp 720w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-900.webp 900w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" decoding="async"></figure>
     </div>
     <button class="v2-arrow v2-arrow--prev" type="button" aria-label="Предыдущее фото"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M21 1 2 35l19 34"/></svg></button>
     <button class="v2-arrow v2-arrow--next" type="button" aria-label="Следующее фото"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="m1 1 19 34L1 69"/></svg></button>
     <div class="v2-caption-group">
-      <p class="v7-tagline">Стеновые панели и мебель из ценных пород</p>
+      <p class="v7-tagline">Стеновые панели&nbsp;и&nbsp;мебель из ценных пород</p>
       <p class="v2-cap" data-jx-cap></p>
     </div>
     <span class="v2-count" data-jx-count></span><span class="v2-bar"><i data-jx-bar></i></span>
@@ -491,6 +557,6 @@ html[data-jx-hero="7"] .v2-cap a:hover { color: #fff; text-decoration: underline
     })();
     </script>
 <script src="./assets/i18n-en.js?v=8d086c71" defer></script>
-<script src="./assets/site.js?v=609ba7bc" defer></script>
+<script src="./assets/site.js?v=53a3f518" defer></script>
 </body>
 </html>

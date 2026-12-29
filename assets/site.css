@@ -1,6 +1,6 @@
 @import url('fonts/fonts.css'); /* Jost с нашего сайта (tools/optimize.py) */
 /* Тестовый сайт JEREBTSOV: общие правки поверх сохранённых страниц.
-   Переключатели RU/EN и V1/V2, простое меню «Информации»,
+   Переключатель RU/EN, простое меню «Информации»,
    новые страницы каталога, коллекций и проектов. */
 
 :root {
@@ -38,7 +38,7 @@ html.jx-pending body { visibility: hidden; }
 
 /* ---------- Базовая шапка всех страниц (как на главной V2) ----------
    Разметку проставляет tools/inject.py (header_html), вид задаётся только здесь.
-   Логотип по центру, справа на его линии V1/V2 и RU/EN, ниже меню и тонкая линия.
+   Логотип по центру, справа на его линии RU/EN, ниже меню и тонкая линия.
    .jx-top--over — шапка лежит поверх верха страницы (вёрстка шаблона под это рассчитана). */
 .jx-top { position: relative; z-index: 200; margin: 0; padding: 0 !important; background: none; font: 400 15px/1.55 var(--jx-sans); }
 .jx-top__nav ul, .jx-top__nav li { line-height: 1.3; margin: 0; padding: 0; }
@@ -158,7 +158,7 @@ html.jx-pending body { visibility: hidden; }
 .jx-header .header__inner.active .header__nav a:hover { color: #8a7161; }
 .jx-header .header__inner.active .jx-sw { display: none; }
 
-/* ---------- Переключатели V1/V2 и RU/EN: просто текст, как пункты меню ---------- */
+/* ---------- Переключатель RU/EN: просто текст, как пункты меню ---------- */
 .jx-sw { display: flex; align-items: center; gap: 16px; white-space: nowrap; }
 .jx-sw a {
   position: relative;
@@ -171,18 +171,13 @@ html.jx-pending body { visibility: hidden; }
 .jx-sw a:hover { opacity: 1; }
 .jx-sw a.is-on { opacity: 1; }
 .jx-sw a.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: currentColor; }
-.jx-ver { margin-left: 32px; }
 .jx-lang { margin-left: 44px; }
-/* V1/V2 стоит рядом с логотипом: на тёмных страницах он лежит на кадре */
-.header--on-dark .jx-ver a { color: #fff; text-shadow: 0 0 2px rgba(0,0,0,.4), 0 2px 20px rgba(0,0,0,.6); }
 @media (max-width: 768px) {
-  .jx-ver { margin-left: 16px; gap: 12px; }
   .jx-lang { margin-left: auto; margin-right: 14px; gap: 12px; }
   .header--on-dark .jx-lang a { color: #fff; text-shadow: 0 0 2px rgba(0,0,0,.4), 0 2px 20px rgba(0,0,0,.6); }
 }
 @media (max-width: 380px) {
   .jx-header .header__logo img { width: 132px; }
-  .jx-ver { margin-left: 12px; gap: 10px; }
   .jx-lang { margin-right: 8px; gap: 10px; }
 }
 
@@ -745,13 +740,9 @@ body footer .footer__contacts-btn:hover, footer.jx-footer .footer__contacts-btn:
 .jx-text { font: var(--jx-text); color: rgba(26,26,26,.78); margin: 0; }
 .jx-cap { font: var(--jx-cap); letter-spacing: var(--jx-cap-ls); text-transform: uppercase; color: var(--jx-mute); }
 
-/* ---------- Шапка: меню и RU/EN одного кегля (RU/EN чуть мельче — как надпись в логотипе),
-   переключатель вариантов V1…V4 — служебный, вдвое мельче ---------- */
+/* ---------- Шапка: меню и RU/EN одного кегля (RU/EN чуть мельче — как надпись в логотипе) ---------- */
 .jx-top__nav a { font-size: var(--jx-fs-4); }
 .jx-top__sw .jx-lang a { font: 400 10px/1.2 var(--jx-menu); letter-spacing: .2em; }
-.jx-top__sw .jx-ver { gap: 10px; }
-.jx-top__sw .jx-ver a { font: 400 8px/1.2 var(--jx-menu); letter-spacing: .14em; padding-bottom: 2px; }
-.jx-top__sw .jx-ver a.is-on::after { bottom: -1px; }
 
 /* ---------- Хлебные крошки: вдвое мельче — строчными, без разрядки ---------- */
 .jx-crumbs, .bx-breadcrumb.breadcrumbs, .breadcrumbs-contacts, .detail-breadcrumbs {
@@ -998,11 +989,20 @@ html.jx-seen .jx-pre { display: none !important; }
 .jx-faq .faq-v2__question-text { font: var(--jx-t3); }
 .jx-faq .faq-v2__answer-inner { font: var(--jx-text); color: #1a1a1a; }
 .sg-arrow { border: 0 !important; background: none !important; }
-.jx-sw.jx-ver a { font: 400 8px/1.2 var(--jx-menu) !important; letter-spacing: .14em !important; }
-.jx-sw.jx-ver { gap: 7px; }
 @media (max-width: 600px) {
-  .jx-top__in { grid-template-areas: "sw sw sw" ". logo ." "nav nav nav"; row-gap: 12px; padding-top: 12px; }
-  .jx-top__sw { justify-self: end; }
+  .jx-top__in {
+    grid-template-areas: ". logo sw" "nav nav nav"; padding-top: 16px; row-gap: 4px;
+  }
+  .jx-top__logo { width: clamp(105px, 30vw, 124px); }
+  .jx-top__sw .jx-lang { gap: 2px; margin-right: -6px; }
+  .jx-top__sw .jx-lang a { padding: 14px 6px; letter-spacing: .12em; }
+  .jx-top__sw .jx-lang a.is-on::after { left: 6px; right: 6px; bottom: 8px; }
+  .jx-top__nav { padding-bottom: 5px; }
+  .jx-top__nav ul { justify-content: space-between; gap: 0; }
+  .jx-top__nav a {
+    display: flex; align-items: center; min-height: 44px;
+    font-size: clamp(9px, 2.82vw, 11px); letter-spacing: clamp(.04em, .21vw, .12em);
+  }
 }
 /* Общий фон на правой половине главной V1. */
 .hero-split__panel { background-color: var(--jx-bg) !important; }

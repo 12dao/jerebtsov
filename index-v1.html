@@ -3,7 +3,7 @@
 <html data-jx-main="v1" xmlns="http://www.w3.org/1999/xhtml" xml:lang="ru" lang="ru" class="bx-core bx-mac bx-no-touch bx-retina bx-chrome"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="./assets/home-variant.js?v=3990716f"></script>
+    <script src="./assets/home-variant.js?v=c552f484"></script>
     <link type="image/svg+xml" href="./assets/favicon-red.svg" rel="shortcut icon">
     <link type="Image/svg+xml" href="./assets/favicon-red.svg" rel="icon">
     <link rel="preconnect" href="https://fonts.googleapis.com/">
@@ -34,7 +34,7 @@
     <style>.header__nav{row-gap:18px!important}</style>
 <link rel="preload" href="./assets/fonts/jost-v20-92zatBhPNqw73oDd4iYl.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/fonts/fonts.css">
-<link rel="stylesheet" href="./assets/site.css?v=abdd43b3">
+<link rel="stylesheet" href="./assets/site.css?v=1cf564bf">
 <script>try{if(/[?&]lang=en\b/.test(location.search)||(sessionStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>
 <script>try{if(sessionStorage.getItem('jx-seen'))document.documentElement.classList.add('jx-seen');sessionStorage.setItem('jx-seen','1')}catch(e){}</script>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"eager"}],"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -106,7 +106,7 @@
                 </div>
 
                 <div class="swiper-slide">
-                    <div class="hero-split__figure hero-split__figure--light">
+                    <div class="hero-split__figure">
                         <img class="hero-split__img" src="./JEREBTSOV_main_files/hero-06.jpg" alt="КРЫЛЬЯ — детали" loading="lazy" srcset="./assets/img/hero-06-360.webp 360w, ./assets/img/hero-06-540.webp 540w, ./assets/img/hero-06-720.webp 720w, ./assets/img/hero-06-1080.webp 1080w, ./assets/img/hero-06-1440.webp 1440w" sizes="(max-width: 900px) max(100vh, 100vw), (max-width: 1152px) 100vw, 1120px" decoding="async">
                     </div>
                 </div>
@@ -591,7 +591,7 @@
         min-height: 0;
     }
 
-    /* V6 и V7: сохраним затемнение снизу, а жесты передадим слайдеру под текстом. */
+    /* V6: сохраним затемнение снизу, а жесты передадим слайдеру под текстом. */
     html.jx-adaptive .hero-split--overlay .hero-split__panel {
         background-color: transparent !important;
         pointer-events: none;
@@ -628,22 +628,10 @@
         max-width: 400px;
     }
 
-    /* На светлом кадре оставляем контраст под шапкой V7. */
-    html[data-jx-main="v7"] .hero-split__figure--light::after {
-        content: ""; position: absolute; inset: 0 0 auto; height: 150px;
-        background: linear-gradient(rgba(0,0,0,.8), rgba(0,0,0,.66) 52px, transparent);
-        pointer-events: none;
-    }
-
     /* Фото держит акцент, но текст крупнее, чем в тесной колонке сплита */
     .hero-split--overlay .hero-split__title {
         font-size: clamp(30px, 8vw, 40px);
         color: #fff;
-    }
-
-    html[data-jx-main="v7"] .hero-split__title {
-        color: #ead1b3;
-        text-shadow: 0 1px 8px rgba(0,0,0,.65);
     }
 
     .hero-split--overlay .hero-split__eyebrow {
@@ -675,34 +663,12 @@
     .hero-split--overlay { min-height: 320px; }
     .hero-split--overlay .hero-split__panel { padding-bottom: 88px; }
 }
-/* В V7 при свёрнутом меню доступен прямой переход в каталог. */
-.jx-header .jx-catalog { display: none; }
-@media (max-width: 768px) {
-    .jx-header .jx-catalog { display: flex; margin-inline: auto; padding-inline: 8px; }
-    html[data-jx-main="v7"] .jx-header .jx-lang { margin-left: 0; }
-    .jx-header .jx-catalog a {
-        display: inline-flex; align-items: center; min-height: 44px; opacity: 1;
-        font-size: clamp(11px, 3vw, 13px); letter-spacing: .12em;
-        text-decoration: underline; text-underline-offset: .32em;
-        color: #c4deff; text-shadow: 0 1px 5px rgba(0,0,0,.85);
-    }
-    .jx-header .jx-catalog a::after { content: "↗"; margin-left: .35em; font-family: Arial, sans-serif; }
-    .jx-header .jx-catalog a:hover { color: #fff; }
-}
-.v7-studio-note { display: none; }
-html[data-jx-main="v7"] .v7-studio-note { display: inline; }
-/* Семь версий и переключатель языка помещаются в одну строку. */
-@media (max-width: 430px) {
-    .jx-header .jx-sw.jx-ver { margin: 0 10px; gap: 4px; }
-}
 @media (max-width: 360px) {
     .header.jx-header .container { padding-inline: 12px; }
-    .jx-header .jx-sw.jx-ver { margin: 0 8px; gap: 2px; }
     .jx-header .jx-lang { gap: 6px; margin-right: 4px; }
 }
 @media (min-width: 769px) and (max-width: 1024px) {
     .jx-header .header__nav { column-gap: 16px; }
-    .jx-header .jx-ver { margin: 0 16px; }
     .jx-header .jx-lang { margin-left: 18px; }
 }
 /* ==========  /вариант Б  ========== */
@@ -726,7 +692,7 @@ html[data-jx-main="v7"] .v7-studio-note { display: inline; }
             <span class="studio__label">Jerebtsov</span>
             <h2 class="studio__title">Весь интерьер — из&nbsp;одного дерева</h2>
             <p class="studio__text">Капсульный интерьер — это комната, зашитая в&nbsp;панели целиком: стены, двери, мебель и&nbsp;скрытые проёмы из&nbsp;одного дерева. Изнутри она устроена как драгоценная шкатулка — цельная тёплая оболочка, без случайных стыков и&nbsp;чужих деталей.</p>
-            <p class="studio__text"><span class="v7-studio-note">Каждое изделие создаём в единственном экземпляре. </span>Проектируем, производим и&nbsp;монтируем сами — от&nbsp;эскиза до&nbsp;последней кромки.</p>
+            <p class="studio__text">Проектируем, производим и&nbsp;монтируем сами — от&nbsp;эскиза до&nbsp;последней кромки.</p>
             <div class="studio__mark" aria-hidden="true"><span></span><span></span></div>
             <a class="jx-arr studio__link" href="./JEREBTSOV_info.html">
                 Подробнее о нас
@@ -2485,5 +2451,5 @@ html[data-jx-main="v7"] .v7-studio-note { display: inline; }
 
 
 <script src="./assets/i18n-en.js?v=8d086c71" defer></script>
-<script src="./assets/site.js?v=609ba7bc" defer></script>
+<script src="./assets/site.js?v=53a3f518" defer></script>
 </body><!--06d70776ebe1a49d1f939c6ecab04b6c--></html>

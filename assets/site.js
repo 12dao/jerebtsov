@@ -1,4 +1,4 @@
-/* Тестовый сайт JEREBTSOV: язык RU/EN, переключатель версий главной,
+/* Сайт JEREBTSOV: язык RU/EN,
    просмотрщик проектов и коллекций, фильтр каталога, слайдер главной V2. */
 (function () {
   'use strict';
@@ -135,35 +135,14 @@
     if (after && after.parentNode === inner) inner.insertBefore(el, after.nextSibling);
     else inner.insertBefore(el, inner.querySelector('.burger'));
   }
-  // базовая шапка: V1/V2 и RU/EN в правом углу (места [data-jx-ver] и [data-jx-lang]);
-  // шапка V1: V1/V2 после логотипа, RU/EN справа от меню
+  // В общей шапке оставляем только выбор языка.
   function buildSwitches() {
     var inner = document.querySelector('.header__inner');
-    // Внутренние страницы используют шапку V2.
-    var ver = document.documentElement.getAttribute('data-jx-main') || 'v2';
-    var hero = document.documentElement.getAttribute('data-jx-hero');
-    if (ver === 'v2' && hero) ver = 'v' + hero;
-    var home = inner ? './index-v1.html' : './index.html';
-    if (ver === 'v6' || ver === 'v7') {
+    if (document.documentElement.dataset.jxMain === 'v6') {
+      var home = inner ? './index-v1.html' : './index.html';
       document.querySelectorAll('.jx-top__logo, .jx-header .header__logo, .jx-foot a[href^="./index.html"]').forEach(function (a) {
-        a.href = withLang(home + '?hero=' + ver.slice(1));
+        a.href = withLang(home + '?hero=6');
       });
-    }
-    if (ver === 'v7' && inner) {
-      // На телефоне открываем каталог напрямую. На планшете он уже есть в меню.
-      place(group('jx-catalog', [
-        { label: tr('Каталог'), href: withLang('./JEREBTSOV_catalog.html') }
-      ]), null, inner.querySelector('.header__logo'));
-    } else {
-      place(group('jx-ver', [
-        { label: 'V1', href: withLang('./index-v1.html'), on: ver === 'v1' },
-        { label: 'V2', href: withLang('./index.html'), on: ver === 'v2' },
-        { label: 'V3', href: withLang('./index.html?hero=3'), on: ver === 'v3' },
-        { label: 'V4', href: withLang('./index.html?hero=4'), on: ver === 'v4' },
-        { label: 'V5', href: withLang('./index.html?hero=5'), on: ver === 'v5' },
-        { label: 'V6', href: withLang(home + '?hero=6'), on: ver === 'v6' },
-        { label: 'V7', href: withLang(home + '?hero=7'), on: ver === 'v7' }
-      ]), document.querySelector('[data-jx-ver]'), inner && inner.querySelector('.header__logo'));
     }
     place(group('jx-lang', [
       { label: 'RU', href: setLangUrl('ru'), on: lang === 'ru', click: function () { remember('ru'); } },
@@ -497,7 +476,8 @@
     var bar = big && document.querySelector('[data-jx-bar]');
     var timer = null;
     var imageSize = big ? '100vw' : hero === '5' ? 'min(calc(100vw - 16px), max(300px, calc(100svh - 56px)))' : null;
-    if (hero === '7') imageSize = 'min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))';
+    // Для основной V7 размеры уже заданы в разметке, для архивных макетов уточняем их здесь.
+    if (!hero) imageSize = 'min(calc(100vw - 32px), max(360px, calc(100vh - 250px)), 1000px)';
     if (imageSize) [].forEach.call(root.querySelectorAll('.v2-slide img'), function (im) { im.sizes = imageSize; });
     // каждый кадр ведёт на свою страницу каталога: и подпись со стрелкой, и само фото
     var frame = root.querySelector('.v2-frame');
@@ -545,12 +525,17 @@
       if (e.key === 'ArrowRight') show(i + 1);
       if (e.key === 'ArrowLeft') show(i - 1);
     });
-    var sx = null;
-    root.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    var start = null;
+    root.addEventListener('touchstart', function (e) {
+      start = e.touches.length === 1 ? e.touches[0] : null;
+    }, { passive: true });
+    root.addEventListener('touchcancel', function () { start = null; }, { passive: true });
     root.addEventListener('touchend', function (e) {
-      if (sx == null) return;
-      var dx = e.changedTouches[0].clientX - sx; sx = null;
-      if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+      if (!start) return;
+      var dx = e.changedTouches[0].clientX - start.clientX;
+      var dy = e.changedTouches[0].clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(i + (dx < 0 ? 1 : -1));
     }, { passive: true });
     show(0);
   }
