@@ -8,18 +8,67 @@
 
 .acoustic-product { margin: 0; }
 .acoustic-product *, .acoustic-product *::before, .acoustic-product *::after { box-sizing: border-box; }
+.acoustic-product > .jx-top { position: absolute; inset: 0 0 auto; }
+.acoustic-product > .jx-top::before {
+  content: ""; position: absolute; inset: 0 0 -7vh; z-index: -1;
+  background: linear-gradient(rgba(247,243,235,.35), transparent);
+}
+.st-hero {
+  position: relative;
+  height: 100vh; height: 100dvh;
+  background: #988e89;
+  --studio: url("./acoustic/studio-front.webp");
+  --photo-width: min(clamp(130vw, 212vh, 175vw), 236vh);
+}
+@supports (height: 100dvh) {
+  .st-hero { --photo-width: min(clamp(130vw, 212dvh, 175vw), 236dvh); }
+}
 .acoustic .container { max-width: 1152px; margin: 0 auto; padding: 0 16px; }
-.acoustic .jx-col__gallery > img,
-.acoustic .jx-stage__media img { width: 100%; height: 100%; object-fit: cover; }
-.acoustic .jx-col__gallery > img { display: block; height: auto; aspect-ratio: 1; }
+.acoustic .jx-col__gallery > img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 .acoustic .jx-stage__media { cursor: zoom-in; }
-.acoustic img[src$="/console.webp"] { object-position: 19% center; }
-.acoustic img[src$="/angle.webp"], .acoustic img[src$="/front.webp"],
+.acoustic .jx-stage__media img { width: 100%; height: 100%; object-fit: cover; }
 .acoustic img[src$="/floating.webp"] { object-position: 65% center; }
-.acoustic img[src$="/controls.webp"] { object-position: 88% center; }
-.acoustic .jx-stage__media img[src$="/cover.webp"] { object-fit: contain; background: #100d0b; }
+.acoustic .jx-stage__media:has([src$="/studio-angle.webp"]) {
+  --studio: url("./acoustic/studio-angle.webp"); --photo-width: 123%; --center: 45%; --backdrop-x: 71%;
+}
+.acoustic .jx-stage__media:has([src$="/studio-top.webp"]) {
+  --studio: url("./acoustic/studio-top.webp"); --photo-width: 132%;
+}
+
+/* Continue only the empty edges of the studio backdrop in taller frames. */
+.st-hero, .acoustic .jx-stage__media { overflow: hidden; isolation: isolate; }
+:where(.st-hero, .acoustic .jx-stage__media)::before,
+:where(.st-hero, .acoustic .jx-stage__media)::after {
+  content: ""; position: absolute; inset: -6px -6px 49%; z-index: -1;
+  background: var(--studio, none) var(--backdrop-x, 53%) top / var(--photo-width, 100%) 1400% no-repeat;
+  filter: blur(4px);
+}
+:where(.st-hero, .acoustic .jx-stage__media)::after { inset: 49% -6px -6px; background-position-y: bottom; }
+.st-hero img,
+.acoustic .jx-stage__media :is([src$="/studio-angle.webp"], [src$="/studio-top.webp"]) {
+  position: absolute; top: 50%; left: var(--center, 48.5%); transform: translate(-50%, -50%);
+  width: var(--photo-width); height: auto; max-width: none; max-height: none;
+  mask-image: linear-gradient(transparent, black 10%, black 96%, transparent);
+}
+@media (min-aspect-ratio: 11/10) and (max-aspect-ratio: 9/4) {
+  .st-hero::before, .st-hero::after { display: none; }
+  .st-hero img { mask-image: none; }
+}
+@media (min-aspect-ratio: 9/4) {
+  .st-hero::before, .st-hero::after {
+    display: block; inset: -6px 49% -6px -6px; background-size: 1400% 133vh; background-position: left center;
+  }
+  .st-hero::after { inset: -6px -6px -6px 49%; background-position: right center; }
+  .st-hero img { left: 50%; mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent); }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .acoustic-product .jx-top__in { padding-top: 6px; row-gap: 2px; }
+  .acoustic-product .jx-top__nav { padding-bottom: 5px; }
+  .st-hero img { top: 54%; }
+  .acoustic-product .jx-top__nav a { min-height: 32px; }
+}
+
 .acoustic .jx-thumbs { position: relative; }
-.acoustic .jx-thumb[data-k="7"] { background-position: 79% center; }
 .acoustic .jx-specs h2 { overflow-wrap: anywhere; }
 .acoustic .jx-specs :is(dt,dd):first-of-type { padding-top: 0; }
 
@@ -31,7 +80,6 @@
   font: var(--jx-text); color: var(--jx-ink);
 }
 .st-view img { display: block; width: 100%; aspect-ratio: 1.22; object-fit: cover; margin-bottom: 12px; }
-.st-view img[src$="/cover.webp"] { object-position: 87% center; }
 .st-details img { aspect-ratio: 1.5; }
 .st-view small, .acoustic .st-note { color: #68635e; font: 400 13px/1.5 var(--jx-sans); }
 .st-view small { display: block; margin-top: 2px; }
