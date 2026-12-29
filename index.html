@@ -299,31 +299,31 @@ html[data-jx-main="v6"] .v2-frame::after {
   html[data-jx-main="v6"] .jx-top__nav a { letter-spacing: .1em; }
 }
 
-/* V7: шапка V2, квадрат от нижнего края меню, обе надписи внутри кадра. */
+/* V7: шапка V2, квадрат от нижнего края меню, обе надписи внизу кадра. */
+.v2-caption-group { display: contents; }
+.v7-tagline { display: none; }
 html[data-jx-hero="7"] .jx-top__nav { border-bottom: 0; }
-html[data-jx-hero="7"] .v2-first {
+html[data-jx-hero="7"] .v2-tagline { display: none; }
+html[data-jx-hero="7"] .v2-slider {
   --v7-side: min(calc(100% - 144px), max(320px, calc(100svh - 144px)));
-  display: grid; grid-template-columns: minmax(0, 1fr);
+  margin: 0;
 }
-html[data-jx-hero="7"] .v2-slider,
-html[data-jx-hero="7"] .v2-tagline { grid-area: 2 / 1; margin: 0; }
 html[data-jx-hero="7"] .v2-frame { width: var(--v7-side); }
 html[data-jx-hero="7"] .v2-frame::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(180deg, rgba(0,0,0,.72), rgba(0,0,0,.58) max(8%, 50px),
-    transparent max(21%, 94px), transparent 79%, rgba(0,0,0,.56) 92%, rgba(0,0,0,.7));
+  background: linear-gradient(to top, rgba(0,0,0,.76), rgba(0,0,0,.6) max(10%, 80px), transparent max(25%, 140px));
 }
-html[data-jx-hero="7"] .v2-tagline {
-  z-index: 1; pointer-events: none; place-self: start center;
-  width: var(--v7-side); padding: clamp(14px, 3svh, 32px) 20px 0;
-  color: #fff; font-size: clamp(11px, calc(1.95svh - 2.8px), 15px);
-  letter-spacing: .14em; text-wrap: balance; text-shadow: 0 1px 5px rgba(0,0,0,.6);
-}
-html[data-jx-hero="7"] .v2-cap {
-  position: absolute; inset-inline: 0; bottom: clamp(12px, 2.6svh, 28px);
+html[data-jx-hero="7"] .v2-caption-group {
+  display: block; position: absolute; inset-inline: 0; bottom: clamp(8px, 1.65svh, 22px);
   margin: 0 auto; width: var(--v7-side); color: #fff; pointer-events: none;
   text-shadow: 0 1px 5px rgba(0,0,0,.6);
 }
+html[data-jx-hero="7"] .v7-tagline {
+  display: block; margin: 0; padding: 0 20px; text-align: center; text-transform: uppercase;
+  font: 400 clamp(11px, calc(1.95svh - 2.8px), 15px)/1.5 var(--jx-menu);
+  letter-spacing: .11em; text-wrap: balance;
+}
+html[data-jx-hero="7"] .v2-cap { margin: 3px 0 0; color: rgba(255,255,255,.86); }
 html[data-jx-hero="7"] .v2-cap a { pointer-events: auto; padding: 6px 12px; }
 html[data-jx-hero="7"] .v2-cap a:hover { color: #fff; text-decoration: underline; text-underline-offset: .3em; }
 </style>
@@ -363,7 +363,10 @@ html[data-jx-hero="7"] .v2-cap a:hover { color: #fff; text-decoration: underline
     </div>
     <button class="v2-arrow v2-arrow--prev" type="button" aria-label="Предыдущее фото"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M21 1 2 35l19 34"/></svg></button>
     <button class="v2-arrow v2-arrow--next" type="button" aria-label="Следующее фото"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="m1 1 19 34L1 69"/></svg></button>
-    <p class="v2-cap" data-jx-cap></p>
+    <div class="v2-caption-group">
+      <p class="v7-tagline">Стеновые панели и коллекционная мебель из ценных пород древесины</p>
+      <p class="v2-cap" data-jx-cap></p>
+    </div>
     <span class="v2-count" data-jx-count></span><span class="v2-bar"><i data-jx-bar></i></span>
   </section>
 </div>
@@ -483,7 +486,7 @@ html[data-jx-hero="7"] .v2-cap a:hover { color: #fff; text-decoration: underline
         });
     })();
     </script>
-<script src="./assets/i18n-en.js?v=7a5a8353" defer></script>
+<script src="./assets/i18n-en.js?v=8f17d98d" defer></script>
 <script src="./assets/site.js?v=40a42a7e" defer></script>
 </body>
 </html>
