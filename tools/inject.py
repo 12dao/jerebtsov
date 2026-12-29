@@ -7,7 +7,7 @@ from faq import put_faq, CHEV, put_side_item, build_page, FAQ_PAGE
 from pack import put_pack
 from walls import put_walls
 from styles import build as build_styles, PAGE as STYLES_PAGE
-from parts import footer_html, entry_html, contact_btn, foot_pattern, phones_html
+from parts import FOOT_INFO, footer_html, entry_html, contact_btn, foot_pattern, phones_html
 
 PAGES = (['index-v1.html'] + sorted(glob.glob('JEREBTSOV_*.html')))
 SKIP = {'JEREBTSOV_tz_radiola.html', 'JEREBTSOV_tz_spacesound.html', 'JEREBTSOV_varianty.html',
@@ -70,7 +70,20 @@ def v1_header(name):
 
 # Шапка в потоке на главной V2, в каталоге и на страницах товаров;
 # на остальных она лежит поверх верха страницы, как раньше, — их вёрстка рассчитана на это.
-FLOW = {'index.html', 'JEREBTSOV_catalog.html', 'JEREBTSOV_starsky.html'}
+FLOW = {'index.html', 'JEREBTSOV_info.html', 'JEREBTSOV_catalog.html', 'JEREBTSOV_starsky.html'}
+
+def info_menu(name):
+    """На широкой странице «О нас» открываем разделы из шапки."""
+    if name != 'JEREBTSOV_info.html':
+        return ''
+    links = ''.join('        <a href="%s"%s>%s</a>\n' %
+                    (url, ' aria-current="page"' if url == './' + name else '', label)
+                    for url, label in FOOT_INFO)
+    return ('    <details class="jx-sections">\n'
+            '      <summary><svg aria-hidden="true" width="21" height="16" viewBox="0 0 21 16" stroke="currentColor"><path d="M0 1h21M0 8h21M0 15h21"/></svg><span>Разделы</span></summary>\n'
+            '      <nav aria-label="Разделы информации">\n%s      </nav>\n'
+            '    </details>\n') % links
+
 
 def header_html(name):
     """Базовая шапка: логотип по центру, справа RU/EN,
@@ -82,7 +95,7 @@ def header_html(name):
     items = ''.join('        <li><a href="%s"%s>%s</a></li>\n'
                     % (h, ' class="active" aria-current="page"' if h == act else '', t) for h, t in NAV)
     return ('<header class="jx-top%s">\n'
-            '  <div class="jx-top__in">\n'
+            '  <div class="jx-top__in">\n%s'
             '    <a class="jx-top__logo" href="./index.html"><img src="./assets/%s" alt="Логотип" width="124" height="30"></a>\n'
             '    <div class="jx-top__sw"><div data-jx-lang></div></div>\n'
             '    <nav class="jx-top__nav" aria-label="Главное меню">\n'
@@ -90,7 +103,7 @@ def header_html(name):
             '      </ul>\n'
             '    </nav>\n'
             '  </div>\n'
-            '</header>') % (('' if name in FLOW or name.startswith(('JEREBTSOV_col_', 'JEREBTSOV_product_')) else ' jx-top--over') + (' jx-top--photo' if name in PHOTO_TOP else ''), logo, items)
+            '</header>') % (('' if name in FLOW or name.startswith(('JEREBTSOV_col_', 'JEREBTSOV_product_')) else ' jx-top--over') + (' jx-top--photo' if name in PHOTO_TOP else ''), info_menu(name), logo, items)
 
 # страницы, где шапка лежит прямо на фотографии (логотип делаем чёрным)
 PHOTO_TOP = {'JEREBTSOV_contact.html'}
@@ -193,14 +206,6 @@ def fix(name, s):
         s = put_pager(s)
         s = put_pack(s)   # «Упаковка и отгрузка» — только где стоят метки (техинформация)
         s = put_walls(s)  # «Подготовка стены» — там же
-        if name == 'JEREBTSOV_info.html' and 'info-pager__link--prev' not in s:
-            # «О нас» теперь второй раздел: слева ссылка на «Вопросы и ответы»
-            s = s.replace('<nav class="info-pager" aria-label="Соседние разделы">\n',
-                          '<nav class="info-pager" aria-label="Соседние разделы">\n'
-                          '            <a class="info-pager__link info-pager__link--prev" href="./JEREBTSOV_info_faq.html">\n'
-                          '                <span class="info-pager__dir">Предыдущий раздел</span>\n'
-                          '                <span class="info-pager__name">Вопросы и ответы</span>\n'
-                          '            </a>\n', 1)
     s = s.replace(PENDING_OLD, PENDING)
     # фавикон
     s = s.replace('https://jerebtsov.ru/local/templates/jerebtsov/img/favicon.svg', './assets/favicon-red.svg')
@@ -265,7 +270,7 @@ import hashlib
 def asset_ver(path):
     return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
 
-ASSET_RX = re.compile(r'(\./assets/(?:site\.css|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-brown(?:-light)?)?\.svg|leaves/(?:veneer\.css|veneer\.js|wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
+ASSET_RX = re.compile(r'(\./assets/(?:site\.css|about\.css|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-brown(?:-light)?)?\.svg|leaves/(?:veneer\.css|veneer\.js|wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
 def bust(s):
     s = s.replace('© 2026 Jerebtsov', '© 2027 Jerebtsov')   # год в подвале
     return ASSET_RX.sub(lambda m: '%s?v=%s' % (m.group(1), asset_ver(m.group(1)[2:])), s)

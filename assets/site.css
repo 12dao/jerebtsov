@@ -570,16 +570,6 @@ html[data-jx-start="furniture"] #g-furniture { display: block; }
 @keyframes jx-walk-a { 0%, 19% { transform: none; } 25%, 44% { transform: translate(-8px, 0); } 50%, 69% { transform: translate(-8px, 8px); } 75%, 94% { transform: translate(0, 8px); } 100% { transform: none; } }
 @keyframes jx-walk-b { 0%, 19% { transform: none; } 25%, 44% { transform: translate(8px, 0); } 50%, 69% { transform: translate(8px, -8px); } 75%, 94% { transform: translate(0, -8px); } 100% { transform: none; } }
 
-/* ---------- Подвал: тёмная шахматка, как в блоке «Обсудим ваш проект» ---------- */
-body > footer, footer.jx-footer {
-  background-color: #232323 !important;
-  background-image:
-    linear-gradient(45deg, rgba(85,69,58,.28) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.28) 75%),
-    linear-gradient(45deg, rgba(85,69,58,.28) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.28) 75%) !important;
-  background-size: 144px 144px !important;
-  background-position: 0 0, 72px 72px !important;
-}
-footer .footer__top { border-bottom-color: rgba(255,255,255,.12) !important; }
 /* ===================== Единые величины: логотип, кнопки, линия под меню =====================
    Значения — в :root (--jx-logo-w, --jx-btn-*, --jx-line-gap). Правило проекта:
    логотип в шапке и в подвале одного размера, все кнопки-«таблетки» одного размера. */
@@ -697,16 +687,6 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 .info-list--pay li::before { content: none !important; display: none !important; }
 .info-list--pay li:first-child { border-top: 1px solid var(--jx-line); }
 .info-list--pay strong { font-weight: 500; min-width: 4em; }
-
-/* ---------- Подвал почти чёрный: клетки шахматки едва заметны; «Связаться с нами» — белая кнопка ---------- */
-body > footer, footer.jx-footer {
-  background-color: #141414 !important;
-  background-image:
-    linear-gradient(45deg, rgba(85,69,58,.09) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.09) 75%),
-    linear-gradient(45deg, rgba(85,69,58,.09) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.09) 75%) !important;
-}
-body footer .footer__contacts-btn, footer.jx-footer .footer__contacts-btn { background: #fff !important; color: #1a1a1a !important; border-color: #fff !important; }
-body footer .footer__contacts-btn:hover, footer.jx-footer .footer__contacts-btn:hover { background: #e9e4dd !important; border-color: #e9e4dd !important; color: #1a1a1a !important; }
 
 /* ---- «Упаковка и отгрузка» на «Технической информации» (tools/pack.py) ---- */
 .jx-pack { margin-top: clamp(40px, 6vw, 72px); border-top: 1px solid rgba(4,4,4,.14); padding-top: 20px; }
@@ -874,16 +854,12 @@ html.jx-adaptive .reviews-v2__arrow svg { width: 30px; height: 30px; }
   html.jx-adaptive .v2-review { flex-basis: calc((100% - 28px) / 2); }
 }
 
-/* ===================== Подвал: один на все страницы (tools/parts.py), шрифты — как на сайте; фон — тёмная шахматка ===================== */
+/* Подвал и образец узора в справочнике. Клетка 72 px, светлый фон. */
+body > footer.jx-foot, footer.jx-foot, .sg-pat--foot {
+  background: #fff repeating-conic-gradient(rgba(107,85,70,.045) 0 25%, transparent 25% 50%) center top / 144px 144px !important;
+}
 body > footer.jx-foot, footer.jx-foot {
-  padding: 64px 0 0 !important; margin: 0 !important; color: #fff;
-  /* шахматка 72 px, как было до 09.12 (DJ вернул) */
-  background-color: #141414 !important;
-  background-image:
-    linear-gradient(45deg, rgba(85,69,58,.09) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.09) 75%),
-    linear-gradient(45deg, rgba(85,69,58,.09) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.09) 75%) !important;
-  background-size: 144px 144px !important;
-  background-position: 0 0, 72px 72px !important;
+  padding: 64px 0 0 !important; margin: 0 !important; color: var(--jx-ink);
   font: var(--jx-text); -webkit-font-smoothing: antialiased;
 }
 .jx-foot * { box-sizing: border-box; }
@@ -893,24 +869,26 @@ body > footer.jx-foot, footer.jx-foot {
 .jx-foot__logo { display: inline-block; width: var(--jx-logo-w); transition: opacity .2s; }
 .jx-foot__logo:hover { opacity: .7; }
 .jx-foot__logo img { display: block; width: 100%; height: auto; }
-.jx-foot__tag { margin: 16px 0 0; max-width: 240px; font: var(--jx-text); color: rgba(255,255,255,.5); }
+.jx-foot__tag { margin: 16px 0 0; max-width: 240px; font: var(--jx-text); color: #645f5a; }
 /* Образец фирменного знака в справочнике стилей. */
 .jx-foot__mark { position: absolute; left: 0; bottom: 0; width: 16px; height: 16px; }
 .jx-foot__mark i { position: absolute; width: 8px; height: 8px; background: #b09a89; animation: 7.2s cubic-bezier(.65,0,.35,1) infinite; }
 .jx-foot__mark i:first-child { left: 8px; bottom: 8px; animation-name: jx-walk-a; }
 .jx-foot__mark i:last-child { left: 0; bottom: 0; animation-name: jx-walk-b; }
 @media (prefers-reduced-motion: reduce) { .jx-foot__mark i { animation: none; } }
-.jx-foot__h { display: block; margin: 0 0 18px; font: 400 var(--jx-fs-4)/1.3 var(--jx-menu); letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.45); }
+.jx-foot__h { display: block; margin: 0 0 18px; font: 400 var(--jx-fs-4)/1.3 var(--jx-menu); letter-spacing: .2em; text-transform: uppercase; color: #645f5a; }
 .jx-foot__col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
-.jx-foot__col ul a { font: var(--jx-text); color: rgba(255,255,255,.75); transition: color .2s; }
-.jx-foot__col ul a:hover { color: #fff; }
+.jx-foot__col ul a { font: var(--jx-text); color: #36332f; transition: color .2s; }
+.jx-foot__col ul a:hover, .jx-foot__bottom a:hover { color: var(--jx-bronze); text-decoration: underline; text-underline-offset: .25em; }
 .jx-foot__contacts { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.jx-foot__phone { font: var(--jx-t3); color: #fff; transition: opacity .2s; }
+.jx-foot .jx-foot__phone { font: var(--jx-t3); color: var(--jx-ink) !important; transition: opacity .2s; }
 .jx-foot__phone:hover { opacity: .7; }
 .jx-foot__contacts .jx-btn { margin-top: 14px; min-width: 0 !important; width: 100%; max-width: var(--jx-btn-minw); }
-.jx-foot__bottom { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 22px; padding-bottom: 22px; border-top: 1px solid rgba(255,255,255,.12); max-width: 1120px;
-  font: var(--jx-cap); letter-spacing: .04em; color: rgba(255,255,255,.35); }
-.jx-foot__bottom a:hover { color: #fff; }
+.jx-foot__bottom { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 22px; padding-bottom: 22px; border-top: 1px solid var(--jx-line); max-width: 1120px;
+  font: var(--jx-cap); letter-spacing: .04em; color: #645f5a; }
+/* У старых шаблонов свои правила для белых ссылок и подписей в footer. */
+.jx-foot .jx-foot__bottom :is(span, a) { color: inherit !important; font: inherit !important; letter-spacing: inherit; }
+.jx-foot .jx-foot__bottom a:hover { color: var(--jx-bronze) !important; }
 @media (max-width: 1024px) { .jx-foot__in { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) {
   body > footer.jx-foot, footer.jx-foot { padding-top: 44px !important; }
@@ -936,22 +914,6 @@ body > footer.jx-foot, footer.jx-foot {
 /* боковое меню: вместо «Связаться» с телефоном и почтой — одна кнопка */
 .info-side__contact { margin-top: 32px !important; padding: 0 !important; border: 0 !important; }
 .info-side__contact .jx-btn { min-width: 0 !important; width: 100%; max-width: 220px; padding: 0 18px !important; }
-/* команда — первой, во всю колонку */
-.info-photo--top { margin-top: 0 !important; margin-bottom: 48px !important; }
-/* основатель: светлый блок — фото у комода, имя слева, цитата и факты справа */
-.jx-founder { margin: var(--jx-sec-pad) 0 0; padding-top: 0; }
-.jx-founder__media { margin: 0 0 32px; }
-.jx-founder__media img { display: block; width: 100%; height: auto; }
-.jx-founder { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 0 40px; }
-.jx-founder__media { grid-column: 1 / -1; }
-.jx-founder__name .info-sub__label { display: block; margin-bottom: 10px; }
-.jx-founder__name .info-sub__title { margin: 0; }
-.jx-founder__quote { margin: 0 0 20px; font: var(--jx-t3); color: var(--jx-ink); }
-.jx-founder__facts { list-style: none; margin: 0; padding: 0; }
-.jx-founder__facts li { position: relative; padding: 7px 0 7px 18px; border-top: 1px solid var(--jx-line); font: var(--jx-text); color: rgba(26,26,26,.75); }
-.jx-founder__facts li::before { content: ""; position: absolute; left: 0; top: 16px; width: 5px; height: 5px; background: var(--jx-bronze); }
-@media (max-width: 760px) { .jx-founder { grid-template-columns: 1fr; gap: 16px; } .jx-founder__media { margin-bottom: 8px; } }
-
 /* ---------- Соседние разделы и «Вернуться в каталог»: стрелки по бокам, название — как пункт меню ---------- */
 .info-pager { display: flex !important; justify-content: space-between; align-items: center; gap: 24px; margin-top: var(--jx-sec-pad) !important; padding: 28px 0 0 !important; border-top: 1px solid var(--jx-line) !important; }
 .info-pager__link { display: inline-flex !important; align-items: center; gap: 18px; color: var(--jx-ink) !important; text-decoration: none !important; }
@@ -1011,8 +973,6 @@ body > footer.jx-foot, footer.jx-foot {
 html.jx-seen .jx-pre { display: none !important; }
 .info-pager__link { flex-direction: row !important; }
 .info-pager__link--next { justify-content: flex-end; }
-.jx-foot__bottom, .jx-foot__bottom span, .jx-foot__bottom a { color: rgba(255,255,255,.35) !important; font: var(--jx-cap) !important; letter-spacing: .04em !important; }
-.jx-foot__bottom a:hover { color: #fff !important; }
 .jx-faq .faq-v2__question { padding: 20px 0; }
 .jx-faq .faq-v2__question-text { font: var(--jx-t3); }
 .jx-faq .faq-v2__answer-inner { font: var(--jx-text); color: #1a1a1a; }
