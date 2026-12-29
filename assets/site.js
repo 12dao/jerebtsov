@@ -139,16 +139,16 @@
   // шапка V1: V1/V2 после логотипа, RU/EN справа от меню
   function buildSwitches() {
     var inner = document.querySelector('.header__inner');
-    // V1/V2 — на всех страницах: внутренние страницы идут в шапке V2, поэтому V2 отмечена
+    // Внутренние страницы используют шапку V2.
     var ver = document.documentElement.getAttribute('data-jx-main') || 'v2';
     var hero = document.documentElement.getAttribute('data-jx-hero');
     if (ver === 'v2' && hero) ver = 'v' + hero;
-    // V1 — сплит-герой, V2 — квадратный кадр, V3 и V4 — первый экран с большим фото (index.html?hero=3|4)
     place(group('jx-ver', [
       { label: 'V1', href: withLang('./index-v1.html'), on: ver === 'v1' },
       { label: 'V2', href: withLang('./index.html'), on: ver === 'v2' },
       { label: 'V3', href: withLang('./index.html?hero=3'), on: ver === 'v3' },
-      { label: 'V4', href: withLang('./index.html?hero=4'), on: ver === 'v4' }
+      { label: 'V4', href: withLang('./index.html?hero=4'), on: ver === 'v4' },
+      { label: 'V5', href: withLang('./index.html?hero=5'), on: ver === 'v5' }
     ]), document.querySelector('[data-jx-ver]'), inner && inner.querySelector('.header__logo'));
     place(group('jx-lang', [
       { label: 'RU', href: setLangUrl('ru'), on: lang === 'ru', click: function () { remember('ru'); } },
@@ -500,11 +500,13 @@
     var slides = root.querySelectorAll('.v2-slide'), n = slides.length, i = 0;
     var cap = document.querySelector('[data-jx-cap]');
     var more = document.querySelector('[data-jx-go]');
-    var big = document.documentElement.getAttribute('data-jx-hero');   // V3/V4: большой кадр, листается сам
+    var hero = document.documentElement.getAttribute('data-jx-hero');
+    var big = hero === '3' || hero === '4';
     var count = big && document.querySelector('[data-jx-count]');
     var bar = big && document.querySelector('[data-jx-bar]');
     var timer = null;
-    if (big) [].forEach.call(root.querySelectorAll('.v2-slide img'), function (im) { im.sizes = '100vw'; });
+    var imageSize = big ? '100vw' : hero === '5' ? 'min(calc(100vw - 16px), max(300px, calc(100svh - 56px)))' : null;
+    if (imageSize) [].forEach.call(root.querySelectorAll('.v2-slide img'), function (im) { im.sizes = imageSize; });
     // каждый кадр ведёт на свою страницу каталога: и подпись со стрелкой, и само фото
     var frame = root.querySelector('.v2-frame');
     if (frame) frame.addEventListener('click', function () { location.href = withLang(slides[i].getAttribute('data-href')); });
