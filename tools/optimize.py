@@ -43,7 +43,7 @@ SIZES = [
     ('jx-hero', '100vw'),
 ]
 DEFAULT_SIZES = '(max-width: 1152px) 100vw, 1120px'
-SKIP_CLASSES = ('v2-pubs__main', 'jx-pre__knight')  # Динамический src и анимированный WebP
+SKIP_CLASSES = ('v2-pubs__main',)  # site.js меняет у неё src — srcset помешал бы
 
 
 def variants(src_rel, tiny=False):

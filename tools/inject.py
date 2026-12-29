@@ -95,15 +95,12 @@ def header_html(name):
 # страницы, где шапка лежит прямо на фотографии (логотип делаем чёрным)
 PHOTO_TOP = {'JEREBTSOV_contact.html'}
 
-# Общий прелоадер после <body>, включая замену прежнего логотипа.
-PRELOADER = ('<div class="jx-pre" aria-hidden="true"><picture>'
-             '<source media="(prefers-reduced-motion: reduce)" srcset="./assets/favicon-red.svg">'
-             '<img class="jx-pre__knight" src="./assets/knight.webp" alt="" width="100" height="120" fetchpriority="high">'
-             '</picture></div>')
-PRELOADER_RX = re.compile(r'<div class="jx-pre"[^>]*>.*?</div>', re.S)
+# черновой прелоадер: сразу после <body>, вид — в site.css («Прелоадер»), убирает site.js
+PRELOADER = ('<div class="jx-pre" aria-hidden="true"><img class="jx-pre__logo" src="./assets/logo.svg" alt="" width="124" height="30">'
+             '<span class="jx-pre__mark"><i></i><i></i></span></div>')
 def put_preloader(s):
-    if PRELOADER_RX.search(s):
-        return PRELOADER_RX.sub(lambda m: PRELOADER, s, count=1)
+    if 'class="jx-pre"' in s:
+        return s
     return re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n' + PRELOADER, s, count=1)
 
 HEADER_RX = re.compile(r'<header class="(?:header header--glass[^"]*|jx-top[^"]*|v2-head)">.*?</header>', re.S)
@@ -157,10 +154,9 @@ def put_pager(s):
 # ---------- Фоновая подгрузка: соседние страницы браузер берёт заранее ----------
 SPEC = ('<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"eager"}],'
         '"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>')
-# Показываем коня при первом входе и при явной перезагрузке.
-SEEN = "<script>try{if(sessionStorage.getItem('jx-seen')==='knight'&&performance.getEntriesByType('navigation')[0]?.type!=='reload')document.documentElement.classList.add('jx-seen');sessionStorage.setItem('jx-seen','knight')}catch(e){}</script>"
+# прелоадер — только на первой странице за визит: дальше страницы открываются сразу
+SEEN = "<script>try{if(sessionStorage.getItem('jx-seen'))document.documentElement.classList.add('jx-seen');sessionStorage.setItem('jx-seen','1')}catch(e){}</script>"
 def put_spec(s):
-    s = re.sub(r"<script>try\{if\(sessionStorage.getItem\('jx-seen'\).*?</script>", lambda m: SEEN, s, count=1)
     if 'type="speculationrules"' in s:
         return s
     return s.replace('</head>', SEEN + '\n' + SPEC + '\n</head>', 1)
@@ -269,7 +265,7 @@ import hashlib
 def asset_ver(path):
     return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
 
-ASSET_RX = re.compile(r'(\./assets/(?:site\.css|site\.js|knight\.webp|home-variant\.js|i18n-en\.js|logo(?:-white|-brown(?:-light)?)?\.svg|leaves/(?:veneer\.css|veneer\.js|wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
+ASSET_RX = re.compile(r'(\./assets/(?:site\.css|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-brown(?:-light)?)?\.svg|leaves/(?:veneer\.css|veneer\.js|wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
 def bust(s):
     s = s.replace('© 2026 Jerebtsov', '© 2027 Jerebtsov')   # год в подвале
     return ASSET_RX.sub(lambda m: '%s?v=%s' % (m.group(1), asset_ver(m.group(1)[2:])), s)

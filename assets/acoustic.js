@@ -1,81 +1,58 @@
-/* STEREO. The shared site script handles the language and header. */
-(() => {
-  const page = document.querySelector('.acoustic');
-  if (!page) return;
+/* The catalogue viewer controls the main image and thumbnails.
+   Open the same photos at their original proportions on demand. */
+document.addEventListener('DOMContentLoaded', () => {
+  const stage = document.querySelector('.acoustic .jx-stage__media');
+  const dialog = document.querySelector('.st-zoom');
+  if (!stage || !dialog) return;
 
-  const scroll = page.querySelector('[data-scroll]');
-  scroll.addEventListener('click', () => {
-    const target = document.getElementById(scroll.dataset.scroll);
-    target.focus({preventScroll: true});
-    target.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
-  });
-
-  function swipe(area, onStep) {
-    let start;
-    area.addEventListener('touchstart', event => {
-      start = event.touches.length === 1 ? event.touches[0] : null;
-    }, {passive: true});
-    area.addEventListener('touchend', event => {
-      if (!start) return;
-      const end = event.changedTouches[0];
-      const x = end.clientX - start.clientX;
-      const y = end.clientY - start.clientY;
-      start = null;
-      if (Math.abs(x) > 48 && Math.abs(x) > Math.abs(y) * 1.4) onStep(x < 0 ? 1 : -1);
-    }, {passive: true});
-  }
-
-  page.querySelectorAll('[data-switch]').forEach(section => {
-    const buttons = Array.from(section.querySelectorAll('.st-options button'));
-    let active = 0;
-    function select(index, focus) {
-      active = (index + buttons.length) % buttons.length;
-      buttons.forEach((button, i) => {
-        button.setAttribute('aria-pressed', String(i === active));
-        document.getElementById(button.getAttribute('aria-controls')).hidden = i !== active;
-      });
-      if (focus) buttons[active].focus();
-    }
-    buttons.forEach((button, index) => {
-      button.addEventListener('click', () => select(index));
-      button.addEventListener('keydown', event => {
-        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-          event.preventDefault();
-          select(index + (event.key === 'ArrowRight' ? 1 : -1), true);
-        }
-      });
-    });
-    swipe(section.querySelector('.st-panels'), step => select(active + step));
-  });
-
-  const dialog = page.querySelector('.st-lightbox');
-  const viewer = dialog.querySelector('img');
-  const count = dialog.querySelector('span');
-  const triggers = Array.from(page.querySelectorAll('[data-photo]'));
-  const photos = triggers.map(button => button.querySelector('img') || page.querySelector('.st-hero > img'));
-  const pad = n => String(n).padStart(2, '0');
+  const frames = JSON.parse(document.getElementById('jx-gallery').textContent);
+  const photo = dialog.querySelector('img');
+  const caption = dialog.querySelector('.jx-lb__name');
   let current = 0;
   function show(index) {
-    current = (index + photos.length) % photos.length;
-    viewer.src = photos[current].src;
-    viewer.alt = photos[current].alt;
-    count.textContent = pad(current + 1) + ' / ' + pad(photos.length);
+    current = (index + frames.length) % frames.length;
+    const frame = frames[current];
+    photo.src = frame.src;
+    photo.alt = window.jxT(frame.alt);
+    caption.textContent = photo.alt;
   }
-  triggers.forEach((button, index) => {
-    button.setAttribute('aria-haspopup', 'dialog');
-    button.setAttribute('aria-label', button.getAttribute('aria-label') ? button.getAttribute('aria-label') + ' · ' + photos[index].alt : button.textContent.trim());
-    button.addEventListener('click', () => {
-      show(index);
-      dialog.showModal();
-    });
+  function open(index) {
+    show(index);
+    dialog.showModal();
+  }
+  const enlarge = () => open(Number(document.querySelector('.acoustic .jx-thumb.is-on').dataset.k));
+  stage.setAttribute('role', 'button');
+  stage.setAttribute('aria-haspopup', 'dialog');
+  stage.setAttribute('aria-label', window.jxT('Увеличить фото'));
+  stage.tabIndex = 0;
+  stage.addEventListener('click', enlarge);
+  stage.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      enlarge();
+    }
   });
-  dialog.querySelector('.st-close').addEventListener('click', () => dialog.close());
-  dialog.querySelectorAll('[data-step]').forEach(button => {
-    button.addEventListener('click', () => show(current + Number(button.dataset.step)));
+  document.querySelectorAll('.acoustic [data-frame]').forEach(button => {
+    button.addEventListener('click', () => open(Number(button.dataset.frame)));
   });
-  dialog.addEventListener('keydown', event => {
-    if (event.key === 'ArrowLeft') show(current - 1);
-    if (event.key === 'ArrowRight') show(current + 1);
+  dialog.querySelector('.jx-lb__close').onclick = () => dialog.close();
+  dialog.querySelector('.jx-lb__arrow--prev').onclick = () => show(current - 1);
+  dialog.querySelector('.jx-lb__arrow--next').onclick = () => show(current + 1);
+  dialog.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.stopPropagation();
+      show(current + (e.key === 'ArrowLeft' ? -1 : 1));
+    }
   });
-  swipe(viewer, step => show(current + step));
-})();
+  let start;
+  dialog.addEventListener('touchstart', e => {
+    start = e.touches.length === 1 ? e.touches[0] : null;
+  }, {passive: true});
+  dialog.addEventListener('touchend', e => {
+    if (!start) return;
+    const x = e.changedTouches[0].clientX - start.clientX;
+    const y = e.changedTouches[0].clientY - start.clientY;
+    if (Math.abs(x) > Math.max(40, Math.abs(y))) show(current + (x < 0 ? 1 : -1));
+    start = null;
+  }, {passive: true});
+});
