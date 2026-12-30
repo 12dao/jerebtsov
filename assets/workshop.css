@@ -1,0 +1,133 @@
+.jx-about {
+  --about-gutter: clamp(16px, 3.2vw, 64px);
+  --about-space: clamp(58px, 8vw, 144px);
+  --about-photo: min(calc(100% - 2 * var(--about-gutter)), 1720px);
+  --about-copy: min(calc(100% - 2 * var(--about-gutter)), 1120px);
+  --about-serif: Georgia, 'Times New Roman', serif;
+}
+
+.jx-about > .jx-top { position: relative; inset: auto; }
+.jx-about > .bx-breadcrumb.breadcrumbs {
+  width: var(--about-photo);
+  max-width: none;
+  margin: 0 auto;
+  padding: 22px 0 20px !important;
+}
+
+.jx-about .workshop .workshop__hero { background: none; color: inherit; isolation: auto; }
+.jx-about .workshop .workshop__hero img {
+  position: static;
+  width: var(--about-photo);
+  height: auto;
+  margin-inline: auto;
+}
+.jx-about .workshop .workshop__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+  align-items: start;
+  gap: clamp(28px, 6vw, 100px);
+  width: var(--about-copy);
+  min-height: 0;
+  margin: 0 auto;
+  padding: clamp(33px, 5vw, 74px) 0 var(--about-space);
+  background: none;
+}
+.jx-about .workshop :is(h1, h2) {
+  color: var(--jx-ink);
+  font: 400 clamp(29px, 3.2vw, 50px)/1.13 var(--about-serif);
+  letter-spacing: -.025em;
+  text-transform: none;
+}
+.jx-about .workshop .workshop__intro h1 {
+  color: var(--jx-ink);
+  font-size: clamp(37px, 5vw, 76px);
+  letter-spacing: -.038em;
+  line-height: 1.04;
+  text-wrap: initial;
+}
+.jx-about .workshop p {
+  font: 400 clamp(16px, 1.35vw, 19px)/1.7 var(--jx-sans);
+  color: #413a34;
+}
+.jx-about .workshop .workshop__lead {
+  max-width: 46ch;
+  margin: .15em 0 0;
+  color: #413a34;
+  font: 400 clamp(19px, 1.9vw, 28px)/1.52 var(--about-serif);
+}
+
+.jx-about .workshop__spread {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(25px, 7vw, 108px);
+  width: var(--about-copy);
+  margin-inline: auto;
+}
+.jx-about .workshop__spread > :last-child { margin-top: 0; }
+.jx-about .workshop .workshop__principles {
+  margin: 0 auto;
+  padding-top: clamp(30px, 4vw, 64px);
+  border-top: 1px solid var(--jx-line);
+}
+.jx-about .workshop #founder {
+  margin-top: var(--about-space);
+  padding-top: 0;
+  border: 0;
+}
+.jx-about .workshop__portrait {
+  width: min(calc(100% - 2 * var(--about-gutter)), 1360px);
+  margin-inline: auto;
+}
+.jx-about .workshop__portrait + .workshop__spread { margin-top: clamp(28px, 4.5vw, 72px); }
+.jx-about .workshop__label { margin-bottom: 12px; }
+.jx-about .workshop blockquote {
+  width: min(calc(100% - 2 * var(--about-gutter)), 870px);
+  margin: clamp(38px, 6vw, 92px) auto 0;
+  padding: 0 0 0 clamp(20px, 4vw, 64px);
+  border-inline-start: 1px solid var(--jx-line);
+  color: #4a3e34;
+  font: italic 400 clamp(20px, 2.45vw, 36px)/1.47 var(--about-serif);
+}
+.jx-about .workshop blockquote::before, .jx-about .workshop blockquote::after { content: none; }
+
+.jx-about .workshop .workshop__history {
+  width: var(--about-copy);
+  margin: var(--about-space) auto 0;
+  padding-top: clamp(30px, 4vw, 64px);
+}
+.jx-about .workshop__history ol { gap: clamp(20px, 3vw, 44px); margin-top: clamp(28px, 4vw, 54px); }
+.jx-about .workshop__history li { display: block; padding-top: 20px; }
+.jx-about .workshop__history time {
+  margin-bottom: 12px;
+  color: var(--jx-bronze);
+  font: 400 clamp(30px, 3vw, 45px)/1.1 var(--about-serif);
+  font-variant-numeric: lining-nums;
+}
+.jx-about .workshop__history p { font-size: clamp(15px, 1.2vw, 17px); }
+
+.jx-about .workshop-links {
+  width: var(--about-copy);
+  margin: var(--about-space) auto 0;
+  padding: clamp(24px, 3.4vw, 48px) 0 clamp(40px, 6vw, 92px);
+  border-top: 1px solid var(--jx-line);
+}
+.jx-about .workshop-links .info-side__nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 24px !important; }
+.jx-about .workshop-links .info-side__item {
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 0 !important;
+  color: #124fc2 !important;
+  text-decoration: underline !important;
+  text-underline-offset: .24em;
+  white-space: normal;
+}
+.jx-about .workshop-links .info-side__item:hover { color: #153775 !important; }
+.jx-about .workshop-links .info-side__text::before, .jx-about .workshop-links .info-side__text::after { content: none; }
+.jx-about .workshop-links .info-side__item::after { content: '↗' / ''; margin-inline-start: .45em; }
+
+@media (max-width: 760px) {
+  .jx-about > .bx-breadcrumb.breadcrumbs { padding: 17px 0 15px !important; }
+  .jx-about .workshop .workshop__intro, .jx-about .workshop__spread { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .jx-about .workshop__history ol, .jx-about .workshop-links .info-side__nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
