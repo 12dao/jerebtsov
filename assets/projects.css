@@ -24,7 +24,7 @@
   min-width: 0; margin-bottom: 10px;
 }
 .jx-proj__head .jx-t1 {
-  font-size: min(calc(2 * var(--jx-fs-1)), 11.5vw);
+  font-size: var(--jx-fs-name);
   letter-spacing: .12em; text-wrap: balance;
 }
 .jx-proj__desc { max-width: 42em; margin: 0; color: #554f49; font: var(--jx-text); }
