@@ -2,11 +2,16 @@
 .jx-veneer {
   position: relative;
   width: 100%;
+  height: min(32vw, 48vh);
+  min-height: 186px;
   overflow: hidden;
   isolation: isolate;
   background: #d0bb9e;
   user-select: none;
   -webkit-user-select: none;
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  .jx-veneer { height: 54vw; }
 }
 body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background: none; }
 /* Тёмный шпон. Меню и логотип остаются белыми при любом угле света. */
@@ -25,20 +30,30 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background:
 }
 /* По одному векторному фрагменту на панель. При нехватке высоты
    вписываем силуэты между меню и нижней кромкой без растяжения. */
-@media (max-width: 1440px) {
-  .jx-veneer--horses { --metal-top: 88px; }
-}
-@media (max-width: 900px), (max-height: 620px) {
-  .jx-veneer--horses { --metal-top: 80px; }
+@media (max-width: 1440px), (max-height: 520px) {
+  .jx-veneer--horses { --metal-top: 100px; }
 }
 @media (max-width: 720px) {
   /* Три центральные панели из пяти. */
-  .jx-veneer--horses { --veneer-width: 166.667%; }
+  .jx-veneer--horses { --veneer-width: 166.667%; --metal-top: 110px; }
 }
 .jx-veneer--dune {
+  height: min(22.4vw, 33.6vh);
+  min-height: 130.2px;
   --veneer-width: max(100%, 960px);
-  --veneer-y: clamp(100%, calc(clamp(84px, 10.8vw, 110px) - max(22vw, 211.2px)), 0px);
+  --veneer-y: 50%;
   --metal: url("../dune/inlay.svg");
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  .jx-veneer--dune { height: 37.8vw; }
+}
+.jx-veneer--dune.is-overlay {
+  --veneer-y: clamp(100%, calc(clamp(84px, 10.8vw, 110px) - max(22vw, 211.2px)), 0px);
+}
+@media (max-width: 900px), (max-height: 620px) {
+  body:has(.jx-veneer--dune.is-overlay) .jx-top__in { padding-top: 6px; row-gap: 2px; grid-template-rows: 32px auto; }
+  body:has(.jx-veneer--dune.is-overlay) .jx-top__nav { padding-bottom: 5px; }
+  body:has(.jx-veneer--dune.is-overlay) .jx-top__nav a { min-height: 34px; }
 }
 /* Один оттенок светлого золота, один направленный блик для обеих коллекций. */
 .jx-veneer--horses::after, .jx-veneer--dune::after {
@@ -61,20 +76,17 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background:
   background-size: max(42vw, 260px) 100%;
   background-position: calc(50% + var(--glint, 0) * 100vw) 50%;
 }
-/* Dune. Тёмное отражение идёт рядом со светлым и проходит по шпону и металлу. */
-.jx-veneer--dune::before {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(108deg,
-    transparent 8%, rgb(0 0 0 / 4%) 30%, rgb(0 0 0 / 17%) 48%,
-    rgb(0 0 0 / 9%) 58%, transparent 82%)
-    calc(50% + var(--glint, 0) * 92vw - max(14vw, 94px)) 50% / max(42vw, 260px) 100% no-repeat;
+/* На Dune металл поверх теней. Белая полоса и ширина всего блика независимы. */
+.jx-veneer--dune::after {
+  --shine: rgb(255 254 249 / var(--gold-amount, 1));
+  --edge: var(--gold-core, 15%);
+  background-image: linear-gradient(108deg,
+    transparent 0%, var(--shine) calc(50% - var(--edge)),
+    var(--shine) calc(50% + var(--edge)), transparent 100%);
+  background-size: var(--gold-width, 66vw) 100%;
 }
 .jx-veneer--horses > .jx-veneer__light { opacity: .5; }
-.jx-veneer--dune > .jx-veneer__light { opacity: .75; }
+.jx-veneer.jx-veneer--dune > .jx-veneer__light { mix-blend-mode: normal; }
 .jx-veneer > img[hidden] { display: none; }
 .jx-veneer > img:first-child, .jx-veneer > canvas {
   display: block;
@@ -104,4 +116,121 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background:
 .jx-veneer + .container > .jx-crumbs {
   margin-top: 0 !important;
   padding-top: var(--jx-line-gap);
+}
+
+/* Настройки Dune занимают правый край под образцом. */
+.jx-tune {
+  position: fixed;
+  z-index: 210;
+  right: 0;
+  bottom: 12px;
+  color: #2a241f;
+  font: 400 13px/1.3 var(--jx-sans, sans-serif);
+  font-variant-numeric: tabular-nums;
+  --paper: #faf8f3;
+  --ink: #40362e;
+  --line: #dfd9cf;
+}
+.jx-tune [hidden] { display: none !important; }
+.jx-tune button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  font: inherit;
+  color: inherit;
+  padding: 3px 10px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  border: 0;
+  border-radius: 0;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.jx-tune button:hover { background: #eae5da; }
+.jx-tune :focus-visible { outline: 2px solid #977749; outline-offset: -2px; }
+.jx-tune .jx-tune__tab, .jx-tune button[aria-pressed=true], .jx-tune__actions button:last-child {
+  background: var(--ink);
+  color: #fff;
+}
+.jx-tune .jx-tune__tab {
+  position: fixed;
+  top: 56%;
+  right: 0;
+  gap: 8px;
+  padding: 10px 13px;
+  letter-spacing: .04em;
+  box-shadow: 0 2px 10px #20150d1c;
+}
+.jx-tune__tab:hover, .jx-tune__actions button:last-child:hover { background: #665340; }
+.jx-tune aside {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: min(332px, 100vw);
+  max-height: min(94vh, max(260px, 100vh - min(22.4vw, 33.6vh) - 132px));
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 6px 26px #20150d20;
+}
+.jx-tune__head, .jx-tune__actions, .jx-tune__switch, .jx-tune label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+.jx-tune__head { padding: 3px 5px 3px 14px; border-bottom: 1px solid var(--line); }
+.jx-tune__head button { font: 300 22px/1 sans-serif; }
+.jx-tune__body { padding: 10px 14px; overflow-y: auto; overscroll-behavior: contain; }
+.jx-tune__switch { border: 1px solid var(--line); }
+.jx-tune__switch button { flex: 1; }
+.jx-tune .jx-tune__lock { justify-content: start; gap: 8px; padding: 8px 0 0; cursor: pointer; }
+.jx-tune section {
+  display: grid;
+  grid-template-columns: 58% 1fr;
+  align-items: center;
+  gap: 1px 9px;
+  border-top: 1px solid var(--line);
+  margin: 7px 0 0;
+  padding: 7px 0 0;
+}
+.jx-tune section strong { grid-column: 1 / -1; color: #785e43; }
+.jx-tune output { font: inherit; margin: 0; padding: 0; color: #665340; }
+.jx-tune input[type=range], .jx-tune input[type=checkbox] {
+  appearance: auto;
+  position: static;
+  visibility: visible;
+  opacity: 1;
+  width: 100%;
+  min-width: 0;
+  height: 22px;
+  padding: 0;
+  margin: 0;
+  accent-color: #796044;
+  cursor: pointer;
+}
+.jx-tune input[type=checkbox] { width: 15px; height: 15px; }
+.jx-tune__actions { padding: 8px 14px; border-top: 1px solid var(--line); }
+.jx-tune__actions button:first-child { padding-left: 0; }
+.jx-tune input[readonly] { width: 95%; margin: 0 auto 8px; }
+@media (min-width: 721px) and (max-height: 850px) {
+  .jx-tune__body { padding-block: 6px; }
+  .jx-tune section { margin-top: 4px; padding-top: 4px; }
+  .jx-tune section:first-of-type { border: none; margin-top: 1px; }
+  .jx-tune input[type=range] { height: 20px; }
+  .jx-tune__actions { padding-block: 5px; }
+}
+@media (max-width: 720px) {
+  .jx-tune { bottom: 0; }
+  .jx-tune aside { width: min(380px, 100vw); max-height: max(256px, calc(100dvh - max(130.2px, 37.8vw) - 122px)); }
+  .jx-tune .jx-tune__tab { top: auto; bottom: 12px; }
+  .jx-tune input[type=range] { height: 32px; }
+}
+@media (max-height: 500px) {
+  .jx-tune { bottom: 0; }
+  .jx-tune aside { max-height: 80dvh; }
 }

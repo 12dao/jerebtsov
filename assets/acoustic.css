@@ -4,18 +4,31 @@
 /* Match the Leaves panorama, keeping the console below the navigation. */
 .st-hero {
   position: relative; overflow: hidden;
-  background: #392b27;
+  height: min(32vw, 48vh); min-height: 186px; background: #392b27;
 }
 .st-hero img {
   position: absolute; width: 100%; height: 100%;
-  object-fit: cover; object-position: 50% min(0px, 96px - 19.5vw);
+  object-fit: cover; object-position: 50% 29%;
 }
-@media (max-width: 900px), (max-height: 620px) {
-  .st-hero img { object-position: 50% min(0px, 74px - 19.5vw); }
+@media (max-width: 1200px) and (min-height: 531px) {
+  .st-hero img { object-position: 50% min(0px, 118px - 19.5vw); }
 }
 @media (max-width: 720px) and (orientation: portrait) {
-  .st-hero img { width: 132%; max-width: none; left: -18%; object-position: 50% min(0px, 74px - 25.8vw); }
+  .st-hero { height: 54vw; }
+  .st-hero img { width: 132%; max-width: none; left: -18%; object-position: 50% min(0px, 104px - 25.8vw); }
 }
+@media (max-width: 480px), (max-height: 530px) and (orientation: landscape) {
+  .acoustic-product .jx-top__in { padding-top: 6px; row-gap: 2px; }
+  .acoustic-product .jx-top__nav { padding-bottom: 5px; }
+  .acoustic-product .jx-top__nav a { min-height: 32px; }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .st-hero img { object-position: 50% 28%; }
+}
+@media (min-aspect-ratio: 5/2) {
+  .st-hero img { object-position: 50% 36%; }
+}
+
 .acoustic .container { max-width: 1152px; margin: 0 auto; padding: 0 16px; }
 .acoustic .jx-col__gallery > img,
 .acoustic .jx-stage.jx-stage--square { aspect-ratio: 4 / 3; }
