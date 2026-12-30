@@ -1,12 +1,4 @@
 /* Панорама Leaves идёт от края до края, вне сетки карточки товара. */
-body > .jx-top {
-  position: absolute;
-  inset: 0 0 auto;
-  background: rgb(246 244 239 / 68%);
-}
-body > .jx-top .jx-top__nav {
-  border-bottom-color: rgb(26 26 26 / 40%);
-}
 .jx-veneer {
   position: relative;
   width: 100%;
@@ -14,23 +6,12 @@ body > .jx-top .jx-top__nav {
   min-height: 186px;
   overflow: hidden;
   isolation: isolate;
-  background: #a48a71;
+  background: #c7ad99;
   user-select: none;
   -webkit-user-select: none;
 }
 @media (max-width: 720px) and (orientation: portrait) {
   .jx-veneer { height: 54vw; }
-}
-@media (max-width: 560px) {
-  body > .jx-top .jx-top__in {
-    grid-template-columns: 1fr;
-    grid-template-areas: "logo" "sw" "nav";
-    justify-items: center;
-    row-gap: 8px;
-    padding-top: 12px;
-  }
-  body > .jx-top .jx-top__sw { justify-self: center; }
-  body > .jx-top .jx-top__nav { justify-self: stretch; }
 }
 .jx-veneer > img[hidden] { display: none; }
 .jx-veneer > img:first-child, .jx-veneer > canvas {
@@ -42,12 +23,14 @@ body > .jx-top .jx-top__nav {
   object-fit: cover;
   pointer-events: none;
 }
-.jx-veneer > img:first-child {
-  filter: contrast(1.34) brightness(.77) url("./grain.svg#detail");
+.jx-veneer > img:first-child, .jx-veneer > .jx-veneer__wood {
+  filter: contrast(1.08) brightness(1.015);
 }
-/* Поверх фотографии меняется только свет — волокна остаются в исходном разрешении. */
-.jx-veneer > canvas {
+/* Поверх фотографии меняется только свет. */
+.jx-veneer > .jx-veneer__light {
   mix-blend-mode: screen;
+  /* Сглаживаем только границы блика, не сами волокна. */
+  filter: blur(.6px);
 }
 .jx-veneer[role="slider"] { touch-action: pan-y pinch-zoom; cursor: ew-resize; }
 .jx-veneer:focus-visible { outline: 2px solid var(--jx-ink); outline-offset: -4px; }

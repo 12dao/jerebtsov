@@ -255,7 +255,7 @@ def arr_link(href, text, cls=''):
     return '<a class="jx-arr%s" href="%s"><span>%s</span>%s</a>' % ((' ' + cls) if cls else '', href, esc(text), ARR)
 
 def build_catalog():
-    """Каталог как на рабочем сайте: боковое меню и разводящая «Стеновые панели / Мебель»;
+    """Каталог как на рабочем сайте: боковое меню и разводящая «Стеновые панели / Мебель / Проекты»;
     раздел открывается по #panels / #furniture, «Все» — разводящая."""
     groups = ''
     for g in ('panels', 'furniture'):
@@ -265,6 +265,8 @@ def build_catalog():
     home = entry_html(False)   # тот же блок, что на главной (tools/parts.py)
     side = ''.join('<a class="info-side__item" href="#%s" data-f="%s"><span class="info-side__text">%s</span></a>' % (f, f, esc(t))
                    for f, t in (('all', 'Все'), ('panels', 'Стеновые панели'), ('furniture', 'Мебель')))
+    side += ('<a class="info-side__item" href="./JEREBTSOV_projects.html">'
+             '<span class="info-side__text">Проекты</span></a>')
     content = '''<main class="jx-page jx-cat">
 <div class="container">
 %s
@@ -434,76 +436,90 @@ def item_lead(it):
             return paras[0][1]
     return ''
 
-def project_gallery(projects):
-    cards = []
-    for k, project in enumerate(projects):
-        cover = project.get('cover') or next(
-            frame['src'] if frame['type'] == 'img' else frame['thumb']
-            for frame in project['frames'] if frame['type'] == 'img' or frame.get('thumb'))
-        slot = (' data-slot="lead"', ' data-slot="next"')[k] if k < 2 else ' hidden'
-        loading = 'fetchpriority="high"' if k == 0 else 'loading="lazy"'
-        cards.append(f'''<a class="jx-pr-card" href="#{project['slug']}"{slot}>
-  <span class="jx-pr-card__media"><img src="{esc(cover)}" alt="" {loading} decoding="async"></span>
-  <span class="jx-pr-card__name"><span>{esc(project['title'])}</span>{ARR}</span>
-  <span class="jx-pr-card__desc">{esc(project['desc'])}</span>
-</a>''')
-    cards = '\n'.join(cards)
-    return f'''<section class="jx-pr-gallery" data-project-gallery data-view="strip" aria-labelledby="jx-projects-title">
-  <div class="jx-pr-gallery__bar" hidden>
-    <div class="jx-pr-gallery__modes" role="group" aria-label="Вид проектов">
-      <button type="button" data-project-view="strip" aria-pressed="true">Лента</button>
-      <button type="button" data-project-view="full" aria-pressed="false">На весь экран</button>
-    </div>
-    <span class="jx-pr-gallery__count" aria-live="polite" aria-atomic="true" data-project-count>1 / {len(projects)}</span>
-  </div>
-  <div class="jx-pr-gallery__body">
-    <div class="jx-pr-gallery__cards">
-{cards}
-    </div>
-    <button class="jx-pr-gallery__arrow" type="button" aria-label="Предыдущий проект" data-project-step="-1" hidden>{PAGER_L}</button>
-    <button class="jx-pr-gallery__arrow" type="button" aria-label="Следующий проект" data-project-step="1" hidden>{PAGER_L}</button>
-  </div>
-</section>'''
+def project_media(project):
+    """Панорама занимает всю строку. Остальные кадры объединяются попарно."""
+    frames = list(project['frames'])
+    slug, title = project['slug'], project['title']
+    # Для одиночного вертикального ролика рядом оставляем фотографию коллекции.
+    cover = project.get('cover')
+    single_video = len(frames) == 1 and frames[0]['type'] == 'video'
+    if single_video:
+        frames.insert(0, img(cover or frames[0]['thumb'], title))
+    if slug == 'tumba-krylya':
+        frames.sort(key=lambda f: f['type'] == 'video')
+    wide = None
+    if len(frames) % 2:
+        # Общий план сверху, за ним детали. В студийной серии общий план уже первый.
+        wide = frames.pop(0 if slug == 'tumba-krylya' else -1)
+    def picture(frame, eager=False):
+        loading = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
+        return f'<img src="{esc(frame["src"])}" alt="{esc(frame["alt"])}" {loading}>'
+
+    def media(f):
+        if f['type'] == 'img':
+            return picture(f)
+        number = project['frames'].index(f) + 1
+        poster = f.get('poster') or f'{POST}{slug}-{number}.jpg'
+        src = esc(f['src'])
+        return f'''<div class="jx-film">
+  <video src="{src}" poster="{esc(poster)}" preload="none" playsinline controls aria-label="{esc(title)} · {number}"></video>
+  <button type="button" class="jx-film__play" aria-label="Воспроизвести видео" aria-describedby="{slug}-title" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5 21 12 6 20.5Z" fill="currentColor"/></svg>
+  </button>
+  <a class="jx-film__fallback" href="{src}" hidden>Открыть видео</a>
+</div>'''
+
+    rows = []
+    if wide:
+        rows.append(f'<div class="jx-proj__wide">{picture(wide, slug == "horses-oak")}</div>')
+    for i in range(0, len(frames), 2):
+        a, b = frames[i:i+2]
+        if single_video:
+            layout = 'feature'
+        elif 'video' in (a['type'], b['type']):
+            layout = 'vertical'
+        elif slug == 'tumba-krylya':
+            layout = 'studio'
+        else:
+            layout = 'detail'
+        rows.append(f'<div class="jx-pair jx-pair--{layout}">{media(a)}{media(b)}</div>')
+    return '\n'.join(rows)
 
 
 def build_projects():
     featured = ('horses-oak', 'tumba-krylya')
     projects = [P(slug) for slug in featured] + [p for p in PROJECTS if p['slug'] not in featured]
-    n = len(projects)
-    arts = ''
-    for k, p in enumerate(projects):
+    articles = []
+    for k, p in enumerate(projects, 1):
         it = next((i for i in ITEMS if item_href(i) == p['link']), None)
         lead = item_lead(it) if it else ''
-        # сначала текст (название, подпись, описание), под ним слайдер; три начертания:
-        # заголовок (jx-t1), подпись капсом (номер, материал, ссылка) и обычный текст
-        arts += ('<article class="jx-proj" id="%s" data-k="%d">'
-                 '<header class="jx-proj__head">'
-                 '<span class="jx-proj__num">%02d / %02d · <span>%s</span></span>'
-                 '<h2 class="jx-t1 jx-proj__title">%s</h2>'
-                 '%s%s'
-                 '</header>'
-                 '<div class="jx-proj__viewer" data-jx-viewer></div>'
-                 '</article>\n') % (
-            p['slug'], k, k + 1, n, esc(p['desc']), esc(p['title']),
-            ('<p class="jx-proj__desc">%s</p>' % esc(lead)) if lead else '',
-            arr_link(p['link'], 'Смотреть в каталоге'))
-    data = [dict(slug=p['slug'], frames=p['frames']) for p in projects]
+        desc = f'<p class="jx-proj__desc">{esc(lead)}</p>' if lead else ''
+        slug = p['slug']
+        articles.append(f'''<article class="jx-proj" id="{slug}" aria-labelledby="{slug}-title">
+<header class="jx-proj__head">
+  <div>
+    <span class="jx-cap jx-proj__num">{k:02d} / {len(projects):02d} · <span>{esc(p['desc'])}</span></span>
+    <h2 class="jx-t1" id="{slug}-title">{esc(p['title'])}</h2>
+    {desc}
+  </div>
+  {arr_link(p['link'], 'Смотреть в каталоге')}
+</header>
+{project_media(p)}
+</article>''')
     content = '''<main class="jx-page jx-pr">
-<h1 id="jx-projects-title" class="jx-sr">Проекты</h1>
+<div class="container">
+<h1 class="jx-sr">Проекты</h1>
 %s
-<div class="container jx-pr__details">
-<div class="jx-projs" data-jx-projects>
-%s</div>
 <section class="jx-cta">
 <p class="jx-cta__t">Следующий проект — ваш</p>
 <button type="button" class="jx-btn order-button">Обсудить проект</button>
 </section>
 </div>
-</main>
-%s''' % (project_gallery(projects), arts, jsonblock('jx-projects', data))
+</main>''' % '\n'.join(articles)
     assets = ('<link rel="stylesheet" href="./assets/projects.css">\n'
               '<script src="./assets/projects.js" defer></script>\n')
     write('JEREBTSOV_projects.html', page('Проекты — JEREBTSOV', None, content, assets))
+
 
 if __name__ == '__main__':
     build_catalog()

@@ -8,9 +8,6 @@
 
 .acoustic-product { margin: 0; }
 .acoustic-product *, .acoustic-product *::before, .acoustic-product *::after { box-sizing: border-box; }
-.acoustic-product > .jx-top { position: absolute; inset: 0 0 auto; background: rgb(246 244 239 / 68%); }
-.acoustic-product .jx-top__nav { border-bottom-color: rgb(26 26 26 / 40%); }
-
 /* Match the Leaves panorama, keeping the console below the navigation. */
 .st-hero {
   position: relative; overflow: hidden;
@@ -79,21 +76,6 @@
 .st-details .st-view:focus-visible { outline: 2px solid white; outline-offset: -5px; }
 .st-author { gap: 32px; }
 .st-author img { display: block; width: 100%; height: auto; }
-
-/* Use the console's dark brown finish under the site's 72px checkerboard. */
-.acoustic-product > footer.jx-foot {
-  background: #322320 repeating-conic-gradient(rgb(255 230 208 / 3%) 0 25%, transparent 25% 50%) center top / 144px 144px !important;
-  color: #fffaf5;
-}
-.acoustic-product .jx-foot__logo img { filter: brightness(0) invert(1); }
-.acoustic-product .jx-foot__tag, .acoustic-product .jx-foot__h,
-.acoustic-product .jx-foot__bottom, .acoustic-product .jx-foot__bottom :is(span,a) { color: #d3bfb1 !important; }
-.acoustic-product .jx-foot__col ul a { color: #f0e7e1; }
-.acoustic-product .jx-foot__col ul a:hover, .acoustic-product .jx-foot__bottom a:hover { color: white !important; }
-.acoustic-product .jx-foot__contacts .jx-btn {
-  background: #f6f2ec !important; border-color: #f6f2ec !important; color: #322320 !important;
-}
-.acoustic-product .jx-foot__contacts .jx-btn:hover { background: transparent !important; color: #fff !important; }
 
 .st-zoom:not([open]) { display: none; }
 .st-zoom[open] {

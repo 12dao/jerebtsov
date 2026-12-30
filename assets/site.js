@@ -1,5 +1,5 @@
 /* Сайт JEREBTSOV: язык RU/EN,
-   просмотрщик проектов и коллекций, фильтр каталога, слайдер главной V2. */
+   просмотрщик коллекций, фильтр каталога, слайдер главной V2. */
 (function () {
   'use strict';
 
@@ -247,7 +247,6 @@
     if (f.type === 'video') {
       var v = document.createElement('video');
       v.controls = true; v.playsInline = true; v.muted = true; v.loop = true;
-      v.autoplay = !this.opts.lazy || !!this.visible;
       v.setAttribute('playsinline', ''); v.preload = 'metadata';
       if (f.poster) v.poster = f.poster;
       var media = this.media;
@@ -272,56 +271,10 @@
     }
   };
 
-  // для страниц с несколькими слайдерами: видео играет, только пока слайдер виден
-  Viewer.prototype.show = function (on) {
-    this.visible = on;
-    var v = this.media.querySelector('video');
-    if (!v) return;
-    if (on) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
-    else v.pause();
-  };
-
   function readJSON(id) {
     var el = document.getElementById(id);
     if (!el) return null;
     try { return JSON.parse(el.textContent); } catch (e) { return null; }
-  }
-
-  function initProjects() {
-    var root = document.querySelector('[data-jx-projects]');
-    if (!root) return;
-    var data = readJSON('jx-projects') || [];
-    var viewers = [];
-    root.querySelectorAll('.jx-proj').forEach(function (art) {
-      var p = data[+art.getAttribute('data-k')];
-      if (!p) return;
-      var v = new Viewer(art.querySelector('[data-jx-viewer]'), p.frames, { lazy: true, square: true });
-      v.art = art;
-      viewers.push(v);
-    });
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (es) {
-        es.forEach(function (e) {
-          viewers.forEach(function (v) { if (v.root === e.target) v.show(e.isIntersecting); });
-        });
-      }, { threshold: 0.35 });
-      viewers.forEach(function (v) { io.observe(v.root); });
-    } else {
-      viewers.forEach(function (v) { v.show(true); });
-    }
-    // стрелки клавиатуры листают слайдер, который ближе всего к центру экрана
-    document.addEventListener('keydown', function (e) {
-      if (/INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return;
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      var best = null, bd = Infinity, mid = window.innerHeight / 2;
-      viewers.forEach(function (v) {
-        var r = v.root.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > window.innerHeight) return;
-        var d = Math.abs((r.top + r.bottom) / 2 - mid);
-        if (d < bd) { bd = d; best = v; }
-      });
-      if (best) best.go(best.i + (e.key === 'ArrowRight' ? 1 : -1));
-    });
   }
 
   function initCollection() {
@@ -592,7 +545,6 @@
     buildSwitches();
     fitOverHeader();
     fitCrumbs();
-    initProjects();
     initCollection();
     initCatalog();
     initSlider();

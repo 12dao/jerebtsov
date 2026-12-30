@@ -117,7 +117,40 @@
     };
   }
 
+  // Уменьшаем шпон отдельно от движущегося света. При прямом сжатии
+  // 3072 пикселей до ширины телефона тонкие стыки превращаются в пунктир.
+  function fitWood(image) {
+    if (!window.ResizeObserver) return;
+    const wood = document.createElement('canvas');
+    const ctx = wood.getContext('2d', {alpha: false});
+    if (!ctx) return;
+    wood.setAttribute('aria-hidden', 'true');
+    wood.className = 'jx-veneer__wood';
+    function fit() {
+      const ratio = image.naturalWidth / image.naturalHeight;
+      const pixels = Math.max(panel.clientWidth, panel.clientHeight * ratio) * (window.devicePixelRatio || 1);
+      const width = Math.min(image.naturalWidth, Math.ceil(pixels));
+      if (!width || (wood.isConnected && wood.width === width)) return;
+      let source = image;
+      while ((source.naturalWidth || source.width) > 2 * width) {
+        const half = document.createElement('canvas');
+        half.width = Math.round((source.naturalWidth || source.width) / 2);
+        half.height = Math.round(half.width / ratio);
+        half.getContext('2d').drawImage(source, 0, 0, half.width, half.height);
+        source = half;
+      }
+      wood.width = width;
+      wood.height = Math.round(width / ratio);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(source, 0, 0, wood.width, wood.height);
+      if (!wood.isConnected) image.after(wood);
+    }
+    fit();
+    new ResizeObserver(fit).observe(panel);
+  }
+
   function start() {
+    fitWood(images[0]);
     let canvas = document.createElement('canvas');
     let draw, resize;
     const gl = canvas.getContext('webgl2', {premultipliedAlpha: false, antialias: false, depth: false});
@@ -171,6 +204,7 @@
       aim(initial + 360 * x - 72 * y);
     }
     function show() {
+      canvas.className = 'jx-veneer__light';
       canvas.setAttribute('aria-hidden', 'true');
       paint(performance.now());
       panel.append(canvas);

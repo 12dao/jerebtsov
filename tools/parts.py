@@ -4,7 +4,7 @@
 Правится здесь — расходится везде после `python3 tools/inject.py`:
 - CONTACTS     — телефоны и подписи (подвал, «Контакты», страница стилей);
 - footer_html  — подвал всех страниц;
-- entry_html   — вход в каталог «Стеновые панели / Мебель» (главная и «Каталог»);
+- entry_html   — вход в каталог «Стеновые панели / Мебель / Проекты» (главная и «Каталог»);
 
 Вид всех блоков — в assets/site.css, образцы — на странице стилей (JEREBTSOV_styles.html).
 """
@@ -63,8 +63,7 @@ def entry_html(heading=True):
     arrow = '<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg>' if heading else ''
     entries = [('./JEREBTSOV_catalog.html#' + group, name, src, '', ' width="823" height="721"')
                for group, name, src in ENTRY]
-    if heading:
-        entries.append((*PROJECT_ENTRY, ' jx-entry__item--project', ''))
+    entries.append((*PROJECT_ENTRY, ' jx-entry__item--project', ''))
     items = ''.join(
         ('<a class="jx-entry__item%s" href="%s">'
          '<span class="jx-entry__media"><img src="%s" alt=""%s loading="lazy" decoding="async"></span>'

@@ -9,6 +9,8 @@
   --jx-faint: rgba(26, 26, 26, .35);
   --jx-line: rgba(26, 26, 26, .12);
   --jx-bg: #f6f4ef;
+  --foot-wood: #3b3331;
+  --foot-pattern: var(--foot-wood) repeating-conic-gradient(rgb(255 240 227 / 3.2%) 0 25%, transparent 25% 50%) center top / 144px 144px;
   --jx-card: #ebe7df;
   --jx-bronze: #6b5546;
   --jx-red: #d1222b;
@@ -57,8 +59,6 @@ html.jx-pending body { visibility: hidden; }
 .jx-top__sw .jx-sw { margin: 0; }
 .jx-top__nav { grid-area: nav; padding-bottom: calc(var(--jx-line-gap) - 5px); border-bottom: 1px solid rgba(26,26,26,.16); }
 .jx-top__nav ul { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 36px; margin: 0; padding: 0; list-style: none; }
-/* Скрываем пункт и в страницах со старой разметкой шапки. */
-:is(.jx-top__nav, .jx-header .header__nav) li:has(> a[href^="./JEREBTSOV_projects.html"]) { display: none; }
 .jx-top__nav a {
   position: relative; display: inline-block; padding: 4px 0;
   font: 400 12px/1.3 var(--jx-menu); letter-spacing: var(--jx-menu-ls); text-transform: uppercase;
@@ -264,13 +264,6 @@ html { overflow-y: scroll; }
   --side: 220px; --gap: 56px;
   display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: var(--gap); align-items: start;
 }
-@media (min-width: 901px) {
-  /* Сохраняем исходную ширину пары баннеров рядом с меню. */
-  .jx-cat .jx-cat__home .jx-entry__list {
-    width: calc((100% + var(--side) + var(--gap) + var(--entry-gap)) / 2);
-    margin-inline: 0;
-  }
-}
 /* При переходе по прямой ссылке показываем нужный раздел до запуска site.js. */
 html[data-jx-start] .jx-cat__home { display: none; }
 html[data-jx-start="panels"] #g-panels,
@@ -357,37 +350,8 @@ html[data-jx-start="furniture"] #g-furniture { display: block; }
   .jx-stage--square ~ .jx-thumbs .jx-thumb { width: 64px; height: 64px; }
 }
 
-/* ---------- Проекты: каждый проект — описание сверху, слайдер с плитками ниже ---------- */
+/* Заголовки для экранных дикторов. */
 .jx-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.jx-pr { padding-bottom: 40px; }
-.jx-proj { padding: 40px 0 8px; border-top: 1px solid var(--jx-line); scroll-margin-top: 16px; }
-.jx-proj:first-child { border-top: 0; padding-top: 0; }
-.jx-proj + .jx-proj { margin-top: 40px; }
-/* квадратный кадр, как карточки каталога, — такой большой, какой позволяет экран;
-   текст стоит под слайдером в той же ширине */
-.jx-proj__viewer, .jx-proj__head { width: min(100%, max(360px, calc(100svh - 200px))); margin-left: auto; margin-right: auto; }
-.jx-proj .jx-stage--square .jx-stage__media img,
-.jx-proj .jx-stage--square .jx-stage__media video { width: 100%; height: 100%; max-width: none; max-height: none; min-width: 0; min-height: 0; object-fit: cover; }
-.jx-proj .jx-thumbs { justify-content: center; }
-.jx-proj__head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 10px 40px; align-items: start; margin-top: 28px; }
-.jx-proj__num { display: block; font: 400 11px/1 var(--jx-sans); letter-spacing: 1.6px; color: var(--jx-bronze); margin-bottom: 10px; }
-.jx-proj__title { font: 400 16px/1.3 var(--jx-menu); letter-spacing: .2em; text-transform: uppercase; margin: 0 0 6px; }
-.jx-proj__mat { display: block; color: var(--jx-faint); font: 400 11px/1.4 var(--jx-sans); letter-spacing: 1.4px; text-transform: uppercase; }
-.jx-proj__about { padding-top: 21px; }
-.jx-proj__desc { color: rgba(26,26,26,.75); font: 300 15px/1.6 var(--jx-sans); margin: 0 0 12px; max-width: 42em; }
-@media (max-width: 900px) {
-  .jx-proj__head { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .jx-proj__about { padding-top: 0; }
-}
-@media (max-width: 600px) {
-  .jx-proj { padding-top: 32px; }
-  .jx-proj + .jx-proj { margin-top: 32px; }
-  .jx-proj__viewer, .jx-proj__head { width: 100%; }
-  .jx-proj__head { margin-top: 22px; }
-  .jx-proj__title { font-size: 15px; }
-  .jx-proj__desc { font-size: 14px; }
-  .jx-proj .jx-thumbs { justify-content: flex-start; }
-}
 .jx-cta { text-align: center; padding: 72px 0 96px; border-top: 1px solid var(--jx-line); margin-top: 72px; }
 .jx-cta h2 { font: 300 clamp(26px, 3.4vw, 38px)/1.2 var(--jx-sans); margin: 8px 0 12px; }
 .jx-cta p { color: var(--jx-mute); max-width: 34em; margin: 0 auto 28px; font: 300 16px/1.6 var(--jx-sans); }
@@ -658,7 +622,14 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 .jx-pre__mark i:last-child { left: 0; bottom: 0; animation-name: jx-walk-b; }
 @media (prefers-reduced-motion: reduce) { .jx-pre__mark i { animation: none; } }
 
-/* ---------- Контакты: шапка лежит на фото — логотип чёрный, чтобы читался ---------- */
+/* На панорамах цвет страницы плавно переходит в фотографию, без полосы под меню. */
+.jx-top--photo { position: absolute; inset: 0 0 auto; }
+.jx-top--photo::before {
+  content: ""; position: absolute; inset: 0 0 -52px; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, var(--jx-bg), color-mix(in srgb, var(--jx-bg) 68%, transparent) 48%, transparent);
+  opacity: .9;
+}
+.jx-top--photo .jx-top__nav { border-bottom: 0; }
 .jx-top--photo .jx-top__logo img { filter: brightness(0); }
 /* каталог: заголовок раздела («Мебель», «Стеновые панели») — на одной строке с хлебными крошками */
 @media (min-width: 901px) { .jx-cat__group .jx-cat__gh { margin-top: -41px; } }
@@ -776,12 +747,15 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 .jx-entry { padding: var(--jx-sec-pad) 0; border-bottom: 1px solid var(--jx-line); }
 .jx-entry--bare { padding: 0; border: 0; }
 .jx-entry__head { text-align: center; margin: 0 0 16px; }
-.jx-entry__list { --entry-gap: clamp(16px, 4vw, 56px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--entry-gap); }
+.jx-entry__list {
+  width: min(100%, 1080px); margin-inline: auto; display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 4vw, 56px);
+}
 .jx-entry__item { display: flex; flex-direction: column; align-items: center; text-align: center; color: inherit; text-decoration: none; }
-.jx-entry__media { display: block; width: 100%; aspect-ratio: 3 / 4; }
+.jx-entry__media { display: block; width: 100%; aspect-ratio: 1; }
 .jx-cat__home .jx-entry__media { max-height: max(180px, calc(50svh - 112px)); }
 .jx-entry__media img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.jx-entry__name { margin-top: 16px; font: 400 clamp(15px, 1.65vw, 24px)/1.3 var(--jx-sans); letter-spacing: .045em; }
+.jx-entry__name { margin-top: 16px; font: 400 var(--jx-fs-2)/1.3 var(--jx-sans); letter-spacing: .045em; }
 .jx-entry__item:hover .jx-entry__name,
 .jx-entry__item:focus-visible .jx-entry__name { text-decoration: underline; text-underline-offset: .3em; }
 @media (prefers-reduced-motion: no-preference) {
@@ -789,31 +763,21 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
   .jx-entry__item:hover .jx-entry__media img { transform: scale(1.025); }
 }
 @media (max-width: 600px) {
-  .jx-entry__media { aspect-ratio: 823 / 721; }
   .jx-entry__name { margin-top: 12px; }
 }
 
-/* У входов в каталог и на главных V6 и V7 уменьшаем вдвое сами баннеры, сохраняя зазор. */
-:is(.jx-adaptive, .jx-cat__home) .jx-entry__list {
-  width: calc(50% + var(--entry-gap) / 2); margin-inline: auto;
-}
-:is(.jx-adaptive, .jx-cat__home) .jx-entry__name { font-size: var(--jx-fs-2); }
-.jx-entry.jx-entry--home .jx-entry__list {
-  width: min(100%, 1080px); margin-inline: auto;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.jx-entry--home .jx-entry__media { aspect-ratio: 1; }
+/* Три входа на главной и в каталоге. */
 .jx-entry__item--project .jx-entry__media { display: grid; place-items: center; }
 .jx-entry__item--project .jx-entry__media img { width: 90%; height: 75%; object-fit: cover; }
 @media (max-width: 600px) {
-  .jx-entry.jx-entry--home .jx-entry__list { column-gap: 12px; }
-  .jx-entry.jx-entry--home .jx-entry__name { font-size: clamp(11px, 3.2vw, 15px); text-wrap: balance; }
-  .jx-entry.jx-entry--home .jx-entry__name .v2-cap__arr { display: none; }
+  .jx-entry__list { column-gap: 12px; }
+  .jx-entry__name { font-size: clamp(11px, 3.2vw, 15px); text-wrap: balance; }
+  .jx-entry__name .v2-cap__arr { display: none; }
+  .jx-cat .info-side__nav { column-gap: 12px !important; }
 }
-@media (max-width: 760px) {
-  .jx-cat__home .jx-entry__list { width: 100%; }
-  .jx-cat__home .jx-entry__media { width: 50%; }
-  .jx-cat__home .jx-entry__name { font-size: var(--jx-fs-3); }
+@media (max-width: 350px) {
+  .jx-cat .info-side__item { font-size: 13px !important; }
+  .jx-cat .info-side__nav { column-gap: 8px !important; }
 }
 
 /* Отзывы V6 и V7: текст и подпись разделены, стрелки стоят по бокам карусели. */
@@ -870,14 +834,9 @@ html.jx-adaptive .reviews-v2__arrow svg { width: 30px; height: 30px; }
 
 /* ===================== Подвал: один на все страницы (tools/parts.py), шрифты — как на сайте; фон — тёмная шахматка ===================== */
 body > footer.jx-foot, footer.jx-foot {
-  padding: 64px 0 0 !important; margin: 0 !important; color: #fff;
-  /* шахматка 72 px, как было до 09.12 (DJ вернул) */
-  background-color: #141414 !important;
-  background-image:
-    linear-gradient(45deg, rgba(85,69,58,.09) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.09) 75%),
-    linear-gradient(45deg, rgba(85,69,58,.09) 25%, transparent 25%, transparent 75%, rgba(85,69,58,.09) 75%) !important;
-  background-size: 144px 144px !important;
-  background-position: 0 0, 72px 72px !important;
+  padding: 64px 0 0 !important; margin: 0 !important; color: #fffaf5;
+  /* Тёплая серо-коричневая шахматка STEREO с ячейкой 72 px. */
+  background: var(--foot-pattern) !important;
   font: var(--jx-text); -webkit-font-smoothing: antialiased;
 }
 .jx-foot * { box-sizing: border-box; }
@@ -886,22 +845,26 @@ body > footer.jx-foot, footer.jx-foot {
 .jx-foot__in { display: grid; grid-template-columns: 1.3fr 1fr 1.4fr 1.1fr; gap: 40px; padding-bottom: 48px; }
 .jx-foot__logo { display: inline-block; width: var(--jx-logo-w); transition: opacity .2s; }
 .jx-foot__logo:hover { opacity: .7; }
-.jx-foot__logo img { display: block; width: 100%; height: auto; }
-.jx-foot__tag { margin: 16px 0 0; max-width: 240px; font: var(--jx-text); color: rgba(255,255,255,.5); }
+.jx-foot__logo img { display: block; width: 100%; height: auto; filter: brightness(0) invert(1); }
+.jx-foot__tag { margin: 16px 0 0; max-width: 240px; font: var(--jx-text); color: #d7cac1; }
 /* Образец фирменного знака в справочнике стилей. */
 .jx-foot__mark { position: absolute; left: 0; bottom: 0; width: 16px; height: 16px; }
 .jx-foot__mark i { position: absolute; width: 8px; height: 8px; background: #b09a89; animation: 7.2s cubic-bezier(.65,0,.35,1) infinite; }
 .jx-foot__mark i:first-child { left: 8px; bottom: 8px; animation-name: jx-walk-a; }
 .jx-foot__mark i:last-child { left: 0; bottom: 0; animation-name: jx-walk-b; }
 @media (prefers-reduced-motion: reduce) { .jx-foot__mark i { animation: none; } }
-.jx-foot__h { display: block; margin: 0 0 18px; font: 400 var(--jx-fs-4)/1.3 var(--jx-menu); letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.45); }
+.jx-foot__h { display: block; margin: 0 0 18px; font: 400 var(--jx-fs-4)/1.3 var(--jx-menu); letter-spacing: .2em; text-transform: uppercase; color: #d7cac1; }
 .jx-foot__col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
-.jx-foot__col ul a { font: var(--jx-text); color: rgba(255,255,255,.75); transition: color .2s; }
+.jx-foot__col ul a { font: var(--jx-text); color: #f0e9e3; transition: color .2s; }
 .jx-foot__col ul a:hover { color: #fff; }
 .jx-foot__contacts { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .jx-foot__phone { font: var(--jx-t3); color: #fff; transition: opacity .2s; }
 .jx-foot__phone:hover { opacity: .7; }
-.jx-foot__contacts .jx-btn { margin-top: 14px; min-width: 0 !important; width: 100%; max-width: var(--jx-btn-minw); }
+.jx-foot__contacts .jx-btn {
+  background: var(--jx-bg) !important; border-color: var(--jx-bg) !important; color: var(--foot-wood) !important;
+  margin-top: 14px; min-width: 0 !important; width: 100%; max-width: var(--jx-btn-minw);
+}
+.jx-foot__contacts .jx-btn:hover { background: transparent !important; color: #fff !important; }
 .jx-foot__bottom { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 22px; padding-bottom: 22px; border-top: 1px solid rgba(255,255,255,.12); max-width: 1120px;
   font: var(--jx-cap); letter-spacing: .04em; color: rgba(255,255,255,.35); }
 .jx-foot__bottom a:hover { color: #fff; }
@@ -960,20 +923,6 @@ body > footer.jx-foot, footer.jx-foot {
 .info-pager__link--next:hover .info-pager__arr { transform: translateX(4px); }
 .jx-back { margin-top: var(--jx-sec-pad) !important; }
 
-/* ===================== Проекты: текст над слайдером, три начертания, стрелки вне кадра ===================== */
-.jx-proj__head { display: block !important; margin: 0 auto 28px !important; }
-.jx-proj__num { font: var(--jx-cap); letter-spacing: var(--jx-cap-ls); text-transform: uppercase; color: var(--jx-mute); margin: 0 0 12px; }
-.jx-proj__title { font: var(--jx-t1) !important; letter-spacing: var(--jx-t1-ls) !important; margin: 0 0 14px !important; }
-.jx-proj__desc { font: var(--jx-text) !important; color: rgba(26,26,26,.78); margin: 0 0 14px !important; max-width: 40em; }
-.jx-proj .jx-stage__arrow { color: #8f8a83; filter: none; width: 56px; }
-.jx-proj .jx-stage__arrow--prev { left: -72px; }
-.jx-proj .jx-stage__arrow--next { right: -72px; }
-.jx-proj .jx-stage__arrow:hover { color: var(--jx-ink); }
-@media (max-width: 1000px) {
-  .jx-proj .jx-stage__arrow { color: #fff; filter: drop-shadow(0 1px 6px rgba(0,0,0,.45)); }
-  .jx-proj .jx-stage__arrow--prev { left: 0; } .jx-proj .jx-stage__arrow--next { right: 0; }
-  .jx-proj .jx-stage__arrow:hover { color: #fff; }
-}
 .jx-cta { padding: var(--jx-sec-pad) 0 96px; margin-top: var(--jx-sec-pad); }
 .jx-cta__t { margin: 0 0 24px; font: var(--jx-cap); letter-spacing: var(--jx-cap-ls); text-transform: uppercase; color: var(--jx-mute); }
 
@@ -1002,7 +951,7 @@ body > footer.jx-foot, footer.jx-foot {
 html.jx-seen .jx-pre { display: none !important; }
 .info-pager__link { flex-direction: row !important; }
 .info-pager__link--next { justify-content: flex-end; }
-.jx-foot__bottom, .jx-foot__bottom span, .jx-foot__bottom a { color: rgba(255,255,255,.35) !important; font: var(--jx-cap) !important; letter-spacing: .04em !important; }
+.jx-foot__bottom, .jx-foot__bottom span, .jx-foot__bottom a { color: #d7cac1 !important; font: var(--jx-cap) !important; letter-spacing: .04em !important; }
 .jx-foot__bottom a:hover { color: #fff !important; }
 .jx-faq .faq-v2__question { padding: 20px 0; }
 .jx-faq .faq-v2__question-text { font: var(--jx-t3); }
@@ -1020,7 +969,7 @@ html.jx-seen .jx-pre { display: none !important; }
   .jx-top__nav ul { justify-content: space-between; gap: 0; }
   .jx-top__nav a {
     display: flex; align-items: center; min-height: 44px;
-    font-size: clamp(9px, 2.82vw, 11px); letter-spacing: clamp(.04em, .21vw, .12em);
+    font-size: clamp(9px, 2.75vw, 11px); letter-spacing: clamp(.04em, .19vw, .12em);
   }
 }
 /* Общий фон на правой половине главной V1. */

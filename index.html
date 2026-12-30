@@ -11,7 +11,7 @@
 <link rel="preload" as="image" imagesrcset="./assets/img/hero-05-360.webp 360w, ./assets/img/hero-05-540.webp 540w, ./assets/img/hero-05-720.webp 720w, ./assets/img/hero-05-1080.webp 1080w, ./assets/img/hero-05-1440.webp 1440w" imagesizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" fetchpriority="high">
 <link rel="preload" href="./assets/fonts/jost-v20-92zatBhPNqw73oDd4iYl.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/fonts/fonts.css">
-<link rel="stylesheet" href="./assets/site.css?v=7cea3c27">
+<link rel="stylesheet" href="./assets/site.css?v=2260f89a">
 <style>
 /* Главная V2: логотип по центру, меню с тонкой линией, одна фотография
    по центру с тонкими стрелками, слоган, «Концепция» в три колонки,
@@ -322,13 +322,17 @@ html[data-jx-hero="7"] .v2-frame::after {
 html[data-jx-hero="7"] .v2-caption-group {
   display: block; position: absolute; inset-inline: 0; bottom: clamp(8px, 1.65svh, 22px);
   margin: 0 auto; width: var(--v7-side); color: #fff; pointer-events: none;
+  container-type: inline-size;
   text-shadow: 0 1px 5px rgba(0,0,0,.6);
 }
 html[data-jx-hero="7"] .v7-tagline {
-  display: block; margin: 0; padding: 0 20px; text-align: center; text-transform: uppercase;
+  display: block; margin: 0; padding: 0 2%; text-align: center; text-transform: uppercase;
   color: #ead1b3;
-  font: 400 calc(1.15 * clamp(11px, 1.95svh - 2.8px, 15px))/1.5 var(--jx-menu);
-  letter-spacing: .11em; text-wrap: balance;
+  font: 400 clamp(10px, 3.18cqi, 17px)/1.45 var(--jx-menu);
+  letter-spacing: .095em; text-wrap: balance;
+}
+@container (max-width: 425px) {
+  html[data-jx-hero="7"] .v7-tagline { letter-spacing: .045em; }
 }
 html[data-jx-hero="7"] .v2-cap { margin: 3px 0 0; color: rgba(255,255,255,.86); }
 html[data-jx-hero="7"] .v2-cap a { pointer-events: auto; padding: 6px 12px; }
@@ -363,7 +367,6 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   html[data-jx-hero="7"] .v2-frame { margin: 0 auto; max-height: none; }
   html[data-jx-hero="7"] .v2-arrow { width: 44px; color: #756c62; filter: none; }
   html[data-jx-hero="7"] .v2-arrow svg { width: 16px; height: 52px; }
-  html[data-jx-hero="7"] .v7-tagline { font-size: clamp(13px, 2vw, 15px); }
   html[data-jx-hero="7"] .v2-slider { touch-action: pan-y pinch-zoom; }
   html[data-jx-hero="7"] .v2-author__fig::after {
     background: linear-gradient(transparent 24%, rgba(0,0,0,.52) 60%, rgba(0,0,0,.8));
@@ -397,7 +400,6 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   }
   html[data-jx-hero="7"] .v2-arrow svg { width: 15px; height: 46px; stroke-width: 1.65; }
   html[data-jx-hero="7"] .v2-caption-group { bottom: max(clamp(20px, 5svh, 52px), env(safe-area-inset-bottom)); }
-  html[data-jx-hero="7"] .v7-tagline { font-size: clamp(13px, 3.65vw, 16px); line-height: 1.45; }
   html[data-jx-hero="7"] .v2-cap { margin: 4px 0 0; color: white; }
   html[data-jx-hero="7"] .v2-cap a { min-height: 44px; }
 }
@@ -414,7 +416,6 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   html[data-jx-hero="7"] .jx-top__nav { padding-bottom: 4px; }
   html[data-jx-hero="7"] .jx-top__nav a { display: flex; align-items: center; min-height: 36px; }
   html[data-jx-hero="7"] .v2-caption-group { bottom: max(4px, env(safe-area-inset-bottom)); }
-  html[data-jx-hero="7"] .v7-tagline { font-size: 13px; }
   html[data-jx-hero="7"] .v2-cap { margin: 0; }
   html[data-jx-hero="7"] .v2-cap a { min-height: 38px; }
 }
@@ -423,7 +424,7 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"eager"}],"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
-<div class="jx-pre" aria-hidden="true"><img class="jx-pre__logo" src="./assets/logo.svg?v=5e9781d3" alt="" width="124" height="30"><span class="jx-pre__mark"><i></i><i></i></span></div>
+<div class="jx-pre" aria-hidden="true"><img class="jx-pre__logo" src="./assets/logo.svg?v=c6ed4752" alt="" width="124" height="30"><span class="jx-pre__mark"><i></i><i></i></span></div>
 <div class="v2">
 <div class="v2-first">
   <header class="jx-top">
@@ -433,6 +434,7 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
     <nav class="jx-top__nav" aria-label="Главное меню">
       <ul>
         <li><a href="./JEREBTSOV_catalog.html">Каталог</a></li>
+        <li><a href="./JEREBTSOV_projects.html">Проекты</a></li>
         <li><a href="./JEREBTSOV_info.html">Информация</a></li>
         <li><a href="./JEREBTSOV_contact.html">Контакты</a></li>
         <li><a href="./mockups.html">Макеты</a></li>
@@ -455,7 +457,7 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
     <button class="v2-arrow v2-arrow--prev" type="button" aria-label="Предыдущее фото"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M21 1 2 35l19 34"/></svg></button>
     <button class="v2-arrow v2-arrow--next" type="button" aria-label="Следующее фото"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="m1 1 19 34L1 69"/></svg></button>
     <div class="v2-caption-group">
-      <p class="v7-tagline">Стеновые панели и&nbsp;коллекционная&nbsp;мебель из&nbsp;ценных пород</p>
+      <p class="v7-tagline">Стеновые панели и коллекционная мебель<br>из ценных пород дерева</p>
       <p class="v2-cap" data-jx-cap></p>
     </div>
     <span class="v2-count" data-jx-count></span><span class="v2-bar"><i data-jx-bar></i></span>
@@ -570,7 +572,7 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
         });
     })();
     </script>
-<script src="./assets/i18n-en.js?v=bce256f6" defer></script>
-<script src="./assets/site.js?v=53a3f518" defer></script>
+<script src="./assets/i18n-en.js?v=5729b152" defer></script>
+<script src="./assets/site.js?v=c5990343" defer></script>
 </body>
 </html>

@@ -36,12 +36,12 @@ LIVE = {
 # ---------- Общая шапка ----------
 # Одна разметка шапки для всех страниц; вид — в assets/site.css (блок «Общая шапка»).
 # Поменять пункты меню или логотип — здесь, затем запустить inject.py.
-NAV = [('./JEREBTSOV_catalog.html', 'Каталог'),
+NAV = [('./JEREBTSOV_catalog.html', 'Каталог'), ('./JEREBTSOV_projects.html', 'Проекты'),
        ('./JEREBTSOV_info.html', 'Информация'), ('./JEREBTSOV_contact.html', 'Контакты'),
        ('./mockups.html', 'Макеты')]
 
 def section(name):
-    if name.startswith('JEREBTSOV_projects'): return None
+    if name.startswith('JEREBTSOV_projects'): return './JEREBTSOV_projects.html'
     if name.startswith('JEREBTSOV_info'): return './JEREBTSOV_info.html'
     if name.startswith('JEREBTSOV_contact'): return './JEREBTSOV_contact.html'
     if name in ('index-v1.html', 'index.html'): return None
@@ -93,7 +93,7 @@ def header_html(name):
             '</header>') % (('' if name in FLOW or name.startswith(('JEREBTSOV_col_', 'JEREBTSOV_product_')) else ' jx-top--over') + (' jx-top--photo' if name in PHOTO_TOP else ''), logo, items)
 
 # страницы, где шапка лежит прямо на фотографии (логотип делаем чёрным)
-PHOTO_TOP = {'JEREBTSOV_contact.html'}
+PHOTO_TOP = {'JEREBTSOV_contact.html', 'JEREBTSOV_col_leaves.html', 'JEREBTSOV_product_acoustic.html'}
 
 # черновой прелоадер: сразу после <body>, вид — в site.css («Прелоадер»), убирает site.js
 PRELOADER = ('<div class="jx-pre" aria-hidden="true"><img class="jx-pre__logo" src="./assets/logo.svg" alt="" width="124" height="30">'
@@ -257,7 +257,7 @@ import hashlib
 def asset_ver(path):
     return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
 
-ASSET_RX = re.compile(r'(\./assets/(?:site\.css|projects\.(?:css|js)|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-brown(?:-light)?)?\.svg|leaves/(?:veneer\.css|veneer\.js|wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
+ASSET_RX = re.compile(r'(\./assets/(?:site\.css|(?:projects|acoustic)\.(?:css|js)|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-brown(?:-light)?)?\.svg|leaves/(?:veneer\.css|veneer\.js|wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
 def bust(s):
     s = s.replace('© 2026 Jerebtsov', '© 2027 Jerebtsov')   # год в подвале
     return ASSET_RX.sub(lambda m: '%s?v=%s' % (m.group(1), asset_ver(m.group(1)[2:])), s)
