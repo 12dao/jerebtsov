@@ -8,7 +8,6 @@
   var D = window.JX_EN || {};
   var MISS = window.JX_MISS = [];
   var lang = detectLang();
-  var wideCatalog = new URLSearchParams(location.search).get('layout') === 'wide';
 
   // по умолчанию русский: выбор языка помнится только до закрытия вкладки
   function remember(l) { try { sessionStorage.setItem(KEY, l); } catch (e) {} }
@@ -56,15 +55,7 @@
   }
   window.jxT = tr;
 
-  // Вариант живёт только в ссылках предпросмотра, без записи в хранилище браузера.
-  function withLayout(href) {
-    if (!wideCatalog || !/^(?:\.\/)?(?:index|JEREBTSOV_(?:catalog|projects|starsky|(?:col|product)_[\w-]+))\.html(?:[?#]|$)/.test(href)) return href;
-    var u = new URL(href, location.href);
-    u.searchParams.set('layout', 'wide');
-    return href.split(/[?#]/)[0] + u.search + u.hash;
-  }
   function withLang(href) {
-    href = withLayout(href);
     if (lang !== 'en' || !href) return href;
     if (/^(https?:|mailto:|tel:|#|javascript:|data:)/i.test(href)) return href;
     if (!/\.html?(?:[?#]|$)/i.test(href) && href !== './' && href !== '.') return href;
@@ -481,7 +472,7 @@
       if (!/^(all|panels|furniture)$/.test(f)) f = 'all';
       links.forEach(function (a) {
         var on = a.getAttribute('data-f') === f;
-        a.classList.toggle('info-side__item--active', on);
+        a.classList.toggle('active', on);
         if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       });
       groups.forEach(function (g) { g.hidden = g.getAttribute('data-g') !== f; });
@@ -489,8 +480,7 @@
     }
     window.addEventListener('hashchange', function () {
       apply();
-      var top = document.querySelector(wideCatalog ? '.jx-cat__side' : '.jx-cat__layout');
-      if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ behavior: 'smooth' });
+      if (nav.getBoundingClientRect().top < 0) nav.scrollIntoView();
     });
     apply();
   }
@@ -631,12 +621,6 @@
     initSlider();
     initPubs();
     initReviews();
-    if (wideCatalog && lang !== 'en') {
-      document.querySelectorAll('a[href]').forEach(function (a) {
-        var old = a.getAttribute('href'), href = withLayout(old);
-        if (href !== old) a.setAttribute('href', href);
-      });
-    }
     document.documentElement.classList.remove('jx-pending');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

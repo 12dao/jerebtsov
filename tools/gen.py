@@ -205,7 +205,7 @@ def item_href(it):
 # ---------------- оболочка страниц ----------------
 import subprocess, sys
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-from parts import entry_html
+from parts import catalog_nav, entry_html
 SHELL = subprocess.run(['git', 'show', 'dd3fcf6:JEREBTSOV_catalog.html'], capture_output=True, encoding='utf-8', check=True).stdout
 HEAD = SHELL[:SHELL.index('</head>')]
 BODY_OPEN = SHELL[SHELL.index('<body'):SHELL.index('</header>') + len('</header>')]
@@ -218,15 +218,6 @@ def page(title, active, content, extra_head=''):
     if active:
         body = body.replace('href="%s" class="header__nav-link"' % active, 'href="%s" class="header__nav-link active"' % active)
     return head + extra_head + '</head>\n\n' + body + '\n\n' + content + '\n\n' + TAIL
-
-def crumbs(parts):
-    out = []
-    for name, href in parts:
-        if href:
-            out.append('<a href="%s">%s</a><span aria-hidden="true">/</span>' % (href, esc(name)))
-        else:
-            out.append('<span>%s</span>' % esc(name))
-    return '<nav class="jx-crumbs" aria-label="Хлебные крошки">%s</nav>' % ''.join(out)
 
 def card(it, show_type=True):
     price = ('<span class="jx-card__price">%s</span>' % esc(it['price'])) if it.get('price') else ''
@@ -246,43 +237,22 @@ ARR = ('<svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentCo
 def arr_link(href, text, cls=''):
     return '<a class="jx-arr%s" href="%s"><span>%s</span>%s</a>' % ((' ' + cls) if cls else '', href, esc(text), ARR)
 
-def catalog_nav(*, projects=False):
-    """Общие разделы каталога. В проектах фильтры ведут на страницу каталога."""
-    prefix = './JEREBTSOV_catalog.html' if projects else ''
-    sections = [] if projects else [('all', 'Все')]
-    sections.extend(GROUP_NAME.items())
-    links = ''.join(f'<a class="info-side__item" href="{prefix}#{key}" data-f="{key}">'
-                    f'<span class="info-side__text">{esc(label)}</span></a>' for key, label in sections)
-    active = ' info-side__item--active' if projects else ''
-    current = ' aria-current="page"' if projects else ''
-    links += (f'<a class="info-side__item{active}" href="./JEREBTSOV_projects.html"{current}>'
-              '<span class="info-side__text">Проекты</span></a>')
-    attr = 'data-wide-nav' if projects else 'data-jx-catnav'
-    return f'<nav class="info-side__nav" {attr} aria-label="Разделы каталога">{links}</nav>'
-
 def build_catalog():
-    """Каталог как на рабочем сайте: боковое меню и разводящая «Стеновые панели / Мебель / Проекты»;
-    раздел открывается по #panels / #furniture, «Все» — разводящая."""
+    """На входе три баннера, по #panels / #furniture открывается раздел."""
     groups = ''
     for g in ('panels', 'furniture'):
         its = [it for it in ITEMS if it['group'] == g]
-        groups += ('<section class="jx-cat__group" data-g="%s" id="g-%s" hidden><div class="jx-cat__gh"><h2>%s</h2></div>'
+        groups += ('<section class="jx-cat__group" data-g="%s" id="g-%s" hidden><h2 class="jx-sr">%s</h2>'
                    '<div class="jx-grid">%s</div></section>') % (g, g, GROUP_NAME[g], ''.join(card(it, False) for it in its))
     home = entry_html(False)   # тот же блок, что на главной (tools/parts.py)
     content = '''<main class="jx-page jx-cat">
 <div class="container">
-%s
 <h1 class="jx-sr">Каталог</h1>
-<div class="jx-cat__layout">
-<aside class="info-side jx-cat__side">
 %s
-</aside>
-<div>
 <div class="jx-cat__home" data-g="all">%s</div>
-%s</div>
+%s
 </div>
-</div>
-</main>''' % (crumbs([('Главная', './index.html'), ('Каталог', None)]), catalog_nav(), home, groups)
+</main>''' % (catalog_nav(), home, groups)
     write('JEREBTSOV_catalog.html', page('Каталог | JEREBTSOV', './JEREBTSOV_catalog.html', content,
                                          "<script>if (location.hash === '#panels' || location.hash === '#furniture') document.documentElement.dataset.jxStart = location.hash.slice(1)</script>\n"))
 
@@ -415,8 +385,7 @@ def build_collections():
                                 angle=150 if it['slug'] == 'leaves' else 115,
                                 panels=read('tools/' + it['slug'] + '.html')
                                 if it['slug'] in ('horses', 'dune') else '') if veneer else '',
-             crumbs([('Главная', './index.html'), ('Каталог', './JEREBTSOV_catalog.html'),
-                  (GROUP_NAME[g], './JEREBTSOV_catalog.html#' + g), (it['name'], None)]),
+             catalog_nav(g),
              esc(frames[0]['src']), esc(frames[0].get('alt', '')),
              esc(it['name']), GROUP_NAME[g],
              ('<p class="jx-col__price">%s</p>\n' % esc(it['price'])) if it.get('price') else '',
@@ -492,15 +461,11 @@ def build_projects():
     featured = ('horses-oak', 'tumba-krylya')
     projects = [P(slug) for slug in featured] + [p for p in PROJECTS if p['slug'] not in featured]
     articles = []
-    menu = []
-    labels = {'horses-oak': 'Horses · Дуб', 'horses-ash': 'Horses · Ясень'}
     for p in projects:
         it = next((i for i in ITEMS if item_href(i) == p['link']), None)
         lead = item_lead(it) if it else ''
         desc = f'<p class="jx-proj__desc">{esc(lead)}</p>' if lead else ''
         slug = p['slug']
-        label = labels.get(slug, p['title'])
-        menu.append(f'<a class="info-side__item" href="#{slug}"><span class="info-side__text">{esc(label)}</span></a>')
         articles.append(f'''<article class="jx-proj" id="{slug}" aria-labelledby="{slug}-title">
 <header class="jx-proj__head">
   <h2 class="jx-t1" id="{slug}-title">{esc(p['title'])}</h2>
@@ -511,20 +476,13 @@ def build_projects():
 </article>''')
     content = '''<main class="jx-page jx-cat jx-pr">
 <div class="container">
-%s
 <h1 class="jx-sr">Проекты</h1>
-<div class="jx-cat__layout">
-<aside class="info-side jx-cat__side">
 %s
-<nav class="info-side__nav" data-project-nav aria-label="Проекты">%s</nav>
-</aside>
 <div class="jx-pr__works">
 %s
 </div>
 </div>
-</div>
-</main>''' % (crumbs([('Главная', './index.html'), ('Каталог', './JEREBTSOV_catalog.html'), ('Проекты', None)]),
-             catalog_nav(projects=True), '\n'.join(menu), '\n'.join(articles))
+</main>''' % (catalog_nav('projects'), '\n'.join(articles))
     assets = ('<link rel="stylesheet" href="./assets/projects.css">\n'
               '<script src="./assets/projects.js" defer></script>\n')
     write('JEREBTSOV_projects.html', page('Проекты | JEREBTSOV', None, content, assets))

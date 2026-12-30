@@ -44,7 +44,7 @@ html.jx-pending body { visibility: hidden; }
    Логотип по центру, справа на его линии RU/EN, ниже меню и тонкая линия.
    .jx-top--over — шапка лежит поверх верха страницы (вёрстка шаблона под это рассчитана). */
 .jx-top { position: relative; z-index: 200; margin: 0; padding: 0 !important; background: none; font: 400 15px/1.55 var(--jx-sans); }
-.jx-top__nav ul, .jx-top__nav li { line-height: 1.3; margin: 0; padding: 0; }
+:is(.jx-top__nav, .jx-catalog-nav) ul, :is(.jx-top__nav, .jx-catalog-nav) li { line-height: 1.3; margin: 0; padding: 0; }
 .jx-top__sw .jx-sw a { line-height: 1.2; }
 .jx-top--over { position: absolute; top: 0; left: 0; right: 0; }
 .jx-top__in {
@@ -60,21 +60,21 @@ html.jx-pending body { visibility: hidden; }
 .jx-top__sw { grid-area: sw; justify-self: end; display: flex; align-items: center; gap: 28px; }
 .jx-top__sw .jx-sw { margin: 0; }
 .jx-top__nav { grid-area: nav; padding-bottom: calc(var(--jx-line-gap) - 5px); border-bottom: 1px solid rgba(26,26,26,.16); }
-.jx-top__nav ul { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 36px; margin: 0; padding: 0; list-style: none; }
-.jx-top__nav a {
+:is(.jx-top__nav, .jx-catalog-nav) ul { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 36px; margin: 0; padding: 0; list-style: none; }
+:is(.jx-top__nav, .jx-catalog-nav) a {
   position: relative; display: inline-block; padding: 4px 0;
   font: 400 12px/1.3 var(--jx-menu); letter-spacing: var(--jx-menu-ls); text-transform: uppercase;
   color: #040404; text-decoration: none; transition: color .18s;
 }
 /* как в меню V1: линия расходится из центра; у текущего раздела она стоит */
-.jx-top__nav a::before, .jx-top__nav a::after { content: ""; position: absolute; bottom: -2px; height: 1.5px; width: 0; background: currentColor; transition: width .2s linear; }
-.jx-top__nav a::before { right: 50%; } .jx-top__nav a::after { left: 50%; }
-.jx-top__nav a:hover { color: #55453a; }
-.jx-top__nav a:hover::before, .jx-top__nav a:hover::after,
-.jx-top__nav a.active::before, .jx-top__nav a.active::after { width: 50%; }
+:is(.jx-top__nav, .jx-catalog-nav) a::before, :is(.jx-top__nav, .jx-catalog-nav) a::after { content: ""; position: absolute; bottom: -2px; height: 1.5px; width: 0; background: currentColor; transition: width .2s linear; }
+:is(.jx-top__nav, .jx-catalog-nav) a::before { right: 50%; } :is(.jx-top__nav, .jx-catalog-nav) a::after { left: 50%; }
+:is(.jx-top__nav, .jx-catalog-nav) a:hover { color: #55453a; }
+:is(.jx-top__nav, .jx-catalog-nav) a:hover::before, :is(.jx-top__nav, .jx-catalog-nav) a:hover::after,
+:is(.jx-top__nav, .jx-catalog-nav) a.active::before, :is(.jx-top__nav, .jx-catalog-nav) a.active::after { width: 50%; }
 @media (max-width: 760px) {
   .jx-top__in { row-gap: 14px; padding-top: 18px; }
-  .jx-top__nav ul { gap: 4px 18px; }
+  :is(.jx-top__nav, .jx-catalog-nav) ul { gap: 4px 18px; }
   .jx-top__sw { gap: 14px; }
   .jx-top__sw .jx-sw { gap: 10px; }
 }
@@ -248,39 +248,19 @@ html.jx-pending body { visibility: hidden; }
 .jx-btn--ghost { background: transparent; color: #1a1a1a !important; }
 .jx-btn--ghost:hover { background: #1a1a1a; color: #fff !important; }
 
-/* На страницах каталога шапка сразу занимает своё место над контентом. */
 html { overflow-y: scroll; }
 @media (max-width: 600px) {
   body > .jx-top .jx-top__sw { min-height: 40px; }
 }
-.jx-cat .jx-crumbs, .jx-col .jx-crumbs,
-.jx-top:not(.jx-top--over) ~ .row .detail-breadcrumbs,
-.jx-top:not(.jx-top--over) ~ .bx-breadcrumb.breadcrumbs {
-  margin-top: 0; padding-top: var(--jx-line-gap) !important;
-}
 
 /* ---------- Каталог ---------- */
 .jx-cat { padding-bottom: 96px; }
-/* На входе и в обоих разделах каталога меню остаётся на одном месте. */
-.jx-cat__layout {
-  --side: 220px; --gap: 56px;
-  display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: var(--gap); align-items: start;
-}
 /* При переходе по прямой ссылке показываем нужный раздел до запуска site.js. */
 html[data-jx-start] .jx-cat__home { display: none; }
 html[data-jx-start="panels"] #g-panels,
 html[data-jx-start="furniture"] #g-furniture { display: block; }
-/* боковое меню каталога — то же, что в «Информации»: простой список с подчёркиванием */
-.jx-cat__side { position: sticky; top: 32px; }
-.jx-cat .info-side__label { display: block; font: 400 11px/1.2 var(--jx-sans); letter-spacing: 1.1px; text-transform: uppercase; color: var(--jx-bronze); }
-.jx-cat .info-side__nav { display: flex; flex-direction: column; }
-.jx-cat .info-side__item { display: flex; line-height: 1.35; font-family: var(--jx-sans) !important; }
-.jx-cat__home[hidden] { display: none; }
-.jx-cat__group { margin-bottom: 56px; }
-.jx-cat__group[hidden] { display: none; }
-.jx-cat__gh { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--jx-line); padding-bottom: 12px; margin: 0 0 24px; }
-.jx-cat__gh h2 { font: 300 24px/1.2 var(--jx-sans); margin: 0; }
-.jx-cat__gh span { color: var(--jx-faint); font-size: 13px; }
+.jx-cat__home[hidden], .jx-cat__group[hidden] { display: none; }
+.jx-cat__home, .jx-cat__group { padding: 0 !important; }
 .jx-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 24px; }
 .jx-card { display: block; text-decoration: none; color: var(--jx-ink); }
 .jx-card__img { aspect-ratio: 1 / 1; overflow: hidden; background: var(--jx-card); margin: 0 0 14px; }
@@ -291,12 +271,6 @@ html[data-jx-start="furniture"] #g-furniture { display: block; }
 .jx-card__type { font: 400 11px/1.3 var(--jx-sans); letter-spacing: 1.2px; text-transform: uppercase; color: var(--jx-faint); white-space: nowrap; }
 .jx-card:hover .jx-card__name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 @media (max-width: 1100px) { .jx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 900px) {
-  .jx-cat__layout { display: block; }
-  .jx-cat__side { position: static; margin-bottom: 24px; }
-  .jx-cat .info-side__label { display: none; }
-  .jx-cat .info-side__nav { flex-direction: row; column-gap: 22px !important; }
-}
 @media (max-width: 600px) {
   .jx-grid { gap: 28px 14px; }
   .jx-card__row { flex-direction: column; gap: 4px; }
@@ -576,10 +550,6 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 /* «Информация»: колонка того же размера, что у остальных страниц (край слева = край крошек) */
 .info-layout { max-width: 1152px !important; padding: 4px 16px 0 !important; }
 
-/* каталог: без внутренних отступов секций шаблона, раздел начинается вровень с боковым меню */
-.jx-cat__home, .jx-cat__group { padding: 0 !important; }
-.jx-cat__gh h2 { font: 400 15px/1.3 var(--jx-menu); letter-spacing: .2em; text-transform: uppercase; }
-
 /* ---------- Единая сетка ----------
    Колонка контента = колонка шапки: max 1152px, поля 16px на любой ширине.
    Так линия под меню, хлебные крошки, боковое меню и контент начинаются с одного края.
@@ -631,8 +601,6 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
   opacity: .9;
 }
 .jx-top--photo:not(.jx-top--over) .jx-top__nav { border-bottom: 0; }
-/* каталог: заголовок раздела («Мебель», «Стеновые панели») — на одной строке с хлебными крошками */
-@media (min-width: 901px) { .jx-cat__group .jx-cat__gh { margin-top: -41px; } }
 /* рисунок панели с габаритами в ответе про размеры */
 .faq-v2__fig { margin: 10px 0 22px; width: min(100%, 260px); }
 .faq-v2__fig svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -723,7 +691,7 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 .jx-cap { font: var(--jx-cap); letter-spacing: var(--jx-cap-ls); text-transform: uppercase; color: var(--jx-mute); }
 
 /* ---------- Шапка: меню и RU/EN одного кегля (RU/EN чуть мельче — как надпись в логотипе) ---------- */
-.jx-top__nav a { font-size: var(--jx-fs-4); }
+:is(.jx-top__nav, .jx-catalog-nav) a { font-size: var(--jx-fs-4); }
 .jx-top__sw .jx-lang a { font: 400 10px/1.2 var(--jx-menu); letter-spacing: .2em; }
 
 /* ---------- Хлебные крошки: вдвое мельче — строчными, без разрядки ---------- */
@@ -757,7 +725,7 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 }
 .jx-entry__item { display: flex; flex-direction: column; align-items: center; text-align: center; color: inherit; text-decoration: none; }
 .jx-entry__media { display: block; width: 100%; aspect-ratio: 1; }
-.jx-cat__home .jx-entry__media { background: var(--jx-card); overflow: hidden; }
+.jx-cat__home .jx-entry__media { overflow: hidden; }
 .jx-entry__media img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .jx-entry__name {
   display: inline-flex; align-items: center; gap: .9em; margin-top: 16px;
@@ -783,11 +751,6 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
   .jx-entry--home .jx-entry__list { column-gap: 12px; }
   .jx-entry__name { font-size: clamp(9px, 2.45vw, 11px); letter-spacing: .1em; gap: .4em; text-wrap: balance; }
   .jx-entry__name .v2-cap__arr { width: 1.25em; }
-  .jx-cat .info-side__nav { column-gap: 12px !important; }
-}
-@media (max-width: 350px) {
-  .jx-cat .info-side__item { font-size: 13px !important; }
-  .jx-cat .info-side__nav { column-gap: 8px !important; }
 }
 
 /* Переключатели слайдов и отзывов. */
@@ -1046,8 +1009,7 @@ body :is(.jx-desc__body, .jx-col__list, .info-list, .dark-spec__list, .detail-pr
 @media (max-width: 380px), (min-width: 1025px) and (max-width: 1060px) {
   .jx-col__title { letter-spacing: .09em; }
 }
-/* У радиолы своя гарнитура и обложка, общий с проектами только размер названия. */
-.hero-split:has(+ .crumbs-bar) .hero-split__title { font-size: var(--jx-fs-name); }
+
 .jx-col__type { font: var(--jx-cap); letter-spacing: var(--jx-cap-ls); }
 .jx-col__price { font: var(--jx-t3); }
 .jx-col__text, .jx-col__list li, .jx-desc__body p, .jx-desc__body li, .jx-specs dt, .jx-specs dd { font: var(--jx-text); }
@@ -1086,8 +1048,8 @@ html.jx-seen .jx-pre { display: none !important; }
   .jx-top__sw .jx-lang a { padding: 14px 6px; letter-spacing: .12em; }
   .jx-top__sw .jx-lang a.is-on::after { left: 6px; right: 6px; bottom: 8px; }
   .jx-top__nav { padding-bottom: 5px; }
-  .jx-top__nav ul { justify-content: space-between; gap: 0; }
-  .jx-top__nav a {
+  :is(.jx-top__nav, .jx-catalog-nav) ul { justify-content: space-between; gap: 0; }
+  :is(.jx-top__nav, .jx-catalog-nav) a {
     display: flex; align-items: center; min-height: 44px;
     font-size: clamp(9px, 2.75vw, 11px); letter-spacing: clamp(.04em, .19vw, .12em);
   }

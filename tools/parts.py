@@ -63,6 +63,20 @@ ENTRY = [
 PROJECT_ENTRY = ('./JEREBTSOV_projects.html', 'Проекты',
                  './JEREBTSOV_projects_files/gi35hnvcbwj8dczrkyv5szboxyged2nn.webp')
 
+def catalog_nav(section='catalog'):
+    """Единое меню каталога, проектов и карточек. На входе ни один пункт не выделен."""
+    catalog = section == 'catalog'
+    prefix = '' if catalog else './JEREBTSOV_catalog.html'
+    items = [(key, prefix + '#' + key, name) for key, name, _ in ENTRY]
+    items.append(('projects', *PROJECT_ENTRY[:2]))
+    links = []
+    for key, href, name in items:
+        active = ' class="active" aria-current="page"' if key == section else ''
+        links.append(f'<li><a href="{href}" data-f="{key}"{active}>{html.escape(name)}</a></li>')
+    filters = ' data-jx-catnav' if catalog else ''
+    return (f'<nav class="jx-catalog-nav" data-section="{section}"{filters} '
+            f'aria-label="Разделы каталога"><ul>{"".join(links)}</ul></nav>')
+
 def entry_html(heading=True):
     """heading=True — с заголовком «Каталог» (главная); на странице каталога заголовка нет."""
     head = '<h2 class="jx-t1 jx-entry__head" id="jx-entry-h">Каталог</h2>' if heading else ''

@@ -7,7 +7,7 @@ from faq import put_faq, CHEV, put_side_item, build_page, FAQ_PAGE
 from pack import put_pack
 from walls import put_walls
 from styles import build as build_styles, PAGE as STYLES_PAGE
-from parts import TAGLINE, footer_html, entry_html, foot_pattern, phones_html
+from parts import TAGLINE, catalog_nav, footer_html, entry_html, foot_pattern, phones_html
 
 PAGES = (['index-v1.html'] + sorted(glob.glob('JEREBTSOV_*.html')))
 SKIP = {'JEREBTSOV_tz_radiola.html', 'JEREBTSOV_tz_spacesound.html', 'JEREBTSOV_varianty.html',
@@ -162,14 +162,13 @@ def put_contacts(s):
     return CONTACTS_RX.sub(lambda m: m.group(1) + '\n ' + phones_html('jx-phone') +
                            ' <a href="./JEREBTSOV_contact.html" class="jx-btn order-button">Связаться с нами</a>\n\t' + m.group(2), s, count=1)
 
-# Отдельный вариант каталога. Выбираем сетку до первой отрисовки страницы.
-WIDE_PAGES = {'JEREBTSOV_catalog.html', 'JEREBTSOV_projects.html', 'JEREBTSOV_product_radiola.html'}
-def put_wide(name, s):
-    if name not in WIDE_PAGES or './assets/catalog-wide.css' in s:
+# Включая карточки с собственной вёрсткой, которые не собирает gen.py.
+CATALOG_NAV_RX = re.compile(r'<nav class="jx-catalog-nav" data-section="(\w+)".*?</nav>', re.S)
+def put_catalog_nav(s):
+    s, count = CATALOG_NAV_RX.subn(lambda m: catalog_nav(m[1]), s, count=1)
+    if not count or './assets/catalog-wide.css' in s:
         return s
-    head = ("""<script>if(new URLSearchParams(location.search).get('layout')==='wide')document.documentElement.classList.add('jx-wide')</script>\n"""
-            '<link rel="stylesheet" href="./assets/catalog-wide.css">\n')
-    return s.replace('</head>', head + '</head>', 1)
+    return s.replace('</head>', '<link rel="stylesheet" href="./assets/catalog-wide.css">\n</head>', 1)
 
 def fix(name, s):
     s = put_header(name, s)
@@ -197,11 +196,6 @@ def fix(name, s):
     # ссылки на рабочий сайт внутри данных слайдера → локальные страницы
     for k, v in LIVE.items():
         s = s.replace('"link":"%s"' % k, '"link":"%s"' % v)
-    # хлебные крошки товаров: раздел каталога
-    s = s.replace('<a href="./JEREBTSOV_catalog.html" class="detail-breadcrumbs__link">Мебель</a>',
-                  '<a href="./JEREBTSOV_catalog.html#furniture" class="detail-breadcrumbs__link">Мебель</a>')
-    s = s.replace('<a href="./JEREBTSOV_catalog.html" class="detail-breadcrumbs__link">Стеновые панели</a>',
-                  '<a href="./JEREBTSOV_catalog.html#panels" class="detail-breadcrumbs__link">Стеновые панели</a>')
     # «Другие коллекции» на страницах товаров → страницы коллекций
     def colrow(m):
         name = m.group(2).lower()
@@ -211,10 +205,6 @@ def fix(name, s):
             return '<a href="./JEREBTSOV_product_crilo.html" class="collections-row__card">' + m.group(1)
         return ('<a href="./JEREBTSOV_col_%s.html" class="collections-row__card">' % target + m.group(1)) if target else m.group(0)
     s = re.sub(r'<a href="\./JEREBTSOV_catalog\.html" class="collections-row__card">(\s*<span class="collections-row__img"><img [^>]*alt="Коллекция ([^"]+)")', colrow, s)
-    s = s.replace('<a href="./JEREBTSOV_catalog.html" class="crumbs-bar__link">Стеновые панели</a>',
-                  '<a href="./JEREBTSOV_catalog.html#panels" class="crumbs-bar__link">Стеновые панели</a>')
-    s = s.replace('<a href="./JEREBTSOV_catalog.html" class="crumbs-bar__link">Мебель</a>',
-                  '<a href="./JEREBTSOV_catalog.html#furniture" class="crumbs-bar__link">Мебель</a>')
     if name == 'index-v1.html':
         s = s.replace('{"title":"Корень ореха","text":"Тумба из новой коллекции","link":"./JEREBTSOV_catalog.html#furniture"',
                       '{"title":"Корень ореха","text":"Тумба из новой коллекции","link":"./JEREBTSOV_col_koren-oreha.html"')
@@ -237,7 +227,7 @@ def fix(name, s):
     # подключение общих файлов
     if './assets/site.css' not in s:
         s = s.replace('</head>', HEAD_SNIP + '</head>', 1)
-    s = put_wide(name, s)
+    s = put_catalog_nav(s)
     if './assets/site.js' not in s:
         i = s.rfind('</body>')
         s = s[:i] + BODY_SNIP + s[i:]
