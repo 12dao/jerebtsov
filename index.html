@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="./assets/site.css?v=3e3dbca2">
 <style>
 /* Главная V2: логотип по центру, меню с тонкой линией, одна фотография
-   по центру с тонкими стрелками, слоган, «Концепция» в три или две колонки,
+   по центру с тонкими стрелками, слоган, «Концепция» в три колонки,
    телефон и WhatsApp внизу. */
 :root { --v2-ink: #1a1a1a; --v2-mute: rgba(26,26,26,.62); --v2-line: rgba(26,26,26,.16); --v2-bg: var(--jx-bg); }
 * { box-sizing: border-box; }
@@ -56,27 +56,6 @@ a { color: inherit; text-decoration: none; }
 .v2-concept, .v2-cols-sec, .v2-faq, .v2-pubs, .v2-reviews { padding: 72px 0; border-bottom: 1px solid var(--v2-line); }
 .v2-concept h2, .v2-cols-sec h2, .v2-faq .faq-v2__title, .v2-pubs h2, .v2-reviews h2 { text-align: center; margin: 0 0 56px; font: var(--jx-t1); letter-spacing: var(--jx-t1-ls); text-transform: uppercase; color: var(--v2-ink); background: none; -webkit-text-fill-color: currentColor; }
 .v2-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px; }
-.v2-cols[hidden] { display: none; }
-.v2-cols--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.v2-cols--pair .v2-col { display: flex; flex-direction: column; align-items: flex-start; }
-.v2-cols--pair p { text-wrap: pretty; }
-.v2-cols--pair .jx-arr { margin-top: auto; }
-.v2-concept__head { position: relative; }
-.v2-concept__switch {
-  position: absolute; top: 50%; right: 0; transform: translateY(-50%);
-  font: 400 var(--jx-fs-4)/1.2 var(--jx-menu); letter-spacing: var(--jx-menu-ls);
-}
-.v2-concept__switch button {
-  min-width: 36px; min-height: 44px; padding: 0; border: 0; background: none;
-  font: inherit; letter-spacing: inherit; color: var(--v2-mute); cursor: pointer;
-  transition: color .2s; text-underline-offset: 6px; text-decoration-thickness: 1px;
-}
-.v2-concept__switch button:is(:hover, :focus-visible, [aria-pressed="true"]) {
-  color: var(--v2-ink); text-decoration-line: underline;
-}
-@media (max-width: 370px) {
-  .v2-concept__switch { top: -21px; }
-}
 .v2-col h3 { margin: 0 0 18px; font: var(--jx-t3); }
 .v2-col p { margin: 0 0 22px; color: rgba(26,26,26,.78); font: var(--jx-text); }
 /* ссылки — микро-капсом, как пункты меню */
@@ -340,9 +319,7 @@ html[data-jx-main="v6"] .v2-frame::after {
 
 /* V7: шапка V2, квадрат от нижнего края меню, обе надписи внизу кадра. */
 .v2-caption-group { display: contents; }
-.v7-tagline, .v7-concept-title { display: none; }
-html[data-jx-hero="7"] .v7-concept-title { display: block; }
-html[data-jx-hero="7"] .v2-concept-title { display: none; }
+.v7-tagline { display: none; }
 html[data-jx-hero="7"] .jx-top__nav { border-bottom: 0; }
 html[data-jx-hero="7"] .v2-tagline { display: none; }
 html[data-jx-hero="7"] .v2-slider {
@@ -526,78 +503,25 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
 
 
   <section class="v2-concept" id="concept">
-    <div class="v2-concept__head">
-      <h2 id="concept-title">Концепция</h2>
-      <div class="v2-concept__switch" role="group" aria-labelledby="concept-title" hidden>
-        <button type="button" aria-label="Вариант 1" aria-controls="concept-1" aria-pressed="true">V1</button>
-        <button type="button" aria-label="Вариант 2" aria-controls="concept-2" aria-pressed="false">V2</button>
-      </div>
-    </div>
+    <h2 id="concept-title">Концепция</h2>
     <div class="v2-cols" id="concept-1">
       <div class="v2-col">
-        <h3>Весь интерьер из одного дерева.</h3>
-        <p>В капсульном интерьере комната целиком зашита панелями. Стены, двери, мебель и скрытые проёмы выполнены из одного дерева. Проектируем, производим и монтируем сами, от эскиза до последней кромки.</p>
+        <h3>Принципы проектирования</h3>
+        <p>Мы совмещаем философию японского минимализма и инженерные принципы суперъяхт. Это детализированная проработка узлов и идеально выверенные пропорции. Ничего лишнего.</p>
         <a class="jx-arr" href="./JEREBTSOV_info.html"><span>Подробнее</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a>
       </div>
       <div class="v2-col">
-        <h3 class="v2-concept-title">Природа всё сделала за нас.</h3>
-        <h3 class="v7-concept-title">В единственном экземпляре.</h3>
-        <p>Рисунок шпона нельзя придумать: он растёт внутри дерева десятилетиями. Мы выбираем срез, раскрываем его в разворот и доводим стыки вручную, чтобы не мешать материалу говорить.</p>
+        <h3>Природа уже все сделала</h3>
+        <p>В своих проектах мы используем ценные породы древесины — Орех, Дуб и экзотические африканские породы. Добавляем художественную инкрустацию золотым лаком и металлом. Природа все сделала за нас, мы лишь придаем ей форму.</p>
         <a class="jx-arr" href="./JEREBTSOV_catalog.html"><span>Подробнее</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a>
       </div>
       <div class="v2-col">
-        <h3>Рождено в тишине.</h3>
+        <h3>Создано в тишине</h3>
         <p>Мастерскую основал глухой дизайнер.<br>Всё, что он хочет сказать&nbsp;— он выражает формой, пропорциями и&nbsp;деталями.</p>
         <a class="jx-arr" href="./JEREBTSOV_info.html"><span>Подробнее</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a>
       </div>
     </div>
-    <div class="v2-cols v2-cols--pair" id="concept-2" hidden>
-      <div class="v2-col">
-        <h3>Мы создаём капсульные интерьеры.</h3>
-        <p>Совмещаем философию японского минимализма и инженерные принципы суперъяхт. Это детализированная проработка узлов и идеально выверенные пропорции. Ничего лишнего.</p>
-        <p>В своих проектах мы используем ценные породы древесины — Орех, Дуб и экзотические африканские породы. Добавляем художественную инкрустацию золотым лаком и металлом.</p>
-        <a class="jx-arr" href="./JEREBTSOV_info.html"><span>Подробнее</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a>
-      </div>
-      <div class="v2-col">
-        <h3>Природа всё сделала за нас.</h3>
-        <p>Мы всего лишь придали ей форму. Собирая мозаику из натурального шпона, мы укладываем соседние фрагменты так, чтобы волокна шли в разных направлениях.</p>
-        <p>Стоит сделать шаг в сторону, и блик переходит с одного фрагмента на другой. В наших панелях даже один срез дерева переливается множеством оттенков.</p>
-        <a class="jx-arr" href="./JEREBTSOV_catalog.html#panels"><span>Подробнее</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a>
-      </div>
-    </div>
   </section>
-
-  <script>
-    (function () {
-      const controls = document.querySelector('.v2-concept__switch');
-      const buttons = controls.querySelectorAll('button');
-      function show(selected) {
-        buttons.forEach(function (button) {
-          const active = button === selected;
-          button.setAttribute('aria-pressed', String(active));
-          document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
-        });
-      }
-      show(new URLSearchParams(location.search).get('concept') === '2' ? buttons[1] : buttons[0]);
-      controls.hidden = false;
-      buttons.forEach(function (button) {
-        button.addEventListener('click', function () {
-          show(button);
-          function variantUrl(href) {
-            const url = new URL(href);
-            if (button === buttons[1]) url.searchParams.set('concept', '2');
-            else url.searchParams.delete('concept');
-            url.hash = 'concept';
-            return url.href;
-          }
-          history.replaceState(history.state, '', variantUrl(location.href));
-          document.querySelectorAll('.jx-lang a').forEach(function (link) {
-            link.href = variantUrl(link.href);
-          });
-        });
-      });
-    })();
-  </script>
 
   <!-- jx-entry -->
   <section class="jx-entry jx-entry--home" aria-labelledby="jx-entry-h"><h2 class="jx-t1 jx-entry__head" id="jx-entry-h">Каталог</h2><div class="jx-entry__list"><a class="jx-entry__item" href="./JEREBTSOV_catalog.html#panels"><span class="jx-entry__media"><img src="./JEREBTSOV_catalog_files/p1zz33z19j1izfwufyyjm9j70ehnj54y.webp" alt="" width="823" height="721" loading="lazy" decoding="async"></span><span class="jx-entry__name">Стеновые панели<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a><a class="jx-entry__item" href="./JEREBTSOV_catalog.html#furniture"><span class="jx-entry__media"><img src="./JEREBTSOV_catalog_files/lj4uezo51n1xixk7axbrikzw06pt5zas.webp" alt="" width="823" height="721" loading="lazy" decoding="async"></span><span class="jx-entry__name">Мебель<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a><a class="jx-entry__item jx-entry__item--project" href="./JEREBTSOV_projects.html"><span class="jx-entry__media"><img src="./JEREBTSOV_projects_files/gi35hnvcbwj8dczrkyv5szboxyged2nn.webp" alt="" loading="lazy" decoding="async"></span><span class="jx-entry__name">Проекты<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a></div></section>
@@ -675,7 +599,7 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
         });
     })();
     </script>
-<script src="./assets/i18n-en.js?v=12c11328" defer></script>
+<script src="./assets/i18n-en.js?v=149a9009" defer></script>
 <script src="./assets/site.js?v=cf16ec1b" defer></script>
 </body>
 </html>
