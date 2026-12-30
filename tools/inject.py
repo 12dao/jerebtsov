@@ -36,9 +36,9 @@ LIVE = {
 # ---------- Общая шапка ----------
 # Одна разметка шапки для всех страниц; вид — в assets/site.css (блок «Общая шапка»).
 # Поменять пункты меню или логотип — здесь, затем запустить inject.py.
-NAV = [('./JEREBTSOV_catalog.html', 'Каталог'), ('./JEREBTSOV_projects.html', 'Проекты'),
-       ('./JEREBTSOV_info.html', 'Информация'), ('./JEREBTSOV_contact.html', 'Контакты'),
-       ('./mockups.html', 'Макеты')]
+NAV = [('./JEREBTSOV_catalog.html', 'Каталог'),
+       ('./JEREBTSOV_info.html', 'Информация'),
+       ('./JEREBTSOV_contact.html', 'Контакты')]
 
 def section(name):
     if name.startswith('JEREBTSOV_projects'): return './JEREBTSOV_projects.html'

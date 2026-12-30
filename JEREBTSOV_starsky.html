@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="./JEREBTSOV_info_files/lightgallery.min.css">
     <link rel="stylesheet" href="./JEREBTSOV_info_files/info.css">
 
-    <title>Звёздное небо — конструктор панелей | JEREBTSOV</title>
+    <title>Звёздное небо · конструктор панелей | JEREBTSOV</title>
     <meta name="description" content="Онлайн-конструктор стеновых панелей «Звёздное небо»: расположение звёзд над вашим городом в момент рождения, перенесённое на панели по размерам стены.">
     
 <meta name="robots" content="index, follow">
@@ -30,7 +30,7 @@
 
 
     <style>.header__nav{row-gap:18px!important}</style>
-<link rel="stylesheet" href="./assets/site.css?v=2260f89a">
+<link rel="stylesheet" href="./assets/site.css?v=d974482e">
 <script>try{if(/[?&]lang=en\b/.test(location.search)||(sessionStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>
 <script>try{if(sessionStorage.getItem('jx-seen'))document.documentElement.classList.add('jx-seen');sessionStorage.setItem('jx-seen','1')}catch(e){}</script>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"eager"}],"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -47,10 +47,8 @@
     <nav class="jx-top__nav" aria-label="Главное меню">
       <ul>
         <li><a href="./JEREBTSOV_catalog.html" class="active" aria-current="page">Каталог</a></li>
-        <li><a href="./JEREBTSOV_projects.html">Проекты</a></li>
         <li><a href="./JEREBTSOV_info.html">Информация</a></li>
         <li><a href="./JEREBTSOV_contact.html">Контакты</a></li>
-        <li><a href="./mockups.html">Макеты</a></li>
       </ul>
     </nav>
   </div>
@@ -1000,17 +998,17 @@ body {
                 <div class="sky-stats">
                     <div class="sky-stat">
                         <span class="sky-stat__label">Звёзд</span>
-                        <span class="sky-stat__value" id="skyStatStars">—</span>
+                        <span class="sky-stat__value" id="skyStatStars">…</span>
                         <span class="sky-stat__note" id="skyStatBright"></span>
                     </div>
                     <div class="sky-stat">
                         <span class="sky-stat__label">Панелей</span>
-                        <span class="sky-stat__value" id="skyStatPanels">—</span>
+                        <span class="sky-stat__value" id="skyStatPanels">…</span>
                         <span class="sky-stat__note" id="skyStatPanelSize"></span>
                     </div>
                     <div class="sky-stat">
                         <span class="sky-stat__label">Координаты</span>
-                        <span class="sky-stat__value" id="skyStatLat">—</span>
+                        <span class="sky-stat__value" id="skyStatLat">…</span>
                         <span class="sky-stat__note" id="skyStatLon"></span>
                     </div>
                 </div>
@@ -1021,7 +1019,7 @@ body {
                 <div class="sky-head">
                     <span class="sky__kicker"><span class="sky__mark" aria-hidden="true"></span>Конструктор панелей</span>
                     <h1 class="sky__title">Звёздное небо</h1>
-                    <p class="sky__text">Небо над вашим городом в&nbsp;день и&nbsp;час рождения — на&nbsp;панелях по&nbsp;размеру стены.</p>
+                    <p class="sky__text">Небо над вашим городом в&nbsp;день и&nbsp;час рождения на&nbsp;панелях по&nbsp;размеру стены.</p>
                 </div>
 
                 <form class="sky-form" id="skyForm" autocomplete="off" onsubmit="return false">
@@ -1039,7 +1037,7 @@ body {
                                 <span class="sky-field__unit">мм</span>
                             </label>
                         </div>
-                        <span class="sky-hint">Панели до&nbsp;1000&nbsp;×&nbsp;2750&nbsp;мм, раскладка — на&nbsp;замере.</span>
+                        <span class="sky-hint">Панели до&nbsp;1000&nbsp;×&nbsp;2750&nbsp;мм, раскладку уточним на замере.</span>
                     </div>
 
                     <div class="sky-form__group">
@@ -1081,7 +1079,7 @@ body {
 
                 <div class="sky-result">
                     <span class="sky-result__label">Ваше небо</span>
-                    <span class="sky-result__value" id="skySummary">—</span>
+                    <span class="sky-result__value" id="skySummary">…</span>
                     <button type="button" class="btn product-hero__btn sky-cta order-button">Обсудить проект</button>
                     <button type="button" class="sky-pdf" id="skyPdf">Скачать PDF</button>
                 </div>
@@ -1096,10 +1094,10 @@ body {
             <div class="sky-atlas__info">
                 <span class="sky__kicker"><span class="sky__mark" aria-hidden="true"></span>Звёздный атлас</span>
                 <h2 class="sky-sec__title">Небо над городом в&nbsp;момент рождения</h2>
-                <p class="sky-sec__text">В&nbsp;центре — зенит, окружность — горизонт. За&nbsp;ней приглушённо — небо, которое было под горизонтом. Пунктиром обведён фрагмент для вашей стены.</p>
+                <p class="sky-sec__text">В центре находится зенит, окружность обозначает горизонт. Небо за горизонтом показано приглушённым цветом. Пунктиром обведён фрагмент для вашей стены.</p>
                 <ul class="sky-legend">
                     <li><i class="sky-legend__ring"></i>Горизонт</li>
-                    <li><i class="sky-legend__zen"></i>Зенит — точка над головой</li>
+                    <li><i class="sky-legend__zen"></i>Зенит находится прямо над головой</li>
                     <li><i class="sky-legend__line sky-legend__line--dash"></i>Фрагмент на&nbsp;стене</li>
                     <li><i class="sky-legend__line sky-legend__line--dot"></i>Путь Солнца</li>
                     <li><i class="sky-legend__sun"></i>Солнце</li>
@@ -1124,12 +1122,12 @@ body {
             <div class="sky-how__item">
                 <span class="sky-how__num">01</span>
                 <h2 class="sky-how__title">Точный снимок</h2>
-                <p class="sky-how__text">Положение звёзд рассчитывается по&nbsp;звёздному каталогу на&nbsp;дату, время и&nbsp;координаты города — с&nbsp;учётом часового пояса того года.</p>
+                <p class="sky-how__text">Положение звёзд рассчитывается по&nbsp;звёздному каталогу на&nbsp;дату, время и&nbsp;координаты города с&nbsp;учётом часового пояса того года.</p>
             </div>
             <div class="sky-how__item">
                 <span class="sky-how__num">02</span>
                 <h2 class="sky-how__title">Небо над головой</h2>
-                <p class="sky-how__text">В&nbsp;центре стены — зенит, точка прямо над вами. Север сверху, восток слева — как на&nbsp;карте неба, если поднять её над головой.</p>
+                <p class="sky-how__text">В центре стены находится зенит, точка прямо над вами. Север сверху, восток слева, как на&nbsp;карте неба, если поднять её над головой.</p>
             </div>
             <div class="sky-how__item">
                 <span class="sky-how__num">03</span>
@@ -1933,18 +1931,18 @@ var NAMED=[[2443,-5724,"Ахернар",0.5],[3795,8926,"Полярная",2.0],
         var utcStr = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })
             .format(d).replace(/\s*г\.?,?/, ',').replace(',,', ',');
         var alt = Math.round(m.sunAlt);
-        var sunState = alt > 0 ? 'над горизонтом, ' + alt + '° — день' :
-            alt > -6 ? 'у горизонта, ' + alt + '° — сумерки' : 'под горизонтом, ' + alt + '° — ночь';
+        var sunState = alt > 0 ? 'над горизонтом, ' + alt + '° · день' :
+            alt > -6 ? 'у горизонта, ' + alt + '° · сумерки' : 'под горизонтом, ' + alt + '° · ночь';
         var dist = (m.sun.R * 149.598).toFixed(1).replace('.', ',');
         var speed = (29.78 * Math.sqrt(2 / m.sun.R - 1)).toFixed(1).replace('.', ',');
         var rows = [
             ['Момент по Гринвичу', utcStr],
             ['Солнце в созвездии', zodiacAt(m.sun.lam)[3]],
             ['Солнце над городом', sunState.replace('-', '−')],
-            ['Земля — Солнце', dist + ' млн км'],
+            ['От Земли до Солнца', dist + ' млн км'],
             ['Скорость Земли по орбите', speed + ' км/с'],
-            ['Ближе всего к зениту', m.nearest ? m.nearest.name + ', ' + Math.round(m.nearest.d) + '° от зенита' : '—'],
-            ['Ярчайшая звезда над горизонтом', m.brightest || '—']
+            ['Ближе всего к зениту', m.nearest ? m.nearest.name + ', ' + Math.round(m.nearest.d) + '° от зенита' : '…'],
+            ['Ярчайшая звезда над горизонтом', m.brightest || '…']
         ];
         m.facts = rows;
         var box = $('skyFacts');
@@ -2117,7 +2115,7 @@ var NAMED=[[2443,-5724,"Ахернар",0.5],[3795,8926,"Полярная",2.0],
             y.drawImage(imgs[1], fa.x, fa.y, fa.w, fa.h);
             y.font = '300 24px ' + HN;
             y.fillStyle = 'rgba(10,10,10,0.6)';
-            y.fillText('Край круга — горизонт, центр — зенит. Пунктир — фрагмент неба на стене. Точки — путь Солнца.', PM, fa.y + fa.h + 50);
+            y.fillText('Край круга обозначает горизонт, центр указывает на зенит. Пунктир выделяет фрагмент неба на стене. Точки показывают путь Солнца.', PM, fa.y + fa.h + 50);
             var fo = fit(imgs[2], { x: 1780, y: 280, w: 560, h: 560 });
             y.drawImage(imgs[2], fo.x, fo.y, fo.w, fo.h);
             drawRows(y, m.facts || [], 1800, 880, PW - PM - 1800, 106);
@@ -2136,7 +2134,7 @@ var NAMED=[[2443,-5724,"Ахернар",0.5],[3795,8926,"Полярная",2.0],
         buildPdf().then(function(blob) {
             var a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = 'Звёздное небо — ' + state.city.name + ' ' + state.date + '.pdf';
+            a.download = 'Звёздное небо · ' + state.city.name + ' ' + state.date + '.pdf';
             document.body.appendChild(a);
             a.click();
             setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
@@ -2281,11 +2279,11 @@ var NAMED=[[2443,-5724,"Ахернар",0.5],[3795,8926,"Полярная",2.0],
                 };
             }).filter(function(c) { return !seen[norm(c.name) + Math.round(c.lat)]; });
             var all = local.concat(remote).slice(0, 8);
-            showList(all, 'Город не найден — проверьте написание');
+            showList(all, 'Город не найден. Проверьте написание');
         }).catch(function() {
             if (id !== reqId) return;
             var local = localMatches(q);
-            showList(local, local.length ? '' : 'Нет связи с поиском — выберите город из списка');
+            showList(local, local.length ? '' : 'Нет связи с поиском. Выберите город из списка');
         });
     }
 
@@ -2359,6 +2357,6 @@ var NAMED=[[2443,-5724,"Ахернар",0.5],[3795,8926,"Полярная",2.0],
 })();
 </script>
 
-<script src="./assets/i18n-en.js?v=5729b152"></script>
+<script src="./assets/i18n-en.js?v=a417a047"></script>
 <script src="./assets/site.js?v=c5990343"></script>
 </body></html>

@@ -39,54 +39,54 @@ FURN = 'Мебель'
 PROJECTS = [
     dict(slug='tumba-dune', title='Тумба Dune', link='./JEREBTSOV_product_dune.html',
          desc='Шпон американского ореха, фасады в технике маркетри',
-         frames=[img(PRJ + 'lx0ml4tqhpjue4d3tlaep98r41lpqrsp.webp', 'Тумба Dune в интерьере — кадр с объекта'),
-                 img(PRJ + 'by5gxrg4c0xevcvv0c4tc9kqkgsom6fq.webp', 'Тумба Dune — деталь фасада'),
+         frames=[img(PRJ + 'lx0ml4tqhpjue4d3tlaep98r41lpqrsp.webp', 'Тумба Dune в интерьере · кадр с объекта'),
+                 img(PRJ + 'by5gxrg4c0xevcvv0c4tc9kqkgsom6fq.webp', 'Тумба Dune · деталь фасада'),
                  vid('/upload/iblock/1d5/tew04td4hv8fww2c3d4ff2qg19rplmsi.mp4', thumb=PRJ + 'by5gxrg4c0xevcvv0c4tc9kqkgsom6fq.webp'),
                  vid(MEDIA + 'dune-detail.mp4', POST + 'dune-detail.jpg')]),
     dict(slug='krylya', title='Крылья', link='./JEREBTSOV_product_crilo.html',
          desc='Дуб и орех, шпон в разном направлении волокна',
-         frames=[img(PRJ + 'evflvk3phgdfrf22yyg78e2y3u8fshwx.webp', 'Панели Крылья в интерьере — кадр с объекта'),
-                 img(PRJ + 'rf2e8fzkw43x6uyi5v5dmrxe7cnhq27j.webp', 'Панели Крылья — деталь рельефа'),
-                 img(PRJ + 'qfao5qxaxadhibzv5ophb3ogr8nramld.webp', 'Панели Крылья — общий план')]),
+         frames=[img(PRJ + 'evflvk3phgdfrf22yyg78e2y3u8fshwx.webp', 'Панели Крылья в интерьере · кадр с объекта'),
+                 img(PRJ + 'rf2e8fzkw43x6uyi5v5dmrxe7cnhq27j.webp', 'Панели Крылья · деталь рельефа'),
+                 img(PRJ + 'qfao5qxaxadhibzv5ophb3ogr8nramld.webp', 'Панели Крылья · общий план')]),
     dict(slug='horses-oak', title='Horses', link='./JEREBTSOV_col_horses.html',
          cover=PRJ + 'gi35hnvcbwj8dczrkyv5szboxyged2nn.webp',
          desc='Дуб, инкрустация золотыми вставками',
-         frames=[img(PRJ + 'n6ujgi0nnpe5w0uqdhe5lyiclm9mnc5x.webp', 'Панели Horses в интерьере — кадр с объекта'),
-                 img(PRJ + 'q6t2c1xoedubusrlm4t2m5sq2lclrrr4.webp', 'Панели Horses — деталь инкрустации'),
-                 img(PRJ + 'gi35hnvcbwj8dczrkyv5szboxyged2nn.webp', 'Панели Horses — общий план')]),
+         frames=[img(PRJ + 'n6ujgi0nnpe5w0uqdhe5lyiclm9mnc5x.webp', 'Панели Horses в интерьере · кадр с объекта'),
+                 img(PRJ + 'q6t2c1xoedubusrlm4t2m5sq2lclrrr4.webp', 'Панели Horses · деталь инкрустации'),
+                 img(PRJ + 'gi35hnvcbwj8dczrkyv5szboxyged2nn.webp', 'Панели Horses · общий план')]),
     dict(slug='forest', title='Forest', link='./JEREBTSOV_col_forest.html',
          desc='Дуб, инкрустация золотыми вставками',
          frames=[vid('/upload/iblock/d6a/tdcsin0pussrhilxvv11hj3w0c7o4ed9.mp4', thumb=MAIN + '49sn8jtv2pdk3ql7a3t9uan71aohoc8f.webp')]),
     dict(slug='leaves', title='Leaves', link='./JEREBTSOV_col_leaves.html',
          desc='Орех, инкрустация золотыми вставками',
-         frames=[img(PRJ + 'e18r4oz2kjyxnxeulpvwehvehi2qrstl.webp', 'Панели Leaves в интерьере — кадр с объекта'),
+         frames=[img(PRJ + 'e18r4oz2kjyxnxeulpvwehvehi2qrstl.webp', 'Панели Leaves в интерьере · кадр с объекта'),
                  vid('/upload/iblock/e63/d8zrhj1qt0kaehjac8qa5pu9d387m0qc.mp4', thumb=PRJ + 'e18r4oz2kjyxnxeulpvwehvehi2qrstl.webp'),
-                 img(PRJ + 'yv7ax030m5yk1u9f9qdp95ox8rg0pj34.webp', 'Панели Leaves — общий план')]),
+                 img(PRJ + 'yv7ax030m5yk1u9f9qdp95ox8rg0pj34.webp', 'Панели Leaves · общий план')]),
     dict(slug='dune', title='Dune', link='./JEREBTSOV_col_dune.html',
          desc='Орех, инкрустация золотыми вставками',
-         frames=[img(PRJ + 'gq0ryf5l7o91h1vusqqgoj06oewglxlp.webp', 'Панели Dune в интерьере — кадр с объекта'),
+         frames=[img(PRJ + 'gq0ryf5l7o91h1vusqqgoj06oewglxlp.webp', 'Панели Dune в интерьере · кадр с объекта'),
                  vid('/upload/iblock/918/71c3q7jalff29px76r5kjy2eg28z4oa1.mp4', thumb=PRJ + 'gq0ryf5l7o91h1vusqqgoj06oewglxlp.webp'),
                  vid('/upload/iblock/f50/a2yr591u795df5eyg5nn7t0orry29w5l.mp4', thumb=PRJ + '1rfmcqtt20w9atofzj6seo1sj84o3pfw.webp'),
-                 img(PRJ + '1rfmcqtt20w9atofzj6seo1sj84o3pfw.webp', 'Панели Dune — деталь инкрустации')]),
+                 img(PRJ + '1rfmcqtt20w9atofzj6seo1sj84o3pfw.webp', 'Панели Dune · деталь инкрустации')]),
     dict(slug='horses-ash', title='Horses', link='./JEREBTSOV_col_horses.html',
          desc='Ясень, инкрустация золотыми вставками',
-         frames=[img(PRJ + 'rze3e928gvzlv8mk0b606zxdgm0zeio0.webp', 'Панели Horses из ясеня — кадр с объекта'),
-                 img(PRJ + '58gfeqy7m3xyv3syurc8v1rcjyo8qxcj.webp', 'Панели Horses из ясеня — деталь')]),
+         frames=[img(PRJ + 'rze3e928gvzlv8mk0b606zxdgm0zeio0.webp', 'Панели Horses из ясеня · кадр с объекта'),
+                 img(PRJ + '58gfeqy7m3xyv3syurc8v1rcjyo8qxcj.webp', 'Панели Horses из ясеня · деталь')]),
     dict(slug='stars', title='Stars', link='./JEREBTSOV_col_stars.html', cover='./assets/banner-stars.webp',
          desc='Дуб, инкрустация золотыми вставками',
          frames=[vid('/upload/iblock/177/61k3rvf14no33m998ngqaav7nkgku1bg.mp4')]),
     dict(slug='sun', title='Sun', link='./JEREBTSOV_col_sun.html',
          desc='Натуральный шпон ценных пород дерева',
-         frames=[img(PRJ + '5xkdyerohsgtwq9t49fz4fzu6rh2ovmj.webp', 'Панели Sun в интерьере — кадр с объекта'),
-                 img(PRJ + '7hqvy00di2py28vtadcexs3pyj4w7zfu.webp', 'Панели Sun — деталь'),
-                 img(PRJ + 'itb1jhs5aprdwt3skvy0t76x4csfqm7i.webp', 'Панели Sun — общий план')]),
+         frames=[img(PRJ + '5xkdyerohsgtwq9t49fz4fzu6rh2ovmj.webp', 'Панели Sun в интерьере · кадр с объекта'),
+                 img(PRJ + '7hqvy00di2py28vtadcexs3pyj4w7zfu.webp', 'Панели Sun · деталь'),
+                 img(PRJ + 'itb1jhs5aprdwt3skvy0t76x4csfqm7i.webp', 'Панели Sun · общий план')]),
     dict(slug='tumba-krylya', title='Тумба Крылья', link='./JEREBTSOV_col_tumba-krylya.html',
          desc='Гнутые вертикальные фасады, натуральный шпон',
-         frames=[img(MEDIA + 'krylya-studio-02.jpg', 'Тумба Крылья в студии — автор рядом с предметом'),
+         frames=[img(MEDIA + 'krylya-studio-02.jpg', 'Тумба Крылья в студии · автор рядом с предметом'),
                  vid(MEDIA + 'krylya-studio.mp4', POST + 'krylya-studio.jpg'),
                  vid(MEDIA + 'krylya-open.mp4', POST + 'krylya-open.jpg'),
-                 img(MEDIA + 'krylya-studio-04.jpg', 'Тумба Крылья — общий план в студии'),
-                 img(MEDIA + 'krylya-studio-01.jpg', 'Тумба Крылья — свет и фактура фасадов')]),
+                 img(MEDIA + 'krylya-studio-04.jpg', 'Тумба Крылья · общий план в студии'),
+                 img(MEDIA + 'krylya-studio-01.jpg', 'Тумба Крылья · свет и фактура фасадов')]),
     dict(slug='koren-oreha', title='Корень ореха', link='./JEREBTSOV_col_koren-oreha.html',
          desc='Шкаф из корня ореха, зеркальный подбор шпона',
          frames=[img(MAIN + 'hero-05.jpg', 'Шкаф из корня ореха'),
@@ -97,7 +97,7 @@ PROJECTS = [
 
 PANEL_SPECS = [
     ('Стандартный размер', 'Ш 900 × В 1370 мм, другие размеры по спецзаказу'),
-    ('Толщина', '17 мм, с креплением — 27 мм'),
+    ('Толщина', '17 мм, с креплением 27 мм'),
     ('Материал', 'Натуральный шпон ценных пород дерева, основа МДФ'),
     ('Минимальный заказ', '6 панелей'),
     ('Срок изготовления', 'от 30 рабочих дней'),
@@ -193,7 +193,7 @@ ITEMS.insert(next(i for i, it in enumerate(ITEMS) if it['group'] == 'furniture')
              dict(slug='starsky', name='Звёздное небо', group='panels', img='./assets/starsky-card.jpg', page='./JEREBTSOV_starsky.html'))
 ITEMS.insert(next(i for i, it in enumerate(ITEMS) if it['group'] == 'furniture'),
              dict(slug='acoustic', name='STEREO', group='furniture',
-                  img='./assets/acoustic/acoustic-640.webp', page='./JEREBTSOV_product_acoustic.html'))
+                  price='Цена по запросу', img='./assets/acoustic/catalog-stereo.webp', page='./JEREBTSOV_product_acoustic.html'))
 ITEMS.append(dict(slug='radiola', name='Радиола Космос-001', group='furniture', img='./JEREBTSOV_product_radiola_files/hero-01.jpg', page='./JEREBTSOV_product_radiola.html'))
 
 GROUP_NAME = {'panels': PANEL, 'furniture': FURN}
@@ -281,9 +281,8 @@ def build_catalog():
 </div>
 </div>
 </main>''' % (crumbs([('Главная', './index.html'), ('Каталог', None)]), side, home, groups)
-    write('JEREBTSOV_catalog.html', page('Каталог — JEREBTSOV', './JEREBTSOV_catalog.html', content,
-                                         "<script>if (location.hash === '#panels' || location.hash === '#furniture') document.documentElement.dataset.jxStart = location.hash.slice(1)</script>\n"
-                                         '<link rel="stylesheet" href="./assets/acoustic.css">\n'))
+    write('JEREBTSOV_catalog.html', page('Каталог | JEREBTSOV', './JEREBTSOV_catalog.html', content,
+                                         "<script>if (location.hash === '#panels' || location.hash === '#furniture') document.documentElement.dataset.jxStart = location.hash.slice(1)</script>\n"))
 
 # ---------------- страницы коллекций ----------------
 SKIP_LINES = {'Ваш браузер не поддерживает видео.'}
@@ -422,7 +421,7 @@ def build_collections():
              ('<ul class="jx-col__list">%s</ul>\n' % ''.join('<li>%s</li>' % esc(b) for b in params)) if params else '',
              actions, about, vars_html, specs, delivery, more, jsonblock('jx-gallery', frames))
         fn = 'JEREBTSOV_col_%s.html' % it['slug']
-        write(fn, page('%s — JEREBTSOV' % it['name'], './JEREBTSOV_catalog.html', content,
+        write(fn, page('%s | JEREBTSOV' % it['name'], './JEREBTSOV_catalog.html', content,
                        LEAVES_HEAD if leaves else ''))
         made.append(fn)
     return made
@@ -490,18 +489,15 @@ def build_projects():
     featured = ('horses-oak', 'tumba-krylya')
     projects = [P(slug) for slug in featured] + [p for p in PROJECTS if p['slug'] not in featured]
     articles = []
-    for k, p in enumerate(projects, 1):
+    for p in projects:
         it = next((i for i in ITEMS if item_href(i) == p['link']), None)
         lead = item_lead(it) if it else ''
         desc = f'<p class="jx-proj__desc">{esc(lead)}</p>' if lead else ''
         slug = p['slug']
         articles.append(f'''<article class="jx-proj" id="{slug}" aria-labelledby="{slug}-title">
 <header class="jx-proj__head">
-  <div>
-    <span class="jx-cap jx-proj__num">{k:02d} / {len(projects):02d} · <span>{esc(p['desc'])}</span></span>
-    <h2 class="jx-t1" id="{slug}-title">{esc(p['title'])}</h2>
-    {desc}
-  </div>
+  <h2 class="jx-t1" id="{slug}-title">{esc(p['title'])}</h2>
+  {desc}
   {arr_link(p['link'], 'Смотреть в каталоге')}
 </header>
 {project_media(p)}
@@ -511,14 +507,14 @@ def build_projects():
 <h1 class="jx-sr">Проекты</h1>
 %s
 <section class="jx-cta">
-<p class="jx-cta__t">Следующий проект — ваш</p>
+<p class="jx-cta__t">Ваш следующий проект</p>
 <button type="button" class="jx-btn order-button">Обсудить проект</button>
 </section>
 </div>
 </main>''' % '\n'.join(articles)
     assets = ('<link rel="stylesheet" href="./assets/projects.css">\n'
               '<script src="./assets/projects.js" defer></script>\n')
-    write('JEREBTSOV_projects.html', page('Проекты — JEREBTSOV', None, content, assets))
+    write('JEREBTSOV_projects.html', page('Проекты | JEREBTSOV', None, content, assets))
 
 
 if __name__ == '__main__':

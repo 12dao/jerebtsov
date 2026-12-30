@@ -1,11 +1,4 @@
 /* STEREO uses the catalogue layout, controls and type scale from site.css. */
-.jx-card[href*="JEREBTSOV_product_acoustic.html"] .jx-card__name {
-  color: #124fc2;
-  text-decoration: underline;
-  text-underline-offset: .23em;
-}
-.jx-card[href*="JEREBTSOV_product_acoustic.html"] .jx-card__name::after { content: " ↗" / ""; }
-
 .acoustic-product { margin: 0; }
 .acoustic-product *, .acoustic-product *::before, .acoustic-product *::after { box-sizing: border-box; }
 /* Match the Leaves panorama, keeping the console below the navigation. */

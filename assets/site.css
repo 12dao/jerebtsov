@@ -9,7 +9,7 @@
   --jx-faint: rgba(26, 26, 26, .35);
   --jx-line: rgba(26, 26, 26, .12);
   --jx-bg: #f6f4ef;
-  --foot-wood: #3b3331;
+  --foot-wood: #291e1b;
   --foot-pattern: var(--foot-wood) repeating-conic-gradient(rgb(255 240 227 / 3.2%) 0 25%, transparent 25% 50%) center top / 144px 144px;
   --jx-card: #ebe7df;
   --jx-bronze: #6b5546;
@@ -813,6 +813,11 @@ html.jx-adaptive :is(.v2-review blockquote, .reviews-v2__text)::after {
 html.jx-adaptive :is(.v2-review figcaption, .reviews-v2__author) {
   margin: 0; padding-left: var(--rev-pad); gap: 8px;
 }
+.v2-review .jx-review-link, .reviews-v2 .jx-review-link {
+  color: inherit; text-decoration: none; transition: color .18s;
+}
+.v2-review .jx-review-link:is(:hover, :focus-visible),
+.reviews-v2 .jx-review-link:is(:hover, :focus-visible) { color: #000; }
 html.jx-adaptive :is(.v2-review__av, .reviews-v2__avatar) {
   display: inline-flex; width: 18px; height: 18px;
 }
@@ -892,19 +897,21 @@ body > footer.jx-foot, footer.jx-foot {
 .info-side__item { font-size: var(--jx-fs-3) !important; }
 /* команда — первой, во всю колонку */
 .info-photo--top { margin-top: 0 !important; margin-bottom: 48px !important; }
-/* основатель: светлый блок — фото у комода, имя слева, цитата и факты справа */
-.jx-founder { margin: var(--jx-sec-pad) 0 0; padding-top: 0; }
-.jx-founder__media { margin: 0 0 32px; }
+/* О нас. Факты и описания событий начинаются под второй колонкой принципов. */
+.jx-founder { display: grid; gap: 24px; margin-top: var(--jx-sec-pad); }
+.jx-founder__media { grid-column: 1 / -1; margin: 0; }
 .jx-founder__media img { display: block; width: 100%; height: auto; }
-.jx-founder { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 0 40px; }
-.jx-founder__media { grid-column: 1 / -1; }
 .jx-founder__name .info-sub__label { display: block; margin-bottom: 10px; }
 .jx-founder__name .info-sub__title { margin: 0; }
-.jx-founder__quote { margin: 0 0 20px; font: var(--jx-t3); color: var(--jx-ink); }
+.jx-founder__quote { margin: 18px 0 0; font: var(--jx-text); color: var(--jx-ink); }
 .jx-founder__facts { list-style: none; margin: 0; padding: 0; }
-.jx-founder__facts li { position: relative; padding: 7px 0 7px 18px; border-top: 1px solid var(--jx-line); font: var(--jx-text); color: rgba(26,26,26,.75); }
-.jx-founder__facts li::before { content: ""; position: absolute; left: 0; top: 16px; width: 5px; height: 5px; background: var(--jx-bronze); }
-@media (max-width: 760px) { .jx-founder { grid-template-columns: 1fr; gap: 16px; } .jx-founder__media { margin-bottom: 8px; } }
+.jx-founder__facts li { padding: 16px 0; border-top: 1px solid var(--jx-line); font: var(--jx-text); color: rgba(26,26,26,.75); }
+@media (min-width: 901px) {
+  #about .info-grid, #about .info-timeline__row, .jx-founder {
+    grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px;
+  }
+  #about .info-timeline__text, .jx-founder__text { grid-column: 2 / -1; }
+}
 
 /* ---------- Соседние разделы и «Вернуться в каталог»: стрелки по бокам, название — как пункт меню ---------- */
 .info-pager { display: flex !important; justify-content: space-between; align-items: center; gap: 24px; margin-top: var(--jx-sec-pad) !important; padding: 28px 0 0 !important; border-top: 1px solid var(--jx-line) !important; }

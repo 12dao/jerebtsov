@@ -1,4 +1,4 @@
-Звёздное небо — конструктор панелей | JEREBTSOV	Starry Sky — panel configurator | JEREBTSOV
+Звёздное небо · конструктор панелей | JEREBTSOV	Starry Sky · panel configurator | JEREBTSOV
 Схема стены со звёздным небом	Wall layout with the starry sky
 Звёзд	Stars
 из них 12 ярких	of them 12 bright
@@ -8,13 +8,13 @@
 55°45′ с.ш.	55°45′ N
 37°37′ в.д.	37°37′ E
 Конструктор панелей	Panel configurator
-Небо над вашим городом в день и час рождения — на панелях по размеру стены.	The sky over your city on the day and hour of birth, on panels sized to your wall.
+Небо над вашим городом в день и час рождения на панелях по размеру стены.	The sky over your city on the day and hour of birth, on panels sized to your wall.
 Размер стены	Wall size
 10,8 м²	10.8 m²
 Ширина	Width
 мм	mm
 Высота	Height
-Панели до 1000 × 2750 мм, раскладка — на замере.	Panels up to 1000 × 2750 mm; the layout is confirmed at measurement.
+Панели до 1000 × 2750 мм, раскладку уточним на замере.	Panels up to 1000 × 2750 mm; the layout is confirmed at measurement.
 Момент рождения	Moment of birth
 Дата	Date
 Время, местное	Time, local
@@ -33,9 +33,9 @@
 Солнце под горизонтом	Sun below the horizon
 Звёздный атлас	Star atlas
 Небо над городом в момент рождения	The sky over the city at the moment of birth
-В центре — зенит, окружность — горизонт. За ней приглушённо — небо, которое было под горизонтом. Пунктиром обведён фрагмент для вашей стены.	The zenith is in the centre and the circle is the horizon. Beyond it, dimmed, is the sky that was below the horizon. The dashed outline marks the fragment for your wall.
+В центре находится зенит, окружность обозначает горизонт. Небо за горизонтом показано приглушённым цветом. Пунктиром обведён фрагмент для вашей стены.	The zenith is in the centre and the circle is the horizon. Beyond it, dimmed, is the sky that was below the horizon. The dashed outline marks the fragment for your wall.
 Горизонт	Horizon
-Зенит — точка над головой	Zenith, the point overhead
+Зенит находится прямо над головой	Zenith, the point overhead
 Фрагмент на стене	Wall fragment
 Путь Солнца	Path of the Sun
 Солнце	Sun
@@ -47,14 +47,14 @@
 Момент по Гринвичу	Moment in GMT
 Солнце в созвездии	Sun in the constellation
 Солнце над городом	Sun over the city
-Земля — Солнце	Earth to Sun
+От Земли до Солнца	Earth to Sun
 Скорость Земли по орбите	Earth’s orbital speed
 Ближе всего к зениту	Closest to the zenith
 Ярчайшая звезда над горизонтом	Brightest star above the horizon
 Точный снимок	An exact snapshot
-Положение звёзд рассчитывается по звёздному каталогу на дату, время и координаты города — с учётом часового пояса того года.	Star positions are calculated from a star catalogue for the date, time and coordinates of the city, using that year’s time zone.
+Положение звёзд рассчитывается по звёздному каталогу на дату, время и координаты города с учётом часового пояса того года.	Star positions are calculated from a star catalogue for the date, time and coordinates of the city, using that year’s time zone.
 Небо над головой	The sky overhead
-В центре стены — зенит, точка прямо над вами. Север сверху, восток слева — как на карте неба, если поднять её над головой.	The centre of the wall is the zenith, the point directly above you. North is at the top and east on the left, like a sky chart held up overhead.
+В центре стены находится зенит, точка прямо над вами. Север сверху, восток слева, как на карте неба, если поднять её над головой.	The centre of the wall is the zenith, the point directly above you. North is at the top and east on the left, like a sky chart held up overhead.
 Под вашу стену	Made for your wall
 Рисунок делится на панели по размерам стены. Итоговую раскладку и исполнение звёзд согласуем до начала работы.	The pattern is divided into panels to fit the wall. We agree the final layout and how the stars are made before work starts.
 JEREBTSOV · ЗВЁЗДНОЕ НЕБО	JEREBTSOV · STARRY SKY
@@ -63,11 +63,11 @@ JEREBTSOV · ЗВЁЗДНОЕ НЕБО	JEREBTSOV · STARRY SKY
 Стена	Wall
 Звёзд на стене	Stars on the wall
 Звёздный атлас и положение Земли	Star atlas and Earth’s position
-Край круга — горизонт, центр — зенит. Пунктир — фрагмент неба на стене. Точки — путь Солнца.	The edge of the circle is the horizon, the centre is the zenith. The dashed line is the sky fragment on the wall. Dots show the path of the Sun.
+Край круга обозначает горизонт, центр указывает на зенит. Пунктир выделяет фрагмент неба на стене. Точки показывают путь Солнца.	The edge of the circle is the horizon, the centre is the zenith. The dashed line is the sky fragment on the wall. Dots show the path of the Sun.
 Готовим PDF…	Preparing PDF…
 Не удалось собрать PDF. Попробуйте ещё раз.	Could not build the PDF. Please try again.
-Город не найден — проверьте написание	City not found, please check the spelling
-Нет связи с поиском — выберите город из списка	Search is unavailable, please pick a city from the list
+Город не найден. Проверьте написание	City not found, please check the spelling
+Нет связи с поиском. Выберите город из списка	Search is unavailable, please pick a city from the list
 С	N
 В	E
 Ю	S
