@@ -347,6 +347,7 @@ html[data-jx-hero="7"] .jx-top__nav { border-bottom: 0; }
 html[data-jx-hero="7"] .v2-tagline { display: none; }
 html[data-jx-hero="7"] .v2-slider {
   --v7-side: min(calc(100% - 144px), max(320px, calc(100svh - 144px)));
+  --v7-dot-row: clamp(44px, calc(5svh + 9px), 61px);
   margin: 0;
 }
 html[data-jx-hero="7"] .v2-frame { width: var(--v7-side); }
@@ -355,7 +356,7 @@ html[data-jx-hero="7"] .v2-frame::after {
   background: linear-gradient(to top, rgba(0,0,0,.76), rgba(0,0,0,.6) max(12%, 112px), transparent max(30%, 178px));
 }
 html[data-jx-hero="7"] .v2-caption-group {
-  display: block; position: absolute; inset-inline: 0; bottom: clamp(34px, 5svh, 52px);
+  display: block; position: absolute; inset-inline: 0; bottom: var(--v7-dot-row);
   margin: 0 auto; width: var(--v7-side); color: #fff; pointer-events: none;
   container-type: inline-size;
   text-shadow: 0 1px 5px rgba(0,0,0,.6);
@@ -369,9 +370,17 @@ html[data-jx-hero="7"] .v7-tagline {
 @container (max-width: 425px) {
   html[data-jx-hero="7"] .v7-tagline { letter-spacing: .095em; }
 }
-html[data-jx-hero="7"] .v2-cap { margin: 3px 0 0; color: rgba(255,255,255,.86); }
-html[data-jx-hero="7"] .v2-cap a { pointer-events: auto; padding: 6px 12px; }
+html[data-jx-hero="7"] .v2-cap {
+  display: flex; justify-content: center; min-height: 0; margin: 12px 0 0;
+  line-height: 1; color: rgba(255,255,255,.86);
+}
+html[data-jx-hero="7"] .v2-cap a { position: relative; pointer-events: auto; padding-inline: 12px; }
+/* Область нажатия расширяем отдельно от видимой строки ссылки. */
+html[data-jx-hero="7"] .v2-cap a::before { content: ""; position: absolute; inset: -15px 0 -6px; }
 html[data-jx-hero="7"] .v2-cap a:hover { color: #fff; text-decoration: underline; text-underline-offset: .3em; }
+/* Центр ряда всегда на полпути от ссылки до края кадра. */
+html[data-jx-hero="7"] .jx-dots--hero { bottom: calc(var(--v7-dot-row) / 2); transform: translate(-50%, 50%); }
+html[data-jx-hero="7"] .jx-dots--hero button::before { width: 5px; height: 5px; }
 
 html:not([data-jx-hero="7"]) .jx-entry__name .v2-cap__arr { display: none; }
 
@@ -434,7 +443,9 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   html[data-jx-hero="7"] .jx-top__sw a:not(.is-on) { opacity: .75; }
   html[data-jx-hero="7"] .jx-top__in { padding-top: max(16px, env(safe-area-inset-top)); }
   html[data-jx-hero="7"] .v2-slider {
-    --v7-side: 100%; margin-inline: -16px; width: auto; overflow: clip; touch-action: pan-y pinch-zoom;
+    --v7-side: 100%;
+    --v7-dot-row: max(58px, calc(env(safe-area-inset-bottom) + 48px));
+    margin-inline: -16px; width: auto; overflow: clip; touch-action: pan-y pinch-zoom;
   }
   html[data-jx-hero="7"] .v2-frame {
     height: 100vh; height: 100dvh; max-height: none; aspect-ratio: auto;
@@ -449,9 +460,8 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
     transform: translateY(-50%);
   }
   html[data-jx-hero="7"] .v2-arrow svg { width: 15px; height: 46px; stroke-width: 1.65; }
-  html[data-jx-hero="7"] .v2-caption-group { bottom: max(42px, calc(env(safe-area-inset-bottom) + 32px)); }
-  html[data-jx-hero="7"] .v2-cap { margin: 4px 0 0; color: white; }
-  html[data-jx-hero="7"] .v2-cap a { min-height: 44px; }
+  html[data-jx-hero="7"] .v2-cap { margin: 20px 0 0; color: white; }
+  html[data-jx-hero="7"] .v2-cap a::before { inset: -21px 0 -12px; }
 }
 @media (max-width: 600px) {
   html[data-jx-hero="7"] .v2-review { flex-basis: 100%; }
@@ -465,9 +475,9 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   html[data-jx-hero="7"] .jx-top__logo { width: 100px; }
   html[data-jx-hero="7"] .jx-top__nav { padding-bottom: 4px; }
   html[data-jx-hero="7"] .jx-top__nav a { display: flex; align-items: center; min-height: 36px; }
-  html[data-jx-hero="7"] .v2-caption-group { bottom: max(30px, calc(env(safe-area-inset-bottom) + 28px)); }
-  html[data-jx-hero="7"] .v2-cap { margin: 0; }
-  html[data-jx-hero="7"] .v2-cap a { min-height: 38px; }
+  html[data-jx-hero="7"] .v2-slider { --v7-dot-row: max(44px, calc(env(safe-area-inset-bottom) + 42px)); }
+  html[data-jx-hero="7"] .v2-cap { margin: 13px 0 0; }
+  html[data-jx-hero="7"] .v2-cap a::before { inset: -21px 0 -6px; }
 }
 </style>
 <script>try{if(sessionStorage.getItem('jx-seen'))document.documentElement.classList.add('jx-seen');sessionStorage.setItem('jx-seen','1')}catch(e){}</script>
