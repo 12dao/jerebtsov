@@ -10,6 +10,7 @@
   const stretch = Math.exp(1.82 * strength);
   const initial = Number(panel.dataset.angle);
   const radians = Math.PI / 180;
+  const leaves = panel.classList.contains('jx-veneer--leaves');
 
   // Профиль хранит свои параметры. Положение руки общее для сравнения при одном угле.
   function setupLighting(collection) {
@@ -28,7 +29,7 @@
     const tr = (ru, english) => en ? english : ru;
     const groups = [
       [tr('Шпон', 'Veneer'), [
-        ['blend', tr('Баланс 1 / 4', 'Mix 1 / 4'), 50, 0, 100],
+        ...(!leaves ? [['blend', tr('Баланс 1 / 4', 'Mix 1 / 4'), 50, 0, 100]] : []),
         ['light', tr('Яркость', 'Intensity'), 28, 0, 100],
         ['beam', tr('Ширина света', 'Light width'), 100, 12, 200],
         ['fiber', tr('Перелив волокон', 'Grain contrast'), 68, 0, 100],
@@ -39,9 +40,12 @@
         ['shadow', tr('Затемнение', 'Strength'), 7, 0, 100],
         ['width', tr('Ширина', 'Width'), 84, 10, 160],
         ['offset', tr('Смещение', 'Side offset'), 14, -70, 70],
-        ['limit', tr('Порог яркости', 'Luminance cutoff'), 23, 8, 32]
+        ['limit', tr('Порог яркости', 'Luminance cutoff'), ...(leaves ? [83, 55, 100] : [23, 8, 32])]
       ]],
-      [tr('Золото', 'Gold'), [
+      leaves ? [tr('Меню', 'Menu'), [
+        ['menu', tr('Свет под меню', 'Menu light'), 72, 0, 100],
+        ['fade', tr('Длина градиента', 'Fade length'), 52, 0, 90]
+      ]] : [tr('Золото', 'Gold'), [
         ['metal', tr('Светлота золота', 'Gold lightness'), 100, 0, 100],
         ['gold', tr('Яркость блика', 'Glint intensity'), 57, 0, 100],
         ['spread', tr('Ширина блика', 'Glint width'), 126, 10, 150],
@@ -50,7 +54,14 @@
     ];
     const ranges = groups.flatMap(([, list]) => list);
     // Рассеянный свет, направленный свет, отражение от волокон и форма источника.
-    const profiles = [
+    const profiles = leaves ? [
+      {id: 'satin', name: tr('Мягкий шёлк', 'Soft satin'), source: [.018, .27, .39, 1],
+        settings: {light: 75, beam: 122, fiber: 78, tilt: -15, tone: 39, shadow: 9, width: 94, offset: -34}},
+      {id: 'window', name: tr('Свет из окна', 'Window light'), source: [.005, .55, .19, 3],
+        settings: {light: 85, beam: 49, fiber: 68, tilt: 36, tone: 20, shadow: 13, width: 72, offset: 35}},
+      {id: 'grain', name: tr('Перелив веера', 'Fan shimmer'), source: [.005, .07, .78, 2],
+        settings: {light: 89, beam: 144, fiber: 98, tilt: 6, tone: 58, shadow: 16, width: 150, offset: -6}}
+    ] : [
       {id: 'sample', name: tr('Как в образце', 'Sample'), source: [.053, .265, .30, 0],
         settings: {light: 68, beam: 124, fiber: 76, tilt: 14, tone: 43, shadow: 13, offset: -41, metal: 29, gold: 73, spread: 87, white: 9}},
       {id: 'satin', name: tr('Матовый шёлк', 'Satin'), source: [.125, .235, .18, 1],
@@ -69,9 +80,10 @@
     const read = name => { try { return JSON.parse(localStorage.getItem(name)); } catch { return null; } };
     const legacy = collection === 'dune' ? read('jx-dune-light-v2') : null;
     const saved = read(key);
-    const fields = [...ranges, ['overlay', '', 1, 0, 1]];
-    const oldLink = !query.has('variant') && fields.some(([id]) => query.has(id));
-    const requested = oldLink ? 'classic' : query.get('variant') || saved?.selected || (legacy ? 'classic' : 'mix');
+    const fields = leaves ? ranges : [...ranges, ['overlay', '', 1, 0, 1]];
+    const oldLink = !leaves && !query.has('variant') && fields.some(([id]) => query.has(id));
+    const defaultId = leaves ? 'satin' : legacy ? 'classic' : 'mix';
+    const requested = oldLink ? 'classic' : query.get('variant') || saved?.selected || defaultId;
     let index = Math.max(0, profiles.findIndex(p => p.id === requested));
     function clamp(raw, fallback, min, max) {
       const n = Number(raw ?? fallback);
@@ -114,10 +126,10 @@
           <button type="button" aria-label="${next}">${chevron}</button>
         </div>
         <div class="jx-tune__body">
-          <div class="jx-tune__switch jx-tune__layout" role="group" aria-label="${tr('Положение баннера', 'Banner position')}">
+          ${!leaves ? `<div class="jx-tune__switch jx-tune__layout" role="group" aria-label="${tr('Положение баннера', 'Banner position')}">
             <button type="button">${tr('Под меню', 'Below menu')}</button>
             <button type="button">${tr('За меню', 'Behind menu')}</button>
-          </div>
+          </div>` : ''}
           <div class="jx-tune__pose">
             <label class="jx-tune__lock"><input type="checkbox">${tr('Зафиксировать блик', 'Freeze light')}</label>
             <input id="${collection}-position" type="range" min="-60" max="60" step="0.1" value="0" aria-label="${tr('Положение блика', 'Light position')}">
@@ -187,23 +199,28 @@
     }
     function apply(persist = true) {
       const {id: variant, name, values} = profiles[index];
-      const over = !!values.overlay;
       const number = (index + 1) + ' / ' + profiles.length;
       picker.querySelector('strong').textContent = name;
       picker.querySelector('span').textContent = tab.querySelector('span').textContent = number;
       tab.title = name;
       tab.setAttribute('aria-label', heading + ' · ' + name + ' · ' + number);
-      header?.classList.toggle('jx-top--photo', over);
-      header?.classList.toggle('jx-top--dark-wood', over);
-      panel.classList.toggle('is-overlay', over);
       panel.dataset.variant = variant;
-      layouts.forEach((button, i) => button.setAttribute('aria-pressed', String(i === values.overlay)));
-      // От тёплой бронзы в тени до прежнего светлого золота.
-      const level = values.metal / 100;
-      panel.style.setProperty('--gold-base', 'rgb(' + (140 + 58 * level) + ' ' + (94 + 87 * level) + ' ' + (57 + 85 * level) + ')');
-      panel.style.setProperty('--gold-amount', values.gold / 100);
-      panel.style.setProperty('--gold-width', values.spread + 'vw');
-      panel.style.setProperty('--gold-core', values.white / 2 + '%');
+      if (leaves) {
+        header?.style.setProperty('--leaves-menu', values.menu / 100);
+        header?.style.setProperty('--leaves-fade', -values.fade + '%');
+      } else {
+        const over = !!values.overlay;
+        header?.classList.toggle('jx-top--photo', over);
+        header?.classList.toggle('jx-top--dark-wood', over);
+        panel.classList.toggle('is-overlay', over);
+        layouts.forEach((button, i) => button.setAttribute('aria-pressed', String(i === values.overlay)));
+        // От тёплой бронзы в тени до прежнего светлого золота.
+        const level = values.metal / 100;
+        panel.style.setProperty('--gold-base', 'rgb(' + (140 + 58 * level) + ' ' + (94 + 87 * level) + ' ' + (57 + 85 * level) + ')');
+        panel.style.setProperty('--gold-amount', values.gold / 100);
+        panel.style.setProperty('--gold-width', values.spread + 'vw');
+        panel.style.setProperty('--gold-core', values.white / 2 + '%');
+      }
       for (const [id, slider] of sliders) {
         const hidden = !(id in values) || variant === 'classic' && ['beam','fiber','tilt','tone'].includes(id);
         const label = slider.labels[0];
@@ -275,14 +292,21 @@
     open(query.get('tune') === '1');
     return api;
   }
-  const collection = panel.classList.contains('jx-veneer--horses') ? 'horses'
+  const collection = leaves ? 'leaves' : panel.classList.contains('jx-veneer--horses') ? 'horses'
     : panel.classList.contains('jx-veneer--dune') ? 'dune' : null;
   const lighting = collection ? setupLighting(collection) : null;
 
+  // У Leaves object-fit: cover. Луч движется по видимой части шпона,
+  // а углы волокон читаются в координатах полного листа.
+  function frameScale() {
+    if (!leaves) return [wood.clientWidth / panel.clientWidth, 1];
+    const ratio = panel.clientHeight / panel.clientWidth * wood.naturalWidth / wood.naturalHeight;
+    return [Math.max(1, ratio), Math.max(1, 1 / ratio)];
+  }
+
   // Ширина и смещение заданы в процентах видимой панорамы.
-  function reflection(glint) {
+  function reflection(glint, scale) {
     const p = lighting.values;
-    const scale = panel.clientWidth / wood.clientWidth;
     return [
       p.light / 100, p.shadow / 100, p.limit / 100,
       (glint * .82 + p.offset / 100) * scale, p.width / 200 * scale
@@ -290,11 +314,10 @@
   }
   // Свет от окна и рассеянное отражение считаются в координатах экрана.
   // Волокна и маска стыков остаются привязаны к исходному листу шпона.
-  function illumination(glint) {
+  function illumination(glint, scale) {
     const p = lighting.values;
     const aspect = panel.clientHeight / panel.clientWidth;
     const slope = tilt => Math.tan(tilt * radians) * aspect;
-    const scale = wood.clientWidth / panel.clientWidth;
     const {source} = lighting.profile;
     if (source) {
       return [scale, glint, 200 / p.beam, slope(p.tilt), p.fiber / 100, p.tone / 100, ...source, 0, 0, 0];
@@ -332,6 +355,8 @@
       in vec2 uv;
       uniform sampler2D rotation, roughness, veneer;
       uniform bool lighting;
+      const bool pale = ${leaves};
+      uniform float scaleY;
       uniform vec3 strength;
       uniform vec2 band;
       uniform vec4 beam, source;
@@ -362,7 +387,7 @@
         float lit = strength.x * shine;
         if (source.w >= 0.0) {
           // Шелковистый отсвет лака и более тёплый отклик волокон под ним.
-          vec2 pos = (uv - .5) * vec2(beam.x, 1.);
+          vec2 pos = (uv - .5) * vec2(beam.x, scaleY);
           float t = pos.x + beam.w * pos.y - beam.y * 1.18;
           float y = pos.y + .24 - beam.y * .45;
           float x = t * beam.z;
@@ -384,18 +409,22 @@
           // нарезкой меняются ролями. Шероховатость модулирует мелкие детали.
           float across = local.y * local.y / max(dot(h,h), .00001);
           float fiber = mix(across, min(1., shine * 3.8), .28);
-          float detail = clamp(1. + (.367 - r) * 6. + (base.g - .085) * 2.8, .55, 1.45);
+          // На светлом шпоне сохраняем рисунок пор и тонкие стыки в засвете.
+          float mid = pale ? .76 : .085;
+          float detail = clamp(1. + (.367 - r) * 6. + (base.g - mid) * 2.8, .55, 1.45);
           float satin = source.x + source.y * field;
           float grainLight = source.z * finish.x * fiber * (.45 + .55 * field) * detail;
           vec3 lacquer = mix(vec3(.94,.94,1.), vec3(1.,.86,.75), finish.y);
           vec3 glowing = mix(vec3(1.,.92,.88), vec3(1.,.58,.44), finish.y);
           vec3 hue = (satin * lacquer + grainLight * glowing) / (satin + grainLight);
           screen = hue + (1. - hue) * base;
-          lit = strength.x * min(.76, satin + grainLight) * smoothstep(.01,.105,base.r);
+          float mask = pale ? smoothstep(.41,.72,base.g) : smoothstep(.01,.105,base.r);
+          lit = strength.x * min(.76, satin + grainLight) * mask;
         }
         float luminance = dot(mix(base, screen, lit), vec3(.2126, .7152, .0722));
         float low = 1.0 - smoothstep(strength.z - .09, strength.z, luminance);
-        float distanceX = abs(uv.x - .5 + .16 * (uv.y - .5) - band.x);
+        float skew = pale ? .16 * scaleY / beam.x : .16;
+        float distanceX = abs(uv.x - .5 + skew * (uv.y - .5) - band.x);
         float dark = strength.y * low * (1.0 - smoothstep(0.0, band.y, distanceX));
         // Два слоя (свет, затем тень) в одной прозрачной текстуре.
         float white = lit * (1.0 - dark);
@@ -424,6 +453,7 @@
     gl.uniform1f(gl.getUniformLocation(program, 'stretch'), stretch);
     const lamp = gl.getUniformLocation(program, 'light');
     gl.uniform1i(gl.getUniformLocation(program, 'lighting'), lighting ? 1 : 0);
+    const scaleY = gl.getUniformLocation(program, 'scaleY');
     const strength = gl.getUniformLocation(program, 'strength');
     const band = gl.getUniformLocation(program, 'band');
     const beam = gl.getUniformLocation(program, 'beam');
@@ -440,10 +470,12 @@
         gl.viewport(0, 0, w, h);
       }
       if (lighting) {
-        const [light, depth, cutoff, center, radius] = reflection(glint);
+        const [sx, sy] = frameScale();
+        gl.uniform1f(scaleY, sy);
+        const [light, depth, cutoff, center, radius] = reflection(glint, 1 / sx);
         gl.uniform3f(strength, light, depth, cutoff);
         gl.uniform2f(band, center, radius);
-        const params = illumination(glint);
+        const params = illumination(glint, sx);
         gl.uniform4fv(beam, params.slice(0,4));
         gl.uniform2fv(finish, params.slice(4,6));
         gl.uniform4fv(source, params.slice(6,10));
@@ -482,11 +514,14 @@
       Math.min(1, Math.max(0, ((n / 255 - .5) * 1.08 + .5) * 1.015)));
     const smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
     return (lx, ly, glint) => {
-      const [light, depth, cutoff, center, radius] = lighting ? reflection(glint) : [];
+      const [sx, sy] = frameScale();
+      const skew = leaves ? .16 * sy / sx : .16;
+      const mid = leaves ? .76 : .085;
+      const [light, depth, cutoff, center, radius] = lighting ? reflection(glint, 1 / sx) : [];
       const [scale, pos, size, slope, contrast, warmth, ambient, diffuse, gain, shape, sizeB, slopeB, weight] =
-        lighting ? illumination(glint) : [];
+        lighting ? illumination(glint, sx) : [];
       for (let y = 0, k = 0; y < h; y++) {
-        const py = (y + .5) / h - .5, lightY = py + .24 - pos * .45;
+        const py = ((y + .5) / h - .5) * sy, lightY = py + .24 - pos * .45;
         const shift = slope * py - pos * 1.18;
         const shiftB = slopeB * py - pos * 1.18;
         const hy = ly - 0.125 * (y - h / 2) / w;
@@ -519,18 +554,19 @@
             }
             const across = v*v / Math.max(hx*hx + hy*hy, .00001);
             const fiber = .72 * across + .28 * Math.min(1, shine * 3.8);
-            const detail = Math.min(1.45, Math.max(.55, 1 + (.367 - r/255) * 6 + (green - .085) * 2.8));
+            const detail = Math.min(1.45, Math.max(.55, 1 + (.367 - r/255) * 6 + (green - mid) * 2.8));
             const satin = ambient + diffuse * field;
             const grain = gain * contrast * fiber * (.45 + .55 * field) * detail;
             const total = satin + grain;
             sr = 1 - (1 - red) * satin * (.06 - .06 * warmth) / total;
             sg = 1 - (1 - green) * (satin * (.06 + .08 * warmth) + grain * (.08 + .34 * warmth)) / total;
             sb = 1 - (1 - blue) * (satin * .25 * warmth + grain * (.12 + .44 * warmth)) / total;
-            lit = light * Math.min(.76, total) * smooth((red - .01) / .095);
+            const mask = leaves ? smooth((green - .41) / .31) : smooth((red - .01) / .095);
+            lit = light * Math.min(.76, total) * mask;
           }
           const luma = (1 - lit) * (.2126 * red + .7152 * green + .0722 * blue)
                      + lit * (.2126 * sr + .7152 * sg + .0722 * sb);
-          const distance = Math.abs((x + .5) / w - .5 + .16 * ((y + .5) / h - .5) - center);
+          const distance = Math.abs((x + .5) / w - .5 + skew * ((y + .5) / h - .5) - center);
           const dark = depth * smooth((cutoff - luma) / .09) * smooth(1 - distance / radius);
           const white = lit * (1 - dark), alpha = white + dark;
           const color = 255 * white / Math.max(alpha, .000001);
@@ -592,7 +628,6 @@
     }
     if (!draw) use2d();
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    const metal = !!lighting;
     let glint = 0, targetGlint = 0;
     let angle = initial, goal = initial, frame = 0, last = 0, visible = true;
     function requestPaint() {
@@ -604,12 +639,12 @@
       const dt = last ? Math.min(now - last, 80) : 16;
       const ease = reduce.matches ? 1 : 1 - Math.exp(-dt / 65);
       angle = Math.abs(delta) < 0.15 ? goal : angle + delta * ease;
-      if (metal) {
+      if (lighting) {
         const shift = targetGlint - glint;
         glint = Math.abs(shift) < 0.0003 ? targetGlint : glint + shift * ease;
-        panel.style.setProperty('--glint', glint);
+        if (!leaves) panel.style.setProperty('--glint', glint);
       }
-      if (angle !== goal || (metal && glint !== targetGlint)) {
+      if (angle !== goal || (lighting && glint !== targetGlint)) {
         last = now;
         requestPaint();
       } else {
@@ -619,7 +654,7 @@
     }
     function aim(value, position) {
       goal = value === 360 ? 360 : (value % 360 + 360) % 360;
-      if (metal) targetGlint = position ?? (goal / 360 - 0.5);
+      if (lighting) targetGlint = position ?? (goal / 360 - 0.5);
       if (lighting) lighting.position.value = targetGlint * 100;
       const degrees = Math.round(goal);
       panel.setAttribute('aria-valuenow', degrees);
@@ -692,8 +727,8 @@
       const steps = {ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5};
       if (lighting) {
         const value = Number(lighting.position.value);
-        if (e.key === 'Home') lighting.aim(-.5);
-        else if (e.key === 'End') lighting.aim(.5);
+        if (e.key === 'Home') lighting.aim(leaves ? -initial / 360 : -.5);
+        else if (e.key === 'End') lighting.aim(leaves ? 1 - initial / 360 : .5);
         else if (steps[e.key]) lighting.aim(Math.max(-.6, Math.min(.6, value / 100 + steps[e.key] / 360)));
         else return;
         if (lighting.lock.checked) lighting.position.dispatchEvent(new Event('change'));

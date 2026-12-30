@@ -13,7 +13,13 @@
 @media (max-width: 720px) and (orientation: portrait) {
   .jx-veneer { height: 54vw; }
 }
-body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background: none; }
+/* Привязываем светлую растяжку к шапке, включая строки меню на телефоне. */
+body:has(.jx-veneer--leaves) .jx-top--photo::before {
+  bottom: var(--leaves-fade, -52%);
+  background: linear-gradient(180deg, #fffdf8, rgb(255 253 248 / 76%) 42%,
+    rgb(255 253 248 / 24%) 76%, transparent);
+  opacity: var(--leaves-menu, .72);
+}
 /* Leaves — тонкий светлый край не даёт швам сливаться с буквами. */
 body:has(.jx-veneer--leaves) .jx-top--photo :is(.jx-top__nav, .jx-sw) a {
   text-shadow: 0 0 1px #ecdac1, 0 0 2px #ecdac1, 0 0 3px #ecdac1;
@@ -133,7 +139,7 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
   background-size: var(--metal-size, cover), var(--gold-width, 126vw) 100%;
   background-position: 50% var(--veneer-y), var(--glint-position);
 }
-.jx-veneer:is(.jx-veneer--horses, .jx-veneer--dune) > .jx-veneer__light { mix-blend-mode: normal; }
+.jx-veneer:is(.jx-veneer--horses, .jx-veneer--dune, .jx-veneer--leaves) > .jx-veneer__light { mix-blend-mode: normal; }
 .jx-veneer > img[hidden] { display: none; }
 .jx-veneer > img:first-child, .jx-veneer > canvas {
   display: block;
@@ -178,10 +184,10 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
   --ink: #40362e;
   --line: #dfd9cf;
 }
-body:has(.jx-veneer.is-overlay) .jx-tune { --menu-space: 0px; }
-body:has(.jx-veneer--horses) .jx-tune { --banner-height: max(186px, min(32vw, 48vh)); }
+body:has(.jx-veneer.is-overlay, .jx-veneer--leaves) .jx-tune { --menu-space: 0px; }
+body:has(.jx-veneer--horses, .jx-veneer--leaves) .jx-tune { --banner-height: max(186px, min(32vw, 48vh)); }
 @media (max-width: 720px) and (orientation: portrait) {
-  body:has(.jx-veneer--horses) .jx-tune { --banner-height: max(186px, 54vw); }
+  body:has(.jx-veneer--horses, .jx-veneer--leaves) .jx-tune { --banner-height: max(186px, 54vw); }
 }
 .jx-tune [hidden] { display: none !important; }
 .jx-tune button {
