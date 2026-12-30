@@ -8,10 +8,10 @@
   --jx-mute: rgba(26, 26, 26, .55);
   --jx-faint: rgba(26, 26, 26, .35);
   --jx-line: rgba(26, 26, 26, .12);
-  --jx-bg: #fff;
+  --jx-bg: #f6f4ef;
   --foot-wood: #1e1615;
   --foot-pattern: var(--foot-wood) repeating-conic-gradient(#251d1b 0 25%, transparent 25% 50%) center top / 144px 144px;
-  --jx-card: var(--jx-bg);
+  --jx-card: #ebe7df;
   --jx-bronze: #6b5546;
   --jx-sand: #ead1b3;
   --jx-red: #d1222b;
@@ -56,6 +56,7 @@ html.jx-pending body { visibility: hidden; }
 .jx-top__logo { grid-area: logo; display: block; width: var(--jx-logo-w); transition: opacity .2s; }
 .jx-top__logo:hover { opacity: .7; }
 .jx-top__logo img { display: block; width: 100%; height: auto; }
+.jx-top__logo img, .jx-pre__logo, .jx-header .header__logo img { filter: brightness(0); }
 .jx-top__sw { grid-area: sw; justify-self: end; display: flex; align-items: center; gap: 28px; }
 .jx-top__sw .jx-sw { margin: 0; }
 .jx-top__nav { grid-area: nav; padding-bottom: calc(var(--jx-line-gap) - 5px); border-bottom: 1px solid rgba(26,26,26,.16); }
@@ -385,7 +386,7 @@ html[data-jx-start="furniture"] #g-furniture { display: block; }
 /* ---------- Страница коллекции ---------- */
 .jx-col { padding-bottom: 40px; }
 .jx-col__top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 64px; align-items: start; }
-.jx-col__info { padding-top: 8px; }
+.jx-col__info { padding-top: 0; }
 .jx-col__title { text-transform: uppercase; margin: 0 0 10px; }
 .jx-col__type { color: var(--jx-faint); font: 400 12px/1.3 var(--jx-sans); letter-spacing: 1.6px; text-transform: uppercase; }
 .jx-col__div { width: 40px; height: 1px; background: rgba(26,26,26,.3); margin: 26px 0; }
@@ -737,23 +738,26 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 .jx-phone { display: block; font: var(--jx-t3); color: var(--jx-ink); text-decoration: none; }
 .jx-phone:hover { color: var(--jx-bronze); }
 
-/* ---------- Стрелки слайдеров: вне кадра, при наведении темнеют и сдвигаются ---------- */
-.jx-stage__arrow, .v2-arrow, .jx-lb__arrow, .v2-pubs__nav button, .v2-reviews__nav button { transition: color .2s, transform .25s ease; }
-.jx-stage__arrow--prev:hover, .v2-arrow--prev:hover, .jx-lb__arrow--prev:hover { transform: translateY(-50%) translateX(-4px); }
-.jx-stage__arrow--next:hover, .v2-arrow--next:hover, .jx-lb__arrow--next:hover { transform: translateY(-50%) translateX(4px); }
-.v2-pubs__nav button:hover, .v2-reviews__nav button:hover { transform: scale(1.12); }
+/* Общий сдвиг стрелок не меняет вертикальное выравнивание кнопок. */
+:is(.jx-stage__arrow, .v2-arrow, .jx-lb__arrow, [data-pubs-go], [data-rev-go]) {
+  transition: color .2s, translate .25s ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.jx-stage__arrow--prev, .v2-arrow--prev, .jx-lb__arrow--prev, [data-pubs-go="-1"], [data-rev-go="-1"]):is(:hover, :focus-visible) { translate: -4px 0; }
+  :is(.jx-stage__arrow--next, .v2-arrow--next, .jx-lb__arrow--next, [data-pubs-go="1"], [data-rev-go="1"]):is(:hover, :focus-visible) { translate: 4px 0; }
+}
 
 /* ===================== Вход в каталог (главная и «Каталог», tools/parts.py) ===================== */
 .jx-entry { padding: var(--jx-sec-pad) 0; border-bottom: 1px solid var(--jx-line); }
 .jx-entry--bare { padding: 0; border: 0; }
 .jx-entry__head { text-align: center; margin: 0 0 16px; }
-.jx-entry__list {
+.jx-entry--home .jx-entry__list {
   width: min(100%, 1080px); margin-inline: auto; display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 4vw, 56px);
 }
 .jx-entry__item { display: flex; flex-direction: column; align-items: center; text-align: center; color: inherit; text-decoration: none; }
 .jx-entry__media { display: block; width: 100%; aspect-ratio: 1; }
-.jx-cat__home .jx-entry__media { max-height: max(180px, calc(50svh - 112px)); }
+.jx-cat__home .jx-entry__media { background: var(--jx-card); overflow: hidden; }
 .jx-entry__media img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .jx-entry__name {
   display: inline-flex; align-items: center; gap: .9em; margin-top: 16px;
@@ -773,9 +777,10 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 
 /* Три входа на главной и в каталоге. */
 .jx-entry__item--project .jx-entry__media { display: grid; place-items: center; }
-.jx-entry__item--project .jx-entry__media img { width: 90%; height: 75%; object-fit: cover; }
+.jx-entry--home .jx-entry__item--project .jx-entry__media img { width: 90%; height: 75%; object-fit: cover; }
+.jx-cat__home .jx-entry__item--project .jx-entry__media img { object-fit: cover; }
 @media (max-width: 600px) {
-  .jx-entry__list { column-gap: 12px; }
+  .jx-entry--home .jx-entry__list { column-gap: 12px; }
   .jx-entry__name { font-size: clamp(9px, 2.45vw, 11px); letter-spacing: .1em; gap: .4em; text-wrap: balance; }
   .jx-entry__name .v2-cap__arr { width: 1.25em; }
   .jx-cat .info-side__nav { column-gap: 12px !important; }
@@ -828,7 +833,7 @@ html.jx-adaptive :is(.v2-review, .reviews-v2__card) {
 html.jx-adaptive .reviews-v2__quote { display: none; }
 html.jx-adaptive :is(.v2-review blockquote, .reviews-v2__text) {
   position: relative; flex: 1; margin: 0; padding: var(--rev-pad);
-  background: #fff; border: 1px solid var(--jx-line); border-radius: 20px; letter-spacing: normal;
+  background: #fff; border-radius: 20px; letter-spacing: normal;
   overflow-wrap: anywhere;
 }
 html.jx-adaptive :is(.v2-review blockquote, .reviews-v2__text)::before {
@@ -836,10 +841,9 @@ html.jx-adaptive :is(.v2-review blockquote, .reviews-v2__text)::before {
   font: 400 36px/.65 Jost, Georgia, serif; color: #b09a89;
 }
 html.jx-adaptive :is(.v2-review blockquote, .reviews-v2__text)::after {
-  content: ""; position: absolute; top: 100%; left: calc(var(--rev-pad) + 6px);
-  width: 19px; height: 15px; box-sizing: border-box; background: #fff;
-  border: solid var(--jx-line); border-width: 0 0 1px 1px;
-  transform-origin: top left; transform: skewY(-38deg);
+  content: ""; position: absolute; top: calc(100% - 1px); left: calc(var(--rev-pad) + 6px);
+  width: 19px; height: 15px; background: #fff;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
 }
 html.jx-adaptive :is(.v2-review figcaption, .reviews-v2__author) {
   margin: 0; padding-left: var(--rev-pad); gap: 8px;
@@ -870,7 +874,7 @@ html.jx-adaptive .reviews-v2__arrow svg { width: 30px; height: 30px; }
 
 /* ===================== Подвал: один на все страницы (tools/parts.py), шрифты — как на сайте; фон — тёмная шахматка ===================== */
 body > footer.jx-foot, footer.jx-foot {
-  padding: 64px 0 0 !important; margin: 0 !important; color: #fffaf5;
+  padding: 64px 0 0 !important; margin: 0 !important; color: #fff;
   /* Тёплая серо-коричневая шахматка STEREO с ячейкой 72 px. */
   background: var(--foot-pattern) !important;
   font: var(--jx-text); -webkit-font-smoothing: antialiased;
@@ -882,9 +886,11 @@ body > footer.jx-foot, footer.jx-foot {
 .jx-foot__logo { display: inline-block; width: var(--jx-logo-w); transition: opacity .2s; }
 .jx-foot__logo:hover { opacity: .7; }
 .jx-foot__logo img { display: block; width: 100%; height: auto; }
+.jx-foot__brand { container-type: inline-size; }
 .jx-foot__tag {
-  margin: 16px 0 0; text-align: left; text-transform: uppercase; text-wrap: balance;
+  margin: 16px 0 0; text-align: left; text-transform: uppercase; text-wrap: pretty;
   font: 400 13.6px/1.45 var(--jx-menu); letter-spacing: .145em; color: var(--jx-sand);
+  font-size: clamp(11.5px, 5cqi, 13.6px);
 }
 /* Образец фирменного знака в справочнике стилей. */
 .jx-foot__mark { position: absolute; left: 0; bottom: 0; width: 16px; height: 16px; }
@@ -895,7 +901,7 @@ body > footer.jx-foot, footer.jx-foot {
 .jx-foot__h { display: block; margin: 0 0 18px; font: 400 var(--jx-fs-4)/1.3 var(--jx-menu); letter-spacing: .2em; text-transform: uppercase; color: #d7cac1; }
 .jx-foot__col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
 .jx-foot__col ul a {
-  padding-block: 2px; font: var(--jx-text); color: #f0e9e3;
+  padding-block: 2px; font: var(--jx-text); color: #fff;
   text-decoration: underline 1px transparent; text-underline-offset: .25em;
 }
 .jx-foot__col ul a:is(:hover, :focus-visible, :active) {
@@ -905,15 +911,15 @@ body > footer.jx-foot, footer.jx-foot {
   .jx-foot__col ul a { transition: color .18s, text-decoration-color .18s; }
 }
 .jx-foot__contacts { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.jx-foot__phone { font: var(--jx-t3); color: #fff; transition: opacity .2s; }
+.jx-foot__contacts .jx-foot__phone { font: var(--jx-t3); color: #fff; transition: opacity .2s; }
 .jx-foot__phone:hover { opacity: .7; }
 .jx-foot__contacts .jx-btn {
-  background: var(--jx-sand) !important; border-color: var(--jx-sand) !important; color: var(--foot-wood) !important;
+  background: #fff !important; border-color: #fff !important; color: var(--foot-wood) !important;
   margin-top: 14px; min-width: 0 !important; width: 100%; max-width: var(--jx-btn-minw);
 }
-.jx-foot__contacts .jx-btn:is(:hover, :focus-visible) { background: transparent !important; color: var(--jx-sand) !important; }
+.jx-foot__contacts .jx-btn:is(:hover, :focus-visible) { background: transparent !important; color: #fff !important; }
 .jx-foot__bottom { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 22px; padding-bottom: 22px; border-top: 1px solid rgba(255,255,255,.12); max-width: 1120px;
-  font: var(--jx-cap); letter-spacing: .04em; color: rgba(255,255,255,.35); }
+  font: var(--jx-cap); letter-spacing: .04em; color: #fff; }
 .jx-foot__bottom a:hover { color: #fff; }
 @media (max-width: 1024px) { .jx-foot__in { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) {
@@ -945,48 +951,60 @@ body :is(.jx-desc__body, .jx-col__list, .info-list, .dark-spec__list, .detail-pr
 .info-content .info-cta-row--partners { align-items: center; text-align: center; }
 .info-content .info-head:has(> .info-head__title:first-child) { margin-top: 0; padding-top: 0; }
 
-/* О нас — портрет команды и деталь шпона без обрезки лиц и текста поверх фото. */
+/* О нас. На узком экране подпись продолжается под фотографией, лица остаются в кадре. */
 .workshop { color: var(--jx-ink); font: var(--jx-text); }
 .workshop :is(header, section, h1, h2, p, ol, blockquote) { margin: 0; padding: 0; text-wrap: pretty; }
 .workshop :is(h1, h2) { font: var(--jx-t2); letter-spacing: .12em; text-transform: uppercase; text-wrap: balance; }
 .workshop h1 { font: var(--jx-t1); }
 .workshop p { font: var(--jx-text); color: rgba(26,26,26,.8); }
 .workshop p + p { margin-top: 1em; }
-.workshop .workshop__lead { max-width: 68ch; margin-top: 18px; font: var(--jx-t3); color: var(--jx-ink); }
+.workshop .workshop__hero { position: relative; isolation: isolate; background: #171717; color: white; }
+.workshop .workshop__hero img { position: absolute; inset: 0; z-index: -1; height: 100%; object-fit: cover; object-position: center top; }
+.workshop .workshop__intro {
+  display: flex; flex-direction: column; justify-content: flex-end;
+  min-height: 100%; box-sizing: border-box; padding: 32% 5% 5%;
+  background: linear-gradient(transparent 27%, rgb(0 0 0 / 72%) 64%, rgb(0 0 0 / 88%));
+}
+.workshop .workshop__intro h1 { color: white; }
+.workshop .workshop__lead { max-width: 64ch; margin-top: 12px; font: var(--jx-t3); color: white; }
 .workshop__label {
   display: block; margin-bottom: 10px; font: var(--jx-cap);
   color: var(--jx-bronze); letter-spacing: var(--jx-cap-ls); text-transform: uppercase;
 }
 .workshop img { display: block; width: 100%; height: auto; }
-.workshop__photos, .workshop__portrait { margin-top: 28px; }
-.workshop__photos { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
-.workshop .workshop__detail { height: 0; min-height: 100%; object-fit: cover; object-position: center 62%; }
 .workshop__spread { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; }
-.workshop__photos + .workshop__spread { margin-top: 36px; }
+.workshop__hero + .workshop__spread, .workshop__portrait + .workshop__spread { margin-top: 30px; }
 .workshop > section + section {
   margin-top: calc(var(--jx-sec-pad) * .75); padding-top: calc(var(--jx-sec-pad) * .75);
   border-top: 1px solid var(--jx-line); scroll-margin-top: 24px;
 }
 .workshop blockquote {
-  position: relative; margin-top: 28px; padding-left: 46px; font: var(--jx-t3); line-height: 1.55;
+  position: relative; margin-top: 28px; padding-inline: 46px; font: var(--jx-t3); line-height: 1.55;
 }
-.workshop blockquote::before {
-  content: "“"; position: absolute; top: -.05em; left: 0;
-  color: var(--jx-bronze); font: 400 calc(2 * var(--jx-fs-1))/1 Georgia, serif;
+.workshop blockquote::before, .workshop blockquote::after {
+  position: absolute; color: var(--jx-ink); font: 400 calc(2 * var(--jx-fs-1))/1 Georgia, serif;
 }
+.workshop blockquote::before { content: "“"; left: 0; top: -.05em; }
+.workshop blockquote::after { content: "”"; right: 0; bottom: -.45em; }
 .workshop__history ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; list-style: none; margin-top: 28px; }
 .workshop__history li { border-top: 1px solid var(--jx-line); padding-top: 16px; }
-.workshop__history time { display: block; margin-bottom: 10px; font: var(--jx-t1); color: var(--jx-bronze); }
+.workshop__history time { display: block; margin-bottom: 10px; font: var(--jx-t1); color: var(--jx-ink); }
 @media (max-width: 1080px) {
   .workshop__history ol { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 600px) {
-  .workshop__photos, .workshop__spread { display: block; }
-  .workshop .workshop__detail { display: none; }
-  .workshop__photos, .workshop__portrait, .workshop blockquote, .workshop__history ol { margin-top: 20px; }
-  .workshop__photos + .workshop__spread { margin-top: 28px; }
+  .workshop__spread { display: block; }
+  .workshop .workshop__hero img { position: static; height: auto; }
+  .workshop .workshop__intro {
+    position: relative; min-height: 0; margin-top: -18%; padding: 15% 18px 22px;
+    background: linear-gradient(transparent, #171717 min(18vw, 110px));
+  }
+  .workshop .workshop__intro h1 { letter-spacing: .075em; }
+  .workshop .workshop__lead { font: var(--jx-text); }
+  .workshop blockquote, .workshop__history ol, .workshop__portrait + .workshop__spread { margin-top: 20px; }
+  .workshop__hero + .workshop__spread { margin-top: 28px; }
   .workshop__spread > :last-child { margin-top: 14px; }
-  .workshop blockquote { padding-left: 28px; }
+  .workshop blockquote { padding-inline: 26px; }
   .workshop__history ol { grid-template-columns: 1fr; gap: 16px; }
   .workshop__history li { display: grid; grid-template-columns: 3.8em 1fr; gap: 14px; }
 }
@@ -1015,6 +1033,16 @@ body :is(.jx-desc__body, .jx-col__list, .info-list, .dark-spec__list, .detail-pr
 .jx-col__title, .detail-product__info .detail-product__title {
   font: 400 var(--jx-fs-name)/1.2 var(--jx-menu);
   letter-spacing: .12em; text-wrap: balance; overflow-wrap: anywhere;
+}
+/* Совмещаем верх прописных букв Jost с верхним краем галереи. */
+@media (min-width: 1025px) {
+  .detail-product .detail-product__info { padding-top: 0; }
+  .jx-col__info .jx-col__title, .detail-product__info .detail-product__title {
+    text-box: trim-start cap alphabetic;
+  }
+  @supports not (text-box: trim-start cap alphabetic) {
+    .jx-col__info .jx-col__title, .detail-product__info .detail-product__title { margin-top: -.25em; }
+  }
 }
 /* В узкой колонке «Гардеробная» помещается без разрыва слова. */
 @media (max-width: 380px), (min-width: 1025px) and (max-width: 1060px) {
@@ -1045,8 +1073,8 @@ body :is(.jx-desc__body, .jx-col__list, .info-list, .dark-spec__list, .detail-pr
 html.jx-seen .jx-pre { display: none !important; }
 .info-pager__link { flex-direction: row !important; }
 .info-pager__link--next { justify-content: flex-end; }
-.jx-foot__bottom, .jx-foot__bottom span, .jx-foot__bottom a { color: #d7cac1 !important; font: var(--jx-cap) !important; letter-spacing: .04em !important; }
-.jx-foot__bottom a:hover { color: #fff !important; }
+.jx-foot__bottom, .jx-foot__bottom span, .jx-foot__bottom a { color: #fff !important; font: var(--jx-cap) !important; letter-spacing: .04em !important; }
+.jx-foot__bottom a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .25em; }
 .jx-faq .faq-v2__question { padding: 20px 0; }
 .jx-faq .faq-v2__question-text { font: var(--jx-t3); }
 .jx-faq .faq-v2__answer-inner { font: var(--jx-text); color: #1a1a1a; }

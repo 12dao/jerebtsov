@@ -40,9 +40,12 @@ def _links(items):
     return ''.join('<li><a href="%s">%s</a></li>' % (h, html.escape(t)) for h, t in items)
 
 def footer_html():
+    # Узкая колонка подвала. Союз остаётся рядом со словом «коллекционная».
+    panels, furniture = TAGLINE[0].split(' и ', 1)
+    footer_tagline = '<br> '.join((panels, 'и ' + furniture, TAGLINE[1]))
     return ('<footer class="jx-foot" id="footer">\n'
             '  <div class="jx-foot__in">\n'
-            '    <div class="jx-foot__brand"><a class="jx-foot__logo" href="./index.html"><img src="./assets/logo-sand.svg" alt="JEREBTSOV" width="124" height="30"></a>'
+            '    <div class="jx-foot__brand"><a class="jx-foot__logo" href="./index.html"><img src="./assets/logo-white.svg" alt="JEREBTSOV" width="124" height="30"></a>'
             '<p class="jx-foot__tag">%s</p></div>\n'
             '    <nav class="jx-foot__col" aria-label="Навигация"><span class="jx-foot__h">Навигация</span><ul>%s</ul></nav>\n'
             '    <nav class="jx-foot__col" aria-label="Информация"><span class="jx-foot__h">Информация</span><ul>%s</ul></nav>\n'
@@ -50,7 +53,7 @@ def footer_html():
             '  </div>\n'
             '  <div class="jx-foot__bottom"><span>© 2027 Jerebtsov. Все права защищены.</span>'
             '<a href="https://jerebtsov.ru/privacy-policy.html">Политика конфиденциальности</a></div>\n'
-            '</footer>') % ('<br> '.join(TAGLINE), _links(FOOT_NAV), _links(FOOT_INFO), phones_html('jx-foot__phone'), contact_btn('jx-btn--light'))
+            '</footer>') % (footer_tagline, _links(FOOT_NAV), _links(FOOT_INFO), phones_html('jx-foot__phone'), contact_btn('jx-btn--light'))
 
 # ---------- Вход в каталог: изображения на прозрачном фоне ----------
 ENTRY = [
@@ -72,8 +75,8 @@ def entry_html(heading=True):
          '<span class="jx-entry__media"><img src="%s" alt=""%s loading="lazy" decoding="async"></span>'
          '<span class="jx-entry__name">%s%s</span></a>') % (cls, href, src, dimensions, html.escape(name), arrow)
         for href, name, src, cls, dimensions in entries)
-    return ('<section class="jx-entry%s"%s>%s<div class="jx-entry__list">%s</div></section>'
-            % (' jx-entry--home' if heading else ' jx-entry--bare', ' aria-labelledby="jx-entry-h"' if heading else ' aria-label="Разделы каталога"', head, items))
+    return ('<section class="jx-entry%s"%s>%s<div class="jx-entry__list%s">%s</div></section>'
+            % (' jx-entry--home' if heading else ' jx-entry--bare', ' aria-labelledby="jx-entry-h"' if heading else ' aria-label="Разделы каталога"', head, '' if heading else ' jx-grid', items))
 
 # ---------- Подвал: «хаотичные» квадраты на общей сетке ----------
 def foot_pattern(path='assets/foot-grid.svg', cell=72, cols=12, rows=8, seed=9):

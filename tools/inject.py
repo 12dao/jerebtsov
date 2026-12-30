@@ -54,7 +54,7 @@ def v1_header(name):
             '    <div class="container">\n'
             '        <div class="header__inner">\n'
             '            <a class="header__logo" href="./index-v1.html">\n'
-            '                <img src="./assets/logo-brown.svg" alt="Логотип" width="160">\n'
+            '                <img src="./assets/logo.svg" alt="Логотип" width="160">\n'
             '            </a>\n'
             '            <nav>\n'
             '                <ul class="header__nav">\n%s'
@@ -76,7 +76,7 @@ def header_html(name):
     ниже меню. Одна разметка на все страницы; вид — в assets/site.css («Базовая шапка»)."""
     if name == 'index-v1.html':
         return v1_header(name)
-    logo = 'logo-brown.svg'
+    logo = 'logo.svg'
     act = section(name)
     items = ''.join('        <li><a href="%s"%s>%s</a></li>\n'
                     % (h, ' class="active" aria-current="page"' if h == act else '', t) for h, t in NAV)
@@ -96,11 +96,11 @@ DARK_WOOD = {'JEREBTSOV_col_horses.html', 'JEREBTSOV_col_dune.html'}
 PHOTO_TOP = DARK_WOOD | {'JEREBTSOV_contact.html', 'JEREBTSOV_col_leaves.html', 'JEREBTSOV_product_acoustic.html', 'JEREBTSOV_product_acoustic2.html'}
 
 # черновой прелоадер: сразу после <body>, вид — в site.css («Прелоадер»), убирает site.js
-PRELOADER = ('<div class="jx-pre" aria-hidden="true"><img class="jx-pre__logo" src="./assets/logo-brown.svg" alt="" width="124" height="30">'
+PRELOADER = ('<div class="jx-pre" aria-hidden="true"><img class="jx-pre__logo" src="./assets/logo.svg" alt="" width="124" height="30">'
              '<span class="jx-pre__mark"><i></i><i></i></span></div>')
 def put_preloader(s):
     if 'class="jx-pre"' in s:
-        return s.replace('class="jx-pre__logo" src="./assets/logo.svg', 'class="jx-pre__logo" src="./assets/logo-brown.svg')
+        return s.replace('class="jx-pre__logo" src="./assets/logo-brown.svg', 'class="jx-pre__logo" src="./assets/logo.svg')
     return re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n' + PRELOADER, s, count=1)
 
 HEADER_RX = re.compile(r'<header class="(?:header header--glass[^"]*|jx-top[^"]*|v2-head)">.*?</header>', re.S)

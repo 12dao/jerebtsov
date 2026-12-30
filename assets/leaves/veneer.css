@@ -14,12 +14,10 @@
   .jx-veneer { height: 54vw; }
 }
 body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background: none; }
-/* Тёмный шпон. Меню и логотип остаются белыми при любом угле света. */
-.jx-top.jx-top--dark-wood::before { content: none; background: none; }
-.jx-top.jx-top--dark-wood .jx-top__logo img { filter: brightness(0) invert(1); }
-.jx-top.jx-top--dark-wood .jx-top__nav a,
-.jx-top--dark-wood .jx-sw a { color: #fff; }
-.jx-top--dark-wood .jx-sw a:not(.is-on):not(:hover) { opacity: .8; }
+/* Мягкий переход к тёмному шпону сохраняет контраст чёрного знака и меню. */
+.jx-top.jx-top--dark-wood::before {
+  background: linear-gradient(to bottom, var(--jx-bg), rgba(246,244,239,.8) 44%, transparent);
+}
 /* Тёмный шпон. Перелив дерева остаётся под металлическими вставками. */
 .jx-veneer--horses, .jx-veneer--dune { background: #2b221d; }
 .jx-veneer--horses {
