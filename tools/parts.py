@@ -10,6 +10,9 @@
 """
 import html, random
 
+# На главной V7 и в подвале вторая часть начинается с новой строки.
+TAGLINE = ('Стеновые панели и коллекционная мебель', 'из ценных пород древесины')
+
 # ---------- Контакты: один источник на весь сайт ----------
 # Личную почту на сайте не показываем (просьба 09.12): связь — телефон и кнопка «Связаться с нами».
 CONTACTS = [
@@ -40,14 +43,14 @@ def footer_html():
     return ('<footer class="jx-foot" id="footer">\n'
             '  <div class="jx-foot__in">\n'
             '    <div class="jx-foot__brand"><a class="jx-foot__logo" href="./index.html"><img src="./assets/logo-sand.svg" alt="JEREBTSOV" width="124" height="30"></a>'
-            '<p class="jx-foot__tag">Стеновые панели и коллекционная мебель<br>из ценных пород дерева</p></div>\n'
+            '<p class="jx-foot__tag">%s</p></div>\n'
             '    <nav class="jx-foot__col" aria-label="Навигация"><span class="jx-foot__h">Навигация</span><ul>%s</ul></nav>\n'
             '    <nav class="jx-foot__col" aria-label="Информация"><span class="jx-foot__h">Информация</span><ul>%s</ul></nav>\n'
             '    <div class="jx-foot__col jx-foot__contacts"><span class="jx-foot__h">Контакты</span>%s%s</div>\n'
             '  </div>\n'
             '  <div class="jx-foot__bottom"><span>© 2027 Jerebtsov. Все права защищены.</span>'
             '<a href="https://jerebtsov.ru/privacy-policy.html">Политика конфиденциальности</a></div>\n'
-            '</footer>') % (_links(FOOT_NAV), _links(FOOT_INFO), phones_html('jx-foot__phone'), contact_btn('jx-btn--light'))
+            '</footer>') % ('<br> '.join(TAGLINE), _links(FOOT_NAV), _links(FOOT_INFO), phones_html('jx-foot__phone'), contact_btn('jx-btn--light'))
 
 # ---------- Вход в каталог: изображения на прозрачном фоне ----------
 ENTRY = [

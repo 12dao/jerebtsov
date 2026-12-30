@@ -148,7 +148,7 @@ def put_side_item(s, active=False):
 
 def build_page():
     s = open('JEREBTSOV_info_service.html', encoding='utf-8').read()
-    s = s.replace('<title>Сервис | JEREBTSOV</title>', '<title>Вопросы и ответы | JEREBTSOV</title>')
+    s = s.replace('<title>Сервис | JEREBTSOV', '<title>Вопросы и ответы | JEREBTSOV', 1)
     s = s.replace('JEREBTSOV_info_service.html" rel="canonical', 'JEREBTSOV_info_faq.html" rel="canonical')
     s = s.replace('        <span>Сервис</span>\n    </div><div style="clear:both">',
                   '        <span>Вопросы и ответы</span>\n    </div><div style="clear:both">')

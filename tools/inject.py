@@ -7,7 +7,7 @@ from faq import put_faq, CHEV, put_side_item, build_page, FAQ_PAGE
 from pack import put_pack
 from walls import put_walls
 from styles import build as build_styles, PAGE as STYLES_PAGE
-from parts import footer_html, entry_html, foot_pattern, phones_html
+from parts import TAGLINE, footer_html, entry_html, foot_pattern, phones_html
 
 PAGES = (['index-v1.html'] + sorted(glob.glob('JEREBTSOV_*.html')))
 SKIP = {'JEREBTSOV_tz_radiola.html', 'JEREBTSOV_tz_spacesound.html', 'JEREBTSOV_varianty.html',
@@ -130,6 +130,14 @@ FOOTER_RX = re.compile(r'<footer[^>]*>.*?</footer>', re.S)
 def put_footer(s):
     return FOOTER_RX.sub(lambda m: footer_html(), s, count=1)
 
+def put_tagline(s):
+    """Сохраняем название страницы перед общим слоганом во вкладке браузера."""
+    text = ' '.join(TAGLINE)
+    s = re.sub(r'(<title>[^<]*?JEREBTSOV)(?: — [^<]*)?</title>',
+               lambda m: m[1] + ' — ' + text + '</title>', s, count=1)
+    return re.sub(r'(<(?:p|h1) class="(v7-tagline|v2-tagline|showcase__subtitle)">).*?(</(?:p|h1)>)',
+                  lambda m: m[1] + ('<br> '.join(TAGLINE) if m[2] == 'v7-tagline' else text) + m[3], s, flags=re.S)
+
 # ---------- «Информация»: без заголовка «Информация» над меню (он уже в крошках),
 # Боковое меню «Информации» содержит только разделы. Контакты остаются в подвале.
 SIDE_LABEL_RX = re.compile(r'\n?[ \t]*<span class="info-side__label">[^<]*</span>')
@@ -251,13 +259,13 @@ if __name__ == '__main__':
     s0 = open('index.html', encoding='utf-8').read()
     n0 = put_footer(put_spec(put_preloader(put_faq_look(put_faq(put_header('index.html', s0))))))
     n0 = ENTRY_RX.sub(lambda m: '<!-- jx-entry -->\n  ' + entry_html(True) + '\n  <!-- /jx-entry -->', n0, count=1)
-    n0 = bust(n0)
+    n0 = bust(put_tagline(n0))
     if n0 != s0:
         open('index.html', 'w', encoding='utf-8').write(n0)
         print('updated index.html')
     for p in PAGES:
         s = open(p, encoding='utf-8').read()
-        n = bust(fix(p, s))
+        n = bust(put_tagline(fix(p, s)))
         if n != s:
             open(p, 'w', encoding='utf-8').write(n)
             print('updated', p)

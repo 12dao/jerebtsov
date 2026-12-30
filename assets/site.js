@@ -98,7 +98,7 @@
   }
   function translatePage() {
     document.documentElement.lang = 'en';
-    if (CYR.test(document.title)) document.title = tr(document.title);
+    if (CYR.test(document.title)) document.title = document.title.split(' — ').map(tr).join(' — ');
     walk(document.body);
     new MutationObserver(function (muts) {
       for (var i = 0; i < muts.length; i++) {
