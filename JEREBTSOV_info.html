@@ -9,7 +9,7 @@
   <link href="./JEREBTSOV_info_files/page_efa9f973e66e6a8ff117d21e1251a18b_v1.css" type="text/css" rel="stylesheet">
   <link href="./JEREBTSOV_info_files/template_3e471738fc052135ca7d2d9ecea42af3_v1.css" type="text/css" data-template-style="true" rel="stylesheet">
   <link rel="stylesheet" href="./assets/site.css?v=3e3dbca2">
-  <link rel="stylesheet" href="./assets/workshop.css?v=99a344b5">
+  <link rel="stylesheet" href="./assets/workshop.css?v=ece40c3a">
   <script>try{if(/[?&]lang=en\b/.test(location.search)||(sessionStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>
   <script>try{if(sessionStorage.getItem('jx-seen'))document.documentElement.classList.add('jx-seen');sessionStorage.setItem('jx-seen','1')}catch(e){}</script>
   <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"eager"}],"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -29,6 +29,7 @@
     </nav>
   </div>
 </header>
+<div class="workshop-bar">
 <div class="bx-breadcrumb breadcrumbs container" itemscope="" itemtype="http://schema.org/BreadcrumbList">
     <div class="bx-breadcrumb-item" itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
         <a href="./index.html" title="Главная" itemprop="item">
@@ -47,6 +48,13 @@
         <i>/</i>
         <span>О нас</span>
     </div><div style="clear:both"></div></div>
+    <div class="workshop-switch" role="group" aria-label="Варианты страницы «О нас»" hidden>
+        <button type="button" value="1" aria-controls="about" aria-pressed="true">V1 <span>Мастерская</span></button>
+        <button type="button" value="2" aria-controls="about" aria-pressed="false">V2 <span>Заказчик</span></button>
+        <button type="button" value="3" aria-controls="about" aria-pressed="false">V3 <span>Дизайнер</span></button>
+        <button type="button" value="4" aria-controls="about" aria-pressed="false">V4 <span>Архитектор</span></button>
+    </div>
+</div>
 
 <div class="info-v3">
     <div class="info-page">
@@ -88,11 +96,69 @@
                 </nav>
             </aside>
             <main class="info-content">
-                <article class="workshop" id="about" aria-labelledby="workshop-title">
+                <article class="workshop" id="about" aria-labelledby="workshop-title" data-version="1">
+                    <div class="workshop__opening workshop__room" data-edition="2" hidden>
+                        <img src="./JEREBTSOV_projects_files/gi35hnvcbwj8dczrkyv5szboxyged2nn.webp" alt="Дубовые панели Horses за изголовьем кровати" width="1920" height="1920" loading="lazy">
+                        <div class="workshop__spread">
+                            <div>
+                                <span class="workshop__label">Horses · Спальня</span>
+                                <h1 id="room-title">Мастерская JEREBTSOV</h1>
+                            </div>
+                            <div>
+                                <p class="workshop__lead">Мы создаём стеновые панели и мебель из натурального шпона. В этой спальне мастер развернул волокна дуба так, что при смене света силуэты лошадей то проступают на стене, то почти исчезают.</p>
+                                <a class="workshop__link" href="./JEREBTSOV_projects.html#horses-oak">Смотреть проект</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workshop__opening workshop__palette" data-edition="3" hidden>
+                        <span class="workshop__label">Мастерская JEREBTSOV</span>
+                        <h1 id="palette-title">Один мотив в дубе и ясене</h1>
+                        <div class="workshop__pair">
+                            <figure>
+                                <img src="./JEREBTSOV_projects_files/n6ujgi0nnpe5w0uqdhe5lyiclm9mnc5x.webp" alt="Светлые силуэты лошадей на дубе в спальне" width="1080" height="1920" loading="lazy">
+                                <figcaption><a class="workshop__link" href="./JEREBTSOV_projects.html#horses-oak">Horses · Дуб</a></figcaption>
+                            </figure>
+                            <figure>
+                                <img src="./JEREBTSOV_projects_files/rze3e928gvzlv8mk0b606zxdgm0zeio0.webp" alt="Тёмные силуэты лошадей на светлом ясене в кабинете" width="1080" height="1920" loading="lazy">
+                                <figcaption><a class="workshop__link" href="./JEREBTSOV_projects.html#horses-ash">Horses · Ясень</a></figcaption>
+                            </figure>
+                        </div>
+                        <div class="workshop__spread">
+                            <h2>Палитра для интерьера</h2>
+                            <div>
+                                <p>В спальне светлые силуэты едва заметны на фоне дуба. В кабинете тёмные фигуры на светлом ясене перекликаются с линиями письменного стола.</p>
+                                <p>Для вашего проекта подберём образцы шпона и предоставим 3D-текстуры для визуализации.</p>
+                                <a class="workshop__link" href="./JEREBTSOV_info_partners.html">Условия для дизайнеров</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workshop__opening workshop__detail" data-edition="4" hidden>
+                        <div class="workshop__detail-title">
+                            <span class="workshop__label">Мастерская JEREBTSOV</span>
+                            <h1 id="detail-title">Дверь в рисунке стены</h1>
+                        </div>
+                        <figure>
+                            <img src="./JEREBTSOV_projects_files/7hqvy00di2py28vtadcexs3pyj4w7zfu.webp" alt="Панели Sun на внешнем углу и скрытая дверь в плоскости стены" width="1080" height="1920" loading="lazy">
+                            <figcaption><a class="workshop__link" href="./JEREBTSOV_projects.html#sun">Sun · Смотреть проект</a></figcaption>
+                        </figure>
+                        <div>
+                            <p class="workshop__lead">В проекте Sun лучи расходятся от центра на дверном полотне и продолжаются на стене. Положение проёма определяет всю композицию.</p>
+                            <p>По развёрткам архитектора мы привязываем рисунок к проёмам, углам и нишам. Толщину облицовки учитываем уже на этапе проектирования.</p>
+                            <dl class="workshop__depth">
+                                <div><dt>На ровную стену под обои</dt><dd>27 мм</dd></div>
+                                <div><dt>На штукатурку с обрешёткой</dt><dd>от 48 мм</dd></div>
+                            </dl>
+                            <a class="workshop__link" href="./JEREBTSOV_info_tech.html#podgotovka-sten">Схемы монтажа</a>
+                        </div>
+                    </div>
+
                     <header class="workshop__hero">
                         <img src="./JEREBTSOV_info_files/8awq0srigvmdvy4ek5z5pcc0d3qfl57b.webp" alt="Команда мастерской JEREBTSOV" width="1024" height="567" fetchpriority="high">
                         <div class="workshop__intro">
                             <h1 id="workshop-title">Мастерская JEREBTSOV</h1>
+                            <h2 class="workshop__team-title" hidden>Команда мастерской</h2>
                             <p class="workshop__lead">Мы создаём стеновые панели, коллекционную мебель и&nbsp;капсульные интерьеры. От&nbsp;первого эскиза до&nbsp;сборки над каждым проектом вместе работают художники, столяры и&nbsp;инженеры.</p>
                         </div>
                     </header>
@@ -139,12 +205,88 @@
                             </li>
                         </ol>
                     </section>
+
+                    <section class="workshop__next" hidden>
+                        <div class="workshop__spread" data-edition="2" hidden>
+                            <h2>С чего начать</h2>
+                            <div>
+                                <p>Пришлите фотографию комнаты и её размеры. Подберём оттенок дерева с учётом освещения и покажем, как рисунок будет выглядеть в вашем интерьере.</p>
+                                <a class="workshop__link" href="./JEREBTSOV_contact.html">Обсудить интерьер</a>
+                            </div>
+                        </div>
+                        <div class="workshop__spread" data-edition="3" hidden>
+                            <h2>Образцы и 3D-текстуры</h2>
+                            <div>
+                                <p>Назовите коллекцию и оттенки, которые вы рассматриваете. Подготовим материалы для сравнения с отделкой, тканями и мебелью.</p>
+                                <a class="workshop__link" href="./JEREBTSOV_contact.html">Связаться с мастерской</a>
+                            </div>
+                        </div>
+                        <div class="workshop__spread" data-edition="4" hidden>
+                            <h2>Обсуждение проекта</h2>
+                            <div>
+                                <p>Для первой консультации подготовьте развёртку стены с размерами и отметьте проёмы. Вместе определим границы панелей и расположение стыков.</p>
+                                <a class="workshop__link" href="./JEREBTSOV_contact.html">Обсудить развёртку</a>
+                            </div>
+                        </div>
+                    </section>
                 </article>
             </main>
         </div>
     </div>
 </div>
 <script>
+// Выбор относится только к «О нас». Ссылку на вариант можно передать вместе с языком.
+(() => {
+    const controls = document.querySelector('.workshop-switch');
+    const buttons = Array.from(controls.querySelectorAll('button'));
+    const article = document.getElementById('about');
+    const team = article.querySelector('.workshop__hero');
+    const principles = article.querySelector('.workshop__principles');
+    const founder = document.getElementById('founder');
+    const historyBlock = article.querySelector('.workshop__history');
+    const sequences = {
+        1: [team, principles, founder],
+        2: [founder, team, principles],
+        3: [principles, founder, team],
+        4: [team, principles, founder]
+    };
+
+    function render() {
+        const url = new URL(location.href);
+        const selected = buttons.find(button => button.value === url.searchParams.get('about')) || buttons[0];
+        const version = selected.value;
+        const original = version === '1';
+        for (const button of buttons) button.setAttribute('aria-pressed', button === selected);
+        for (const part of article.querySelectorAll('[data-edition]')) part.hidden = part.dataset.edition !== version;
+        article.querySelector('.workshop__next').hidden = original;
+        document.getElementById('workshop-title').hidden = !original;
+        team.querySelector('.workshop__team-title').hidden = original;
+        article.dataset.version = version;
+        for (const part of sequences[version]) article.insertBefore(part, historyBlock);
+        const opening = article.querySelector('.workshop__opening:not([hidden])');
+        article.setAttribute('aria-labelledby', opening ? opening.querySelector('h1').id : 'workshop-title');
+
+        // Переключатель языка создаётся общим скриптом после загрузки страницы.
+        for (const link of document.querySelectorAll('.jx-top .jx-lang a')) {
+            const target = new URL(url);
+            target.searchParams.set('lang', link.textContent.toLowerCase());
+            link.href = target.href;
+        }
+    }
+
+    for (const button of buttons) button.addEventListener('click', () => {
+        if (button.getAttribute('aria-pressed') === 'true') return;
+        const url = new URL(location.href);
+        url.searchParams.set('about', button.value);
+        url.hash = '';
+        history.pushState(null, '', url);
+        render();
+    });
+    window.addEventListener('popstate', render);
+    render();
+    controls.hidden = false;
+})();
+
 (function() {
     // На узких экранах меню разделов — горизонтальная лента:
     // подводим текущий раздел в видимую зону
@@ -165,7 +307,7 @@
   </div>
   <div class="jx-foot__bottom"><span>© 2027 Jerebtsov. Все права защищены.</span><a href="https://jerebtsov.ru/privacy-policy.html">Политика конфиденциальности</a></div>
 </footer>
-<script src="./assets/i18n-en.js?v=b74b204d"></script>
+<script src="./assets/i18n-en.js?v=fd7ccb66"></script>
 <script src="./assets/site.js?v=cf16ec1b"></script>
 </body>
 </html>

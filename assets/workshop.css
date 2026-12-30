@@ -27,11 +27,45 @@
 }
 
 .jx-about > .jx-top { position: relative; inset: auto; }
-.jx-about > .bx-breadcrumb.breadcrumbs {
+.jx-about .workshop-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1152px;
+  margin: 0 auto;
+  align-items: center;
+}
+.jx-about .workshop-bar .bx-breadcrumb.breadcrumbs {
+  grid-area: 1 / 1;
   width: 100%;
   margin: 0 auto;
   padding-block: 22px 20px !important;
 }
+.jx-about [hidden] { display: none !important; }
+.workshop-switch {
+  grid-area: 1 / 1;
+  justify-self: end;
+  display: flex;
+  column-gap: clamp(16px, 2vw, 32px);
+  margin: 0 16px;
+  z-index: 1;
+}
+.workshop-switch button {
+  background: none;
+  border: none;
+  padding: 12px 0;
+  color: #71695f;
+  cursor: pointer;
+  font: var(--jx-cap);
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.workshop-switch button span { margin-left: .3em; }
+.workshop-switch button:is(:hover, [aria-pressed=true]) {
+  color: var(--jx-ink);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.workshop-switch button:focus-visible, .workshop__link:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
 .jx-about .info-v3 { --hn: var(--jx-sans); }
 
 .jx-about .workshop .workshop__hero { background: none; color: inherit; isolation: auto; }
@@ -57,7 +91,9 @@
   letter-spacing: normal;
   text-transform: none;
 }
-.jx-about .workshop .workshop__intro h1 {
+.jx-about .workshop .workshop__intro h1,
+.jx-about .workshop .workshop__opening h1,
+.jx-about .workshop .workshop__team-title {
   color: var(--jx-ink);
   font: var(--jx-t1);
   letter-spacing: normal;
@@ -117,8 +153,70 @@
   font-variant-numeric: lining-nums;
 }
 
+/* Три ракурса мастерской. Границы колонки и шкала шрифтов общие с V1. */
+.workshop__opening figure { margin: 0; }
+.workshop__opening figcaption { margin-top: 12px; }
+.workshop__opening .workshop__spread { margin-top: clamp(26px, 3.2vw, 48px); }
+.jx-about .workshop .workshop__link {
+  display: inline-block;
+  color: #124fc2;
+  font: var(--jx-text);
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: .24em;
+  text-decoration-thickness: 1px;
+}
+.jx-about .workshop .workshop__link::after { content: '\00a0↗'; }
+.jx-about .workshop .workshop__link:hover { color: #0c3789; }
+.workshop p + .workshop__link { margin-top: 18px; }
+.workshop .workshop__room img {
+  aspect-ratio: 1.8;
+  object-fit: cover;
+  object-position: center 63%;
+}
+.workshop__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 28px);
+  margin-top: clamp(20px, 2vw, 32px);
+}
+.workshop .workshop__pair img { aspect-ratio: 4 / 5; object-fit: cover; }
+.workshop__pair figure:first-child img { object-position: 50% 20%; }
+.workshop__detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px clamp(24px, 4vw, 64px);
+}
+.workshop__detail-title { align-self: end; }
+.workshop__detail figure { grid-area: 1 / 1 / 3 / 2; align-self: center; }
+.workshop .workshop__detail .workshop__lead { margin-top: 0; }
+.workshop__depth { margin: 24px 0 18px; }
+.workshop__depth > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--jx-line);
+  padding-block: 12px;
+}
+.workshop__depth :is(dt, dd) { font: var(--jx-text); margin: 0; }
+.workshop__depth dd { font-weight: 500; white-space: nowrap; }
+.jx-about .workshop:not([data-version="1"]) .workshop__hero { margin-top: var(--jx-sec-pad); }
+.jx-about .workshop:not([data-version="1"]) .workshop__intro { padding-bottom: 0; }
+.jx-about .workshop:not([data-version="1"]) .workshop__principles { margin-top: var(--jx-sec-pad); }
+.jx-about .workshop .workshop__next { margin-top: var(--jx-sec-pad); }
 @media (max-width: 760px) {
-  .jx-about > .bx-breadcrumb.breadcrumbs { padding-block: 17px 15px !important; }
+  .jx-about .workshop-bar .bx-breadcrumb.breadcrumbs { padding-block: 17px 15px !important; }
+  .workshop-switch { grid-area: 2 / 1; justify-self: stretch; justify-content: space-between; gap: 4px; margin-block: -6px 12px; }
+  .workshop-switch button { min-height: 44px; }
+  .workshop-switch button span { display: block; margin: 0; }
+  .workshop-switch button:is(:hover, [aria-pressed=true]) { text-decoration: none; }
+  .workshop-switch button:is(:hover, [aria-pressed=true]) span { text-decoration: underline; text-underline-offset: 4px; }
   .jx-about .workshop .workshop__intro, .jx-about .workshop__spread { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .jx-about .workshop__history ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workshop__detail { grid-template-columns: minmax(0, 1fr); }
+  .workshop__detail figure { grid-area: auto; }
+  .workshop .workshop__detail img { max-height: max(66svh, 95vw); object-fit: cover; }
+  .workshop .workshop__room img { aspect-ratio: 1.1; }
+  .workshop .workshop__pair img { aspect-ratio: 9 / 16; }
+  .jx-about .workshop .workshop__pair .workshop__link { font: var(--jx-cap); }
 }
