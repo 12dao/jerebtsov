@@ -53,7 +53,7 @@
         settings: {light: 72, beam: 56, fiber: 64, tilt: 32, tone: 28, shadow: 18, width: 82, offset: 44, metal: 38, gold: 94, spread: 45, white: 9}},
       {id: 'classic', name: tr('Исходный', 'Original'), source: [0, 0, 0, -1], settings: {}},
       {id: 'mix', name: tr('Микс 1 + 4', 'Mix 1 + 4'), settings: {
-        light: 70, beam: 90, fiber: 70, tilt: 23, tone: 36, shadow: 16, width: 83, offset: 2,
+        light: 50, beam: 90, fiber: 79, tilt: 5, tone: 52, shadow: 30, width: 83, offset: 2,
         metal: 34, gold: 84, spread: 66, white: 9
       }}
     ];
@@ -63,7 +63,7 @@
     const saved = read(key);
     const fields = [...ranges, ['overlay', '', 1, 0, 1]];
     const oldLink = !query.has('variant') && fields.some(([id]) => query.has(id));
-    const requested = oldLink ? 'classic' : query.get('variant') || saved?.selected || (legacy ? 'classic' : 'sample');
+    const requested = oldLink ? 'classic' : query.get('variant') || saved?.selected || (legacy ? 'classic' : 'mix');
     let index = Math.max(0, profiles.findIndex(p => p.id === requested));
     function clamp(raw, fallback, min, max) {
       const n = Number(raw ?? fallback);
@@ -285,15 +285,16 @@
     const aspect = panel.clientHeight / panel.clientWidth;
     const slope = tilt => Math.tan(tilt * radians) * aspect;
     const scale = wood.clientWidth / panel.clientWidth;
-    const {source, defaults} = dune.profile;
+    const {source} = dune.profile;
     if (source) {
       return [scale, glint, 200 / p.beam, slope(p.tilt), p.fiber / 100, p.tone / 100, ...source, 0, 0, 0];
     }
     // В миксе у каждого источника остаются свои ширина и наклон. Регуляторы
     // шестого варианта меняют оба луча относительно их исходных размеров.
     const a = dune.sample, b = dune.windowLight, weight = p.blend / 100;
-    const size = lamp => (200 / lamp.defaults.beam) * defaults.beam / p.beam;
-    const tilt = lamp => slope(lamp.defaults.tilt + p.tilt - defaults.tilt);
+    // Сохраняем углы и пропорции из ссылок при изменении начальных настроек микса.
+    const size = lamp => (200 / lamp.defaults.beam) * 90 / p.beam;
+    const tilt = lamp => slope(lamp.defaults.tilt + p.tilt - 23);
     const mix = n => a.source[n] * (1 - weight) + b.source[n] * weight;
     return [scale, glint, size(a), tilt(a), p.fiber / 100, p.tone / 100,
       mix(0), mix(1), mix(2), 4, size(b), tilt(b), weight];

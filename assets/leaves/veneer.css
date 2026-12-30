@@ -73,7 +73,18 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
 /* Общие координаты DUNE0 для шпона, света и золотых жил. */
 .jx-veneer.jx-veneer--dune > img:first-child,
 .jx-veneer.jx-veneer--dune > canvas { object-fit: fill; }
+/* Плавная тень под белой шапкой. Слой золота идёт выше, без вырезов под буквами. */
+.jx-veneer--dune.is-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 164px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(13 8 6 / 58%), rgb(13 8 6 / 38%) 48%, rgb(13 8 6 / 12%) 78%, transparent);
+}
 @media (max-width: 900px), (max-height: 620px) {
+  .jx-veneer--dune.is-overlay::before { height: 112px; }
   body:has(.jx-veneer--dune.is-overlay) .jx-top__in { padding-top: 6px; row-gap: 2px; grid-template-rows: 32px auto; }
   body:has(.jx-veneer--dune.is-overlay) .jx-top__nav { padding-bottom: 5px; }
   body:has(.jx-veneer--dune.is-overlay) .jx-top__nav a { min-height: 34px; }
