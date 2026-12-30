@@ -21,7 +21,7 @@
     const tr = (ru, english) => en ? english : ru;
     const groups = [
       [tr('Шпон', 'Veneer'), [
-        ...(!leaves ? [['blend', tr('Баланс 1 / 4', 'Mix 1 / 4'), collection === 'horses' ? 66 : 50, 0, 100]] : []),
+        ['blend', leaves ? tr('Доля перелива', 'Shimmer share') : tr('Баланс 1 / 4', 'Mix 1 / 4'), leaves ? 10 : collection === 'horses' ? 66 : 50, 0, 100],
         ['light', tr('Яркость', 'Intensity'), 28, 0, 100],
         ['beam', tr('Ширина света', 'Light width'), 100, 12, 200],
         ['fiber', tr('Перелив волокон', 'Grain contrast'), 68, 0, 100],
@@ -68,14 +68,25 @@
         metal: 34, gold: 84, spread: 66, white: 9
       }}
     ];
+    // Смешиваем исходные настройки, не меняя личную калибровку отдельных вариантов.
+    const primary = profiles.find(p => p.id === (leaves ? 'satin' : 'sample'));
+    const secondary = profiles.find(p => p.id === (leaves ? 'grain' : 'window'));
+    function silkMix(percent) {
+      const result = {};
+      for (const [id, value] of Object.entries(primary.settings)) {
+        result[id] = Math.round((value * (100 - percent) + secondary.settings[id] * percent) / 100);
+      }
+      return result;
+    }
+    if (leaves) profiles.unshift({id: 'mix', name: tr('Шёлк + веер', 'Satin + fan'), settings: silkMix(10)});
     const key = 'jx-' + collection + '-light-v3';
     const read = name => { try { return JSON.parse(localStorage.getItem(name)); } catch { return null; } };
     const legacy = collection === 'dune' ? read('jx-dune-light-v2') : null;
     const saved = read(key);
     const fields = leaves ? ranges : [...ranges, ['overlay', '', 1, 0, 1]];
     const oldLink = !leaves && !query.has('variant') && fields.some(([id]) => query.has(id));
-    const defaultId = leaves ? 'satin' : legacy ? 'classic' : 'mix';
-    const requested = oldLink ? 'classic' : query.get('variant') || saved?.selected || defaultId;
+    const previous = leaves && !saved?.mix ? null : saved;
+    const requested = oldLink ? 'classic' : query.get('variant') || previous?.selected || (legacy ? 'classic' : 'mix');
     let index = Math.max(0, profiles.findIndex(p => p.id === requested));
     function clamp(raw, fallback, min, max) {
       const n = Number(raw ?? fallback);
@@ -83,13 +94,15 @@
     }
     for (const [i, p] of profiles.entries()) {
       const stored = saved?.[p.id] ?? (p.id === 'classic' ? legacy : null);
+      const blend = leaves && p.id === 'mix' && i === index ? query.get('blend') : null;
+      const linked = blend == null ? null : silkMix(clamp(blend, 10, 0, 100));
       p.values = {};
       p.defaults = {};
       for (const [id, , value, min, max] of fields) {
         if (id === 'blend' && p.id !== 'mix') continue;
         const fallback = p.settings[id] ?? value;
         p.defaults[id] = fallback;
-        p.values[id] = clamp((i === index ? query.get(id) : null) ?? stored?.[id], fallback, min, max);
+        p.values[id] = clamp((i === index ? query.get(id) : null) ?? linked?.[id] ?? stored?.[id], fallback, min, max);
       }
     }
 
@@ -158,12 +171,10 @@
     const [reset, copy] = box.querySelectorAll('.jx-tune__actions button');
     const copyText = copy.textContent;
     const sliders = ranges.map(([id]) => [id, box.querySelector('#' + collection + '-' + id)]);
-    const sample = profiles.find(p => p.id === 'sample');
-    const windowLight = profiles.find(p => p.id === 'window');
     const api = {get values() { return profiles[index].values; },
-      get profile() { return profiles[index]; }, sample, windowLight,
+      get profile() { return profiles[index]; }, primary, secondary,
       box, lock, position, repaint: null, aim: null};
-    const pose = query.get('pose') ?? (query.has('variant') || oldLink ? null : saved?.pose);
+    const pose = query.get('pose') ?? (query.has('variant') || oldLink ? null : previous?.pose);
     lock.checked = pose != null;
     position.value = clamp(pose, 0, -600, 600) / 10;
 
@@ -219,7 +230,7 @@
         slider.hidden = label.hidden = hidden;
         if (hidden) continue;
         slider.value = values[id];
-        if (id === 'blend') {
+        if (id === 'blend' && !leaves) {
           label.querySelector('output').value = (100 - values.blend) + ' / ' + values.blend;
           slider.setAttribute('aria-valuetext', '1 — ' + (100 - values.blend) + '%, 4 — ' + values.blend + '%');
           continue;
@@ -246,7 +257,18 @@
     tabs.forEach((button, i) => button.onclick = () => group(i));
     layouts.forEach((button, i) => button.onclick = () => { api.values.overlay = i; apply(); });
     for (const [id, slider] of sliders) {
-      slider.oninput = () => { api.values[id] = slider.valueAsNumber; apply(); };
+      slider.oninput = () => {
+        if (leaves && id === 'blend') {
+          // Двигаем вместе со смесью только те параметры, которые не правили вручную.
+          const old = silkMix(api.values.blend);
+          const next = silkMix(slider.valueAsNumber);
+          for (const key of Object.keys(old)) {
+            if (api.values[key] === old[key]) api.values[key] = next[key];
+          }
+        }
+        api.values[id] = slider.valueAsNumber;
+        apply();
+      };
     }
     position.oninput = () => {
       lock.checked = true;
@@ -314,13 +336,17 @@
     if (source) {
       return [scale, glint, 200 / p.beam, slope(p.tilt), p.fiber / 100, p.tone / 100, ...source, 0, 0, 0];
     }
-    // В миксе у каждого источника остаются свои ширина и наклон. Регуляторы
-    // шестого варианта меняют оба луча относительно их исходных размеров.
-    const a = lighting.sample, b = lighting.windowLight, weight = p.blend / 100;
+    const a = lighting.primary, b = lighting.secondary, weight = p.blend / 100;
+    const mix = n => a.source[n] * (1 - weight) + b.source[n] * weight;
+    if (leaves) {
+      // На светлом шпоне один луч плавно переходит от шёлка к контрастному вееру.
+      return [scale, glint, 200 / p.beam, slope(p.tilt), p.fiber / 100, p.tone / 100,
+        mix(0), mix(1), mix(2), 5, 0, 0, weight];
+    }
+    // Для тёмного шпона у каждого из двух источников свои ширина и наклон.
     // Сохраняем углы и пропорции из ссылок при изменении начальных настроек микса.
     const size = lamp => (200 / lamp.defaults.beam) * 90 / p.beam;
     const tilt = lamp => slope(lamp.defaults.tilt + p.tilt - 23);
-    const mix = n => a.source[n] * (1 - weight) + b.source[n] * weight;
     return [scale, glint, size(a), tilt(a), p.fiber / 100, p.tone / 100,
       mix(0), mix(1), mix(2), 4, size(b), tilt(b), weight];
   }
@@ -390,8 +416,11 @@
             float top = y + .14;
             field += .88 / (1. + 5. * rim*rim + 5.5 * top*top);
           }
-          if (source.w == 1.) field = 1. / (1. + 1.6*x*x + .45*y*y);
-          if (source.w == 2.) field = 1. / (1. + 2.*x*x + .32*pos.y*pos.y);
+          if (source.w == 1. || source.w == 2. || source.w == 5.) {
+            float silk = 1. / (1. + 1.6*x*x + .45*y*y);
+            float fan = 1. / (1. + 2.*x*x + .32*pos.y*pos.y);
+            field = source.w == 5. ? mix(silk, fan, secondBeam.z) : (source.w == 1. ? silk : fan);
+          }
           if (source.w == 3. || source.w == 4.) {
             float wx = source.w == 3. ? x : (pos.x + secondBeam.y * pos.y - beam.y * 1.18) * secondBeam.x;
             float windowLight = (1. - smoothstep(.1, 1.3, abs(wx))) * (1. - .32*y*y);
@@ -537,8 +566,11 @@
               const rim = px - .63 + .3 * py, top = lightY + .14;
               field += .88 / (1 + 5 * rim*rim + 5.5 * top*top);
             }
-            if (shape === 1) field = 1 / (1 + 1.6 * px*px + .45 * lightY*lightY);
-            if (shape === 2) field = 1 / (1 + 2 * px*px + .32 * py*py);
+            if (shape === 1 || shape === 2 || shape === 5) {
+              const silk = 1 / (1 + 1.6 * px*px + .45 * lightY*lightY);
+              const fan = 1 / (1 + 2 * px*px + .32 * py*py);
+              field = shape === 5 ? silk * (1 - weight) + fan * weight : shape === 1 ? silk : fan;
+            }
             if (shape === 3 || shape === 4) {
               const wx = shape === 3 ? px : (((x + .5) / w - .5) * scale + shiftB) * sizeB;
               const windowLight = (1 - smooth((Math.abs(wx) - .1) / 1.2)) * (1 - .32 * lightY*lightY);
