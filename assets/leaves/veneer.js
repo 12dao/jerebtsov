@@ -19,9 +19,10 @@
     try { en ||= sessionStorage.getItem('jx-lang') === 'en'; } catch {}
     if (query.has('lang')) en = query.get('lang') === 'en';
     const tr = (ru, english) => en ? english : ru;
+    const defaultBlend = leaves ? 20 : collection === 'horses' ? 66 : 50;
     const groups = [
       [tr('Шпон', 'Veneer'), [
-        ['blend', leaves ? tr('Доля перелива', 'Shimmer share') : tr('Баланс 1 / 4', 'Mix 1 / 4'), leaves ? 10 : collection === 'horses' ? 66 : 50, 0, 100],
+        ['blend', leaves ? tr('Доля перелива', 'Shimmer share') : tr('Баланс 1 / 4', 'Mix 1 / 4'), defaultBlend, 0, 100],
         ['light', tr('Яркость', 'Intensity'), 28, 0, 100],
         ['beam', tr('Ширина света', 'Light width'), 100, 12, 200],
         ['fiber', tr('Перелив волокон', 'Grain contrast'), 68, 0, 100],
@@ -78,7 +79,7 @@
       }
       return result;
     }
-    if (leaves) profiles.unshift({id: 'mix', name: tr('Шёлк + веер', 'Satin + fan'), settings: silkMix(10)});
+    if (leaves) profiles.unshift({id: 'mix', name: tr('Шёлк + веер', 'Satin + fan'), settings: silkMix(defaultBlend)});
     const key = 'jx-' + collection + '-light-v3';
     const read = name => { try { return JSON.parse(localStorage.getItem(name)); } catch { return null; } };
     const legacy = collection === 'dune' ? read('jx-dune-light-v2') : null;
@@ -95,7 +96,7 @@
     for (const [i, p] of profiles.entries()) {
       const stored = saved?.[p.id] ?? (p.id === 'classic' ? legacy : null);
       const blend = leaves && p.id === 'mix' && i === index ? query.get('blend') : null;
-      const linked = blend == null ? null : silkMix(clamp(blend, 10, 0, 100));
+      const linked = blend == null ? null : silkMix(clamp(blend, defaultBlend, 0, 100));
       p.values = {};
       p.defaults = {};
       for (const [id, , value, min, max] of fields) {
