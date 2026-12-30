@@ -13,6 +13,16 @@
 @media (max-width: 720px) and (orientation: portrait) {
   .jx-veneer { height: 54vw; }
 }
+/* В шапке над шпоном обе строки меню идут подряд, как в каталоге. */
+.jx-top .jx-catalog-nav { margin-bottom: 0; }
+.jx-top--photo .jx-catalog-nav { border-top: 1px solid rgba(26,26,26,.16); }
+.jx-top--dark-wood .jx-catalog-nav { border-color: rgb(255 255 255 / 23%); }
+/* На Dune тонкая тёмная кромка отделяет белые буквы от золотых жил. */
+body:has(.jx-veneer--dune) .jx-top--dark-wood a {
+  text-shadow: 0 0 1px #1d130d, 0 0 2px #1d130d, 0 0 4px #1d130d;
+  filter: drop-shadow(0 0 1.5px #1d130d);
+}
+.jx-veneer + .container > .jx-col__top { padding-top: var(--jx-line-gap); }
 /* Привязываем светлую растяжку к шапке, включая строки меню на телефоне. */
 body:has(.jx-veneer--leaves) .jx-top--photo::before {
   bottom: var(--leaves-fade, -52%);
@@ -21,7 +31,7 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before {
   opacity: var(--leaves-menu, .72);
 }
 /* Leaves — тонкий светлый край не даёт швам сливаться с буквами. */
-body:has(.jx-veneer--leaves) .jx-top--photo :is(.jx-top__nav, .jx-sw) a {
+body:has(.jx-veneer--leaves) .jx-top--photo :is(.jx-top__nav, .jx-catalog-nav, .jx-sw) a {
   text-shadow: 0 0 1px #ecdac1, 0 0 2px #ecdac1, 0 0 3px #ecdac1;
 }
 body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
@@ -30,7 +40,7 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
 /* Белая шапка на тёмном шпоне Dune и Horses. */
 .jx-top.jx-top--dark-wood::before { content: none; background: none; }
 .jx-top.jx-top--dark-wood .jx-top__logo img { filter: brightness(0) invert(1); }
-.jx-top.jx-top--dark-wood .jx-top__nav a,
+.jx-top.jx-top--dark-wood :is(.jx-top__nav, .jx-catalog-nav) a,
 .jx-top.jx-top--dark-wood .jx-sw a { color: #fff; }
 .jx-top.jx-top--dark-wood .jx-sw a:not(.is-on):not(:hover) { opacity: .8; }
 .jx-veneer--horses, .jx-veneer--dune { background: #2b221d; }
@@ -81,9 +91,6 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
     --frame-height: min(50cqw, calc((max(186px, 48vh) - 94px) * 7.5));
     --clearance: 76px;
   }
-  body:has(.jx-veneer--horses) .jx-top__in { padding-top: 4px; row-gap: 0; grid-template-rows: 30px auto; }
-  body:has(.jx-veneer--horses) .jx-top__nav { padding-bottom: 4px; }
-  body:has(.jx-veneer--horses) .jx-top__nav a { min-height: 28px; }
 }
 .jx-veneer--dune {
   height: min(26.4vw, 39.6vh);
@@ -96,6 +103,8 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
 @media (max-width: 720px) and (orientation: portrait) {
   .jx-veneer--dune { height: 44.55vw; }
 }
+/* Верхние силуэты Horses начинаются ниже второй строки меню. */
+.jx-veneer--horses.is-overlay { --clearance: 166px; }
 /* Плавная тень под белой шапкой. Слой золота идёт выше, без вырезов под буквами. */
 .jx-veneer.is-overlay::before {
   content: "";
@@ -107,10 +116,20 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
   background: linear-gradient(180deg, rgb(13 8 6 / 58%), rgb(13 8 6 / 38%) 48%, rgb(13 8 6 / 12%) 78%, transparent);
 }
 @media (max-width: 900px), (max-height: 620px) {
+  .jx-veneer--horses.is-overlay { --clearance: 132px; }
   .jx-veneer.is-overlay::before { height: 112px; }
   body:has(.jx-veneer.is-overlay) .jx-top__in { padding-top: 6px; row-gap: 2px; grid-template-rows: 32px auto; }
   body:has(.jx-veneer.is-overlay) .jx-top__nav { padding-bottom: 5px; }
   body:has(.jx-veneer.is-overlay) .jx-top__nav a { min-height: 34px; }
+}
+@media (max-height: 480px), (max-width: 650px) and (orientation: landscape), (min-aspect-ratio: 8/3) and (min-width: 960px) {
+  .jx-veneer--horses.is-overlay {
+    --clearance: 118px;
+    --frame-height: min(var(--veneer-width) / 2, calc((max(186px, 48vh) - 128px) * 7.5));
+  }
+  body:has(.jx-veneer--horses.is-overlay) .jx-top__in { padding-top: 4px; row-gap: 0; grid-template-rows: 30px auto; }
+  body:has(.jx-veneer--horses.is-overlay) .jx-top__nav { padding-bottom: 4px; }
+  body:has(.jx-veneer--horses.is-overlay) .jx-top__nav a { min-height: 28px; }
 }
 /* Один оттенок светлого золота, один направленный блик для обеих коллекций. */
 .jx-veneer--horses::after, .jx-veneer--dune::after {
@@ -256,7 +275,7 @@ body:has(.jx-veneer--horses, .jx-veneer--leaves) .jx-tune { --banner-height: max
   flex-direction: column;
   position: relative;
   width: min(356px, 100vw);
-  max-height: min(94vh, max(260px, 100vh - var(--banner-height, max(153.45px, min(26.4vw, 39.6vh))) - var(--menu-space, 112px) - 20px));
+  max-height: min(94vh, max(260px, 100vh - var(--banner-height, max(153.45px, min(26.4vw, 39.6vh))) - var(--menu-space, 157px) - 20px));
   border: 1px solid var(--line);
   background: var(--paper);
   box-shadow: 0 6px 26px #20150d20;
@@ -314,7 +333,7 @@ body:has(.jx-veneer--horses, .jx-veneer--leaves) .jx-tune { --banner-height: max
   .jx-tune { bottom: 0; }
   .jx-tune button { min-height: 36px; }
   .jx-tune section { min-height: 165px; }
-  .jx-tune aside { width: min(380px, 100vw); max-height: max(256px, calc(100dvh - var(--banner-height, max(153.45px, 44.55vw)) - var(--menu-space, 110px) - 12px)); }
+  .jx-tune aside { width: min(380px, 100vw); max-height: max(256px, calc(100dvh - var(--banner-height, max(153.45px, 44.55vw)) - var(--menu-space, 155px) - 12px)); }
   .jx-tune .jx-tune__dock { top: auto; bottom: 12px; }
   .jx-tune input[type=range] { height: 32px; }
 }

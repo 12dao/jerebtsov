@@ -106,7 +106,12 @@ def put_preloader(s):
 HEADER_RX = re.compile(r'<header class="(?:header header--glass[^"]*|jx-top[^"]*|v2-head)">.*?</header>', re.S)
 
 def put_header(name, s):
-    return HEADER_RX.sub(lambda m: header_html(name), s, count=1)
+    header = header_html(name)
+    # Обе строки меню над шпоном. При повторной сборке меню уже находится в шапке.
+    if 'class="jx-veneer ' in s and (nav := CATALOG_NAV_RX.search(s)):
+        s = s[:nav.start()] + s[nav.end():].removeprefix('\n')
+        header = header.replace('</header>', f'  <div class="container">{nav[0]}</div>\n</header>')
+    return HEADER_RX.sub(lambda m: header, s, count=1)
 
 # «Вопросы и ответы»: без номеров, фирменная стрелка вместо круглой галочки (на всех страницах)
 FAQ_NUM_RX = re.compile(r'\s*<span class="faq-v2__question-num">\d+</span>')
