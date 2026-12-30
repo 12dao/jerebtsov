@@ -518,10 +518,6 @@ def build_projects():
 </aside>
 <div class="jx-pr__works">
 %s
-<section class="jx-cta">
-<p class="jx-cta__t">Ваш следующий проект</p>
-<button type="button" class="jx-btn order-button">Обсудить проект</button>
-</section>
 </div>
 </div>
 </div>
