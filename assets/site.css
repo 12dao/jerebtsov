@@ -287,6 +287,7 @@ html[data-jx-start="furniture"] #g-furniture { display: block; }
 .jx-stage--square, .jx-stage.jx-stage--square { height: auto; aspect-ratio: 1 / 1; background: var(--jx-card); }
 .jx-stage__media { position: absolute; inset: 0 64px; display: flex; align-items: center; justify-content: center; }
 .jx-stage--square .jx-stage__media { inset: 0; }
+.jx-stage__zoom { position: absolute; inset: 0; cursor: zoom-in; border: 0; padding: 0; background: transparent; }
 .jx-stage__media img, .jx-stage__media video { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; }
 .jx-stage__media video { background: #111; min-width: 240px; min-height: 240px; }
 .jx-stage__note { width: min(420px, 100%); aspect-ratio: 9 / 12; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #1b1918; color: #e9e3da; text-align: center; padding: 24px; font: 300 15px/1.5 var(--jx-sans); }
@@ -301,7 +302,6 @@ html[data-jx-start="furniture"] #g-furniture { display: block; }
 .jx-stage__arrow svg { width: 20px; height: 60px; }
 .jx-stage__arrow--prev { left: 0; }
 .jx-stage__arrow--next { right: 0; }
-.jx-stage--square .jx-stage__arrow { color: #fff; filter: drop-shadow(0 1px 6px rgba(0,0,0,.45)); }
 .jx-stage__arrow[hidden] { display: none; }
 .jx-stage__count { position: absolute; right: 0; bottom: -2px; z-index: 2; font: 400 11px/1 var(--jx-sans); letter-spacing: 1.4px; color: var(--jx-faint); }
 .jx-stage--square .jx-stage__count { right: 12px; bottom: 12px; color: #fff; background: rgba(0,0,0,.35); padding: 6px 9px; border-radius: 100px; }
@@ -337,11 +337,11 @@ html[data-jx-start="furniture"] #g-furniture { display: block; }
   display: block; width: 100%; height: auto; aspect-ratio: 1;
   background: var(--jx-card); object-fit: contain;
 }
-.jx-col__gallery:has(> img)::after {
+.jx-col__gallery[data-jx-gallery]:has(> img)::after {
   content: ""; display: block; height: 104px; /* миниатюры 84px + отступы 16px и 2 × 2px */
 }
 @media (max-width: 600px) {
-  .jx-col__gallery:has(> img)::after { height: 84px; }
+  .jx-col__gallery[data-jx-gallery]:has(> img)::after { height: 84px; }
 }
 
 /* Начальный размер миниатюр «Крылья» и DUNE совпадает с сеткой Swiper. */
@@ -359,15 +359,17 @@ html[data-jx-start="furniture"] #g-furniture { display: block; }
 
 /* ---------- Страница коллекции ---------- */
 .jx-col { padding-bottom: 40px; }
-.jx-col__top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.jx-col__top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 64px; align-items: start; }
+/* Описание центрируется по кадру. Миниатюры занимают следующую строку. */
+@media (min-width: 1025px) {
+  .jx-col__top > .jx-col__gallery { display: contents; }
+  .jx-col__gallery > :is(.jx-stage, img) { align-self: center; }
+  .jx-col__top > .jx-col__info { grid-area: 1 / 2; align-self: center; }
+}
 .jx-col__info { padding-top: 0; }
 .jx-col__title { text-transform: uppercase; margin: 0 0 10px; }
-.jx-col__type { color: var(--jx-faint); font: 400 12px/1.3 var(--jx-sans); letter-spacing: 1.6px; text-transform: uppercase; }
 .jx-col__div { width: 40px; height: 1px; background: rgba(26,26,26,.3); margin: 26px 0; }
-.jx-col__text { color: rgba(26,26,26,.75); font: 300 16px/1.65 var(--jx-sans); margin: 0 0 20px; }
-.jx-col__list { list-style: none; margin: 0 0 32px; padding: 0; }
-.jx-col__list li { position: relative; padding: 7px 0 7px 20px; color: rgba(26,26,26,.75); font: 300 15px/1.5 var(--jx-sans); }
-.jx-col__list li::before { content: ""; position: absolute; left: 2px; top: 16px; width: 5px; height: 5px; background: var(--jx-bronze); border-radius: 50%; }
+.jx-col__text { color: rgba(26,26,26,.75); font: 300 16px/1.65 var(--jx-sans); margin: 0 0 32px; }
 .jx-col__actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .jx-specs { margin-top: 72px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; border-top: 1px solid var(--jx-line); padding-top: 32px; }
 .jx-specs h2 { font: 300 22px/1.2 var(--jx-sans); margin: 0; }
@@ -402,6 +404,7 @@ html[data-jx-start="furniture"] #g-furniture { display: block; }
 .jx-desc__body .jx-desc__h { margin-top: 28px; font-size: 12px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--jx-faint); }
 .jx-desc__body .jx-desc__h:first-child { margin-top: 0; }
 .jx-desc__body ul { list-style: none; margin: 0; padding: 0; }
+.jx-desc__body > :is(ul, .jx-arr) + p { margin-top: 16px; }
 .jx-desc__body li { position: relative; padding: 6px 0 6px 20px; color: rgba(26,26,26,.75); font: 300 15px/1.6 var(--jx-sans); }
 .jx-desc__body li::before { content: ""; position: absolute; left: 2px; top: 15px; width: 5px; height: 5px; background: #55453a; }
 .jx-vars { margin-top: 72px; border-top: 1px solid var(--jx-line); padding-top: 32px; }
@@ -424,6 +427,28 @@ html[data-jx-start="furniture"] #g-furniture { display: block; }
 .jx-lb__arrow svg { width: 20px; height: 60px; }
 .jx-lb__arrow--prev { left: 8px; }
 .jx-lb__arrow--next { right: 8px; }
+
+/* Каждая стрелка инвертирует яркость только вдоль своего контура.
+   Слабое размытие сглаживает фактуру, высокий контраст даёт чёрный или белый.
+   Работает и поверх внешних фотографий и видео без чтения пикселей в JS. */
+@media (forced-colors: none) {
+  @supports (backdrop-filter: invert(1)) or (-webkit-backdrop-filter: invert(1)) {
+    :is(.jx-stage--square .jx-stage__arrow, .jx-lb__arrow) svg { visibility: hidden; }
+    :is(.jx-stage--square .jx-stage__arrow, .jx-lb__arrow)::before {
+      content: ""; position: absolute; width: 20px; height: 60px;
+      clip-path: polygon(92% 1%, 98% 2%, 13% 50%, 98% 98%, 92% 99%, 6% 50%);
+      -webkit-backdrop-filter: blur(6px) grayscale(1) contrast(1000) invert(1);
+      backdrop-filter: blur(6px) grayscale(1) contrast(1000) invert(1);
+    }
+    :is(.jx-stage__arrow--next, .jx-lb__arrow--next)::before { transform: scaleX(-1); }
+    @media (max-width: 600px) {
+      .jx-stage--square .jx-stage__arrow::before { width: 14px; height: 44px; }
+    }
+  }
+  @supports not ((backdrop-filter: invert(1)) or (-webkit-backdrop-filter: invert(1))) {
+    :is(.jx-stage--square .jx-stage__arrow, .jx-lb__arrow) { color: white; mix-blend-mode: difference; }
+  }
+}
 @media (max-width: 1100px) { .jx-vars__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
   .jx-vars { margin-top: 48px; }
@@ -906,7 +931,7 @@ body > footer.jx-foot, footer.jx-foot {
 .info-side__item { font-size: var(--jx-fs-3) !important; }
 .info-photo--top { margin-top: 0 !important; margin-bottom: 48px !important; }
 /* Текстовые списки в описаниях, спецификациях и информационных разделах. */
-body :is(.jx-desc__body, .jx-col__list, .info-list, .dark-spec__list, .detail-product__params) li::before {
+body :is(.jx-desc__body, .info-list, .dark-spec__list, .detail-product__params) li::before {
   border-radius: 50%; transform: none; background-color: var(--jx-bronze);
 }
 .info-content .info-cta-row--partners { align-items: center; text-align: center; }
@@ -995,7 +1020,7 @@ body :is(.jx-desc__body, .jx-col__list, .info-list, .dark-spec__list, .detail-pr
   font: 400 var(--jx-fs-name)/1.2 var(--jx-menu);
   letter-spacing: .12em; text-wrap: balance; overflow-wrap: anywhere;
 }
-/* Совмещаем верх прописных букв Jost с верхним краем галереи. */
+/* Отсчёт высоты заголовка от верхней границы прописных букв Jost. */
 @media (min-width: 1025px) {
   .detail-product .detail-product__info { padding-top: 0; }
   .jx-col__info .jx-col__title, .detail-product__info .detail-product__title {
@@ -1010,9 +1035,8 @@ body :is(.jx-desc__body, .jx-col__list, .info-list, .dark-spec__list, .detail-pr
   .jx-col__title { letter-spacing: .09em; }
 }
 
-.jx-col__type { font: var(--jx-cap); letter-spacing: var(--jx-cap-ls); }
 .jx-col__price { font: var(--jx-t3); }
-.jx-col__text, .jx-col__list li, .jx-desc__body p, .jx-desc__body li, .jx-specs dt, .jx-specs dd { font: var(--jx-text); }
+.jx-col__text, .jx-desc__body p, .jx-desc__body li, .jx-specs dt, .jx-specs dd { font: var(--jx-text); }
 .jx-specs h2, .jx-vars__head h2 { font: var(--jx-t2) !important; letter-spacing: var(--jx-t2-ls) !important; text-transform: uppercase; }
 .jx-vars__head span { font: var(--jx-cap); }
 .jx-desc__body .jx-desc__h { font: var(--jx-cap); letter-spacing: var(--jx-cap-ls); }

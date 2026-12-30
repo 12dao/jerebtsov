@@ -328,7 +328,14 @@ def build_collections():
             ps = sections[k][1]
             if ps and ps[0][0] == 'p':
                 lead = ps[0][1]; sections[k] = (sections[k][0], ps[1:]); break
+        # Как у «Крыльев», рядом с кадром — только вводный абзац и заказ.
+        params = [b for b in (it.get('params') or [])
+                  if 'сертификат' not in b.lower() and b.rstrip('.') != 'Шпонированные стеновые панели']
         body_html = ''
+        if it['slug'] == 'stars':
+            body_html += arr_link('./JEREBTSOV_starsky.html#sky-builder', 'Собрать своё небо')
+        if params:
+            body_html += '<ul>%s</ul>' % ''.join('<li>%s</li>' % esc(b) for b in params)
         for h, ps in sections:
             if not ps:
                 continue
@@ -355,12 +362,6 @@ def build_collections():
         if deliv:
             delivery = '<section class="jx-specs jx-desc"><h2 class="jx-t2">Доставка и оплата</h2><div class="jx-desc__body"><ul>%s</ul></div></section>' % ''.join(
                 '<li>%s</li>' % esc(x) for x in deliv)
-        actions = '<button type="button" class="jx-btn order-button">Заказать</button>'
-        if it.get('projects'):
-            actions += '<a class="jx-btn jx-btn--ghost" href="./JEREBTSOV_projects.html#%s">Смотреть в проектах</a>' % it['projects'][0]
-        if it['slug'] == 'stars':
-            actions += '<a class="jx-btn jx-btn--ghost" href="./JEREBTSOV_starsky.html">Собрать своё небо</a>'
-        params = [b for b in (it.get('params') or []) if 'сертификат' not in b.lower()]   # сертификатов пока нет
         veneer = it['slug'] in ('leaves', 'horses', 'dune')
         content = """<main class="jx-page jx-col">
 %s<div class="container">
@@ -369,9 +370,8 @@ def build_collections():
 <div class="jx-col__gallery" data-jx-gallery><img src="%s" alt="%s" width="1000" height="1000" fetchpriority="high"></div>
 <div class="jx-col__info">
 <h1 class="jx-col__title">%s</h1>
-<span class="jx-col__type">%s</span>
 %s<div class="jx-col__div"></div>
-%s%s<div class="jx-col__actions">%s</div>
+%s<div class="jx-col__actions"><button type="button" class="jx-btn order-button">Заказать</button></div>
 </div>
 </div>
 %s
@@ -387,11 +387,10 @@ def build_collections():
                                 if it['slug'] in ('horses', 'dune') else '') if veneer else '',
              catalog_nav(g),
              esc(frames[0]['src']), esc(frames[0].get('alt', '')),
-             esc(it['name']), GROUP_NAME[g],
+             esc(it['name']),
              ('<p class="jx-col__price">%s</p>\n' % esc(it['price'])) if it.get('price') else '',
              ('<p class="jx-col__text">%s</p>\n' % esc(lead)) if lead else '',
-             ('<ul class="jx-col__list">%s</ul>\n' % ''.join('<li>%s</li>' % esc(b) for b in params)) if params else '',
-             actions, about, vars_html, specs, delivery, jsonblock('jx-gallery', frames))
+             about, vars_html, specs, delivery, jsonblock('jx-gallery', frames))
         fn = 'JEREBTSOV_col_%s.html' % it['slug']
         write(fn, page('%s | JEREBTSOV' % it['name'], './JEREBTSOV_catalog.html', content,
                        VENEER_HEAD if veneer else ''))

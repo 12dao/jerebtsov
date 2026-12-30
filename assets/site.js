@@ -260,6 +260,16 @@
       var img = document.createElement('img');
       img.src = f.src; img.alt = f.alt || '';
       this.media.appendChild(img);
+      if (this.opts.zoom) {
+        var zoom = document.createElement('button');
+        zoom.type = 'button';
+        zoom.className = 'jx-stage__zoom';
+        zoom.setAttribute('aria-haspopup', 'dialog');
+        zoom.setAttribute('aria-label', (lang === 'en' ? 'Enlarge photo ' : 'Увеличить фото ') + (k + 1));
+        var opts = this.opts;
+        zoom.onclick = function () { opts.zoom(f, zoom); };
+        this.media.appendChild(zoom);
+      }
     }
     this.count.textContent = (k + 1) + ' / ' + n;
     this.count.hidden = n < 2;
@@ -313,10 +323,16 @@
     var el = document.querySelector('[data-jx-gallery]');
     if (!el) return;
     var frames = readJSON('jx-gallery') || [];
-    var v = new Viewer(el, frames, { square: true });
+    var opts = { square: true }, zoom;
+    if (el.hasAttribute('data-jx-zoom')) {
+      var pictures = frames.filter(function (frame) { return frame.type === 'img'; });
+      zoom = makeLightbox(pictures);
+      opts.zoom = function (frame, from) { zoom.open(pictures.indexOf(frame), from); };
+    }
+    var v = new Viewer(el, frames, opts);
     var lb = initVariants();
     document.addEventListener('keydown', function (e) {
-      if (lb && lb.open()) return;
+      if ((lb && lb.open()) || (zoom && zoom.isOpen())) return;
       if (e.key === 'ArrowRight') v.go(v.i + 1);
       if (e.key === 'ArrowLeft') v.go(v.i - 1);
     });
@@ -336,7 +352,7 @@
     var im = box.querySelector('img'), nm = box.querySelector('.jx-lb__name'), cur = 0, last = null;
     function show(k) {
       cur = (k + data.length) % data.length;
-      im.src = data[cur].src; im.alt = data[cur].name || ''; nm.textContent = data[cur].name || '';
+      im.src = data[cur].src; im.alt = data[cur].name || data[cur].alt || ''; nm.textContent = data[cur].name || '';
     }
     function close() { box.hidden = true; document.documentElement.style.overflow = ''; if (last) last.focus(); }
     box.querySelector('.jx-lb__close').onclick = close;

@@ -27,13 +27,3 @@
   .jx-cat__home .jx-entry__media { aspect-ratio: 4 / 3; }
   .jx-cat__home .jx-entry__name { font-size: var(--jx-fs-4); letter-spacing: var(--jx-cap-ls); }
 }
-
-/* Радиола использует собственную разметку слайдера. */
-#heroSplit.hero-split { width: min(1120px, 100% - 32px); margin-inline: auto; }
-#heroSplit .hero-split__title { font-size: var(--jx-fs-name); }
-@media (max-width: 900px) {
-  .hero-split--overlay .hero-split__panel { background-color: transparent !important; }
-  .hero-split--overlay .swiper-slide .hero-split__img--product {
-    padding-block: 32px min(55svh, 310px);
-  }
-}
