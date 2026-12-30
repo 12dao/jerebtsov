@@ -20,6 +20,7 @@
     const tr = (ru, english) => en ? english : ru;
     const groups = [
       [tr('Шпон', 'Veneer'), [
+        ['blend', tr('Баланс 1 / 4', 'Mix 1 / 4'), 50, 0, 100],
         ['light', tr('Яркость', 'Intensity'), 28, 0, 100],
         ['beam', tr('Ширина света', 'Light width'), 100, 12, 200],
         ['fiber', tr('Перелив волокон', 'Grain contrast'), 68, 0, 100],
@@ -50,7 +51,11 @@
         settings: {light: 74, beam: 145, fiber: 94, tilt: 6, tone: 72, shadow: 19, width: 120, offset: -36, metal: 35, gold: 72, spread: 94, white: 14}},
       {id: 'window', name: tr('Свет из окна', 'Window light'), source: [.06, .37, .19, 3],
         settings: {light: 72, beam: 56, fiber: 64, tilt: 32, tone: 28, shadow: 18, width: 82, offset: 44, metal: 38, gold: 94, spread: 45, white: 9}},
-      {id: 'classic', name: tr('Исходный', 'Original'), source: [0, 0, 0, -1], settings: {}}
+      {id: 'classic', name: tr('Исходный', 'Original'), source: [0, 0, 0, -1], settings: {}},
+      {id: 'mix', name: tr('Микс 1 + 4', 'Mix 1 + 4'), settings: {
+        light: 70, beam: 90, fiber: 70, tilt: 23, tone: 36, shadow: 16, width: 83, offset: 2,
+        metal: 34, gold: 84, spread: 66, white: 9
+      }}
     ];
     const key = 'jx-dune-light-v3';
     const read = name => { try { return JSON.parse(localStorage.getItem(name)); } catch { return null; } };
@@ -69,6 +74,7 @@
       p.values = {};
       p.defaults = {};
       for (const [id, , value, min, max] of fields) {
+        if (id === 'blend' && p.id !== 'mix') continue;
         const fallback = p.settings[id] ?? value;
         p.defaults[id] = fallback;
         p.values[id] = clamp((i === index ? query.get(id) : null) ?? stored?.[id], fallback, min, max);
@@ -140,7 +146,10 @@
     const [reset, copy] = box.querySelectorAll('.jx-tune__actions button');
     const copyText = copy.textContent;
     const sliders = ranges.map(([id]) => [id, box.querySelector('#dune-' + id)]);
-    const api = {get values() { return profiles[index].values; }, get source() { return profiles[index].source; },
+    const sample = profiles.find(p => p.id === 'sample');
+    const windowLight = profiles.find(p => p.id === 'window');
+    const api = {get values() { return profiles[index].values; },
+      get profile() { return profiles[index]; }, sample, windowLight,
       box, lock, position, repaint: null, aim: null};
     const pose = query.get('pose') ?? (query.has('variant') || oldLink ? null : saved?.pose);
     lock.checked = pose != null;
@@ -158,7 +167,7 @@
       });
     }
     function save() {
-      const keys = ['variant', 'pose', ...Object.keys(api.values)];
+      const keys = ['variant', 'pose', ...fields.map(([id]) => id)];
       if (keys.some(id => query.has(id))) {
         keys.forEach(id => query.delete(id));
         history.replaceState(history.state, '', location.pathname + (query.size ? '?' + query : '') + location.hash);
@@ -188,10 +197,16 @@
       panel.style.setProperty('--gold-width', values.spread + 'vw');
       panel.style.setProperty('--gold-core', values.white / 2 + '%');
       for (const [id, slider] of sliders) {
-        const hidden = variant === 'classic' && ['beam','fiber','tilt','tone'].includes(id);
+        const hidden = !(id in values) || variant === 'classic' && ['beam','fiber','tilt','tone'].includes(id);
         const label = slider.labels[0];
         slider.hidden = label.hidden = hidden;
+        if (hidden) continue;
         slider.value = values[id];
+        if (id === 'blend') {
+          label.querySelector('output').value = (100 - values.blend) + ' / ' + values.blend;
+          slider.setAttribute('aria-valuetext', '1 — ' + (100 - values.blend) + '%, 4 — ' + values.blend + '%');
+          continue;
+        }
         label.querySelector('output').value = (values[id] > 0 && id === 'offset' ? '+' : '') + values[id] + (id === 'tilt' ? '°' : '%');
       }
       copy.textContent = copyText;
@@ -268,11 +283,20 @@
   function illumination(glint) {
     const p = dune.values;
     const aspect = panel.clientHeight / panel.clientWidth;
-    const slope = Math.tan(p.tilt * radians) * aspect;
-    return [
-      wood.clientWidth / panel.clientWidth, glint, 200 / p.beam, slope,
-      p.fiber / 100, p.tone / 100, ...dune.source
-    ];
+    const slope = tilt => Math.tan(tilt * radians) * aspect;
+    const scale = wood.clientWidth / panel.clientWidth;
+    const {source, defaults} = dune.profile;
+    if (source) {
+      return [scale, glint, 200 / p.beam, slope(p.tilt), p.fiber / 100, p.tone / 100, ...source, 0, 0, 0];
+    }
+    // В миксе у каждого источника остаются свои ширина и наклон. Регуляторы
+    // шестого варианта меняют оба луча относительно их исходных размеров.
+    const a = dune.sample, b = dune.windowLight, weight = p.blend / 100;
+    const size = lamp => (200 / lamp.defaults.beam) * defaults.beam / p.beam;
+    const tilt = lamp => slope(lamp.defaults.tilt + p.tilt - defaults.tilt);
+    const mix = n => a.source[n] * (1 - weight) + b.source[n] * weight;
+    return [scale, glint, size(a), tilt(a), p.fiber / 100, p.tone / 100,
+      mix(0), mix(1), mix(2), 4, size(b), tilt(b), weight];
   }
   const maps = dune ? [...lightMaps, wood] : lightMaps;
 
@@ -301,6 +325,7 @@
       uniform vec2 band;
       uniform vec4 beam, source;
       uniform vec2 finish;
+      uniform vec3 secondBeam;
       uniform vec2 light;
       uniform float stretch;
       out vec4 color;
@@ -331,7 +356,7 @@
           float y = pos.y + .24 - beam.y * .45;
           float x = t * beam.z;
           float field = 1. / (1. + 2.4 * x*x + 1.45 * y*y);
-          if (source.w == 0.) {
+          if (source.w == 0. || source.w == 4.) {
             // Отражение окна пересекает верхний край, даже когда волокна темнеют.
             float rim = x - .63 + .3 * pos.y;
             float top = y + .14;
@@ -339,7 +364,11 @@
           }
           if (source.w == 1.) field = 1. / (1. + 1.6*x*x + .45*y*y);
           if (source.w == 2.) field = 1. / (1. + 2.*x*x + .32*pos.y*pos.y);
-          if (source.w == 3.) field = (1. - smoothstep(.1, 1.3, abs(x))) * (1. - .32*y*y);
+          if (source.w == 3. || source.w == 4.) {
+            float wx = source.w == 3. ? x : (pos.x + secondBeam.y * pos.y - beam.y * 1.18) * secondBeam.x;
+            float windowLight = (1. - smoothstep(.1, 1.3, abs(wx))) * (1. - .32*y*y);
+            field = source.w == 3. ? windowLight : mix(field, windowLight, secondBeam.z);
+          }
           // При повороте образца соседние участки с перпендикулярной
           // нарезкой меняются ролями. Шероховатость модулирует мелкие детали.
           float across = local.y * local.y / max(dot(h,h), .00001);
@@ -389,6 +418,7 @@
     const beam = gl.getUniformLocation(program, 'beam');
     const finish = gl.getUniformLocation(program, 'finish');
     const source = gl.getUniformLocation(program, 'source');
+    const secondBeam = gl.getUniformLocation(program, 'secondBeam');
     return (x, y, glint) => {
       const scale = Math.min(1, (window.devicePixelRatio || 1) *
         Math.max(wood.clientWidth / wood.naturalWidth, wood.clientHeight / wood.naturalHeight));
@@ -405,7 +435,8 @@
         const params = illumination(glint);
         gl.uniform4fv(beam, params.slice(0,4));
         gl.uniform2fv(finish, params.slice(4,6));
-        gl.uniform4fv(source, params.slice(6));
+        gl.uniform4fv(source, params.slice(6,10));
+        gl.uniform3fv(secondBeam, params.slice(10));
       }
       gl.uniform2f(lamp, x, y);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -441,11 +472,12 @@
     const smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
     return (lx, ly, glint) => {
       const [light, depth, cutoff, center, radius] = dune ? reflection(glint) : [];
-      const [scale, pos, size, slope, contrast, warmth, ambient, diffuse, gain, shape] =
+      const [scale, pos, size, slope, contrast, warmth, ambient, diffuse, gain, shape, sizeB, slopeB, weight] =
         dune ? illumination(glint) : [];
       for (let y = 0, k = 0; y < h; y++) {
         const py = (y + .5) / h - .5, lightY = py + .24 - pos * .45;
         const shift = slope * py - pos * 1.18;
+        const shiftB = slopeB * py - pos * 1.18;
         const hy = ly - 0.125 * (y - h / 2) / w;
         for (let x = 0; x < w; x++, k += 4) {
           const hx = lx - 0.125 * (x - w / 2) / w, a = rot[k], r = rough[k];
@@ -463,13 +495,17 @@
           if (shape >= 0) {
             const px = (((x + .5) / w - .5) * scale + shift) * size;
             let field = 1 / (1 + 2.4 * px*px + 1.45 * lightY*lightY);
-            if (shape === 0) {
+            if (shape === 0 || shape === 4) {
               const rim = px - .63 + .3 * py, top = lightY + .14;
               field += .88 / (1 + 5 * rim*rim + 5.5 * top*top);
             }
             if (shape === 1) field = 1 / (1 + 1.6 * px*px + .45 * lightY*lightY);
             if (shape === 2) field = 1 / (1 + 2 * px*px + .32 * py*py);
-            if (shape === 3) field = (1 - smooth((Math.abs(px) - .1) / 1.2)) * (1 - .32 * lightY*lightY);
+            if (shape === 3 || shape === 4) {
+              const wx = shape === 3 ? px : (((x + .5) / w - .5) * scale + shiftB) * sizeB;
+              const windowLight = (1 - smooth((Math.abs(wx) - .1) / 1.2)) * (1 - .32 * lightY*lightY);
+              field = shape === 3 ? windowLight : field * (1 - weight) + windowLight * weight;
+            }
             const across = v*v / Math.max(hx*hx + hy*hy, .00001);
             const fiber = .72 * across + .28 * Math.min(1, shine * 3.8);
             const detail = Math.min(1.45, Math.max(.55, 1 + (.367 - r/255) * 6 + (green - .085) * 2.8));
