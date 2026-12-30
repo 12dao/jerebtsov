@@ -1047,6 +1047,22 @@ body :is(.jx-desc__body, .info-list, .dark-spec__list, .detail-product__params) 
 .jx-dl dt { color: var(--jx-mute); padding-right: 16px; }
 .jx-specs.jx-desc { margin-top: var(--jx-sec-pad); }
 .jx-specs.jx-desc .jx-desc__body { max-width: none; }
+.jx-desc--split {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: 36px clamp(36px, 5.7%, 64px);
+  scroll-margin-top: 24px;
+  text-wrap: pretty;
+}
+.jx-desc--split > section { padding: 0; margin: 0; }
+.jx-desc--split h2 { margin: 0 0 24px; }
+@media (min-width: 701px) {
+  .jx-desc--split dl { grid-template-columns: 34% 1fr; }
+  .jx-desc--split :is(dt, dd) { padding-block: 8px; }
+  .jx-desc--split :is(dt, dd):first-of-type { padding-top: 0; }
+}
+@media (max-width: 860px) {
+  .jx-desc--split { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 700px) { .jx-dl { grid-template-columns: 1fr; } .jx-dl dt { border-bottom: 0; padding-bottom: 0; } .jx-dl dd { padding-top: 2px; } }
 
 /* ===================== Контакты: те же телефоны, что в подвале ===================== */
