@@ -30,7 +30,7 @@
 
 
     <style>.header__nav{row-gap:18px!important}</style>
-<link rel="stylesheet" href="./assets/site.css?v=7b296396">
+<link rel="stylesheet" href="./assets/site.css?v=3f47cd00">
 <script>try{if(/[?&]lang=en\b/.test(location.search)||(sessionStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>
 <script>try{if(sessionStorage.getItem('jx-seen'))document.documentElement.classList.add('jx-seen');sessionStorage.setItem('jx-seen','1')}catch(e){}</script>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"eager"}],"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -60,7 +60,7 @@
    Раскладка конфигуратора: слева крупная сцена со стеной (липкая, на высоту экрана),
    справа узкая колонка параметров. Язык — микро-капс, квадрат-чекбоксы, линии сверху. */
 body {
-    background-color: #f6f4ef;
+    background-color: var(--jx-bg);
 }
 
 /* На этой странице сетка шире шаблонной: крошки идут по краям конструктора */
@@ -103,7 +103,7 @@ body {
 .sky-stage {
     position: relative;
     height: clamp(440px, calc(100vh - 110px), 900px);
-    background-color: #ebe8e2;
+    background-color: var(--jx-bg);
 }
 
 .sky-stage svg {
@@ -329,7 +329,7 @@ body {
     margin: 0;
     padding: 4px 0;
     list-style: none;
-    background: #fbfaf8;
+    background: var(--jx-bg);
     border: 1px solid rgba(10, 10, 10, 0.12);
     box-shadow: 0 18px 40px rgba(26, 20, 15, 0.08);
     max-height: 280px;
@@ -757,7 +757,7 @@ body {
     position: relative;
     border-top: 0;
     padding-top: 0;
-    background-color: #efece6;
+    background-color: var(--jx-bg);
     overflow: hidden;
 }
 
@@ -1714,7 +1714,7 @@ var NAMED=[[2443,-5724,"Ахернар",0.5],[3795,8926,"Полярная",2.0],
         function azXY(az, r) { return [Cx - Math.sin(az * D2R) * r, Cy - Math.cos(az * D2R) * r]; }
         function inside(q, pad) { return q[0] > -pad && q[0] < aw + pad && q[1] > -pad && q[1] < ah + pad; }
 
-        el('rect', { id: 'background', x: 0, y: 0, width: aw, height: ah, fill: '#efece6' }, atlasSvg);
+        el('rect', { id: 'background', x: 0, y: 0, width: aw, height: ah, fill: '#fff' }, atlasSvg);
         var defs = el('defs', {}, atlasSvg);
         var dome = el('radialGradient', { id: 'atlasDome' }, defs);
         el('stop', { offset: '0', 'stop-color': '#fdfcfa' }, dome);
@@ -1841,7 +1841,7 @@ var NAMED=[[2443,-5724,"Ахернар",0.5],[3795,8926,"Полярная",2.0],
         }
         [[0, 'С'], [90, 'В'], [180, 'Ю'], [270, 'З']].forEach(function(d) {
             var t = azXY(d[0], Rc + 22);
-            el('circle', { cx: t[0], cy: t[1], r: 10, fill: '#efece6' }, atlasSvg);
+            el('circle', { cx: t[0], cy: t[1], r: 10, fill: '#fff' }, atlasSvg);
             var tx = el('text', { x: t[0], y: t[1] + 4, 'text-anchor': 'middle', 'font-family': font, 'font-size': 12, fill: '#55453a' }, atlasSvg);
             tx.textContent = d[1];
         });
@@ -2357,6 +2357,6 @@ var NAMED=[[2443,-5724,"Ахернар",0.5],[3795,8926,"Полярная",2.0],
 })();
 </script>
 
-<script src="./assets/i18n-en.js?v=afd5a801"></script>
+<script src="./assets/i18n-en.js?v=bd1fe76b"></script>
 <script src="./assets/site.js?v=54033882"></script>
 </body></html>

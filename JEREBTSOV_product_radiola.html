@@ -29,7 +29,7 @@
 <link href="./JEREBTSOV_product_radiola_files/template_3e471738fc052135ca7d2d9ecea42af3_v1.css" type="text/css" data-template-style="true" rel="stylesheet">
 
     <style>.header__nav{row-gap:18px!important}</style>
-<link rel="stylesheet" href="./assets/site.css?v=7b296396">
+<link rel="stylesheet" href="./assets/site.css?v=3f47cd00">
 <script>try{if(/[?&]lang=en\b/.test(location.search)||(sessionStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>
 <script>try{if(sessionStorage.getItem('jx-seen'))document.documentElement.classList.add('jx-seen');sessionStorage.setItem('jx-seen','1')}catch(e){}</script>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"eager"}],"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -62,13 +62,13 @@
     --accent-light: #c4ad97;
     --accent-deep: #3e332c;
     --ink: #0a0a0a;
-    --pearl: #f1f0ed;
+    --pearl: var(--jx-bg);
     --panel-dark: #211a14;
 }
 
 body {
     font-family: var(--hn);
-    background-color: #f1f0ed;
+    background-color: var(--jx-bg);
     color: var(--ink);
     letter-spacing: 0.01em;
 }
@@ -472,7 +472,7 @@ footer {
     align-items: center;
     gap: 10px;
     padding: 16px 40px;
-    background: #f1f0ed;
+    background: var(--jx-bg);
     border-bottom: 1px solid rgba(10, 10, 10, 0.06);
     font-family: var(--hn);
     font-size: 11px;
@@ -629,7 +629,7 @@ footer {
     align-items: center;
     padding: clamp(56px, 9vw, 120px) clamp(14px, 3.2vw, 56px) clamp(52px, 8vw, 96px);
     /* тёплый фон страницы, а не чистый белый — иначе на стыке с секциями шов */
-    background-color: #f6f4ef;
+    background-color: var(--jx-bg);
 }
 
 .hero-split__inner {
@@ -1353,7 +1353,7 @@ footer {
 
 .collections-row__img {
     display: block;
-    background: #fbfaf8;
+    background: var(--jx-bg);
     border: 1px solid rgba(10, 10, 10, 0.08);
     box-sizing: border-box;
     aspect-ratio: 1;
@@ -1577,7 +1577,7 @@ footer {
    Объект вытянут в одну линию: в сплит-хиро он неизбежно кадрируется,
    поэтому сразу под ним кадр лежит целиком, во всю ширину. */
 .pano {
-    background-color: #f1f0ed;
+    background-color: var(--jx-bg);
     padding: clamp(36px, 5vw, 72px) 0 0;
 }
 
@@ -1907,7 +1907,7 @@ footer {
 
 /* ==========  ХУК: HI-END — светлая типографическая вставка  ========== */
 .hiend {
-    background-color: #f1f0ed;
+    background-color: var(--jx-bg);
     padding: clamp(64px, 9vw, 130px) 24px 0;
     text-align: center;
 }
@@ -2048,7 +2048,7 @@ footer {
 
 /* ==========  ПОРТРЕТ АВТОРА С ХУКОМ — приём главной (.studio__author)  ========== */
 .author {
-    background-color: #f1f0ed;
+    background-color: var(--jx-bg);
     padding: clamp(40px, 5vw, 72px) 0 0;
 }
 
@@ -2908,6 +2908,6 @@ footer {
 })();
 </script>
 
-<script src="./assets/i18n-en.js?v=afd5a801"></script>
+<script src="./assets/i18n-en.js?v=bd1fe76b"></script>
 <script src="./assets/site.js?v=54033882"></script>
 </body></html>

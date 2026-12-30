@@ -8,10 +8,10 @@
   --jx-mute: rgba(26, 26, 26, .55);
   --jx-faint: rgba(26, 26, 26, .35);
   --jx-line: rgba(26, 26, 26, .12);
-  --jx-bg: #f6f4ef;
+  --jx-bg: #fff;
   --foot-wood: #1e1615;
   --foot-pattern: var(--foot-wood) repeating-conic-gradient(#251d1b 0 25%, transparent 25% 50%) center top / 144px 144px;
-  --jx-card: #ebe7df;
+  --jx-card: var(--jx-bg);
   --jx-bronze: #6b5546;
   --jx-sand: #ead1b3;
   --jx-red: #d1222b;
@@ -828,7 +828,7 @@ html.jx-adaptive :is(.v2-review, .reviews-v2__card) {
 html.jx-adaptive .reviews-v2__quote { display: none; }
 html.jx-adaptive :is(.v2-review blockquote, .reviews-v2__text) {
   position: relative; flex: 1; margin: 0; padding: var(--rev-pad);
-  background: #fff; border-radius: 20px; letter-spacing: normal;
+  background: #fff; border: 1px solid var(--jx-line); border-radius: 20px; letter-spacing: normal;
   overflow-wrap: anywhere;
 }
 html.jx-adaptive :is(.v2-review blockquote, .reviews-v2__text)::before {
@@ -836,9 +836,10 @@ html.jx-adaptive :is(.v2-review blockquote, .reviews-v2__text)::before {
   font: 400 36px/.65 Jost, Georgia, serif; color: #b09a89;
 }
 html.jx-adaptive :is(.v2-review blockquote, .reviews-v2__text)::after {
-  content: ""; position: absolute; top: calc(100% - 1px); left: calc(var(--rev-pad) + 6px);
-  width: 19px; height: 15px; background: #fff;
-  clip-path: polygon(0 0, 100% 0, 0 100%);
+  content: ""; position: absolute; top: 100%; left: calc(var(--rev-pad) + 6px);
+  width: 19px; height: 15px; box-sizing: border-box; background: #fff;
+  border: solid var(--jx-line); border-width: 0 0 1px 1px;
+  transform-origin: top left; transform: skewY(-38deg);
 }
 html.jx-adaptive :is(.v2-review figcaption, .reviews-v2__author) {
   margin: 0; padding-left: var(--rev-pad); gap: 8px;
@@ -936,7 +937,6 @@ body > footer.jx-foot, footer.jx-foot {
 .info-content .info-note__text, .info-content .info-aside-note, .info-content .info-contact-line, .info-content .info-km__lead, .info-content .info-final__text { font: var(--jx-text); }
 .info-content .info-head__label, .info-content .info-cell__num, .info-content .info-minor-label, .info-content .info-sub__label, .info-content .info-note__label, .info-content .info-check__num { font: var(--jx-cap); letter-spacing: var(--jx-cap-ls); }
 .info-side__item { font-size: var(--jx-fs-3) !important; }
-/* команда — первой, во всю колонку */
 .info-photo--top { margin-top: 0 !important; margin-bottom: 48px !important; }
 /* Текстовые списки в описаниях, спецификациях и информационных разделах. */
 body :is(.jx-desc__body, .jx-col__list, .info-list, .dark-spec__list, .detail-product__params) li::before {
@@ -944,58 +944,51 @@ body :is(.jx-desc__body, .jx-col__list, .info-list, .dark-spec__list, .detail-pr
 }
 .info-content .info-cta-row--partners { align-items: center; text-align: center; }
 .info-content .info-head:has(> .info-head__title:first-child) { margin-top: 0; padding-top: 0; }
-#about .info-photo__hook { max-width: min(660px, 86%); }
-#about .info-photo__hook-title, #about .info-sub__title {
-  font: var(--jx-t1) !important; letter-spacing: .12em !important; text-transform: uppercase !important;
-  text-wrap: balance;
-}
-#about .info-head__title { letter-spacing: .12em; text-wrap: balance; }
-#about .info-sub { margin-top: var(--jx-sec-pad); }
-#about .info-sub__head { margin-bottom: 24px; }
-#about .info-sub__label, #about .info-head__label { margin-bottom: 10px; }
-#about .info-timeline { border-top: 0; }
-#about .info-timeline__row { border-top: 1px solid var(--jx-line); border-bottom: 0; padding-block: 16px; }
-#about .info-timeline__text { color: rgba(26,26,26,.75); }
-@media (max-width: 600px) {
-  #about .info-photo--top { min-height: 270px; }
-  #about .info-photo--top img { min-height: 270px; object-fit: cover; }
-  #about .info-photo__hook { left: 16px; right: 16px; bottom: 18px; max-width: none; gap: 8px; }
-  #about .info-photo__hook-title, #about .info-sub__title, #about .info-head__title {
-    letter-spacing: .075em !important;
-  }
-}
 
-/* О нас. Факты и описания событий начинаются под второй колонкой принципов. */
-.jx-founder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: var(--jx-sec-pad); }
-.jx-founder__media { grid-column: 1 / -1; margin: 0; }
-.jx-founder__media img { display: block; width: 100%; height: auto; }
-.jx-founder__name .info-sub__label { display: block; margin-bottom: 10px; }
-.jx-founder__name .info-sub__title { margin: 0; }
-.jx-founder__education, .jx-founder__facts li {
-  margin: 0; padding: 16px 0; border-top: 1px solid var(--jx-line);
-  font: var(--jx-text); color: rgba(26,26,26,.75);
+/* О нас — портрет команды и деталь шпона без обрезки лиц и текста поверх фото. */
+.workshop { color: var(--jx-ink); font: var(--jx-text); }
+.workshop :is(header, section, h1, h2, p, ol, blockquote) { margin: 0; padding: 0; text-wrap: pretty; }
+.workshop :is(h1, h2) { font: var(--jx-t2); letter-spacing: .12em; text-transform: uppercase; text-wrap: balance; }
+.workshop h1 { font: var(--jx-t1); }
+.workshop p { font: var(--jx-text); color: rgba(26,26,26,.8); }
+.workshop p + p { margin-top: 1em; }
+.workshop .workshop__lead { max-width: 68ch; margin-top: 18px; font: var(--jx-t3); color: var(--jx-ink); }
+.workshop__label {
+  display: block; margin-bottom: 10px; font: var(--jx-cap);
+  color: var(--jx-bronze); letter-spacing: var(--jx-cap-ls); text-transform: uppercase;
 }
-.jx-founder__education { border-bottom: 1px solid var(--jx-line); }
-.jx-founder__quote {
-  grid-column: 1 / -1; position: relative; margin: 0; padding: 0 42px;
-  font: var(--jx-t3); line-height: 1.55; color: var(--jx-ink); text-wrap: pretty;
+.workshop img { display: block; width: 100%; height: auto; }
+.workshop__photos, .workshop__portrait { margin-top: 28px; }
+.workshop__photos { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+.workshop .workshop__detail { height: 0; min-height: 100%; object-fit: cover; object-position: center 62%; }
+.workshop__spread { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; }
+.workshop__photos + .workshop__spread { margin-top: 36px; }
+.workshop > section + section {
+  margin-top: calc(var(--jx-sec-pad) * .75); padding-top: calc(var(--jx-sec-pad) * .75);
+  border-top: 1px solid var(--jx-line); scroll-margin-top: 24px;
 }
-.jx-founder__quote::before, .jx-founder__quote::after {
-  position: absolute; color: var(--jx-bronze);
-  font: 400 56px/1 Georgia, serif; height: .5em;
+.workshop blockquote {
+  position: relative; margin-top: 28px; padding-left: 46px; font: var(--jx-t3); line-height: 1.55;
 }
-.jx-founder__quote::before { content: "“"; top: 0; left: 0; }
-.jx-founder__quote::after { content: "”"; bottom: 0; right: 0; }
-.jx-founder__facts { list-style: none; margin: 0; padding: 0; }
-@media (min-width: 901px) {
-  #about .info-grid, #about .info-timeline__row, .jx-founder {
-    grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px;
-  }
-  #about .info-timeline__text, .jx-founder__education, .jx-founder__facts { grid-column: 2 / -1; }
+.workshop blockquote::before {
+  content: "“"; position: absolute; top: -.05em; left: 0;
+  color: var(--jx-bronze); font: 400 calc(2 * var(--jx-fs-1))/1 Georgia, serif;
+}
+.workshop__history ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; list-style: none; margin-top: 28px; }
+.workshop__history li { border-top: 1px solid var(--jx-line); padding-top: 16px; }
+.workshop__history time { display: block; margin-bottom: 10px; font: var(--jx-t1); color: var(--jx-bronze); }
+@media (max-width: 1080px) {
+  .workshop__history ol { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 600px) {
-  .jx-founder__quote { padding-inline: 25px; }
-  .jx-founder__quote::before, .jx-founder__quote::after { font-size: 36px; }
+  .workshop__photos, .workshop__spread { display: block; }
+  .workshop .workshop__detail { display: none; }
+  .workshop__photos, .workshop__portrait, .workshop blockquote, .workshop__history ol { margin-top: 20px; }
+  .workshop__photos + .workshop__spread { margin-top: 28px; }
+  .workshop__spread > :last-child { margin-top: 14px; }
+  .workshop blockquote { padding-left: 28px; }
+  .workshop__history ol { grid-template-columns: 1fr; gap: 16px; }
+  .workshop__history li { display: grid; grid-template-columns: 3.8em 1fr; gap: 14px; }
 }
 
 /* ---------- Соседние разделы и «Вернуться в каталог»: стрелки по бокам, название — как пункт меню ---------- */
