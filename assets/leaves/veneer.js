@@ -638,9 +638,9 @@
   }
 
   function start() {
-    // На Horses фактуру вырезают векторные контуры. Растр нужен только для
+    // На Horses и Dune фактуру вырезают векторные контуры. Растр нужен только для
     // расчёта освещения и как фон, пока загружается лист Espresso.
-    if (collection !== 'horses') fitWood(wood);
+    if (!panel.querySelector('.jx-veneer__panels')) fitWood(wood);
     let canvas = document.createElement('canvas');
     let draw;
     const gl = canvas.getContext('webgl2', {premultipliedAlpha: false, antialias: false, depth: false});

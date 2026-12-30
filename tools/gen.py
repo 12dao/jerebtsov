@@ -413,7 +413,8 @@ def build_collections():
 %s""" % (VENEER_HERO.format(slug=it['slug'], name=esc(it['name']),
                                 height={'leaves': 1080, 'dune': 758, 'horses': 1536}[it['slug']],
                                 angle=150 if it['slug'] == 'leaves' else 115,
-                                panels=read('tools/horses.html') if it['slug'] == 'horses' else '') if veneer else '',
+                                panels=read('tools/' + it['slug'] + '.html')
+                                if it['slug'] in ('horses', 'dune') else '') if veneer else '',
              crumbs([('Главная', './index.html'), ('Каталог', './JEREBTSOV_catalog.html'),
                   (GROUP_NAME[g], './JEREBTSOV_catalog.html#' + g), (it['name'], None)]),
              esc(frames[0]['src']), esc(frames[0].get('alt', '')),
