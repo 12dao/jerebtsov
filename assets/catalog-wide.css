@@ -15,6 +15,7 @@
   html { scroll-behavior: auto; }
 }
 .jx-cat__home .jx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.jx-cat__group .jx-grid { gap: clamp(30px, 4vw, 48px) clamp(18px, 5.7%, 64px); }
 @media (min-width: 901px) {
   .jx-cat__group .jx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
