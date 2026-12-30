@@ -9,8 +9,8 @@
   --jx-faint: rgba(26, 26, 26, .35);
   --jx-line: rgba(26, 26, 26, .12);
   --jx-bg: #f6f4ef;
-  --foot-wood: #291e1b;
-  --foot-pattern: var(--foot-wood) repeating-conic-gradient(rgb(255 240 227 / 3.2%) 0 25%, transparent 25% 50%) center top / 144px 144px;
+  --foot-wood: #1e1615;
+  --foot-pattern: var(--foot-wood) repeating-conic-gradient(#251d1b 0 25%, transparent 25% 50%) center top / 144px 144px;
   --jx-card: #ebe7df;
   --jx-bronze: #6b5546;
   --jx-red: #d1222b;
