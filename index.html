@@ -68,7 +68,9 @@ a { color: inherit; text-decoration: none; }
 .v2-banner__in { position: relative; }
 /* рамка как у линий сайта; конь лежит поверх и выходит за неё (в картинке рамка стёрта) */
 .v2-banner__in::before { content: ""; position: absolute; left: 0; right: 0; top: 7.54%; bottom: 7.54%; border: 1px solid var(--v2-line); pointer-events: none; }
-.v2-banner img { position: relative; display: block; width: 100%; height: auto; }
+.v2-banner__art { position: relative; display: block; width: 100%; height: auto; }
+/* Логотип выровнен по краям ряда изданий в основном изображении. */
+.v2-banner__logo { position: absolute; left: 8.8%; top: 61.5%; width: 45.4%; height: auto; }
 
 /* Вопросы и ответы — разметка и поведение как на V1 */
 .v2-faq { border-bottom: 0; padding-bottom: 96px; }
@@ -525,7 +527,12 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
     </figure>
   </section>
 
-  <section class="v2-banner"><div class="v2-banner__in"><img src="./assets/banner-stars.webp" width="2661" height="1326" alt="Нас выбирают лучшие архитекторы и дизайнеры" loading="lazy" decoding="async"></div></section>
+  <section class="v2-banner">
+    <div class="v2-banner__in">
+      <img class="v2-banner__art" src="./assets/banner-stars.webp" width="2661" height="1326" alt="Нас выбирают лучшие архитекторы и дизайнеры" loading="lazy" decoding="async">
+      <img class="v2-banner__logo" src="./assets/interior-design.svg" width="2211" height="194" alt="INTERIOR+DESIGN" loading="lazy">
+    </div>
+  </section>
 
   <section class="v2-pubs v2-pubs--b" data-jx-pubs aria-labelledby="v2-pubs-h">
     <h2 id="v2-pubs-h">Публикации</h2>
