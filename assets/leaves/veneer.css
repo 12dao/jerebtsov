@@ -63,6 +63,18 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background:
   background-size: max(42vw, 260px) 100%;
   background-position: calc(50% + var(--glint, 0) * 100vw) 50%;
 }
+/* Dune. Тёмное отражение идёт рядом со светлым и проходит по шпону и металлу. */
+.jx-veneer--dune::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(108deg,
+    transparent 8%, rgb(0 0 0 / 8%) 30%, rgb(0 0 0 / 34%) 48%,
+    rgb(0 0 0 / 18%) 58%, transparent 82%)
+    calc(50% + var(--glint, 0) * 92vw - max(14vw, 94px)) 50% / max(42vw, 260px) 100% no-repeat;
+}
 .jx-veneer--horses > .jx-veneer__light { opacity: .5; }
 .jx-veneer--dune > .jx-veneer__light { opacity: .75; }
 .jx-veneer > img[hidden] { display: none; }
@@ -76,8 +88,7 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background:
   max-width: none;
   height: 100%;
   object-fit: cover;
-  /* Держим основание веера в кадре на широких экранах. */
-  object-position: 50% var(--veneer-y, 65%);
+  object-position: 50% var(--veneer-y, 50%);
   pointer-events: none;
 }
 .jx-veneer > img:first-child, .jx-veneer > .jx-veneer__wood {
