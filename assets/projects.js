@@ -38,7 +38,7 @@
 // Подсветка текущей работы и прокрутка только меню, без смещения самой страницы.
 (() => {
   const nav = document.querySelector('[data-project-nav]');
-  if (!nav) return;
+  if (!nav || document.documentElement.classList.contains('jx-wide')) return;
   const links = Array.from(nav.querySelectorAll('a'));
   const sections = links.map(a => document.getElementById(a.hash.slice(1)));
   const side = nav.parentElement;

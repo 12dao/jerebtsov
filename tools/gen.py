@@ -246,6 +246,20 @@ ARR = ('<svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentCo
 def arr_link(href, text, cls=''):
     return '<a class="jx-arr%s" href="%s"><span>%s</span>%s</a>' % ((' ' + cls) if cls else '', href, esc(text), ARR)
 
+def catalog_nav(*, projects=False):
+    """Общие разделы каталога. В проектах фильтры ведут на страницу каталога."""
+    prefix = './JEREBTSOV_catalog.html' if projects else ''
+    sections = [] if projects else [('all', 'Все')]
+    sections.extend(GROUP_NAME.items())
+    links = ''.join(f'<a class="info-side__item" href="{prefix}#{key}" data-f="{key}">'
+                    f'<span class="info-side__text">{esc(label)}</span></a>' for key, label in sections)
+    active = ' info-side__item--active' if projects else ''
+    current = ' aria-current="page"' if projects else ''
+    links += (f'<a class="info-side__item{active}" href="./JEREBTSOV_projects.html"{current}>'
+              '<span class="info-side__text">Проекты</span></a>')
+    attr = 'data-wide-nav' if projects else 'data-jx-catnav'
+    return f'<nav class="info-side__nav" {attr} aria-label="Разделы каталога">{links}</nav>'
+
 def build_catalog():
     """Каталог как на рабочем сайте: боковое меню и разводящая «Стеновые панели / Мебель / Проекты»;
     раздел открывается по #panels / #furniture, «Все» — разводящая."""
@@ -255,24 +269,20 @@ def build_catalog():
         groups += ('<section class="jx-cat__group" data-g="%s" id="g-%s" hidden><div class="jx-cat__gh"><h2>%s</h2></div>'
                    '<div class="jx-grid">%s</div></section>') % (g, g, GROUP_NAME[g], ''.join(card(it, False) for it in its))
     home = entry_html(False)   # тот же блок, что на главной (tools/parts.py)
-    side = ''.join('<a class="info-side__item" href="#%s" data-f="%s"><span class="info-side__text">%s</span></a>' % (f, f, esc(t))
-                   for f, t in (('all', 'Все'), ('panels', 'Стеновые панели'), ('furniture', 'Мебель')))
-    side += ('<a class="info-side__item" href="./JEREBTSOV_projects.html">'
-             '<span class="info-side__text">Проекты</span></a>')
     content = '''<main class="jx-page jx-cat">
 <div class="container">
 %s
 <h1 class="jx-sr">Каталог</h1>
 <div class="jx-cat__layout">
 <aside class="info-side jx-cat__side">
-<nav class="info-side__nav" data-jx-catnav aria-label="Разделы каталога">%s</nav>
+%s
 </aside>
 <div>
 <div class="jx-cat__home" data-g="all">%s</div>
 %s</div>
 </div>
 </div>
-</main>''' % (crumbs([('Главная', './index.html'), ('Каталог', None)]), side, home, groups)
+</main>''' % (crumbs([('Главная', './index.html'), ('Каталог', None)]), catalog_nav(), home, groups)
     write('JEREBTSOV_catalog.html', page('Каталог | JEREBTSOV', './JEREBTSOV_catalog.html', content,
                                          "<script>if (location.hash === '#panels' || location.hash === '#furniture') document.documentElement.dataset.jxStart = location.hash.slice(1)</script>\n"))
 
@@ -503,6 +513,7 @@ def build_projects():
 <h1 class="jx-sr">Проекты</h1>
 <div class="jx-cat__layout">
 <aside class="info-side jx-cat__side">
+%s
 <nav class="info-side__nav" data-project-nav aria-label="Проекты">%s</nav>
 </aside>
 <div class="jx-pr__works">
@@ -515,7 +526,7 @@ def build_projects():
 </div>
 </div>
 </main>''' % (crumbs([('Главная', './index.html'), ('Каталог', './JEREBTSOV_catalog.html'), ('Проекты', None)]),
-             '\n'.join(menu), '\n'.join(articles))
+             catalog_nav(projects=True), '\n'.join(menu), '\n'.join(articles))
     assets = ('<link rel="stylesheet" href="./assets/projects.css">\n'
               '<script src="./assets/projects.js" defer></script>\n')
     write('JEREBTSOV_projects.html', page('Проекты | JEREBTSOV', None, content, assets))
