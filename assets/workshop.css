@@ -42,20 +42,19 @@
 .jx-about .workshop__team figcaption {
   position: absolute;
   inset: auto 0 0;
-  padding: 12% max(20px, 5%) max(20px, 4.65%);
-  background: linear-gradient(transparent, rgba(0,0,0,.7));
+  display: grid;
+  gap: 12px;
+  padding: 14% 5% 4.65%;
+  color: rgba(255,255,255,.94);
+  font: var(--jx-text);
+  background: linear-gradient(transparent, rgba(0,0,0,.54) 60%, rgba(0,0,0,.8));
   text-wrap: balance;
 }
-.jx-about .workshop :is(h1, h2) {
+.jx-about .workshop h2 {
   color: var(--jx-ink);
   font: var(--jx-t2);
   letter-spacing: normal;
   text-transform: none;
-}
-.jx-about .workshop .workshop__opening h1 { font: var(--jx-t1); }
-.jx-about .workshop__opening h1 span {
-  display: block;
-  margin-top: .35em;
 }
 .jx-about .workshop p {
   font: var(--jx-text);
@@ -124,6 +123,15 @@
 }
 @media (max-width: 600px) {
   .jx-about .workshop__photo-title { font-size: clamp(16px, 5.5vw, var(--jx-fs-1)); }
+  .jx-about .workshop__team figcaption {
+    gap: 6px;
+    font-size: clamp(13px, 3.8vw, var(--jx-fs-3));
+    line-height: 1.4;
+  }
+  .jx-about .workshop__team .workshop__photo-title {
+    font-size: clamp(15px, 4.8vw, var(--jx-fs-1));
+    letter-spacing: .12em;
+  }
   .jx-about .workshop__portrait figcaption { font-size: clamp(13px, 4.1vw, var(--jx-fs-3)); }
 }
 .jx-about .workshop__team + .workshop__spread,
