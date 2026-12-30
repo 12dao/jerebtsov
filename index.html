@@ -137,7 +137,7 @@ a { color: inherit; text-decoration: none; }
 .v2-author__fig { position: relative; margin: 0; overflow: hidden; background: #2e2622; }
 .v2-author__fig img { display: block; width: 100%; height: auto; min-height: 300px; object-fit: cover; filter: grayscale(1); }
 .v2-author__fig::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.65) 100%); }
-.v2-author__hook { position: absolute; left: clamp(20px, 4vw, 56px); right: 20px; bottom: clamp(20px, 4vw, 52px); z-index: 1; max-width: 440px; display: flex; flex-direction: column; gap: 12px; }
+.v2-author__hook { position: absolute; left: clamp(20px, 4vw, 56px); right: 20px; bottom: clamp(20px, 4vw, 52px); z-index: 1; max-width: 620px; display: flex; flex-direction: column; gap: 12px; }
 .v2-author__title { font: var(--jx-t1); letter-spacing: var(--jx-t1-ls); text-transform: uppercase; color: #fff; }
 .v2-author__text { font: var(--jx-text); color: rgba(255,255,255,.85); }
 /* «Материал» — тёмный блок в той же колонке, что и «Рождено в тишине»: текст и фото, как в V1 */
@@ -186,6 +186,8 @@ a { color: inherit; text-decoration: none; }
   .v2-review { flex-basis: 70%; }
 }
 @media (max-width: 600px) {
+  .v2-author__title { font-size: clamp(16px, 5.5vw, var(--jx-fs-1)); }
+  .v2-author__text { font-size: clamp(13px, 4.1vw, var(--jx-fs-3)); }
   .v2-pubs, .v2-reviews { padding: 44px 0; }
   .v2-pubs h2, .v2-reviews h2 { margin-bottom: 32px; }
   /* телефон: первая во всю ширину, вторая и третья по половине, остальные пять мелко (три и две по центру) */
@@ -506,7 +508,7 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
       </div>
       <div class="v2-col">
         <h3>Рождено в тишине.</h3>
-        <p>Мастерскую основал глухой дизайнер. Всё, что он хочет сказать, он говорит формой, фактурой и деталью.</p>
+        <p>Мастерскую основал глухой дизайнер.<br>Всё, что он хочет сказать&nbsp;— он выражает формой, пропорциями и&nbsp;деталями.</p>
         <a class="jx-arr" href="./JEREBTSOV_info.html"><span>Подробнее</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a>
       </div>
     </div>
@@ -519,7 +521,7 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   <section class="v2-author" aria-label="Рождено в тишине">
     <figure class="v2-author__fig">
       <img src="./JEREBTSOV_main_files/author.webp" alt="Основатель мастерской у комода HORSES" loading="lazy" srcset="./assets/img/author-360.webp 360w, ./assets/img/author-540.webp 540w, ./assets/img/author-720.webp 720w, ./assets/img/author-1024.webp 1024w" sizes="(max-width: 1152px) 100vw, 1120px" decoding="async">
-      <figcaption class="v2-author__hook"><span class="v2-author__title">Рождено в&nbsp;тишине</span><span class="v2-author__text">Мастерскую основал глухой дизайнер. Всё, что он хочет сказать, он говорит формой, фактурой и&nbsp;деталью.</span></figcaption>
+      <figcaption class="v2-author__hook"><span class="v2-author__title">Рождено в&nbsp;тишине</span><span class="v2-author__text">Мастерскую основал глухой дизайнер.<br>Всё, что он хочет сказать&nbsp;— он выражает формой, пропорциями и&nbsp;деталями.</span></figcaption>
     </figure>
   </section>
 
@@ -583,7 +585,7 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
         });
     })();
     </script>
-<script src="./assets/i18n-en.js?v=5ac51385" defer></script>
+<script src="./assets/i18n-en.js?v=9fb7085a" defer></script>
 <script src="./assets/site.js?v=cf16ec1b" defer></script>
 </body>
 </html>
