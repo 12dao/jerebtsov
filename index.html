@@ -134,9 +134,35 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* Публикации и отзывы */
-.v2-pubs__item { position: relative; display: block; width: 100%; padding: 0; border: 0; background: #e8e4dc; cursor: zoom-in; overflow: hidden; }
-.v2-pubs__item img, .v2-pubs__main img { display: block; width: 100%; aspect-ratio: 960 / 1196; object-fit: cover; transition: transform .6s ease; }
-.v2-pubs__item:hover img { transform: scale(1.03); }
+.v2-pubs__item { position: relative; display: block; width: 100%; padding: 0; border: 0; cursor: zoom-in; overflow: hidden; }
+/* Тени в тон коня на баннере. На чёрном фоне screen сохраняет исходные цвета. */
+.v2-pubs__item, .v2-pubs__main {
+  isolation: isolate;
+  background-color: #40352b;
+  transition: background-color .45s ease, opacity .2s ease;
+}
+.v2-pubs__item img, .v2-pubs__main img {
+  display: block; width: 100%; aspect-ratio: 960 / 1196; object-fit: cover;
+  mix-blend-mode: screen;
+  filter: var(--pub-filter, grayscale(1) brightness(.93) sepia(.065));
+  transition: filter .45s ease, transform .6s ease;
+}
+:is(.v2-pubs__item, .v2-pubs__main):is(:focus-visible, :active) {
+  background-color: #000;
+  --pub-filter: none;
+}
+@media (hover: hover) {
+  :is(.v2-pubs__item, .v2-pubs__main):hover {
+    background-color: #000;
+    --pub-filter: none;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .v2-pubs__item:hover img { transform: scale(1.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v2-pubs__item, .v2-pubs__main, .v2-pubs__item img, .v2-pubs__main img { transition: none; }
+}
 .v2-pubs__main { display: none; }
 .v2-pubs__nav, .v2-reviews__nav { display: none; justify-content: center; gap: 24px; margin-top: 24px; }
 .v2-pubs__nav button, .v2-reviews__nav button { width: 44px; height: 60px; padding: 0; border: 0; background: none; cursor: pointer; color: #8f8a83; display: flex; align-items: center; justify-content: center; }
@@ -153,10 +179,10 @@ a { color: inherit; text-decoration: none; }
 .v2-pubs--b .v2-pubs__item:nth-child(-n+3) { grid-column: span 5; }
 /* вариант C – разворот: большое фото слева, плитки справа */
 .v2-pubs--c .v2-pubs__body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: start; }
-.v2-pubs--c .v2-pubs__main { display: block; cursor: zoom-in; background: #e8e4dc; }
+.v2-pubs--c .v2-pubs__main { display: block; cursor: zoom-in; }
 .v2-pubs--c .v2-pubs__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.v2-pubs--c .v2-pubs__item { cursor: pointer; opacity: .55; transition: opacity .2s; }
-.v2-pubs--c .v2-pubs__item:hover, .v2-pubs--c .v2-pubs__item.is-on { opacity: 1; }
+.v2-pubs--c .v2-pubs__item { cursor: pointer; opacity: .55; }
+.v2-pubs--c .v2-pubs__item:is(:hover, :focus-visible, .is-on) { opacity: 1; }
 .v2-pubs--c .v2-pubs__item.is-on { box-shadow: 0 0 0 1px var(--v2-ink); }
 
 .v2-reviews__list { display: flex; gap: 28px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
