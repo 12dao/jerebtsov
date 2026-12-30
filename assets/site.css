@@ -861,24 +861,14 @@ body > footer.jx-foot, footer.jx-foot {
 .jx-foot__h { display: block; margin: 0 0 18px; font: 400 var(--jx-fs-4)/1.3 var(--jx-menu); letter-spacing: .2em; text-transform: uppercase; color: #d7cac1; }
 .jx-foot__col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
 .jx-foot__col ul a {
-  position: relative; padding-block: 2px; font: var(--jx-text); color: #f0e9e3;
-  background: linear-gradient(currentColor 0 0) center bottom / 0 1px no-repeat;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  padding-block: 2px; font: var(--jx-text); color: #f0e9e3;
+  text-decoration: underline 1px transparent; text-underline-offset: .25em;
 }
 .jx-foot__col ul a:is(:hover, :focus-visible, :active) {
-  color: #b8d5ff; background-size: 100% 1px;
-}
-/* В узких колонках подписи могут занимать две строки. */
-@media (min-width: 601px) {
-  .jx-foot__col ul a::after {
-    content: "↗" / ""; position: absolute; left: 100%; top: 50%; margin-top: -.5em;
-    padding-left: 6px; font: 16px/1 sans-serif; opacity: 0; transform: translate(-4px, 3px);
-  }
-  .jx-foot__col ul a:is(:hover, :focus-visible, :active)::after { opacity: 1; transform: none; }
+  color: #d7cac1; text-decoration-color: rgba(215,202,193,.65); outline-color: currentColor;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .jx-foot__col ul a { transition: color .2s, background-size .24s ease; }
-  .jx-foot__col ul a::after { transition: opacity .2s, transform .24s ease; }
+  .jx-foot__col ul a { transition: color .18s, text-decoration-color .18s; }
 }
 .jx-foot__contacts { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .jx-foot__phone { font: var(--jx-t3); color: #fff; transition: opacity .2s; }
