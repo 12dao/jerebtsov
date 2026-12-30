@@ -127,10 +127,14 @@ footer {
     border-color: #3e332c;
 }
 
+.jx-wings .jx-col__text { margin-bottom: 32px; }
 
-
-
-
+/* Выравниваем описание по большому кадру. Миниатюры занимают отдельную строку. */
+@media (min-width: 1025px) {
+    .jx-wings .jx-col__top { row-gap: 0; }
+    .jx-wings .jx-col__gallery { display: contents; }
+    .jx-wings .jx-col__info { grid-area: 1 / 2; align-self: center; }
+}
 </style>
 
 <main class="jx-page jx-col jx-wings">
@@ -140,14 +144,11 @@ footer {
 <div class="jx-col__gallery" data-jx-gallery><img src="./JEREBTSOV_main_files/3jwcord16w5hox36ykzfvvq1z3y2nk6w.webp" alt="Крылья" width="1000" height="1000" fetchpriority="high"></div>
 <div class="jx-col__info">
 <h1 class="jx-col__title">Крылья</h1>
-<span class="jx-col__type">Стеновые панели</span>
 <p class="jx-col__price">от 47 500 р / м²</p>
 <div class="jx-col__div"></div>
 <p class="jx-col__text">Особенность этой коллекции заключается в&nbsp;разном направлении шпона. Такой приём делает рисунок более объёмным, переливающимся на&nbsp;свету.</p>
-<ul class="jx-col__list"><li>Шпонированные стеновые панели</li></ul>
 <div class="jx-col__actions">
 <button type="button" class="jx-btn order-button">Заказать</button>
-<a class="jx-btn jx-btn--ghost" href="./JEREBTSOV_projects.html#krylya">Смотреть в проектах</a>
 </div>
 </div>
 </div>
