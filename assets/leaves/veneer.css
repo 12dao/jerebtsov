@@ -55,7 +55,6 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
   }
   .jx-veneer.jx-veneer--horses > img:first-child,
   .jx-veneer.jx-veneer--horses > canvas,
-  .jx-veneer.jx-veneer--horses > .jx-veneer__lacquer,
   .jx-veneer.jx-veneer--horses::after {
     height: var(--frame-height);
     top: max(50% - var(--frame-height) / 2, 76px - var(--frame-height) * .4556);
@@ -96,7 +95,6 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
   body:has(.jx-veneer.is-overlay) .jx-top__nav a { min-height: 34px; }
 }
 /* Один оттенок светлого золота, один направленный блик для обеих коллекций. */
-.jx-veneer--horses > .jx-veneer__lacquer,
 .jx-veneer--horses::after, .jx-veneer--dune::after {
   content: "";
   position: absolute;
@@ -113,15 +111,6 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
   background-repeat: no-repeat;
   background-position: var(--glint-position);
 }
-/* Под лаком продолжаются волокна конкретной панели в том же масштабе.
-   Нейтральный серый в overlay оставляет цвет золота без изменений. */
-.jx-veneer--horses > .jx-veneer__lacquer {
-  z-index: 2;
-  background-size: var(--metal-size, cover);
-  background-position: 50% var(--veneer-y);
-  filter: grayscale(1) brightness(3.55) contrast(1.8);
-  mix-blend-mode: overlay;
-}
 /* Золото над тенью. Ширина белого центра задаётся независимо от ширины блика. */
 .jx-veneer--dune::after, .jx-veneer--horses::after {
   background-color: var(--gold-base, #c6b58e);
@@ -133,11 +122,18 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
   background-image: var(--beam);
   background-size: var(--gold-width, 126vw) 100%;
 }
+/* Волокна инкрустации перпендикулярны шпону. Рассеянный свет сохраняет
+   тёплый оттенок золота за пределами движущегося отражения. */
 .jx-veneer--horses::after {
-  background-image: url("../horses/lacquer.svg?v=grain2"), var(--beam);
-  background-blend-mode: overlay, normal;
-  background-size: var(--metal-size, cover), var(--gold-width, 126vw) 100%;
-  background-position: 50% var(--veneer-y), var(--glint-position);
+  --shine: rgb(255 246 220 / var(--gold-amount, .57));
+  --ambient: rgb(255 225 149 / calc(.29 * var(--gold-amount, .57)));
+  /* В background-position 100% равны ширине кадра за вычетом ширины блика. */
+  --glint-position: calc(50% + var(--glint, 0) * (100% + var(--gold-width, 126vw))) 50%;
+  background-image: url("../horses/inlay-grain.webp?v=73dcd046"), url("../horses/lacquer.svg?v=grain2"),
+    var(--beam), linear-gradient(var(--ambient), var(--ambient));
+  background-blend-mode: overlay, overlay, normal, normal;
+  background-size: var(--metal-size, cover), var(--metal-size, cover), var(--gold-width, 126vw) 100%, 100% 100%;
+  background-position: 50% var(--veneer-y), 50% var(--veneer-y), var(--glint-position), center;
 }
 .jx-veneer:is(.jx-veneer--horses, .jx-veneer--dune, .jx-veneer--leaves) > .jx-veneer__light { mix-blend-mode: normal; }
 .jx-veneer > img[hidden] { display: none; }

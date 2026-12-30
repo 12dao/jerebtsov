@@ -14,14 +14,6 @@
 
   // Профиль хранит свои параметры. Положение руки общее для сравнения при одном угле.
   function setupLighting(collection) {
-    // Слой лака на силуэтах использует тот же кадр, что и сам шпон.
-    if (collection === 'horses') {
-      const lacquer = document.createElement('span');
-      lacquer.className = 'jx-veneer__lacquer';
-      lacquer.setAttribute('aria-hidden', 'true');
-      lacquer.style.backgroundImage = 'url("' + wood.src + '")';
-      panel.append(lacquer);
-    }
     const query = new URLSearchParams(location.search);
     let en = document.documentElement.lang === 'en';
     try { en ||= sessionStorage.getItem('jx-lang') === 'en'; } catch {}
@@ -29,7 +21,7 @@
     const tr = (ru, english) => en ? english : ru;
     const groups = [
       [tr('Шпон', 'Veneer'), [
-        ...(!leaves ? [['blend', tr('Баланс 1 / 4', 'Mix 1 / 4'), 50, 0, 100]] : []),
+        ...(!leaves ? [['blend', tr('Баланс 1 / 4', 'Mix 1 / 4'), collection === 'horses' ? 66 : 50, 0, 100]] : []),
         ['light', tr('Яркость', 'Intensity'), 28, 0, 100],
         ['beam', tr('Ширина света', 'Light width'), 100, 12, 200],
         ['fiber', tr('Перелив волокон', 'Grain contrast'), 68, 0, 100],
@@ -642,7 +634,12 @@
       if (lighting) {
         const shift = targetGlint - glint;
         glint = Math.abs(shift) < 0.0003 ? targetGlint : glint + shift * ease;
-        if (!leaves) panel.style.setProperty('--glint', glint);
+        if (!leaves) {
+          // Крайние силуэты HRS_2_2 расположены на 31% и 69% ширины кадра.
+          // Замедляем блик у них, оставляя свет на шпоне под полным управлением мыши.
+          const metal = collection === 'horses' ? .19 * Math.sin(Math.PI * glint / 1.2) : glint;
+          panel.style.setProperty('--glint', metal);
+        }
       }
       if (angle !== goal || (lighting && glint !== targetGlint)) {
         last = now;
