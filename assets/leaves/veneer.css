@@ -13,6 +13,11 @@
 @media (max-width: 720px) and (orientation: portrait) {
   .jx-veneer { height: 54vw; }
 }
+/* Leaves. На широком экране показываем выбранный фрагмент целиком. */
+@media (min-width: 721px) {
+  .jx-veneer--leaves { height: calc(100vw * 128 / 524); }
+}
+body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background: none; }
 /* Тёмный шпон. Меню и логотип остаются белыми при любом угле света. */
 .jx-top.jx-top--dark-wood::before { content: none; background: none; }
 .jx-top.jx-top--dark-wood .jx-top__logo img { filter: brightness(0) invert(1); }
