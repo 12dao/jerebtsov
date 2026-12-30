@@ -18,30 +18,21 @@
 .jx-about {
   --jx-sans: Manrope, Arial, sans-serif;
   --jx-menu: var(--jx-sans);
+  --jx-t1: 400 var(--jx-fs-1)/1.2 var(--jx-menu);
+  --jx-t2: 400 var(--jx-fs-2)/1.3 var(--jx-menu);
   --jx-text: 300 var(--jx-fs-3)/1.6 var(--jx-sans);
   --jx-t3: 300 var(--jx-fs-2)/1.45 var(--jx-sans);
   --jx-cap: 400 var(--jx-fs-4)/1.5 var(--jx-sans);
-  --jx-btn-font: 500 12px/1 var(--jx-sans);
-  --about-gutter: clamp(16px, 3.2vw, 64px);
-  --about-space: clamp(58px, 8vw, 144px);
-  --about-frame: min(calc(100% - 2 * var(--about-gutter)), 1720px);
-  --about-copy: min(100%, 1120px);
+  --jx-btn-font: 500 var(--jx-fs-4)/1 var(--jx-sans);
 }
 
 .jx-about > .jx-top { position: relative; inset: auto; }
 .jx-about > .bx-breadcrumb.breadcrumbs {
-  width: var(--about-frame);
-  max-width: none;
+  width: 100%;
   margin: 0 auto;
-  padding: 22px 0 20px !important;
+  padding-block: 22px 20px !important;
 }
 .jx-about .info-v3 { --hn: var(--jx-sans); }
-.jx-about .info-layout {
-  max-width: 1720px !important;
-  margin-inline: max(var(--about-gutter), calc((100% - 1120px) / 2)) var(--about-gutter);
-  padding: 0 !important;
-  column-gap: clamp(36px, 4vw, 76px);
-}
 
 .jx-about .workshop .workshop__hero { background: none; color: inherit; isolation: auto; }
 .jx-about .workshop .workshop__hero img {
@@ -55,34 +46,32 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
   align-items: start;
   gap: clamp(28px, 6vw, 100px);
-  width: var(--about-copy);
   min-height: 0;
   margin: 0 auto;
-  padding: clamp(33px, 5vw, 74px) 0 var(--about-space);
+  padding: clamp(28px, 4vw, 56px) 0 var(--jx-sec-pad);
   background: none;
 }
 .jx-about .workshop :is(h1, h2) {
   color: var(--jx-ink);
-  font: 500 clamp(29px, 3.2vw, 50px)/1.13 var(--jx-sans);
-  letter-spacing: -.025em;
+  font: var(--jx-t2);
+  letter-spacing: normal;
   text-transform: none;
 }
 .jx-about .workshop .workshop__intro h1 {
   color: var(--jx-ink);
-  font-size: clamp(37px, 5vw, 76px);
-  letter-spacing: -.038em;
-  line-height: 1.04;
+  font: var(--jx-t1);
+  letter-spacing: normal;
   text-wrap: initial;
 }
 .jx-about .workshop p {
-  font: 400 clamp(16px, 1.35vw, 19px)/1.7 var(--jx-sans);
+  font: var(--jx-text);
   color: #413a34;
 }
 .jx-about .workshop .workshop__lead {
   max-width: 46ch;
   margin: .15em 0 0;
   color: #413a34;
-  font: 400 clamp(19px, 1.75vw, 26px)/1.52 var(--jx-sans);
+  font: var(--jx-t3);
 }
 
 .jx-about .workshop__spread {
@@ -90,7 +79,6 @@
   grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
   align-items: start;
   gap: clamp(25px, 7vw, 108px);
-  width: var(--about-copy);
   margin-inline: auto;
 }
 .jx-about .workshop__spread > :last-child { margin-top: 0; }
@@ -100,29 +88,24 @@
   border-top: 1px solid var(--jx-line);
 }
 .jx-about .workshop #founder {
-  margin-top: var(--about-space);
+  margin-top: var(--jx-sec-pad);
   padding-top: 0;
   border: 0;
-}
-.jx-about .workshop__portrait {
-  width: min(100%, 1360px);
-  margin-inline: auto;
 }
 .jx-about .workshop__portrait + .workshop__spread { margin-top: clamp(28px, 4.5vw, 72px); }
 .jx-about .workshop__label { margin-bottom: 12px; }
 .jx-about .workshop blockquote {
   width: min(100%, 870px);
-  margin: clamp(38px, 6vw, 92px) auto 0;
-  padding: 0 0 0 clamp(20px, 4vw, 64px);
+  margin: clamp(28px, 4vw, 56px) auto 0;
+  padding: 0 0 0 clamp(16px, 3vw, 40px);
   border-inline-start: 1px solid var(--jx-line);
   color: #4a3e34;
-  font: 400 clamp(20px, 2.15vw, 32px)/1.52 var(--jx-sans);
+  font: var(--jx-t3);
 }
 .jx-about .workshop blockquote::before, .jx-about .workshop blockquote::after { content: none; }
 
 .jx-about .workshop .workshop__history {
-  width: var(--about-copy);
-  margin: var(--about-space) auto 0;
+  margin: var(--jx-sec-pad) auto 0;
   padding-top: clamp(30px, 4vw, 64px);
 }
 .jx-about .workshop__history ol { gap: clamp(20px, 3vw, 44px); margin-top: clamp(28px, 4vw, 54px); }
@@ -130,13 +113,12 @@
 .jx-about .workshop__history time {
   margin-bottom: 12px;
   color: var(--jx-bronze);
-  font: 500 clamp(30px, 3vw, 45px)/1.1 var(--jx-sans);
+  font: var(--jx-t1);
   font-variant-numeric: lining-nums;
 }
-.jx-about .workshop__history p { font-size: clamp(15px, 1.2vw, 17px); }
 
 @media (max-width: 760px) {
-  .jx-about > .bx-breadcrumb.breadcrumbs { padding: 17px 0 15px !important; }
+  .jx-about > .bx-breadcrumb.breadcrumbs { padding-block: 17px 15px !important; }
   .jx-about .workshop .workshop__intro, .jx-about .workshop__spread { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .jx-about .workshop__history ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
