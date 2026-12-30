@@ -343,20 +343,16 @@ def build_collections():
                 body_html += '<h3 class="jx-desc__h">%s</h3>' % esc(h)
             body_html += ''.join(para_html(p) for p in ps)
         # описание и характеристики — одним блоком сразу после первого экрана
-        specs_dl = ''
         if g == 'panels':
             specs_dl = '<dl class="jx-dl">%s</dl>' % ''.join(
                 '<dt>%s</dt><dd>%s</dd>' % (esc(a), esc(b)) for a, b in PANEL_SPECS)
-        if it['slug'] == 'horses':
             about = ('<div class="jx-specs jx-desc jx-desc--split" id="description">'
                      '<section><h2 class="jx-t2">Описание</h2><div class="jx-desc__body">%s</div></section>'
                      '<section><h2 class="jx-t2">Характеристики панелей</h2>%s</section></div>'
                      % (body_html, specs_dl))
         else:
-            if specs_dl:
-                specs_dl = '<h3 class="jx-t2 jx-desc__sub">Характеристики панелей</h3>' + specs_dl
-            about = ('<section class="jx-specs jx-desc"><h2 class="jx-t2">Описание</h2><div class="jx-desc__body">%s%s</div></section>'
-                     % (body_html, specs_dl)) if (body_html or specs_dl) else ''
+            about = ('<section class="jx-specs jx-desc"><h2 class="jx-t2">Описание</h2><div class="jx-desc__body">%s</div></section>'
+                     % body_html) if body_html else ''
         vars_html = ''
         if it.get('tex'):
             vars_html = ('<section class="jx-vars"><div class="jx-vars__head"><h2 class="jx-t2">Варианты рисунка</h2><span>%d</span></div>'

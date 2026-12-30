@@ -30,7 +30,7 @@
 
 
     <style>.header__nav{row-gap:18px!important}</style>
-<link rel="stylesheet" href="./assets/site.css?v=b1caf2bc">
+<link rel="stylesheet" href="./assets/site.css?v=a28a059c">
 <script>try{if(/[?&]lang=en\b/.test(location.search)||(sessionStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>
 <script>try{if(sessionStorage.getItem('jx-seen'))document.documentElement.classList.add('jx-seen');sessionStorage.setItem('jx-seen','1')}catch(e){}</script>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"eager"}],"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -529,45 +529,6 @@ body {
     opacity: 1;
 }
 
-/* ---- Как это устроено: три тезиса ---- */
-.sky-how {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(20px, 3vw, 44px);
-    margin-top: clamp(48px, 6vw, 80px);
-}
-
-.sky-how__item {
-    border-top: 1px solid rgba(10, 10, 10, 0.14);
-    padding-top: 18px;
-}
-
-.sky-how__num {
-    display: block;
-    font-size: 11px;
-    letter-spacing: 0.16em;
-    color: var(--bronze);
-    margin-bottom: 12px;
-}
-
-.sky-how__title {
-    font-family: var(--hn);
-    font-size: 18px;
-    font-weight: 300;
-    letter-spacing: 0.02em;
-    color: #040404;
-    margin: 0 0 10px;
-}
-
-.sky-how__text {
-    font-size: 14px;
-    font-weight: 300;
-    line-height: 1.8;
-    letter-spacing: 0.02em;
-    color: rgba(4, 4, 4, 0.66);
-    margin: 0;
-}
-
 @media (max-width: 1100px) {
     .sky-split {
         grid-template-columns: minmax(0, 1fr) 320px;
@@ -598,10 +559,6 @@ body {
     }
     @media (max-width: 350px) {
         .sky-stat:last-child { min-height: 81px; }
-    }
-
-    .sky-how {
-        grid-template-columns: 1fr;
     }
 }
 
@@ -1096,23 +1053,28 @@ body {
                 <dl class="sky-facts" id="skyFacts"></dl>
             </div>
         </div>
-
-        <div class="sky-how">
-            <div class="sky-how__item">
-                <span class="sky-how__num">01</span>
-                <h2 class="sky-how__title">Точный снимок</h2>
-                <p class="sky-how__text">Положение звёзд рассчитывается по&nbsp;звёздному каталогу на&nbsp;дату, время и&nbsp;координаты города с&nbsp;учётом часового пояса того года.</p>
-            </div>
-            <div class="sky-how__item">
-                <span class="sky-how__num">02</span>
-                <h2 class="sky-how__title">Небо над головой</h2>
-                <p class="sky-how__text">В центре стены находится зенит, точка прямо над вами. Север сверху, восток слева, как на&nbsp;карте неба, если поднять её над головой.</p>
-            </div>
-            <div class="sky-how__item">
-                <span class="sky-how__num">03</span>
-                <h2 class="sky-how__title">Под вашу стену</h2>
-                <p class="sky-how__text">Рисунок делится на&nbsp;панели по&nbsp;размерам стены. Итоговую раскладку и&nbsp;исполнение звёзд согласуем до&nbsp;начала работы.</p>
-            </div>
+    </div>
+    <div class="container">
+        <div class="jx-specs jx-desc jx-desc--split" id="description">
+            <section>
+                <h2 class="jx-t2">Описание</h2>
+                <div class="jx-desc__body">
+                    <p><strong>Точный снимок</strong><br>Положение звёзд рассчитывается по&nbsp;звёздному каталогу на&nbsp;дату, время и&nbsp;координаты города с&nbsp;учётом часового пояса того года.</p>
+                    <p><strong>Небо над головой</strong><br>В центре стены находится зенит, точка прямо над вами. Север сверху, восток слева, как на&nbsp;карте неба, если поднять её над головой.</p>
+                    <p><strong>Под вашу стену</strong><br>Рисунок делится на&nbsp;панели по&nbsp;размерам стены. Итоговую раскладку и&nbsp;исполнение звёзд согласуем до&nbsp;начала работы.</p>
+                </div>
+            </section>
+            <section>
+                <h2 class="jx-t2">Характеристики панелей</h2>
+                <dl class="jx-dl">
+                    <dt>Размер стены</dt><dd><span id="skySpecWall"></span> мм</dd>
+                    <dt>Площадь</dt><dd><span id="skySpecArea"></span> м²</dd>
+                    <dt>Количество панелей</dt><dd id="skySpecCount"></dd>
+                    <dt>Размер панели</dt><dd><span id="skySpecSize"></span> мм</dd>
+                    <dt>Максимальный размер</dt><dd><span id="skySpecMax"></span> мм</dd>
+                    <dt>Звёзд</dt><dd id="skySpecStars"></dd>
+                </dl>
+            </section>
         </div>
     </div>
 </section>
@@ -1562,8 +1524,17 @@ var NAMED=[[2443,-5724,"Ахернар",0.5],[3795,8926,"Полярная",2.0],
         $('skyStatStars').textContent = num(stars);
         $('skyStatBright').textContent = bright ? 'из них ' + bright + ' ' + plural(bright, 'яркая', 'ярких', 'ярких') : '';
         $('skyStatPanels').textContent = pl.count;
-        $('skyStatPanelSize').textContent = Math.round(pl.pw) + ' × ' + Math.round(pl.ph) + ' мм';
-        $('skyArea').textContent = (W * H / 1e6).toFixed(1).replace('.', ',') + ' м²';
+        var panelSize = Math.round(pl.pw) + ' × ' + Math.round(pl.ph);
+        var wallArea = (W * H / 1e6).toFixed(1).replace('.', ',');
+        $('skyStatPanelSize').textContent = panelSize + ' мм';
+        $('skyArea').textContent = wallArea + ' м²';
+
+        $('skySpecWall').textContent = num(W) + ' × ' + num(H);
+        $('skySpecArea').textContent = wallArea;
+        $('skySpecCount').textContent = pl.count;
+        $('skySpecSize').textContent = panelSize;
+        $('skySpecMax').textContent = num(PANEL_MAX_W) + ' × ' + num(PANEL_MAX_H);
+        $('skySpecStars').textContent = num(stars);
         $('skyStatLat').textContent = dms(state.city.lat, 'с.ш.', 'ю.ш.');
         $('skyStatLon').textContent = dms(state.city.lon, 'в.д.', 'з.д.');
 
@@ -2337,5 +2308,14 @@ var NAMED=[[2443,-5724,"Ахернар",0.5],[3795,8926,"Полярная",2.0],
 </script>
 
 <script src="./assets/i18n-en.js?v=daf321a3"></script>
+<script>
+Object.assign(window.JX_EN || (window.JX_EN = {}), {
+    'Площадь': 'Area',
+    'м²': 'm²',
+    'Количество панелей': 'Number of panels',
+    'Размер панели': 'Panel size',
+    'Максимальный размер': 'Maximum size'
+});
+</script>
 <script src="./assets/site.js?v=b4c907eb"></script>
 </body></html>
