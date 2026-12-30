@@ -14,6 +14,13 @@
   .jx-veneer { height: 54vw; }
 }
 body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background: none; }
+/* Leaves — тонкий светлый край не даёт швам сливаться с буквами. */
+body:has(.jx-veneer--leaves) .jx-top--photo :is(.jx-top__nav, .jx-sw) a {
+  text-shadow: 0 0 1px #ecdac1, 0 0 2px #ecdac1, 0 0 3px #ecdac1;
+}
+body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
+  filter: brightness(0) drop-shadow(0 0 1.5px #ecdac1);
+}
 /* Мягкий переход к тёмному шпону сохраняет контраст чёрного знака и меню. */
 .jx-top.jx-top--dark-wood::before {
   background: linear-gradient(to bottom, var(--jx-bg), rgba(246,244,239,.8) 44%, transparent);
