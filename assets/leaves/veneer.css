@@ -108,24 +108,6 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
     var(--shine) calc(50% + var(--edge)), transparent 100%);
   background-size: var(--gold-width, 126vw) 100%;
 }
-/* Вместо затемнения шапки приглушаем только металл за логотипом и меню. */
-@supports (mask-composite: subtract) {
-  .jx-veneer--dune.is-overlay::after {
-    --logo-y: 39px;
-    --nav-y: 81px;
-    --nav-width: 195px;
-    mask-image: var(--metal),
-      radial-gradient(ellipse 86px 22px at 50% var(--logo-y), #000d 62%, transparent),
-      radial-gradient(ellipse var(--nav-width) 18px at 50% var(--nav-y), #000d 62%, transparent);
-    mask-composite: subtract, add, add;
-  }
-  @media (max-width: 900px), (max-height: 620px) {
-    .jx-veneer--dune.is-overlay::after { --logo-y: 22px; --nav-y: 52px; }
-  }
-  @media (max-width: 600px) {
-    .jx-veneer--dune.is-overlay::after { --nav-y: 57px; --nav-width: 66vw; }
-  }
-}
 .jx-veneer--horses > .jx-veneer__light { opacity: .5; }
 .jx-veneer.jx-veneer--dune > .jx-veneer__light { mix-blend-mode: normal; }
 .jx-veneer > img[hidden] { display: none; }
