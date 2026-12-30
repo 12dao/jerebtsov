@@ -898,19 +898,36 @@ body > footer.jx-foot, footer.jx-foot {
 /* команда — первой, во всю колонку */
 .info-photo--top { margin-top: 0 !important; margin-bottom: 48px !important; }
 /* О нас. Факты и описания событий начинаются под второй колонкой принципов. */
-.jx-founder { display: grid; gap: 24px; margin-top: var(--jx-sec-pad); }
+.jx-founder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: var(--jx-sec-pad); }
 .jx-founder__media { grid-column: 1 / -1; margin: 0; }
 .jx-founder__media img { display: block; width: 100%; height: auto; }
 .jx-founder__name .info-sub__label { display: block; margin-bottom: 10px; }
 .jx-founder__name .info-sub__title { margin: 0; }
-.jx-founder__quote { margin: 18px 0 0; font: var(--jx-text); color: var(--jx-ink); }
+.jx-founder__education, .jx-founder__facts li {
+  margin: 0; padding: 16px 0; border-top: 1px solid var(--jx-line);
+  font: var(--jx-text); color: rgba(26,26,26,.75);
+}
+.jx-founder__education { border-bottom: 1px solid var(--jx-line); }
+.jx-founder__quote {
+  grid-column: 1 / -1; position: relative; margin: 0; padding: 0 42px;
+  font: var(--jx-t3); line-height: 1.55; color: var(--jx-ink); text-wrap: pretty;
+}
+.jx-founder__quote::before, .jx-founder__quote::after {
+  position: absolute; color: var(--jx-bronze);
+  font: 400 56px/1 Georgia, serif; height: .5em;
+}
+.jx-founder__quote::before { content: "“"; top: 0; left: 0; }
+.jx-founder__quote::after { content: "”"; bottom: 0; right: 0; }
 .jx-founder__facts { list-style: none; margin: 0; padding: 0; }
-.jx-founder__facts li { padding: 16px 0; border-top: 1px solid var(--jx-line); font: var(--jx-text); color: rgba(26,26,26,.75); }
 @media (min-width: 901px) {
   #about .info-grid, #about .info-timeline__row, .jx-founder {
     grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px;
   }
-  #about .info-timeline__text, .jx-founder__text { grid-column: 2 / -1; }
+  #about .info-timeline__text, .jx-founder__education, .jx-founder__facts { grid-column: 2 / -1; }
+}
+@media (max-width: 600px) {
+  .jx-founder__quote { padding-inline: 25px; }
+  .jx-founder__quote::before, .jx-founder__quote::after { font-size: 36px; }
 }
 
 /* ---------- Соседние разделы и «Вернуться в каталог»: стрелки по бокам, название — как пункт меню ---------- */
