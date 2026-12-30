@@ -38,14 +38,14 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background:
   .jx-veneer--horses { --veneer-width: 166.667%; --metal-top: 110px; }
 }
 .jx-veneer--dune {
-  height: min(22.4vw, 33.6vh);
-  min-height: 130.2px;
+  height: min(26.4vw, 39.6vh);
+  min-height: 153.45px;
   --veneer-width: max(100%, 960px);
   --veneer-y: 50%;
-  --metal: url("../dune/inlay.svg");
+  --metal: url("../dune/inlay.svg?v=a11effb3");
 }
 @media (max-width: 720px) and (orientation: portrait) {
-  .jx-veneer--dune { height: 37.8vw; }
+  .jx-veneer--dune { height: 44.55vw; }
 }
 .jx-veneer--dune.is-overlay {
   --veneer-y: clamp(100%, calc(clamp(84px, 10.8vw, 110px) - max(22vw, 211.2px)), 0px);
@@ -78,12 +78,12 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background:
 }
 /* На Dune металл поверх теней. Белая полоса и ширина всего блика независимы. */
 .jx-veneer--dune::after {
-  --shine: rgb(255 254 249 / var(--gold-amount, 1));
-  --edge: var(--gold-core, 15%);
+  --shine: rgb(255 254 249 / var(--gold-amount, .57));
+  --edge: var(--gold-core, 10.5%);
   background-image: linear-gradient(108deg,
     transparent 0%, var(--shine) calc(50% - var(--edge)),
     var(--shine) calc(50% + var(--edge)), transparent 100%);
-  background-size: var(--gold-width, 66vw) 100%;
+  background-size: var(--gold-width, 126vw) 100%;
 }
 .jx-veneer--horses > .jx-veneer__light { opacity: .5; }
 .jx-veneer.jx-veneer--dune > .jx-veneer__light { mix-blend-mode: normal; }
@@ -131,6 +131,7 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background:
   --ink: #40362e;
   --line: #dfd9cf;
 }
+body:has(.jx-veneer--dune.is-overlay) .jx-tune { --menu-space: 0px; }
 .jx-tune [hidden] { display: none !important; }
 .jx-tune button {
   appearance: none;
@@ -170,7 +171,7 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background:
   flex-direction: column;
   position: relative;
   width: min(332px, 100vw);
-  max-height: min(94vh, max(260px, 100vh - min(22.4vw, 33.6vh) - 132px));
+  max-height: min(94vh, max(260px, 100vh - max(153.45px, min(26.4vw, 39.6vh)) - var(--menu-space, 112px) - 20px));
   border: 1px solid var(--line);
   background: var(--paper);
   box-shadow: 0 6px 26px #20150d20;
@@ -226,7 +227,7 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background:
 }
 @media (max-width: 720px) {
   .jx-tune { bottom: 0; }
-  .jx-tune aside { width: min(380px, 100vw); max-height: max(256px, calc(100dvh - max(130.2px, 37.8vw) - 122px)); }
+  .jx-tune aside { width: min(380px, 100vw); max-height: max(256px, calc(100dvh - max(153.45px, 44.55vw) - var(--menu-space, 110px) - 12px)); }
   .jx-tune .jx-tune__tab { top: auto; bottom: 12px; }
   .jx-tune input[type=range] { height: 32px; }
 }

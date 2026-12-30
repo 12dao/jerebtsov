@@ -17,22 +17,22 @@
     let en = document.documentElement.lang === 'en';
     try { en ||= sessionStorage.getItem('jx-lang') === 'en'; } catch {}
     const tr = (ru, english) => en ? english : ru;
-    const key = 'jx-dune-light-v1';
+    const key = 'jx-dune-light-v2';
     const query = new URLSearchParams(location.search);
     const groups = [
       ['', [
-        ['light', tr('Свет на шпоне', 'Wood sheen'), 75, 0, 100]
+        ['light', tr('Свет на шпоне', 'Wood sheen'), 28, 0, 100]
       ]],
       [tr('Тёмный блик', 'Dark reflection'), [
-        ['shadow', tr('Затемнение', 'Strength'), 38, 0, 100],
-        ['width', tr('Ширина', 'Width'), 78, 10, 160],
-        ['offset', tr('Смещение', 'Side offset'), -24, -70, 70],
-        ['limit', tr('Порог яркости', 'Luminance cutoff'), 21, 8, 32]
+        ['shadow', tr('Затемнение', 'Strength'), 7, 0, 100],
+        ['width', tr('Ширина', 'Width'), 84, 10, 160],
+        ['offset', tr('Смещение', 'Side offset'), 14, -70, 70],
+        ['limit', tr('Порог яркости', 'Luminance cutoff'), 23, 8, 32]
       ]],
       [tr('Золотые жилы', 'Gold veins'), [
-        ['gold', tr('Яркость', 'Intensity'), 100, 0, 100],
-        ['spread', tr('Ширина блика', 'Glint width'), 66, 10, 150],
-        ['white', tr('Белая зона', 'White core'), 30, 0, 85]
+        ['gold', tr('Яркость', 'Intensity'), 57, 0, 100],
+        ['spread', tr('Ширина блика', 'Glint width'), 126, 10, 150],
+        ['white', tr('Белая зона', 'White core'), 21, 0, 85]
       ]]
     ];
     const ranges = groups.flatMap(([, list]) => list);
@@ -40,7 +40,7 @@
     try { saved = JSON.parse(localStorage.getItem(key)); } catch {}
     const defaults = {};
     const values = {};
-    for (const [id, , value, min, max] of [...ranges, ['overlay', '', 0, 0, 1]]) {
+    for (const [id, , value, min, max] of [...ranges, ['overlay', '', 1, 0, 1]]) {
       defaults[id] = value;
       const n = Number(query.get(id) ?? saved?.[id] ?? value);
       values[id] = Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : value;
