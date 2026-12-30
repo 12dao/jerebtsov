@@ -277,31 +277,39 @@
     try { return JSON.parse(el.textContent); } catch (e) { return null; }
   }
 
-  // Страницы Horses, выпущенные до появления баннера в шаблоне коллекций.
-  function initHorsesBanner() {
-    if (!/\/JEREBTSOV_col_horses\.html$/.test(location.pathname)) return;
+  // Ранее выпущенные страницы без панорамы в разметке.
+  function initVeneerBanner() {
+    var page = /\/JEREBTSOV_col_(horses|dune)\.html$/.exec(location.pathname);
+    if (!page) return;
     var main = document.querySelector('main.jx-col');
     var header = document.querySelector('header.jx-top');
     if (!main || !header || main.querySelector('.jx-veneer')) return;
+    var slug = page[1];
+    var maps = {
+      horses: ['9555c8d7', '140a383d', 'fd0a2e51'],
+      dune: ['94dd1511', '1673115a', '1e019133']
+    }[slug];
+    var root = './assets/' + slug + '/';
+    var title = slug === 'horses' ? 'Horses' : 'Dune';
     var css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './assets/leaves/veneer.css?v=a902ba64';
+    css.href = './assets/leaves/veneer.css?v=c7c1f1d5';
     css.onload = function () {
-      header.classList.add('jx-top--photo');
+      header.classList.add('jx-top--photo', 'jx-top--dark-wood');
       main.insertAdjacentHTML('afterbegin',
-        '<div class="jx-veneer jx-veneer--horses" data-strength="0.75" data-angle="150">' +
-        '<img src="./assets/horses/wood.webp?v=9ae9b50b" width="3072" height="1080" alt="Horses" fetchpriority="high" draggable="false">' +
-        '<img src="./assets/horses/angle.png?v=5853809f" alt="" hidden>' +
-        '<img src="./assets/horses/roughness.webp?v=5681ade9" alt="" hidden></div>');
+        '<div class="jx-veneer jx-veneer--' + slug + '" data-strength="0.75" data-angle="115">' +
+        '<img src="' + root + 'wood.webp?v=' + maps[0] + '" width="3072" height="1536" alt="' + title + '" fetchpriority="high" draggable="false">' +
+        '<img src="' + root + 'angle.png?v=' + maps[1] + '" alt="" hidden>' +
+        '<img src="' + root + 'roughness.webp?v=' + maps[2] + '" alt="" hidden></div>');
       var light = document.createElement('script');
-      light.src = './assets/leaves/veneer.js?v=c38a9408';
+      light.src = './assets/leaves/veneer.js?v=34cbd91f';
       document.head.appendChild(light);
     };
     document.head.appendChild(css);
   }
 
   function initCollection() {
-    initHorsesBanner();
+    initVeneerBanner();
     var el = document.querySelector('[data-jx-gallery]');
     if (!el) return;
     var frames = readJSON('jx-gallery') || [];

@@ -13,17 +13,41 @@
 @media (max-width: 720px) and (orientation: portrait) {
   .jx-veneer { height: 54vw; }
 }
-/* Фигуры Horses должны целиком помещаться под навигацией. */
-.jx-veneer--horses {
+/* Тёмный шпон. Меню и логотип остаются белыми при любом угле света. */
+.jx-top.jx-top--dark-wood::before { content: none; background: none; }
+.jx-top.jx-top--dark-wood .jx-top__logo img { filter: brightness(0) invert(1); }
+.jx-top.jx-top--dark-wood .jx-top__nav a,
+.jx-top--dark-wood .jx-sw a { color: #fff; }
+.jx-top--dark-wood .jx-sw a:not(.is-on):not(:hover) { opacity: .8; }
+.jx-veneer--horses, .jx-veneer--dune {
   --veneer-y: 100%;
-  min-height: max(226px, calc(17vw + 116px));
+  background: #2b221d;
 }
+/* На узком экране оставляем под меню три центральные панели целиком. */
+.jx-veneer--horses {
+  height: max(32.8vw, calc(28.7vw + 108px));
+}
+@media (max-width: 580px) {
+  .jx-veneer--horses {
+    --veneer-width: 166.667%;
+    height: calc(47.83vw + 108px);
+  }
+}
+.jx-veneer--dune {
+  --veneer-width: max(100%, 960px);
+  height: max(386px, calc(29.2vw + 106px));
+}
+.jx-veneer--horses > .jx-veneer__light { opacity: .5; }
+.jx-veneer--dune > .jx-veneer__light { opacity: .75; }
 .jx-veneer > img[hidden] { display: none; }
 .jx-veneer > img:first-child, .jx-veneer > canvas {
   display: block;
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--veneer-width, 100%);
+  max-width: none;
   height: 100%;
   object-fit: cover;
   /* Держим основание веера в кадре на широких экранах. */

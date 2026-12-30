@@ -5,6 +5,7 @@
   if (!panel) return;
   const images = [...panel.querySelectorAll('img')];
   const lightMaps = images.slice(1);
+  const wood = images[0];
   const strength = Number(panel.dataset.strength);
   const stretch = Math.exp(1.82 * strength);
   const initial = Number(panel.dataset.angle);
@@ -36,7 +37,7 @@
       void main() {
         float a = -6.2831853 * texture(rotation, uv).r;
         vec2 grain = vec2(cos(a), sin(a));
-        vec2 h = light - 0.125 * (uv - 0.5) * vec2(1.0, 1080.0 / 3072.0);
+        vec2 h = light - 0.125 * (uv - 0.5) * vec2(1.0, float(textureSize(rotation, 0).y) / float(textureSize(rotation, 0).x));
         vec2 local = vec2(dot(h, grain), dot(h, vec2(-grain.y, grain.x)));
         float r = texture(roughness, uv).r;
         vec2 axes = (r*r*r*r) * vec2(1.0 / stretch, stretch) + 0.0015;
@@ -67,8 +68,8 @@
     const lamp = gl.getUniformLocation(program, 'light');
     return (x, y) => {
       const scale = Math.min(1, (window.devicePixelRatio || 1) *
-        Math.max(panel.clientWidth / 3072, panel.clientHeight / 1080));
-      const w = Math.round(3072 * scale), h = Math.round(1080 * scale);
+        Math.max(wood.clientWidth / wood.naturalWidth, wood.clientHeight / wood.naturalHeight));
+      const w = Math.round(wood.naturalWidth * scale), h = Math.round(wood.naturalHeight * scale);
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -81,7 +82,7 @@
 
   // Без WebGL 2 уменьшаем только слой света. Изображение под ним остаётся чётким.
   function cpu(canvas) {
-    const w = canvas.width = 1024, h = canvas.height = 360;
+    const w = canvas.width = 1024, h = canvas.height = Math.round(w * wood.naturalHeight / wood.naturalWidth);
     const ctx = canvas.getContext('2d', {willReadFrequently: true});
     const [rot, rough] = lightMaps.map((img, i) => {
       ctx.imageSmoothingEnabled = i !== 0;
@@ -128,7 +129,7 @@
     wood.className = 'jx-veneer__wood';
     function fit() {
       const ratio = image.naturalWidth / image.naturalHeight;
-      const pixels = Math.max(panel.clientWidth, panel.clientHeight * ratio) * (window.devicePixelRatio || 1);
+      const pixels = Math.max(image.clientWidth, image.clientHeight * ratio) * (window.devicePixelRatio || 1);
       const width = Math.min(image.naturalWidth, Math.ceil(pixels));
       if (!width || (wood.isConnected && wood.width === width)) return;
       let source = image;
@@ -150,7 +151,7 @@
   }
 
   function start() {
-    fitWood(images[0]);
+    fitWood(wood);
     let canvas = document.createElement('canvas');
     let draw, resize;
     const gl = canvas.getContext('webgl2', {premultipliedAlpha: false, antialias: false, depth: false});
@@ -225,7 +226,7 @@
     panel.tabIndex = 0;
     panel.setAttribute('role', 'slider');
     panel.setAttribute('aria-label', document.documentElement.lang === 'en'
-      ? 'Light angle on the ' + images[0].alt + ' veneer' : 'Угол света на шпоне ' + images[0].alt);
+      ? 'Light angle on the ' + wood.alt + ' veneer' : 'Угол света на шпоне ' + wood.alt);
     panel.setAttribute('aria-valuemin', '0');
     panel.setAttribute('aria-valuemax', '360');
     aim(initial);

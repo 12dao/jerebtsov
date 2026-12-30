@@ -323,8 +323,8 @@ def para_html(p):
 VENEER_HEAD = '''<link rel="stylesheet" href="./assets/leaves/veneer.css">
 <script defer src="./assets/leaves/veneer.js"></script>
 '''
-VENEER_HERO = '''<div class="jx-veneer jx-veneer--{slug}" data-strength="0.75" data-angle="150">
-  <img src="./assets/{slug}/wood.webp" width="3072" height="1080" alt="{name}" fetchpriority="high" draggable="false">
+VENEER_HERO = '''<div class="jx-veneer jx-veneer--{slug}" data-strength="0.75" data-angle="{angle}">
+  <img src="./assets/{slug}/wood.webp" width="3072" height="{height}" alt="{name}" fetchpriority="high" draggable="false">
   <img src="./assets/{slug}/angle.png" alt="" hidden>
   <img src="./assets/{slug}/roughness.webp" alt="" hidden>
 </div>
@@ -391,7 +391,7 @@ def build_collections():
         if it['slug'] == 'stars':
             actions += '<a class="jx-btn jx-btn--ghost" href="./JEREBTSOV_starsky.html">Собрать своё небо</a>'
         params = [b for b in (it.get('params') or []) if 'сертификат' not in b.lower()]   # сертификатов пока нет
-        veneer = it['slug'] in ('leaves', 'horses')
+        veneer = it['slug'] in ('leaves', 'horses', 'dune')
         content = """<main class="jx-page jx-col">
 %s<div class="container">
 %s
@@ -411,7 +411,9 @@ def build_collections():
 %s
 </div>
 </main>
-%s""" % (VENEER_HERO.format(slug=it['slug'], name=esc(it['name'])) if veneer else '',
+%s""" % (VENEER_HERO.format(slug=it['slug'], name=esc(it['name']),
+                                height=1080 if it['slug'] == 'leaves' else 1536,
+                                angle=150 if it['slug'] == 'leaves' else 115) if veneer else '',
              crumbs([('Главная', './index.html'), ('Каталог', './JEREBTSOV_catalog.html'),
                   (GROUP_NAME[g], './JEREBTSOV_catalog.html#' + g), (it['name'], None)]),
              esc(frames[0]['src']), esc(frames[0].get('alt', '')),
