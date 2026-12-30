@@ -11,135 +11,232 @@
   const initial = Number(panel.dataset.angle);
   const radians = Math.PI / 180;
 
-  // Калибровка только для Dune. Любое значение из ссылки или хранилища
-  // проходит те же ограничения, что и при ручной настройке.
+  // Профиль хранит свои параметры. Положение руки общее для сравнения при одном угле.
   function setupDune() {
+    const query = new URLSearchParams(location.search);
     let en = document.documentElement.lang === 'en';
     try { en ||= sessionStorage.getItem('jx-lang') === 'en'; } catch {}
+    if (query.has('lang')) en = query.get('lang') === 'en';
     const tr = (ru, english) => en ? english : ru;
-    const key = 'jx-dune-light-v2';
-    const query = new URLSearchParams(location.search);
     const groups = [
-      ['', [
-        ['light', tr('Свет на шпоне', 'Wood sheen'), 28, 0, 100]
+      [tr('Шпон', 'Veneer'), [
+        ['light', tr('Яркость', 'Intensity'), 28, 0, 100],
+        ['beam', tr('Ширина света', 'Light width'), 100, 12, 200],
+        ['fiber', tr('Перелив волокон', 'Grain contrast'), 68, 0, 100],
+        ['tilt', tr('Наклон', 'Tilt'), 12, -60, 60],
+        ['tone', tr('Теплота', 'Warmth'), 55, 0, 100]
       ]],
-      [tr('Тёмный блик', 'Dark reflection'), [
+      [tr('Тень', 'Shadow'), [
         ['shadow', tr('Затемнение', 'Strength'), 7, 0, 100],
         ['width', tr('Ширина', 'Width'), 84, 10, 160],
         ['offset', tr('Смещение', 'Side offset'), 14, -70, 70],
         ['limit', tr('Порог яркости', 'Luminance cutoff'), 23, 8, 32]
       ]],
-      [tr('Золотые жилы', 'Gold veins'), [
-        ['gold', tr('Яркость', 'Intensity'), 57, 0, 100],
+      [tr('Золото', 'Gold'), [
+        ['metal', tr('Светлота золота', 'Gold lightness'), 100, 0, 100],
+        ['gold', tr('Яркость блика', 'Glint intensity'), 57, 0, 100],
         ['spread', tr('Ширина блика', 'Glint width'), 126, 10, 150],
         ['white', tr('Белая зона', 'White core'), 21, 0, 85]
       ]]
     ];
     const ranges = groups.flatMap(([, list]) => list);
-    let saved;
-    try { saved = JSON.parse(localStorage.getItem(key)); } catch {}
-    const defaults = {};
-    const values = {};
-    for (const [id, , value, min, max] of [...ranges, ['overlay', '', 1, 0, 1]]) {
-      defaults[id] = value;
-      const n = Number(query.get(id) ?? saved?.[id] ?? value);
-      values[id] = Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : value;
+    // Рассеянный свет, направленный свет, отражение от волокон и форма источника.
+    const profiles = [
+      {id: 'sample', name: tr('Как в образце', 'Sample'), source: [.053, .265, .30, 0],
+        settings: {light: 68, beam: 124, fiber: 76, tilt: 14, tone: 43, shadow: 13, offset: -41, metal: 29, gold: 73, spread: 87, white: 9}},
+      {id: 'satin', name: tr('Матовый шёлк', 'Satin'), source: [.125, .235, .18, 1],
+        settings: {light: 64, beam: 166, fiber: 38, tilt: -12, tone: 64, shadow: 6, metal: 62, gold: 57, spread: 142, white: 10}},
+      {id: 'grain', name: tr('Контраст волокон', 'Grain contrast'), source: [.035, .088, .435, 2],
+        settings: {light: 74, beam: 145, fiber: 94, tilt: 6, tone: 72, shadow: 19, width: 120, offset: -36, metal: 35, gold: 72, spread: 94, white: 14}},
+      {id: 'window', name: tr('Свет из окна', 'Window light'), source: [.06, .37, .19, 3],
+        settings: {light: 72, beam: 56, fiber: 64, tilt: 32, tone: 28, shadow: 18, width: 82, offset: 44, metal: 38, gold: 94, spread: 45, white: 9}},
+      {id: 'classic', name: tr('Исходный', 'Original'), source: [0, 0, 0, -1], settings: {}}
+    ];
+    const key = 'jx-dune-light-v3';
+    const read = name => { try { return JSON.parse(localStorage.getItem(name)); } catch { return null; } };
+    const legacy = read('jx-dune-light-v2');
+    const saved = read(key);
+    const fields = [...ranges, ['overlay', '', 1, 0, 1]];
+    const oldLink = !query.has('variant') && fields.some(([id]) => query.has(id));
+    const requested = oldLink ? 'classic' : query.get('variant') || saved?.selected || (legacy ? 'classic' : 'sample');
+    let index = Math.max(0, profiles.findIndex(p => p.id === requested));
+    function clamp(raw, fallback, min, max) {
+      const n = Number(raw ?? fallback);
+      return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
+    }
+    for (const [i, p] of profiles.entries()) {
+      const stored = saved?.[p.id] ?? (p.id === 'classic' ? legacy : null);
+      p.values = {};
+      p.defaults = {};
+      for (const [id, , value, min, max] of fields) {
+        const fallback = p.settings[id] ?? value;
+        p.defaults[id] = fallback;
+        p.values[id] = clamp((i === index ? query.get(id) : null) ?? stored?.[id], fallback, min, max);
+      }
     }
 
     const box = document.createElement('div');
     box.className = 'jx-tune';
     const label = tr('Блики', 'Light');
     const heading = tr('Настройка света', 'Lighting');
+    const next = tr('Следующий вариант', 'Next variant');
+    const chevron = '<svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg>';
     box.innerHTML = `
-      <button type="button" class="jx-tune__tab" aria-controls="jx-tune-body" aria-label="${heading}">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
-          <path d="M1 4h3m4 0h7M1 12h7m4 0h3"/><circle cx="6" cy="4" r="2"/><circle cx="10" cy="12" r="2"/>
-        </svg>${label}
-      </button>
+      <div class="jx-tune__dock">
+        <button type="button" class="jx-tune__tab" aria-controls="jx-tune-body" aria-label="${heading}">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M1 4h3m4 0h7M1 12h7m4 0h3"/><circle cx="6" cy="4" r="2"/><circle cx="10" cy="12" r="2"/>
+          </svg>${label} <span></span>
+        </button>
+        <button type="button" aria-label="${next}" title="${next}">${chevron}</button>
+      </div>
       <aside id="jx-tune-body" aria-label="${heading}" hidden>
-        <div class="jx-tune__head"><strong>Dune · ${heading}</strong>
+        <div class="jx-tune__head"><strong>Dune · ${label}</strong>
           <button type="button" aria-label="${tr('Свернуть', 'Collapse')}">×</button>
         </div>
+        <div class="jx-tune__picker">
+          <button type="button" aria-label="${tr('Предыдущий вариант', 'Previous variant')}">${chevron}</button>
+          <div aria-live="polite" aria-atomic="true"><strong></strong><span></span></div>
+          <button type="button" aria-label="${next}">${chevron}</button>
+        </div>
         <div class="jx-tune__body">
-          <div class="jx-tune__switch" role="group" aria-label="${tr('Положение баннера', 'Banner position')}">
+          <div class="jx-tune__switch jx-tune__layout" role="group" aria-label="${tr('Положение баннера', 'Banner position')}">
             <button type="button">${tr('Под меню', 'Below menu')}</button>
             <button type="button">${tr('За меню', 'Behind menu')}</button>
           </div>
-          <label class="jx-tune__lock"><input type="checkbox">${tr('Зафиксировать блик', 'Freeze light')}</label>
-          ${groups.map(([name, list]) => `<section>${name ? '<strong>' + name + '</strong>' : ''}
+          <div class="jx-tune__pose">
+            <label class="jx-tune__lock"><input type="checkbox">${tr('Зафиксировать блик', 'Freeze light')}</label>
+            <input id="dune-position" type="range" min="-60" max="60" step="0.1" value="0" aria-label="${tr('Положение блика', 'Light position')}">
+          </div>
+          <div class="jx-tune__switch jx-tune__groups" role="group" aria-label="${tr('Настройки', 'Settings')}">
+            ${groups.map(([name], i) => `<button type="button" aria-controls="dune-group-${i}">${name}</button>`).join('')}
+          </div>
+          ${groups.map(([, list], i) => `<section id="dune-group-${i}">
             ${list.map(([id, title, , min, max]) => `
               <label for="dune-${id}">${title}<output for="dune-${id}"></output></label>
               <input type="range" id="dune-${id}" min="${min}" max="${max}">`).join('')}
           </section>`).join('')}
         </div>
         <div class="jx-tune__actions">
-          <button type="button">${tr('Сбросить', 'Reset')}</button>
+          <button type="button">${tr('Сбросить вариант', 'Reset variant')}</button>
           <button type="button">${tr('Скопировать ссылку', 'Copy link')}</button>
         </div>
         <input type="text" aria-label="${tr('Ссылка на настройки', 'Settings URL')}" hidden readonly>
       </aside>`;
     document.body.append(box);
     const header = document.querySelector('.jx-top');
-    const tab = box.querySelector('.jx-tune__tab');
+    const dock = box.querySelector('.jx-tune__dock');
+    const [tab, step] = dock.querySelectorAll('button');
     const aside = box.querySelector('aside');
     const close = box.querySelector('.jx-tune__head button');
-    const layouts = [...box.querySelectorAll('.jx-tune__switch button')];
+    const picker = box.querySelector('.jx-tune__picker');
+    const [prev, forward] = picker.querySelectorAll('button');
+    const layouts = [...box.querySelectorAll('.jx-tune__layout button')];
+    const tabs = [...box.querySelectorAll('.jx-tune__groups button')];
+    const sections = [...box.querySelectorAll('section')];
     const lock = box.querySelector('[type=checkbox]');
+    const position = box.querySelector('#dune-position');
     const link = box.querySelector('[type=text]');
     const [reset, copy] = box.querySelectorAll('.jx-tune__actions button');
     const copyText = copy.textContent;
     const sliders = ranges.map(([id]) => [id, box.querySelector('#dune-' + id)]);
-    const api = {values, box, lock, repaint: null};
+    const api = {get values() { return profiles[index].values; }, get source() { return profiles[index].source; },
+      box, lock, position, repaint: null, aim: null};
+    const pose = query.get('pose') ?? (query.has('variant') || oldLink ? null : saved?.pose);
+    lock.checked = pose != null;
+    position.value = clamp(pose, 0, -600, 600) / 10;
 
     function open(show) {
       aside.hidden = !show;
-      tab.hidden = show;
+      dock.hidden = show;
       tab.setAttribute('aria-expanded', String(show));
     }
-    function apply(save = true) {
+    function group(selected) {
+      tabs.forEach((button, i) => {
+        button.setAttribute('aria-pressed', String(i === selected));
+        sections[i].hidden = i !== selected;
+      });
+    }
+    function save() {
+      const keys = ['variant', 'pose', ...Object.keys(api.values)];
+      if (keys.some(id => query.has(id))) {
+        keys.forEach(id => query.delete(id));
+        history.replaceState(history.state, '', location.pathname + (query.size ? '?' + query : '') + location.hash);
+      }
+      const state = {selected: profiles[index].id};
+      if (lock.checked) state.pose = Math.round(position.valueAsNumber * 10);
+      for (const p of profiles) state[p.id] = p.values;
+      try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
+    }
+    function apply(persist = true) {
+      const {id: variant, name, values} = profiles[index];
       const over = !!values.overlay;
+      const number = (index + 1) + ' / ' + profiles.length;
+      picker.querySelector('strong').textContent = name;
+      picker.querySelector('span').textContent = tab.querySelector('span').textContent = number;
+      tab.title = name;
+      tab.setAttribute('aria-label', heading + ' · ' + name + ' · ' + number);
       header?.classList.toggle('jx-top--photo', over);
       header?.classList.toggle('jx-top--dark-wood', over);
       panel.classList.toggle('is-overlay', over);
+      panel.dataset.variant = variant;
       layouts.forEach((button, i) => button.setAttribute('aria-pressed', String(i === values.overlay)));
+      // От тёплой бронзы в тени до прежнего светлого золота.
+      const level = values.metal / 100;
+      panel.style.setProperty('--gold-base', 'rgb(' + (140 + 58 * level) + ' ' + (94 + 87 * level) + ' ' + (57 + 85 * level) + ')');
       panel.style.setProperty('--gold-amount', values.gold / 100);
       panel.style.setProperty('--gold-width', values.spread + 'vw');
       panel.style.setProperty('--gold-core', values.white / 2 + '%');
       for (const [id, slider] of sliders) {
+        const hidden = variant === 'classic' && ['beam','fiber','tilt','tone'].includes(id);
+        const label = slider.labels[0];
+        slider.hidden = label.hidden = hidden;
         slider.value = values[id];
-        slider.labels[0].querySelector('output').value = (values[id] > 0 && id === 'offset' ? '+' : '') + values[id] + '%';
+        label.querySelector('output').value = (values[id] > 0 && id === 'offset' ? '+' : '') + values[id] + (id === 'tilt' ? '°' : '%');
       }
+      copy.textContent = copyText;
       link.hidden = true;
-      if (save) {
-        if (Object.keys(values).some(id => query.has(id))) {
-          for (const id of Object.keys(values)) query.delete(id);
-          history.replaceState(history.state, '', location.pathname + (query.size ? '?' + query : '') + location.hash);
-        }
-        try { localStorage.setItem(key, JSON.stringify(values)); } catch {}
-        api.repaint?.();
-      }
+      if (persist) save();
+      api.repaint?.();
+    }
+    function cycle(direction) {
+      index = (index + direction + profiles.length) % profiles.length;
+      apply();
     }
     tab.onclick = () => { open(true); close.focus({preventScroll: true}); };
+    step.onclick = forward.onclick = () => cycle(1);
+    prev.onclick = () => cycle(-1);
     close.onclick = () => { open(false); tab.focus({preventScroll: true}); };
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && !aside.hidden) close.click();
     });
-    // Не листать галерею стрелками при настройке ползунков.
     box.addEventListener('keydown', e => { if (e.key !== 'Escape') e.stopPropagation(); });
-    layouts.forEach((button, i) => button.onclick = () => { values.overlay = i; apply(); });
+    tabs.forEach((button, i) => button.onclick = () => group(i));
+    layouts.forEach((button, i) => button.onclick = () => { api.values.overlay = i; apply(); });
     for (const [id, slider] of sliders) {
-      slider.oninput = () => { values[id] = slider.valueAsNumber; apply(); };
+      slider.oninput = () => { api.values[id] = slider.valueAsNumber; apply(); };
     }
+    position.oninput = () => {
+      lock.checked = true;
+      api.aim?.(position.valueAsNumber / 100);
+      link.hidden = true;
+    };
+    position.onchange = save;
+    lock.onchange = () => {
+      link.hidden = true;
+      save();
+    };
     reset.onclick = () => {
-      Object.assign(values, defaults);
-      lock.checked = false;
+      Object.assign(api.values, profiles[index].defaults);
       apply();
     };
     copy.onclick = async () => {
       const url = new URL(location.pathname, location.origin);
       if (en) url.searchParams.set('lang', 'en');
       url.searchParams.set('tune', '1');
-      for (const [id, n] of Object.entries(values)) url.searchParams.set(id, n);
+      url.searchParams.set('variant', profiles[index].id);
+      if (lock.checked) url.searchParams.set('pose', Math.round(position.valueAsNumber * 10));
+      for (const [id, n] of Object.entries(api.values)) url.searchParams.set(id, n);
       try {
         await navigator.clipboard.writeText(url.href);
         copy.textContent = tr('Скопировано', 'Copied');
@@ -150,6 +247,7 @@
         link.select();
       }
     };
+    group(0);
     apply(false);
     open(query.get('tune') === '1');
     return api;
@@ -163,6 +261,17 @@
     return [
       p.light / 100, p.shadow / 100, p.limit / 100,
       (glint * .82 + p.offset / 100) * scale, p.width / 200 * scale
+    ];
+  }
+  // Свет от окна и рассеянное отражение считаются в координатах экрана.
+  // Волокна и маска стыков остаются привязаны к исходному листу шпона.
+  function illumination(glint) {
+    const p = dune.values;
+    const aspect = panel.clientHeight / panel.clientWidth;
+    const slope = Math.tan(p.tilt * radians) * aspect;
+    return [
+      wood.clientWidth / panel.clientWidth, glint, 200 / p.beam, slope,
+      p.fiber / 100, p.tone / 100, ...dune.source
     ];
   }
   const maps = dune ? [...lightMaps, wood] : lightMaps;
@@ -190,6 +299,8 @@
       uniform bool dune;
       uniform vec3 strength;
       uniform vec2 band;
+      uniform vec4 beam, source;
+      uniform vec2 finish;
       uniform vec2 light;
       uniform float stretch;
       out vec4 color;
@@ -213,6 +324,35 @@
         vec3 base = clamp(((texture(veneer, uv).rgb - 0.5) * 1.08 + 0.5) * 1.015, 0.0, 1.0);
         vec3 screen = tint + (1.0 - tint) * base;
         float lit = strength.x * shine;
+        if (source.w >= 0.0) {
+          // Шелковистый отсвет лака и более тёплый отклик волокон под ним.
+          vec2 pos = (uv - .5) * vec2(beam.x, 1.);
+          float t = pos.x + beam.w * pos.y - beam.y * 1.18;
+          float y = pos.y + .24 - beam.y * .45;
+          float x = t * beam.z;
+          float field = 1. / (1. + 2.4 * x*x + 1.45 * y*y);
+          if (source.w == 0.) {
+            // Отражение окна пересекает верхний край, даже когда волокна темнеют.
+            float rim = x - .63 + .3 * pos.y;
+            float top = y + .14;
+            field += .88 / (1. + 5. * rim*rim + 5.5 * top*top);
+          }
+          if (source.w == 1.) field = 1. / (1. + 1.6*x*x + .45*y*y);
+          if (source.w == 2.) field = 1. / (1. + 2.*x*x + .32*pos.y*pos.y);
+          if (source.w == 3.) field = (1. - smoothstep(.1, 1.3, abs(x))) * (1. - .32*y*y);
+          // При повороте образца соседние участки с перпендикулярной
+          // нарезкой меняются ролями. Шероховатость модулирует мелкие детали.
+          float across = local.y * local.y / max(dot(h,h), .00001);
+          float fiber = mix(across, min(1., shine * 3.8), .28);
+          float detail = clamp(1. + (.367 - r) * 6. + (base.g - .085) * 2.8, .55, 1.45);
+          float satin = source.x + source.y * field;
+          float grainLight = source.z * finish.x * fiber * (.45 + .55 * field) * detail;
+          vec3 lacquer = mix(vec3(.94,.94,1.), vec3(1.,.86,.75), finish.y);
+          vec3 glowing = mix(vec3(1.,.92,.88), vec3(1.,.58,.44), finish.y);
+          vec3 hue = (satin * lacquer + grainLight * glowing) / (satin + grainLight);
+          screen = hue + (1. - hue) * base;
+          lit = strength.x * min(.76, satin + grainLight) * smoothstep(.01,.105,base.r);
+        }
         float luminance = dot(mix(base, screen, lit), vec3(.2126, .7152, .0722));
         float low = 1.0 - smoothstep(strength.z - .09, strength.z, luminance);
         float distanceX = abs(uv.x - .5 + .16 * (uv.y - .5) - band.x);
@@ -246,6 +386,9 @@
     gl.uniform1i(gl.getUniformLocation(program, 'dune'), dune ? 1 : 0);
     const strength = gl.getUniformLocation(program, 'strength');
     const band = gl.getUniformLocation(program, 'band');
+    const beam = gl.getUniformLocation(program, 'beam');
+    const finish = gl.getUniformLocation(program, 'finish');
+    const source = gl.getUniformLocation(program, 'source');
     return (x, y, glint) => {
       const scale = Math.min(1, (window.devicePixelRatio || 1) *
         Math.max(wood.clientWidth / wood.naturalWidth, wood.clientHeight / wood.naturalHeight));
@@ -259,6 +402,10 @@
         const [light, depth, cutoff, center, radius] = reflection(glint);
         gl.uniform3f(strength, light, depth, cutoff);
         gl.uniform2f(band, center, radius);
+        const params = illumination(glint);
+        gl.uniform4fv(beam, params.slice(0,4));
+        gl.uniform2fv(finish, params.slice(4,6));
+        gl.uniform4fv(source, params.slice(6));
       }
       gl.uniform2f(lamp, x, y);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -294,7 +441,11 @@
     const smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
     return (lx, ly, glint) => {
       const [light, depth, cutoff, center, radius] = dune ? reflection(glint) : [];
+      const [scale, pos, size, slope, contrast, warmth, ambient, diffuse, gain, shape] =
+        dune ? illumination(glint) : [];
       for (let y = 0, k = 0; y < h; y++) {
+        const py = (y + .5) / h - .5, lightY = py + .24 - pos * .45;
+        const shift = slope * py - pos * 1.18;
         const hy = ly - 0.125 * (y - h / 2) / w;
         for (let x = 0; x < w; x++, k += 4) {
           const hx = lx - 0.125 * (x - w / 2) / w, a = rot[k], r = rough[k];
@@ -306,16 +457,37 @@
             continue;
           }
           // Те же маска теней и наложение света, что и в WebGL.
-          const lit = light * shine;
+          let lit = light * shine;
           const red = filtered[base[k]], green = filtered[base[k+1]], blue = filtered[base[k+2]];
-          const sg = .92 + .08 * green, sb = .82 + .18 * blue;
+          let sr = 1, sg = .92 + .08 * green, sb = .82 + .18 * blue;
+          if (shape >= 0) {
+            const px = (((x + .5) / w - .5) * scale + shift) * size;
+            let field = 1 / (1 + 2.4 * px*px + 1.45 * lightY*lightY);
+            if (shape === 0) {
+              const rim = px - .63 + .3 * py, top = lightY + .14;
+              field += .88 / (1 + 5 * rim*rim + 5.5 * top*top);
+            }
+            if (shape === 1) field = 1 / (1 + 1.6 * px*px + .45 * lightY*lightY);
+            if (shape === 2) field = 1 / (1 + 2 * px*px + .32 * py*py);
+            if (shape === 3) field = (1 - smooth((Math.abs(px) - .1) / 1.2)) * (1 - .32 * lightY*lightY);
+            const across = v*v / Math.max(hx*hx + hy*hy, .00001);
+            const fiber = .72 * across + .28 * Math.min(1, shine * 3.8);
+            const detail = Math.min(1.45, Math.max(.55, 1 + (.367 - r/255) * 6 + (green - .085) * 2.8));
+            const satin = ambient + diffuse * field;
+            const grain = gain * contrast * fiber * (.45 + .55 * field) * detail;
+            const total = satin + grain;
+            sr = 1 - (1 - red) * satin * (.06 - .06 * warmth) / total;
+            sg = 1 - (1 - green) * (satin * (.06 + .08 * warmth) + grain * (.08 + .34 * warmth)) / total;
+            sb = 1 - (1 - blue) * (satin * .25 * warmth + grain * (.12 + .44 * warmth)) / total;
+            lit = light * Math.min(.76, total) * smooth((red - .01) / .095);
+          }
           const luma = (1 - lit) * (.2126 * red + .7152 * green + .0722 * blue)
-                     + lit * (.2126 + .7152 * sg + .0722 * sb);
+                     + lit * (.2126 * sr + .7152 * sg + .0722 * sb);
           const distance = Math.abs((x + .5) / w - .5 + .16 * ((y + .5) / h - .5) - center);
           const dark = depth * smooth((cutoff - luma) / .09) * smooth(1 - distance / radius);
           const white = lit * (1 - dark), alpha = white + dark;
           const color = 255 * white / Math.max(alpha, .000001);
-          dst[k] = color;
+          dst[k] = color * sr;
           dst[k+1] = color * sg;
           dst[k+2] = color * sb;
           dst[k+3] = alpha * 255;
@@ -401,6 +573,7 @@
     function aim(value, position) {
       goal = value === 360 ? 360 : (value % 360 + 360) % 360;
       if (metal) targetGlint = position ?? (goal / 360 - 0.5);
+      if (dune) dune.position.value = targetGlint * 100;
       const degrees = Math.round(goal);
       panel.setAttribute('aria-valuenow', degrees);
       panel.setAttribute('aria-valuetext', degrees + '°');
@@ -417,7 +590,8 @@
       const x = (event.clientX - area.left) / area.width - 0.5;
       const y = (event.clientY - area.top) / area.height - 0.5;
       // Угол меняет свет на шпоне. Блик скользит за указателем без скачка на 360°.
-      aim(initial + 360 * x - 72 * y, x - 0.18 * y);
+      if (dune) dune.aim(x - .18 * y);
+      else aim(initial + 360 * x - 72 * y, x - .18 * y);
     }
     function show() {
       canvas.className = 'jx-veneer__light';
@@ -438,7 +612,14 @@
         show();
       }, {once: true});
     }
-    if (dune) dune.repaint = requestPaint;
+    if (dune) {
+      dune.repaint = requestPaint;
+      dune.aim = value => aim(initial + 360 * value, value);
+      if (dune.lock.checked) {
+        targetGlint = glint = dune.position.valueAsNumber / 100;
+        goal = angle = initial + 360 * glint;
+      }
+    }
     show();
     panel.tabIndex = 0;
     panel.setAttribute('role', 'slider');
@@ -446,7 +627,7 @@
       ? 'Light angle on the ' + wood.alt + ' veneer' : 'Угол света на шпоне ' + wood.alt);
     panel.setAttribute('aria-valuemin', '0');
     panel.setAttribute('aria-valuemax', '360');
-    aim(initial, 0);
+    aim(angle, glint);
     window.addEventListener('pointermove', point, {capture: true, passive: true});
     panel.addEventListener('pointerdown', point, {passive: true});
     if ('IntersectionObserver' in window) {
@@ -462,7 +643,14 @@
     }
     panel.addEventListener('keydown', e => {
       const steps = {ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5};
-      if (e.key === 'Home') aim(0);
+      if (dune) {
+        const value = Number(dune.position.value);
+        if (e.key === 'Home') dune.aim(-.5);
+        else if (e.key === 'End') dune.aim(.5);
+        else if (steps[e.key]) dune.aim(Math.max(-.6, Math.min(.6, value / 100 + steps[e.key] / 360)));
+        else return;
+        if (dune.lock.checked) dune.position.dispatchEvent(new Event('change'));
+      } else if (e.key === 'Home') aim(0);
       else if (e.key === 'End') aim(360);
       else if (steps[e.key]) aim(goal + steps[e.key]);
       else return;

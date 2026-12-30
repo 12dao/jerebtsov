@@ -401,7 +401,7 @@ def build_collections():
 </div>
 </main>
 %s""" % (VENEER_HERO.format(slug=it['slug'], name=esc(it['name']),
-                                height=1080 if it['slug'] == 'leaves' else 1536,
+                                height={'leaves': 1080, 'dune': 758, 'horses': 1536}[it['slug']],
                                 angle=150 if it['slug'] == 'leaves' else 115) if veneer else '',
              crumbs([('Главная', './index.html'), ('Каталог', './JEREBTSOV_catalog.html'),
                   (GROUP_NAME[g], './JEREBTSOV_catalog.html#' + g), (it['name'], None)]),

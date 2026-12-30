@@ -90,6 +90,7 @@ body:has(.jx-veneer--dune) .jx-top--dark-wood .jx-sw a:not(.is-on):not(:hover) {
 }
 /* На Dune металл поверх теней. Белая полоса и ширина всего блика независимы. */
 .jx-veneer--dune::after {
+  background-color: var(--gold-base, #c6b58e);
   --shine: rgb(255 254 249 / var(--gold-amount, .57));
   --edge: var(--gold-core, 10.5%);
   background-image: linear-gradient(108deg,
@@ -182,25 +183,39 @@ body:has(.jx-veneer--dune.is-overlay) .jx-tune { --menu-space: 0px; }
 }
 .jx-tune button:hover { background: #eae5da; }
 .jx-tune :focus-visible { outline: 2px solid #977749; outline-offset: -2px; }
-.jx-tune .jx-tune__tab, .jx-tune button[aria-pressed=true], .jx-tune__actions button:last-child {
+.jx-tune__dock button, .jx-tune button[aria-pressed=true], .jx-tune__actions button:last-child {
   background: var(--ink);
   color: #fff;
 }
-.jx-tune .jx-tune__tab {
+.jx-tune__dock {
+  display: flex;
   position: fixed;
   top: 56%;
   right: 0;
-  gap: 8px;
-  padding: 10px 13px;
-  letter-spacing: .04em;
   box-shadow: 0 2px 10px #20150d1c;
 }
-.jx-tune__tab:hover, .jx-tune__actions button:last-child:hover { background: #665340; }
+.jx-tune__dock button { min-width: 40px; min-height: 42px; gap: 8px; padding: 8px 13px; letter-spacing: .04em; }
+.jx-tune__dock button + button { border-left: 1px solid #ffffff47; }
+.jx-tune__dock span { color: #ead1b3; font-size: 12px; }
+.jx-tune__dock button:hover, .jx-tune__actions button:last-child:hover { background: #665340; }
+.jx-tune__picker {
+  display: grid;
+  grid-template-columns: 42px 1fr 42px;
+  align-items: center;
+  margin: 0 14px;
+  padding: 8px 0 0;
+}
+.jx-tune__picker button { height: 40px; border: 1px solid var(--line); }
+.jx-tune__picker button:first-child svg { transform: rotate(180deg); }
+.jx-tune__picker div { display: grid; text-align: center; gap: 2px; }
+.jx-tune__picker strong { font-size: 15px; font-weight: 500; }
+.jx-tune__picker span { color: #785e43; font-size: 11px; letter-spacing: .09em; }
+.jx-tune__pose { display: grid; grid-template-columns: 58% 1fr; gap: 9px; align-items: center; margin: 9px 0; }
 .jx-tune aside {
   display: flex;
   flex-direction: column;
   position: relative;
-  width: min(332px, 100vw);
+  width: min(356px, 100vw);
   max-height: min(94vh, max(260px, 100vh - max(153.45px, min(26.4vw, 39.6vh)) - var(--menu-space, 112px) - 20px));
   border: 1px solid var(--line);
   background: var(--paper);
@@ -219,17 +234,17 @@ body:has(.jx-veneer--dune.is-overlay) .jx-tune { --menu-space: 0px; }
 .jx-tune__body { padding: 10px 14px; overflow-y: auto; overscroll-behavior: contain; }
 .jx-tune__switch { border: 1px solid var(--line); }
 .jx-tune__switch button { flex: 1; }
-.jx-tune .jx-tune__lock { justify-content: start; gap: 8px; padding: 8px 0 0; cursor: pointer; }
+.jx-tune .jx-tune__lock { justify-content: start; gap: 7px; cursor: pointer; }
 .jx-tune section {
   display: grid;
   grid-template-columns: 58% 1fr;
   align-items: center;
   gap: 1px 9px;
-  border-top: 1px solid var(--line);
+  min-height: 115px;
+  align-content: start;
   margin: 7px 0 0;
-  padding: 7px 0 0;
+  padding: 0;
 }
-.jx-tune section strong { grid-column: 1 / -1; color: #785e43; }
 .jx-tune output { font: inherit; margin: 0; padding: 0; color: #665340; }
 .jx-tune input[type=range], .jx-tune input[type=checkbox] {
   appearance: auto;
@@ -257,9 +272,19 @@ body:has(.jx-veneer--dune.is-overlay) .jx-tune { --menu-space: 0px; }
 }
 @media (max-width: 720px) {
   .jx-tune { bottom: 0; }
+  .jx-tune button { min-height: 36px; }
+  .jx-tune section { min-height: 165px; }
   .jx-tune aside { width: min(380px, 100vw); max-height: max(256px, calc(100dvh - max(153.45px, 44.55vw) - var(--menu-space, 110px) - 12px)); }
-  .jx-tune .jx-tune__tab { top: auto; bottom: 12px; }
+  .jx-tune .jx-tune__dock { top: auto; bottom: 12px; }
   .jx-tune input[type=range] { height: 32px; }
+}
+@media (max-width: 720px) and (max-height: 650px) {
+  .jx-tune .jx-tune__body { padding-block: 4px; }
+  .jx-tune .jx-tune__pose { margin: 4px 0; }
+  .jx-tune input[type=range] { height: 26px; }
+  .jx-tune button { min-height: 32px; }
+  .jx-tune section { min-height: 135px; margin-top: 4px; }
+  .jx-tune__actions { padding-block: 5px; }
 }
 @media (max-height: 500px) {
   .jx-tune { bottom: 0; }
