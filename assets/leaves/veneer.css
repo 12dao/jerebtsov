@@ -2,16 +2,11 @@
 .jx-veneer {
   position: relative;
   width: 100%;
-  height: min(32vw, 48vh);
-  min-height: 186px;
   overflow: hidden;
   isolation: isolate;
   background: #d0bb9e;
   user-select: none;
   -webkit-user-select: none;
-}
-@media (max-width: 720px) and (orientation: portrait) {
-  .jx-veneer { height: 54vw; }
 }
 body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background: none; }
 /* Тёмный шпон. Меню и логотип остаются белыми при любом угле света. */
@@ -30,16 +25,19 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background:
 }
 /* По одному векторному фрагменту на панель. При нехватке высоты
    вписываем силуэты между меню и нижней кромкой без растяжения. */
-@media (max-width: 1440px), (max-height: 520px) {
-  .jx-veneer--horses { --metal-top: 100px; }
+@media (max-width: 1440px) {
+  .jx-veneer--horses { --metal-top: 88px; }
+}
+@media (max-width: 900px), (max-height: 620px) {
+  .jx-veneer--horses { --metal-top: 80px; }
 }
 @media (max-width: 720px) {
   /* Три центральные панели из пяти. */
-  .jx-veneer--horses { --veneer-width: 166.667%; --metal-top: 110px; }
+  .jx-veneer--horses { --veneer-width: 166.667%; }
 }
 .jx-veneer--dune {
   --veneer-width: max(100%, 960px);
-  --veneer-y: clamp(100%, calc(112px - max(22vw, 211.2px)), 0px);
+  --veneer-y: clamp(100%, calc(clamp(84px, 10.8vw, 110px) - max(22vw, 211.2px)), 0px);
   --metal: url("../dune/inlay.svg");
 }
 /* Один оттенок светлого золота, один направленный блик для обеих коллекций. */
