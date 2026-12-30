@@ -355,9 +355,12 @@ def build_collections():
                      % body_html) if body_html else ''
         vars_html = ''
         if it.get('tex'):
-            vars_html = ('<section class="jx-vars"><div class="jx-vars__head"><h2 class="jx-t2">Варианты рисунка</h2><span>%d</span></div>'
+            vars_html = ('<section class="jx-vars" id="textures"><div class="jx-vars__head"><h2 class="jx-t2">Текстуры для вашего проекта</h2>'
+                         '<a class="jx-btn jx-btn--ghost jx-vars__download" href="./assets/textures/%s.zip" download="JEREBTSOV-%s.zip">Скачать все текстуры'
+                         '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">'
+                         '<path d="M10 2v11m-5-5 5 5 5-5M2 13v4h16v-4"/></svg></a></div>'
                          '<div class="jx-vars__grid" data-jx-vars>%s</div></section>%s') % (
-                len(it['tex']),
+                it['slug'], it['slug'].upper(),
                 ''.join('<button type="button" class="jx-var" data-k="%d"><span class="jx-var__img"><img src="%s" alt="%s" loading="lazy"></span>'
                         '<span class="jx-var__name">%s</span></button>' % (k, src, esc(nm), esc(nm)) for k, (src, nm) in enumerate(it['tex'])),
                 jsonblock('jx-variants', [dict(src=src, name=nm) for src, nm in it['tex']]))
