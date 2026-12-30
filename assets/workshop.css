@@ -61,6 +61,7 @@
   margin-inline: auto;
 }
 .jx-about .workshop__spread > :last-child { margin-top: 0; }
+.jx-about .workshop__intro-copy { grid-column: -2 / -1; }
 .jx-about .workshop #founder {
   margin-top: var(--jx-sec-pad);
   padding-top: 0;
