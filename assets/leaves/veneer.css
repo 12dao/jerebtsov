@@ -1,4 +1,4 @@
-/* Панорама Leaves идёт от края до края, вне сетки карточки товара. */
+/* Панорама коллекции идёт от края до края, вне сетки карточки товара. */
 .jx-veneer {
   position: relative;
   width: 100%;
@@ -13,6 +13,11 @@
 @media (max-width: 720px) and (orientation: portrait) {
   .jx-veneer { height: 54vw; }
 }
+/* Фигуры Horses должны целиком помещаться под навигацией. */
+.jx-veneer--horses {
+  --veneer-y: 100%;
+  min-height: max(226px, calc(17vw + 116px));
+}
 .jx-veneer > img[hidden] { display: none; }
 .jx-veneer > img:first-child, .jx-veneer > canvas {
   display: block;
@@ -22,7 +27,7 @@
   height: 100%;
   object-fit: cover;
   /* Держим основание веера в кадре на широких экранах. */
-  object-position: 50% 65%;
+  object-position: 50% var(--veneer-y, 65%);
   pointer-events: none;
 }
 .jx-veneer > img:first-child, .jx-veneer > .jx-veneer__wood {

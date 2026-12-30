@@ -1,4 +1,4 @@
-/* Leaves. Карты одного фрагмента шпона: цвет, поворот волокон на 360°, шероховатость. */
+/* Карты одного фрагмента шпона: цвет, поворот волокон на 360°, шероховатость. */
 (() => {
   'use strict';
   const panel = document.querySelector('.jx-veneer');
@@ -45,7 +45,7 @@
         color = vec4(1.0, 0.92, 0.82, min(0.30, 1.25 * sheen));
       }`);
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error('Leaves shader');
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error('Veneer shader');
     gl.useProgram(program);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     const names = ['rotation', 'roughness'];
@@ -53,7 +53,7 @@
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-      // Не усредняем углы на границах лепестков.
+      // Не усредняем углы на границах деталей.
       const angleMap = names[i] === 'rotation';
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, angleMap ? gl.NEAREST : gl.LINEAR_MIPMAP_LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, angleMap ? gl.NEAREST : gl.LINEAR);
@@ -62,7 +62,7 @@
       if (!angleMap) gl.generateMipmap(gl.TEXTURE_2D);
       gl.uniform1i(gl.getUniformLocation(program, names[i]), i);
     });
-    if (gl.getError() !== gl.NO_ERROR) throw Error('Leaves maps');
+    if (gl.getError() !== gl.NO_ERROR) throw Error('Veneer maps');
     gl.uniform1f(gl.getUniformLocation(program, 'stretch'), stretch);
     const lamp = gl.getUniformLocation(program, 'light');
     return (x, y) => {
@@ -225,7 +225,7 @@
     panel.tabIndex = 0;
     panel.setAttribute('role', 'slider');
     panel.setAttribute('aria-label', document.documentElement.lang === 'en'
-      ? 'Light angle on the Leaves veneer' : 'Угол света на шпоне Leaves');
+      ? 'Light angle on the ' + images[0].alt + ' veneer' : 'Угол света на шпоне ' + images[0].alt);
     panel.setAttribute('aria-valuemin', '0');
     panel.setAttribute('aria-valuemax', '360');
     aim(initial);
@@ -255,7 +255,7 @@
 
   // Если карта недоступна, оставляем исходный шпон без интерактивных элементов.
   const ready = new Promise(resolve => {
-    if (document.readyState === 'complete') resolve();
+    if (document.readyState !== 'loading') resolve();
     else document.addEventListener('DOMContentLoaded', resolve, {once: true});
   });
   Promise.all([ready, ...images.map(image => image.decode())]).then(start).catch(() => {});

@@ -277,7 +277,31 @@
     try { return JSON.parse(el.textContent); } catch (e) { return null; }
   }
 
+  // Страницы Horses, выпущенные до появления баннера в шаблоне коллекций.
+  function initHorsesBanner() {
+    if (!/\/JEREBTSOV_col_horses\.html$/.test(location.pathname)) return;
+    var main = document.querySelector('main.jx-col');
+    var header = document.querySelector('header.jx-top');
+    if (!main || !header || main.querySelector('.jx-veneer')) return;
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = './assets/leaves/veneer.css?v=a902ba64';
+    css.onload = function () {
+      header.classList.add('jx-top--photo');
+      main.insertAdjacentHTML('afterbegin',
+        '<div class="jx-veneer jx-veneer--horses" data-strength="0.75" data-angle="150">' +
+        '<img src="./assets/horses/wood.webp?v=9ae9b50b" width="3072" height="1080" alt="Horses" fetchpriority="high" draggable="false">' +
+        '<img src="./assets/horses/angle.png?v=5853809f" alt="" hidden>' +
+        '<img src="./assets/horses/roughness.webp?v=5681ade9" alt="" hidden></div>');
+      var light = document.createElement('script');
+      light.src = './assets/leaves/veneer.js?v=c38a9408';
+      document.head.appendChild(light);
+    };
+    document.head.appendChild(css);
+  }
+
   function initCollection() {
+    initHorsesBanner();
     var el = document.querySelector('[data-jx-gallery]');
     if (!el) return;
     var frames = readJSON('jx-gallery') || [];

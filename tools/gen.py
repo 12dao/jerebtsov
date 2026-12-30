@@ -320,13 +320,13 @@ def para_html(p):
         return '<p><strong>%s</strong> %s</p>' % (esc(p[1]), esc(p[2]))
     return '<p>%s</p>' % esc(p[1])
 
-LEAVES_HEAD = '''<link rel="stylesheet" href="./assets/leaves/veneer.css">
+VENEER_HEAD = '''<link rel="stylesheet" href="./assets/leaves/veneer.css">
 <script defer src="./assets/leaves/veneer.js"></script>
 '''
-LEAVES_HERO = '''<div class="jx-veneer" data-strength="0.75" data-angle="150">
-  <img src="./assets/leaves/wood.webp" width="3072" height="1080" alt="Leaves" fetchpriority="high" draggable="false">
-  <img src="./assets/leaves/angle.png" alt="" hidden>
-  <img src="./assets/leaves/roughness.webp" alt="" hidden>
+VENEER_HERO = '''<div class="jx-veneer jx-veneer--{slug}" data-strength="0.75" data-angle="150">
+  <img src="./assets/{slug}/wood.webp" width="3072" height="1080" alt="{name}" fetchpriority="high" draggable="false">
+  <img src="./assets/{slug}/angle.png" alt="" hidden>
+  <img src="./assets/{slug}/roughness.webp" alt="" hidden>
 </div>
 '''
 
@@ -391,7 +391,7 @@ def build_collections():
         if it['slug'] == 'stars':
             actions += '<a class="jx-btn jx-btn--ghost" href="./JEREBTSOV_starsky.html">Собрать своё небо</a>'
         params = [b for b in (it.get('params') or []) if 'сертификат' not in b.lower()]   # сертификатов пока нет
-        leaves = it['slug'] == 'leaves'
+        veneer = it['slug'] in ('leaves', 'horses')
         content = """<main class="jx-page jx-col">
 %s<div class="container">
 %s
@@ -411,7 +411,7 @@ def build_collections():
 %s
 </div>
 </main>
-%s""" % (LEAVES_HERO if leaves else '',
+%s""" % (VENEER_HERO.format(slug=it['slug'], name=esc(it['name'])) if veneer else '',
              crumbs([('Главная', './index.html'), ('Каталог', './JEREBTSOV_catalog.html'),
                   (GROUP_NAME[g], './JEREBTSOV_catalog.html#' + g), (it['name'], None)]),
              esc(frames[0]['src']), esc(frames[0].get('alt', '')),
@@ -422,7 +422,7 @@ def build_collections():
              actions, about, vars_html, specs, delivery, more, jsonblock('jx-gallery', frames))
         fn = 'JEREBTSOV_col_%s.html' % it['slug']
         write(fn, page('%s | JEREBTSOV' % it['name'], './JEREBTSOV_catalog.html', content,
-                       LEAVES_HEAD if leaves else ''))
+                       VENEER_HEAD if veneer else ''))
         made.append(fn)
     return made
 
