@@ -637,7 +637,9 @@
   }
 
   function start() {
-    fitWood(wood);
+    // На Horses фактуру вырезают векторные контуры. Растр нужен только для
+    // расчёта освещения и как фон, пока загружается лист Espresso.
+    if (collection !== 'horses') fitWood(wood);
     let canvas = document.createElement('canvas');
     let draw;
     const gl = canvas.getContext('webgl2', {premultipliedAlpha: false, antialias: false, depth: false});

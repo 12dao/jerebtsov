@@ -34,31 +34,49 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
 .jx-top.jx-top--dark-wood .jx-sw a { color: #fff; }
 .jx-top.jx-top--dark-wood .jx-sw a:not(.is-on):not(:hover) { opacity: .8; }
 .jx-veneer--horses, .jx-veneer--dune { background: #2b221d; }
-/* Общий кадр 2:1 для шпона, света и векторов HRS_2_2.
-   Верхний силуэт начинается на 22,78% ширины от верхней кромки кадра. */
+/* Шпон, стыки, свет и инкрустация HRS_2_2 в одном кадре 2:1.
+   Верхний силуэт начинается на 45,56% высоты исходного чертежа. */
 .jx-veneer--horses {
+  container-type: inline-size;
   --metal: url("../horses/inlay.svg?v=2b9dc884");
-  --veneer-y: max(50%, calc(112px - 22.78vw));
+  --metal-size: 100% 100%;
+  --veneer-y: 50%;
+  --veneer-width: 100cqw;
+  --frame-height: calc(var(--veneer-width) / 2);
+  --clearance: 112px;
 }
+.jx-veneer.jx-veneer--horses > :is(img:first-child, canvas, svg),
+.jx-veneer.jx-veneer--horses::after {
+  position: absolute;
+  width: var(--veneer-width);
+  height: var(--frame-height);
+  max-width: none;
+  left: calc((100% - var(--veneer-width)) / 2);
+  top: max(50% - var(--frame-height) / 2, var(--clearance) - var(--frame-height) * .4556);
+  transform: none;
+  object-fit: fill;
+  pointer-events: none;
+}
+.jx-veneer--horses > .jx-veneer__joints {
+  z-index: 1;
+  stroke: rgb(13 7 4 / 76%);
+  stroke-width: .7px;
+  shape-rendering: geometricPrecision;
+}
+@media (min-resolution: 1.5dppx) {
+  .jx-veneer--horses > .jx-veneer__joints { stroke-width: .5px; }
+}
+.jx-veneer.jx-veneer--horses > .jx-veneer__light { filter: none; }
 @media (max-width: 720px) {
   .jx-veneer--horses {
-    --veneer-width: min(168%, 920px);
-    --veneer-y: max(50%, calc(114px - min(38.27vw, 209.6px)));
+    --veneer-width: min(168cqw, 920px);
+    --clearance: 114px;
   }
 }
 @media (min-aspect-ratio: 8/3) and (min-width: 960px) {
-  /* В низком окне оставляем под фигурой запас. Каждый конь в SVG
-     вписывается в свой участок панели с исходными пропорциями. */
   .jx-veneer--horses {
-    --frame-height: min(50vw, calc((max(186px, 48vh) - 94px) * 7.5));
-    --metal-size: 100% 100%;
-  }
-  .jx-veneer.jx-veneer--horses > img:first-child,
-  .jx-veneer.jx-veneer--horses > canvas,
-  .jx-veneer.jx-veneer--horses::after {
-    height: var(--frame-height);
-    top: max(50% - var(--frame-height) / 2, 76px - var(--frame-height) * .4556);
-    object-fit: fill;
+    --frame-height: min(50cqw, calc((max(186px, 48vh) - 94px) * 7.5));
+    --clearance: 76px;
   }
   body:has(.jx-veneer--horses) .jx-top__in { padding-top: 4px; row-gap: 0; grid-template-rows: 30px auto; }
   body:has(.jx-veneer--horses) .jx-top__nav { padding-bottom: 4px; }

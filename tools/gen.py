@@ -329,7 +329,7 @@ VENEER_HERO = '''<div class="jx-veneer jx-veneer--{slug}" data-strength="0.75" d
   <img src="./assets/{slug}/wood.webp" width="3072" height="{height}" alt="{name}" fetchpriority="high" draggable="false">
   <img src="./assets/{slug}/angle.png" alt="" hidden>
   <img src="./assets/{slug}/roughness.webp" alt="" hidden>
-</div>
+{panels}</div>
 '''
 
 def build_collections():
@@ -412,7 +412,8 @@ def build_collections():
 </main>
 %s""" % (VENEER_HERO.format(slug=it['slug'], name=esc(it['name']),
                                 height={'leaves': 1080, 'dune': 758, 'horses': 1536}[it['slug']],
-                                angle=150 if it['slug'] == 'leaves' else 115) if veneer else '',
+                                angle=150 if it['slug'] == 'leaves' else 115,
+                                panels=read('tools/horses.html') if it['slug'] == 'horses' else '') if veneer else '',
              crumbs([('Главная', './index.html'), ('Каталог', './JEREBTSOV_catalog.html'),
                   (GROUP_NAME[g], './JEREBTSOV_catalog.html#' + g), (it['name'], None)]),
              esc(frames[0]['src']), esc(frames[0].get('alt', '')),
