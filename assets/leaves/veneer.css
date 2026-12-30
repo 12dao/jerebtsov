@@ -35,19 +35,26 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background:
   /* Три центральные панели из пяти. */
   .jx-veneer--horses { --veneer-width: 166.667%; --metal-top: 110px; }
 }
+/* Dune — белое меню прямо на шпоне. */
+body:has(.jx-veneer--dune) .jx-top.jx-top--dark-wood::before { content: none; background: none; }
+body:has(.jx-veneer--dune) .jx-top.jx-top--dark-wood .jx-top__logo img { filter: brightness(0) invert(1); }
+body:has(.jx-veneer--dune) .jx-top.jx-top--dark-wood .jx-top__nav a,
+body:has(.jx-veneer--dune) .jx-top--dark-wood .jx-sw a { color: #fff; }
+body:has(.jx-veneer--dune) .jx-top--dark-wood .jx-sw a:not(.is-on):not(:hover) { opacity: .8; }
 .jx-veneer--dune {
   height: min(26.4vw, 39.6vh);
   min-height: 153.45px;
   --veneer-width: max(100%, 960px);
   --veneer-y: 50%;
-  --metal: url("../dune/inlay.svg?v=a11effb3");
+  --metal: url("../dune/inlay.svg?v=3442bdcd");
+  --metal-size: 100% 100%;
 }
 @media (max-width: 720px) and (orientation: portrait) {
   .jx-veneer--dune { height: 44.55vw; }
 }
-.jx-veneer--dune.is-overlay {
-  --veneer-y: clamp(100%, calc(clamp(84px, 10.8vw, 110px) - max(22vw, 211.2px)), 0px);
-}
+/* Общие координаты DUNE0 для шпона, света и золотых жил. */
+.jx-veneer.jx-veneer--dune > img:first-child,
+.jx-veneer.jx-veneer--dune > canvas { object-fit: fill; }
 @media (max-width: 900px), (max-height: 620px) {
   body:has(.jx-veneer--dune.is-overlay) .jx-top__in { padding-top: 6px; row-gap: 2px; grid-template-rows: 32px auto; }
   body:has(.jx-veneer--dune.is-overlay) .jx-top__nav { padding-bottom: 5px; }
@@ -82,6 +89,24 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background:
     transparent 0%, var(--shine) calc(50% - var(--edge)),
     var(--shine) calc(50% + var(--edge)), transparent 100%);
   background-size: var(--gold-width, 126vw) 100%;
+}
+/* Вместо затемнения шапки приглушаем только металл за логотипом и меню. */
+@supports (mask-composite: subtract) {
+  .jx-veneer--dune.is-overlay::after {
+    --logo-y: 39px;
+    --nav-y: 81px;
+    --nav-width: 195px;
+    mask-image: var(--metal),
+      radial-gradient(ellipse 86px 22px at 50% var(--logo-y), #000d 62%, transparent),
+      radial-gradient(ellipse var(--nav-width) 18px at 50% var(--nav-y), #000d 62%, transparent);
+    mask-composite: subtract, add, add;
+  }
+  @media (max-width: 900px), (max-height: 620px) {
+    .jx-veneer--dune.is-overlay::after { --logo-y: 22px; --nav-y: 52px; }
+  }
+  @media (max-width: 600px) {
+    .jx-veneer--dune.is-overlay::after { --nav-y: 57px; --nav-width: 66vw; }
+  }
 }
 .jx-veneer--horses > .jx-veneer__light { opacity: .5; }
 .jx-veneer.jx-veneer--dune > .jx-veneer__light { mix-blend-mode: normal; }
