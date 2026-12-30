@@ -13,10 +13,6 @@
 @media (max-width: 720px) and (orientation: portrait) {
   .jx-veneer { height: 54vw; }
 }
-/* Leaves. На широком экране показываем выбранный фрагмент целиком. */
-@media (min-width: 721px) {
-  .jx-veneer--leaves { height: calc(100vw * 128 / 524); }
-}
 body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background: none; }
 /* Тёмный шпон. Меню и логотип остаются белыми при любом угле света. */
 .jx-top.jx-top--dark-wood::before { content: none; background: none; }
@@ -24,23 +20,48 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background:
 .jx-top.jx-top--dark-wood .jx-top__nav a,
 .jx-top--dark-wood .jx-sw a { color: #fff; }
 .jx-top--dark-wood .jx-sw a:not(.is-on):not(:hover) { opacity: .8; }
-.jx-veneer--horses, .jx-veneer--dune {
-  --veneer-y: 100%;
-  background: #2b221d;
-}
-/* На узком экране оставляем под меню три центральные панели целиком. */
+/* Тёмный шпон. Перелив дерева остаётся под металлическими вставками. */
+.jx-veneer--horses, .jx-veneer--dune { background: #2b221d; }
 .jx-veneer--horses {
-  height: max(32.8vw, calc(28.7vw + 108px));
+  --veneer-y: 76%;
+  --metal: url("../horses/inlay.svg");
+  --metal-size: 100% 100%;
+  --metal-top: 40px;
 }
-@media (max-width: 580px) {
-  .jx-veneer--horses {
-    --veneer-width: 166.667%;
-    height: calc(47.83vw + 108px);
-  }
+/* По одному векторному фрагменту на панель. При нехватке высоты
+   вписываем силуэты между меню и нижней кромкой без растяжения. */
+@media (max-width: 1440px), (max-height: 520px) {
+  .jx-veneer--horses { --metal-top: 100px; }
+}
+@media (max-width: 720px) {
+  /* Три центральные панели из пяти. */
+  .jx-veneer--horses { --veneer-width: 166.667%; --metal-top: 110px; }
 }
 .jx-veneer--dune {
   --veneer-width: max(100%, 960px);
-  height: max(386px, calc(29.2vw + 106px));
+  --veneer-y: clamp(100%, calc(112px - max(22vw, 211.2px)), 0px);
+  --metal: url("../dune/inlay.svg");
+}
+/* Один оттенок светлого золота, один направленный блик для обеих коллекций. */
+.jx-veneer--horses::after, .jx-veneer--dune::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: var(--metal-top, 0);
+  bottom: 0;
+  left: 50%;
+  width: var(--veneer-width, 100%);
+  transform: translateX(-50%);
+  pointer-events: none;
+  -webkit-mask: var(--metal) 50% var(--veneer-y) / var(--metal-size, cover) no-repeat;
+  mask: var(--metal) 50% var(--veneer-y) / var(--metal-size, cover) no-repeat;
+  background-color: #c6b58e;
+  background-image: linear-gradient(108deg,
+    transparent 4%, #dcd0b0 34%, #efe9d7 44%, #fffef9 50%,
+    #f6f3e8 53%, #dcd0b0 63%, transparent 92%);
+  background-repeat: no-repeat;
+  background-size: max(42vw, 260px) 100%;
+  background-position: calc(50% + var(--glint, 0) * 100vw) 50%;
 }
 .jx-veneer--horses > .jx-veneer__light { opacity: .5; }
 .jx-veneer--dune > .jx-veneer__light { opacity: .75; }

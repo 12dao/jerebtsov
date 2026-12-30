@@ -167,6 +167,8 @@
     }
     if (!draw) use2d();
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const metal = panel.matches('.jx-veneer--horses, .jx-veneer--dune');
+    let glint = 0, targetGlint = 0;
     let angle = initial, goal = initial, frame = 0, last = 0, visible = true;
     function requestPaint() {
       if (visible && !frame) frame = requestAnimationFrame(paint);
@@ -175,18 +177,24 @@
       frame = 0;
       const delta = ((goal - angle) % 360 + 540) % 360 - 180;
       const dt = last ? Math.min(now - last, 80) : 16;
-      if (reduce.matches || Math.abs(delta) < 0.15) {
-        angle = goal;
-        last = 0;
-      } else {
-        angle += delta * (1 - Math.exp(-dt / 65));
+      const ease = reduce.matches ? 1 : 1 - Math.exp(-dt / 65);
+      angle = Math.abs(delta) < 0.15 ? goal : angle + delta * ease;
+      if (metal) {
+        const shift = targetGlint - glint;
+        glint = Math.abs(shift) < 0.0003 ? targetGlint : glint + shift * ease;
+        panel.style.setProperty('--glint', glint);
+      }
+      if (angle !== goal || (metal && glint !== targetGlint)) {
         last = now;
         requestPaint();
+      } else {
+        last = 0;
       }
       draw(0.172 * Math.cos(angle * radians), 0.172 * Math.sin(angle * radians));
     }
-    function aim(value) {
+    function aim(value, position) {
       goal = value === 360 ? 360 : (value % 360 + 360) % 360;
+      if (metal) targetGlint = position ?? (goal / 360 - 0.5);
       const degrees = Math.round(goal);
       panel.setAttribute('aria-valuenow', degrees);
       panel.setAttribute('aria-valuetext', degrees + '°');
@@ -202,7 +210,8 @@
       };
       const x = (event.clientX - area.left) / area.width - 0.5;
       const y = (event.clientY - area.top) / area.height - 0.5;
-      aim(initial + 360 * x - 72 * y);
+      // Угол меняет свет на шпоне. Блик скользит за указателем без скачка на 360°.
+      aim(initial + 360 * x - 72 * y, x - 0.18 * y);
     }
     function show() {
       canvas.className = 'jx-veneer__light';
@@ -229,7 +238,7 @@
       ? 'Light angle on the ' + wood.alt + ' veneer' : 'Угол света на шпоне ' + wood.alt);
     panel.setAttribute('aria-valuemin', '0');
     panel.setAttribute('aria-valuemax', '360');
-    aim(initial);
+    aim(initial, 0);
     window.addEventListener('pointermove', point, {capture: true, passive: true});
     panel.addEventListener('pointerdown', point, {passive: true});
     if ('IntersectionObserver' in window) {
