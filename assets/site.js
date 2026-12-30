@@ -8,6 +8,7 @@
   var D = window.JX_EN || {};
   var MISS = window.JX_MISS = [];
   var lang = detectLang();
+  var wideCatalog = new URLSearchParams(location.search).get('layout') === 'wide';
 
   // по умолчанию русский: выбор языка помнится только до закрытия вкладки
   function remember(l) { try { sessionStorage.setItem(KEY, l); } catch (e) {} }
@@ -55,7 +56,15 @@
   }
   window.jxT = tr;
 
+  // Вариант живёт только в ссылках предпросмотра, без записи в хранилище браузера.
+  function withLayout(href) {
+    if (!wideCatalog || !/^(?:\.\/)?(?:index|JEREBTSOV_(?:catalog|projects|starsky|(?:col|product)_[\w-]+))\.html(?:[?#]|$)/.test(href)) return href;
+    var u = new URL(href, location.href);
+    u.searchParams.set('layout', 'wide');
+    return href.split(/[?#]/)[0] + u.search + u.hash;
+  }
   function withLang(href) {
+    href = withLayout(href);
     if (lang !== 'en' || !href) return href;
     if (/^(https?:|mailto:|tel:|#|javascript:|data:)/i.test(href)) return href;
     if (!/\.html?(?:[?#]|$)/i.test(href) && href !== './' && href !== '.') return href;
@@ -480,7 +489,7 @@
     }
     window.addEventListener('hashchange', function () {
       apply();
-      var top = document.querySelector('.jx-cat__layout');
+      var top = document.querySelector(wideCatalog ? '.jx-cat__side' : '.jx-cat__layout');
       if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ behavior: 'smooth' });
     });
     apply();
@@ -622,6 +631,12 @@
     initSlider();
     initPubs();
     initReviews();
+    if (wideCatalog && lang !== 'en') {
+      document.querySelectorAll('a[href]').forEach(function (a) {
+        var old = a.getAttribute('href'), href = withLayout(old);
+        if (href !== old) a.setAttribute('href', href);
+      });
+    }
     document.documentElement.classList.remove('jx-pending');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

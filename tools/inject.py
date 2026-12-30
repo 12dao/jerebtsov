@@ -162,6 +162,15 @@ def put_contacts(s):
     return CONTACTS_RX.sub(lambda m: m.group(1) + '\n ' + phones_html('jx-phone') +
                            ' <a href="./JEREBTSOV_contact.html" class="jx-btn order-button">Связаться с нами</a>\n\t' + m.group(2), s, count=1)
 
+# Отдельный вариант каталога. Выбираем сетку до первой отрисовки страницы.
+WIDE_PAGES = {'JEREBTSOV_catalog.html', 'JEREBTSOV_projects.html', 'JEREBTSOV_product_radiola.html'}
+def put_wide(name, s):
+    if name not in WIDE_PAGES or './assets/catalog-wide.css' in s:
+        return s
+    head = ("""<script>if(new URLSearchParams(location.search).get('layout')==='wide')document.documentElement.classList.add('jx-wide')</script>\n"""
+            '<link rel="stylesheet" href="./assets/catalog-wide.css">\n')
+    return s.replace('</head>', head + '</head>', 1)
+
 def fix(name, s):
     s = put_header(name, s)
     if name == 'JEREBTSOV_contact.html':
@@ -228,6 +237,7 @@ def fix(name, s):
     # подключение общих файлов
     if './assets/site.css' not in s:
         s = s.replace('</head>', HEAD_SNIP + '</head>', 1)
+    s = put_wide(name, s)
     if './assets/site.js' not in s:
         i = s.rfind('</body>')
         s = s[:i] + BODY_SNIP + s[i:]
@@ -241,7 +251,7 @@ import hashlib
 def asset_ver(path):
     return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
 
-ASSET_RX = re.compile(r'(\./assets/(?:site\.css|(?:projects|acoustic)\.(?:css|js)|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-sand|-brown(?:-light)?)?\.svg|leaves/veneer\.(?:css|js)|(?:leaves|horses|dune)/(?:wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
+ASSET_RX = re.compile(r'(\./assets/(?:site\.css|catalog-wide\.css|(?:projects|acoustic)\.(?:css|js)|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-sand|-brown(?:-light)?)?\.svg|leaves/veneer\.(?:css|js)|(?:leaves|horses|dune)/(?:wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
 def bust(s):
     s = s.replace('© 2026 Jerebtsov', '© 2027 Jerebtsov')   # год в подвале
     return ASSET_RX.sub(lambda m: '%s?v=%s' % (m.group(1), asset_ver(m.group(1)[2:])), s)
