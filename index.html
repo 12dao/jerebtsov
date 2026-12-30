@@ -88,8 +88,18 @@ a { color: inherit; text-decoration: none; }
 .v2-faq .faq-v2__question-icon { flex-shrink: 0; display: flex; color: #8f8a83; transition: transform .3s ease, color .2s; }
 .v2-faq .faq-v2__question:hover .faq-v2__question-icon { color: var(--v2-ink); }
 .v2-faq .faq-v2__item--open .faq-v2__question-icon { transform: rotate(180deg); }
-.v2-faq .faq-v2__answer { max-height: 0; overflow: hidden; transition: max-height .4s cubic-bezier(.4,0,.2,1); }
-.v2-faq .faq-v2__answer-inner { padding: 0 0 24px; font: var(--jx-text); color: #1a1a1a; letter-spacing: .1px; }
+.v2-faq .faq-v2__answer { display: grid; grid-template-rows: 0fr; visibility: hidden; }
+.v2-faq .faq-v2__item--open .faq-v2__answer { grid-template-rows: 1fr; visibility: visible; }
+.v2-faq .faq-v2__answer-inner { min-height: 0; overflow: hidden; font: var(--jx-text); color: #1a1a1a; letter-spacing: .1px; }
+.v2-faq .faq-v2__answer-inner::after { content: ""; display: block; height: 24px; }
+@media (prefers-reduced-motion: no-preference) {
+  .v2-faq .faq-v2__answer { transition: grid-template-rows .4s cubic-bezier(.4,0,.2,1), visibility .4s; }
+}
+@media (min-width: 901px) {
+  /* Вопрос на всю строку, ответ со ссылкой во второй и третьей колонках. */
+  .v2-faq .faq-v2__answer { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 56px; }
+  .v2-faq .faq-v2__answer-inner { grid-column: 2 / -1; }
+}
 .v2-faq .faq-v2__answer-inner p { margin: 0 0 12px; }
 .v2-faq .faq-v2__answer-inner p:last-child { margin-bottom: 0; }
 .v2-faq .faq-v2__answer-inner strong { font-weight: 500; color: rgba(26,26,26,.75); }
@@ -340,6 +350,18 @@ html[data-jx-hero="7"] .v2-cap a:hover { color: #fff; text-decoration: underline
 
 html:not([data-jx-hero="7"]) .jx-entry__name .v2-cap__arr { display: none; }
 
+/* На главной двигается только значок, область нажатия остаётся на месте. */
+html[data-jx-hero="7"] :is(.v2-arrow, [data-rev-go]) { translate: none; }
+html[data-jx-hero="7"] :is(.v2-arrow, [data-rev-go]):is(:hover, :focus-visible) { color: var(--v2-ink); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-jx-hero="7"] :is(.v2-arrow, [data-rev-go]) svg { transition: transform .25s ease; }
+  html[data-jx-hero="7"] :is(.v2-arrow--prev, [data-rev-go="-1"]) { --arrow-shift: -4px; }
+  html[data-jx-hero="7"] :is(.v2-arrow--next, [data-rev-go="1"]) { --arrow-shift: 4px; }
+  html[data-jx-hero="7"] :is(.v2-arrow, [data-rev-go]):is(:hover, :focus-visible) svg {
+    transform: translateX(var(--arrow-shift)) scale(1.12);
+  }
+}
+
 /* Отзывы: кнопки занимают боковые поля внутри раздела. */
 html[data-jx-hero="7"] .v2-reviews {
   --rev-side: clamp(44px, 5vw, 68px);
@@ -396,7 +418,8 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
     background: linear-gradient(to bottom, var(--jx-bg), rgba(246,244,239,.86) 88px, transparent max(160px, min(36%, 206px))),
                 linear-gradient(to top, rgba(0,0,0,.86), rgba(0,0,0,.71) min(30%, 132px), transparent min(46%, 280px));
   }
-  html[data-jx-hero="7"] .v2-arrow {
+  html[data-jx-hero="7"] .v2-arrow,
+  html[data-jx-hero="7"] .v2-arrow:is(:hover, :focus-visible) {
     width: 44px; color: white; filter: drop-shadow(0 1px 2px #000) drop-shadow(0 0 1px #000);
     transform: translateY(-50%);
   }
@@ -547,30 +570,15 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
 </footer>
 <script>
     (function() {
-        document.querySelectorAll('.faq-v2__question').forEach(function(btn) {
+        var questions = document.querySelectorAll('.v2-faq .faq-v2__question');
+        questions.forEach(function(btn) {
             btn.addEventListener('click', function() {
-                var item = this.closest('.faq-v2__item');
-                var answer = item.querySelector('.faq-v2__answer');
-                var isOpen = item.classList.contains('faq-v2__item--open');
-
-                // Close all others
-                document.querySelectorAll('.faq-v2__item--open').forEach(function(openItem) {
-                    if (openItem !== item) {
-                        openItem.classList.remove('faq-v2__item--open');
-                        openItem.querySelector('.faq-v2__question').setAttribute('aria-expanded', 'false');
-                        openItem.querySelector('.faq-v2__answer').style.maxHeight = '0';
-                    }
+                var expand = btn.getAttribute('aria-expanded') !== 'true';
+                questions.forEach(function(question) {
+                    var open = question === btn && expand;
+                    question.closest('.faq-v2__item').classList.toggle('faq-v2__item--open', open);
+                    question.setAttribute('aria-expanded', String(open));
                 });
-
-                if (isOpen) {
-                    item.classList.remove('faq-v2__item--open');
-                    this.setAttribute('aria-expanded', 'false');
-                    answer.style.maxHeight = '0';
-                } else {
-                    item.classList.add('faq-v2__item--open');
-                    this.setAttribute('aria-expanded', 'true');
-                    answer.style.maxHeight = answer.scrollHeight + 'px';
-                }
             });
         });
     })();
