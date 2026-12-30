@@ -71,8 +71,8 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before { content: none; background:
   inset: 0;
   pointer-events: none;
   background: linear-gradient(108deg,
-    transparent 8%, rgb(0 0 0 / 8%) 30%, rgb(0 0 0 / 34%) 48%,
-    rgb(0 0 0 / 18%) 58%, transparent 82%)
+    transparent 8%, rgb(0 0 0 / 4%) 30%, rgb(0 0 0 / 17%) 48%,
+    rgb(0 0 0 / 9%) 58%, transparent 82%)
     calc(50% + var(--glint, 0) * 92vw - max(14vw, 94px)) 50% / max(42vw, 260px) 100% no-repeat;
 }
 .jx-veneer--horses > .jx-veneer__light { opacity: .5; }
