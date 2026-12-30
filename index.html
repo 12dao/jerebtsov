@@ -133,17 +133,7 @@ a { color: inherit; text-decoration: none; }
   .v2-cols { grid-template-columns: 1fr; gap: 36px; }
 }
 
-/* ===== Блоки из V1: «Рождено в тишине», тёмный «Материал», публикации, отзывы ===== */
-/* «Рождено в тишине» — портрет мастера во всю колонку, подпись поверх, как в V1 */
-.v2-author { padding: 72px 0 0; }
-.v2-author__fig { position: relative; margin: 0; overflow: hidden; background: #2e2622; }
-.v2-author__fig img { display: block; width: 100%; height: auto; min-height: 300px; object-fit: cover; filter: grayscale(1); }
-.v2-author__fig::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.65) 100%); }
-.v2-author__hook { position: absolute; left: clamp(20px, 4vw, 56px); right: 20px; bottom: clamp(20px, 4vw, 52px); z-index: 1; max-width: 620px; display: flex; flex-direction: column; gap: 12px; }
-.v2-author__title { font: var(--jx-t1); letter-spacing: var(--jx-t1-ls); text-transform: uppercase; color: #fff; }
-.v2-author__text { font: var(--jx-text); color: rgba(255,255,255,.85); }
-/* «Материал» — тёмный блок в той же колонке, что и «Рождено в тишине»: текст и фото, как в V1 */
-
+/* Публикации и отзывы */
 .v2-pubs__item { position: relative; display: block; width: 100%; padding: 0; border: 0; background: #e8e4dc; cursor: zoom-in; overflow: hidden; }
 .v2-pubs__item img, .v2-pubs__main img { display: block; width: 100%; aspect-ratio: 960 / 1196; object-fit: cover; transition: transform .6s ease; }
 .v2-pubs__item:hover img { transform: scale(1.03); }
@@ -180,16 +170,12 @@ a { color: inherit; text-decoration: none; }
 .v2-reviews__nav { display: flex; }
 
 @media (max-width: 900px) {
-  .v2-author { padding: 44px 0 16px; }
-  .v2-author__fig img { min-height: 260px; object-position: 30% center; }
   .v2-pubs--b .v2-pubs__list { gap: 12px; }
   .v2-pubs--c .v2-pubs__body { grid-template-columns: 1fr; }
   .v2-pubs--a .v2-pubs__item { flex-basis: 44%; }
   .v2-review { flex-basis: 70%; }
 }
 @media (max-width: 600px) {
-  .v2-author__title { font-size: clamp(16px, 5.5vw, var(--jx-fs-1)); }
-  .v2-author__text { font-size: clamp(13px, 4.1vw, var(--jx-fs-3)); }
   .v2-pubs, .v2-reviews { padding: 44px 0; }
   .v2-pubs h2, .v2-reviews h2 { margin-bottom: 32px; }
   /* телефон: первая во всю ширину, вторая и третья по половине, остальные пять мелко (три и две по центру) */
@@ -403,9 +389,6 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   html[data-jx-hero="7"] .v2-arrow { width: 44px; color: #756c62; filter: none; }
   html[data-jx-hero="7"] .v2-arrow svg { width: 16px; height: 52px; }
   html[data-jx-hero="7"] .v2-slider { touch-action: pan-y pinch-zoom; }
-  html[data-jx-hero="7"] .v2-author__fig::after {
-    background: linear-gradient(transparent 24%, rgba(0,0,0,.52) 60%, rgba(0,0,0,.8));
-  }
   html[data-jx-hero="7"] .v2-reviews { --rev-pad: 16px; }
   html[data-jx-hero="7"] .v2-review { flex-basis: calc((100% - 28px) / 2); }
 }
@@ -518,7 +501,7 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
       <div class="v2-col">
         <h3>Создано в тишине</h3>
         <p>Мастерскую основал глухой дизайнер.<br>Всё, что он хочет сказать&nbsp;— он выражает формой, пропорциями и&nbsp;деталями.</p>
-        <a class="jx-arr" href="./JEREBTSOV_info.html"><span>Подробнее</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a>
+        <a class="jx-arr" href="./JEREBTSOV_info.html#founder"><span>Подробнее</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a>
       </div>
     </div>
   </section>
@@ -526,13 +509,6 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   <!-- jx-entry -->
   <section class="jx-entry jx-entry--home" aria-labelledby="jx-entry-h"><h2 class="jx-t1 jx-entry__head" id="jx-entry-h">Каталог</h2><div class="jx-entry__list"><a class="jx-entry__item" href="./JEREBTSOV_catalog.html#panels"><span class="jx-entry__media"><img src="./JEREBTSOV_catalog_files/p1zz33z19j1izfwufyyjm9j70ehnj54y.webp" alt="" width="823" height="721" loading="lazy" decoding="async"></span><span class="jx-entry__name">Стеновые панели<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a><a class="jx-entry__item" href="./JEREBTSOV_catalog.html#furniture"><span class="jx-entry__media"><img src="./JEREBTSOV_catalog_files/lj4uezo51n1xixk7axbrikzw06pt5zas.webp" alt="" width="823" height="721" loading="lazy" decoding="async"></span><span class="jx-entry__name">Мебель<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a><a class="jx-entry__item jx-entry__item--project" href="./JEREBTSOV_projects.html"><span class="jx-entry__media"><img src="./JEREBTSOV_projects_files/gi35hnvcbwj8dczrkyv5szboxyged2nn.webp" alt="" loading="lazy" decoding="async"></span><span class="jx-entry__name">Проекты<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a></div></section>
   <!-- /jx-entry -->
-
-  <section class="v2-author" aria-label="Рождено в тишине">
-    <figure class="v2-author__fig">
-      <img src="./JEREBTSOV_main_files/author.webp" alt="Основатель мастерской у комода HORSES" loading="lazy" srcset="./assets/img/author-360.webp 360w, ./assets/img/author-540.webp 540w, ./assets/img/author-720.webp 720w, ./assets/img/author-1024.webp 1024w" sizes="(max-width: 1152px) 100vw, 1120px" decoding="async">
-      <figcaption class="v2-author__hook"><span class="v2-author__title">Рождено в&nbsp;тишине</span><span class="v2-author__text">Мастерскую основал глухой дизайнер.<br>Всё, что он хочет сказать&nbsp;— он выражает формой, пропорциями и&nbsp;деталями.</span></figcaption>
-    </figure>
-  </section>
 
   <section class="v2-banner">
     <div class="v2-banner__in">
