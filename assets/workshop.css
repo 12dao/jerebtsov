@@ -15,7 +15,7 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-.jx-about {
+.jx-about .workshop {
   --jx-sans: Manrope, Arial, sans-serif;
   --jx-menu: var(--jx-sans);
   --jx-t1: 400 var(--jx-fs-1)/1.2 var(--jx-menu);
@@ -25,14 +25,6 @@
   --jx-cap: 400 var(--jx-fs-4)/1.5 var(--jx-sans);
   --jx-btn-font: 500 var(--jx-fs-4)/1 var(--jx-sans);
 }
-
-.jx-about > .jx-top { position: relative; inset: auto; }
-.jx-about > .bx-breadcrumb.breadcrumbs {
-  width: 100%;
-  margin: 0 auto;
-  padding-block: 22px 20px !important;
-}
-.jx-about .info-v3 { --hn: var(--jx-sans); }
 
 .jx-about .workshop__team {
   position: relative;
@@ -161,7 +153,6 @@
 }
 
 @media (max-width: 760px) {
-  .jx-about > .bx-breadcrumb.breadcrumbs { padding-block: 17px 15px !important; }
   .jx-about .workshop__spread { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .jx-about .workshop__history ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
