@@ -49,7 +49,7 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
   }
   .jx-veneer.jx-veneer--horses > img:first-child,
   .jx-veneer.jx-veneer--horses > canvas,
-  .jx-veneer.jx-veneer--horses::before,
+  .jx-veneer.jx-veneer--horses > .jx-veneer__lacquer,
   .jx-veneer.jx-veneer--horses::after {
     height: var(--frame-height);
     top: max(50% - var(--frame-height) / 2, 76px - var(--frame-height) * .4556);
@@ -74,7 +74,7 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
 .jx-veneer.jx-veneer--dune > img:first-child,
 .jx-veneer.jx-veneer--dune > canvas { object-fit: fill; }
 /* Плавная тень под белой шапкой. Слой золота идёт выше, без вырезов под буквами. */
-.jx-veneer--dune.is-overlay::before {
+.jx-veneer.is-overlay::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;
@@ -84,13 +84,13 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
   background: linear-gradient(180deg, rgb(13 8 6 / 58%), rgb(13 8 6 / 38%) 48%, rgb(13 8 6 / 12%) 78%, transparent);
 }
 @media (max-width: 900px), (max-height: 620px) {
-  .jx-veneer--dune.is-overlay::before { height: 112px; }
-  body:has(.jx-veneer--dune.is-overlay) .jx-top__in { padding-top: 6px; row-gap: 2px; grid-template-rows: 32px auto; }
-  body:has(.jx-veneer--dune.is-overlay) .jx-top__nav { padding-bottom: 5px; }
-  body:has(.jx-veneer--dune.is-overlay) .jx-top__nav a { min-height: 34px; }
+  .jx-veneer.is-overlay::before { height: 112px; }
+  body:has(.jx-veneer.is-overlay) .jx-top__in { padding-top: 6px; row-gap: 2px; grid-template-rows: 32px auto; }
+  body:has(.jx-veneer.is-overlay) .jx-top__nav { padding-bottom: 5px; }
+  body:has(.jx-veneer.is-overlay) .jx-top__nav a { min-height: 34px; }
 }
 /* Один оттенок светлого золота, один направленный блик для обеих коллекций. */
-.jx-veneer--horses::before,
+.jx-veneer--horses > .jx-veneer__lacquer,
 .jx-veneer--horses::after, .jx-veneer--dune::after {
   content: "";
   position: absolute;
@@ -109,33 +109,31 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
 }
 /* Под лаком продолжаются волокна конкретной панели в том же масштабе.
    Нейтральный серый в overlay оставляет цвет золота без изменений. */
-.jx-veneer--horses::before {
+.jx-veneer--horses > .jx-veneer__lacquer {
   z-index: 2;
-  background: url("../horses/wood.webp?v=6c49ccc3") 50% var(--veneer-y) / var(--metal-size, cover) no-repeat;
-  filter: grayscale(1) brightness(2.82) contrast(1.8);
+  background-size: var(--metal-size, cover);
+  background-position: 50% var(--veneer-y);
+  filter: grayscale(1) brightness(3.55) contrast(1.8);
   mix-blend-mode: overlay;
 }
-.jx-veneer--horses::after {
-  background-color: #c6b58e;
-  background-image: url("../horses/lacquer.svg?v=grain2"), linear-gradient(108deg,
-    transparent 4%, #dcd0b0 34%, #efe9d7 44%, #fffef9 50%,
-    #f6f3e8 53%, #dcd0b0 63%, transparent 92%);
-  background-blend-mode: overlay, normal;
-  background-size: var(--metal-size, cover), max(42vw, 260px) 100%;
-  background-position: 50% var(--veneer-y), var(--glint-position);
-}
-/* На Dune металл поверх теней. Белая полоса и ширина всего блика независимы. */
-.jx-veneer--dune::after {
+/* Золото над тенью. Ширина белого центра задаётся независимо от ширины блика. */
+.jx-veneer--dune::after, .jx-veneer--horses::after {
   background-color: var(--gold-base, #c6b58e);
   --shine: rgb(255 254 249 / var(--gold-amount, .57));
   --edge: var(--gold-core, 10.5%);
-  background-image: linear-gradient(108deg,
+  --beam: linear-gradient(108deg,
     transparent 0%, var(--shine) calc(50% - var(--edge)),
     var(--shine) calc(50% + var(--edge)), transparent 100%);
+  background-image: var(--beam);
   background-size: var(--gold-width, 126vw) 100%;
 }
-.jx-veneer--horses > .jx-veneer__light { opacity: .5; }
-.jx-veneer.jx-veneer--dune > .jx-veneer__light { mix-blend-mode: normal; }
+.jx-veneer--horses::after {
+  background-image: url("../horses/lacquer.svg?v=grain2"), var(--beam);
+  background-blend-mode: overlay, normal;
+  background-size: var(--metal-size, cover), var(--gold-width, 126vw) 100%;
+  background-position: 50% var(--veneer-y), var(--glint-position);
+}
+.jx-veneer:is(.jx-veneer--horses, .jx-veneer--dune) > .jx-veneer__light { mix-blend-mode: normal; }
 .jx-veneer > img[hidden] { display: none; }
 .jx-veneer > img:first-child, .jx-veneer > canvas {
   display: block;
@@ -167,7 +165,7 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
   padding-top: var(--jx-line-gap);
 }
 
-/* Настройки Dune занимают правый край под образцом. */
+/* Настройки света занимают правый край под образцом. */
 .jx-tune {
   position: fixed;
   z-index: 210;
@@ -180,7 +178,11 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
   --ink: #40362e;
   --line: #dfd9cf;
 }
-body:has(.jx-veneer--dune.is-overlay) .jx-tune { --menu-space: 0px; }
+body:has(.jx-veneer.is-overlay) .jx-tune { --menu-space: 0px; }
+body:has(.jx-veneer--horses) .jx-tune { --banner-height: max(186px, min(32vw, 48vh)); }
+@media (max-width: 720px) and (orientation: portrait) {
+  body:has(.jx-veneer--horses) .jx-tune { --banner-height: max(186px, 54vw); }
+}
 .jx-tune [hidden] { display: none !important; }
 .jx-tune button {
   appearance: none;
@@ -234,7 +236,7 @@ body:has(.jx-veneer--dune.is-overlay) .jx-tune { --menu-space: 0px; }
   flex-direction: column;
   position: relative;
   width: min(356px, 100vw);
-  max-height: min(94vh, max(260px, 100vh - max(153.45px, min(26.4vw, 39.6vh)) - var(--menu-space, 112px) - 20px));
+  max-height: min(94vh, max(260px, 100vh - var(--banner-height, max(153.45px, min(26.4vw, 39.6vh))) - var(--menu-space, 112px) - 20px));
   border: 1px solid var(--line);
   background: var(--paper);
   box-shadow: 0 6px 26px #20150d20;
@@ -292,7 +294,7 @@ body:has(.jx-veneer--dune.is-overlay) .jx-tune { --menu-space: 0px; }
   .jx-tune { bottom: 0; }
   .jx-tune button { min-height: 36px; }
   .jx-tune section { min-height: 165px; }
-  .jx-tune aside { width: min(380px, 100vw); max-height: max(256px, calc(100dvh - max(153.45px, 44.55vw) - var(--menu-space, 110px) - 12px)); }
+  .jx-tune aside { width: min(380px, 100vw); max-height: max(256px, calc(100dvh - var(--banner-height, max(153.45px, 44.55vw)) - var(--menu-space, 110px) - 12px)); }
   .jx-tune .jx-tune__dock { top: auto; bottom: 12px; }
   .jx-tune input[type=range] { height: 32px; }
 }
