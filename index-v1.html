@@ -8,10 +8,10 @@
     <link type="Image/svg+xml" href="./assets/favicon-red.svg" rel="icon">
     <link rel="preconnect" href="https://fonts.googleapis.com/">
     <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
-        <!-- Jost — геометрический гротеск в духе Futura, с кириллицей (надзаголовок) -->
+        <!-- Jost – геометрический гротеск в духе Futura, с кириллицей (надзаголовок) -->
         <link rel="stylesheet" href="./JEREBTSOV_main_files/lightgallery.min.css">
 
-    <title>JEREBTSOV — Стеновые панели и коллекционная мебель из ценных пород древесины</title>
+    <title>JEREBTSOV – Стеновые панели и коллекционная мебель из ценных пород древесины</title>
     
 <meta name="robots" content="index, follow">
 <script data-skip-moving="true">(function(w, d) {var v = w.frameCacheVars = {"CACHE_MODE":"HTMLCACHE","storageBlocks":[],"dynamicBlocks":[],"AUTO_UPDATE":true,"AUTO_UPDATE_TTL":120,"version":2};var inv = false;if (v.AUTO_UPDATE === false){if (v.AUTO_UPDATE_TTL && v.AUTO_UPDATE_TTL > 0){var lm = Date.parse(d.lastModified);if (!isNaN(lm)){var td = new Date().getTime();if ((lm + v.AUTO_UPDATE_TTL * 1000) >= td){w.frameRequestStart = false;w.preventAutoUpdate = true;return;}inv = true;}}else{w.frameRequestStart = false;w.preventAutoUpdate = true;return;}}var r = w.XMLHttpRequest ? new XMLHttpRequest() : (w.ActiveXObject ? new w.ActiveXObject("Microsoft.XMLHTTP") : null);if (!r) { return; }w.frameRequestStart = true;var m = v.CACHE_MODE; var l = w.location; var x = new Date().getTime();var q = "?bxrand=" + x + (l.search.length > 0 ? "&" + l.search.substring(1) : "");var u = l.protocol + "//" + l.host + l.pathname + q;r.open("GET", u, true);r.setRequestHeader("BX-ACTION-TYPE", "get_dynamic");r.setRequestHeader("X-Bitrix-Composite", "get_dynamic");r.setRequestHeader("BX-CACHE-MODE", m);r.setRequestHeader("BX-CACHE-BLOCKS", v.dynamicBlocks ? JSON.stringify(v.dynamicBlocks) : "");if (inv){r.setRequestHeader("BX-INVALIDATE-CACHE", "Y");}try { r.setRequestHeader("BX-REF", d.referrer || "");} catch(e) {}if (m === "APPCACHE"){r.setRequestHeader("BX-APPCACHE-PARAMS", JSON.stringify(v.PARAMS));r.setRequestHeader("BX-APPCACHE-URL", v.PAGE_URL ? v.PAGE_URL : "");}r.onreadystatechange = function() {if (r.readyState != 4) { return; }var a = r.getResponseHeader("BX-RAND");var b = w.BX && w.BX.frameCache ? w.BX.frameCache : false;if (a != x || !((r.status >= 200 && r.status < 300) || r.status === 304 || r.status === 1223 || r.status === 0)){var f = {error:true, reason:a!=x?"bad_rand":"bad_status", url:u, xhr:r, status:r.status};if (w.BX && w.BX.ready && b){BX.ready(function() {setTimeout(function(){BX.onCustomEvent("onFrameDataRequestFail", [f]);}, 0);});}w.frameRequestFail = f;return;}if (b){b.onFrameDataReceived(r.responseText);if (!w.frameUpdateInvoked){b.update(false);}w.frameUpdateInvoked = true;}else{w.frameDataString = r.responseText;}};r.send();var p = w.performance;if (p && p.addEventListener && p.getEntries && p.setResourceTimingBufferSize){var e = 'resourcetimingbufferfull';var h = function() {if (w.BX && w.BX.frameCache && w.BX.frameCache.frameDataInserted){p.removeEventListener(e, h);}else {p.setResourceTimingBufferSize(p.getEntries().length + 50);}};p.addEventListener(e, h);}})(window, document);</script>
@@ -68,7 +68,7 @@
 <!-- ==========  HERO SPLIT  ========== -->
 <section class="hero-split hero-split--overlay" id="heroSplit">
 
-    <!-- Левая половина — визуал -->
+    <!-- Левая половина – визуал -->
     <div class="hero-split__media">
         <div class="swiper hero-swiper">
             <div class="swiper-wrapper">
@@ -113,7 +113,7 @@
         </div>
     </div>
 
-    <!-- Правая половина — тёмная панель -->
+    <!-- Правая половина – тёмная панель -->
     <div class="hero-split__panel">
         <div class="hero-split__inner" id="heroSplitInner">
             <h1 class="hero-split__title">Корень ореха</h1>
@@ -123,7 +123,7 @@
             </div>
         </div>
 
-        <!-- Пагинатор: стрелки и квадратики слайдов; активный слайд —
+        <!-- Пагинатор: стрелки и квадратики слайдов; активный слайд –
              анимированный фирменный знак -->
         <div class="hero-split__pager">
             <button class="hero-split__arrow hero-split__arrow--prev" type="button" aria-label="Предыдущий слайд">
@@ -144,7 +144,7 @@
     /* жест вертикальной прокрутки всегда отдаём странице */
     touch-action: pan-y;
 
-    /* Акцидентный шрифт героя. Чтобы поменять — правится только эта строка.
+    /* Акцидентный шрифт героя. Чтобы поменять – правится только эта строка.
        Futura / Century Gothic подхватятся, если установлены у пользователя. */
     --hero-display: 'Jost', 'Futura', 'Century Gothic', 'Manrope', sans-serif;
     --hero-title: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;
@@ -158,7 +158,7 @@
     margin: 0;
     padding: 0;              /* перебиваем общий отступ section в шаблоне */
     /* высота не даёт половинам вытянуться в узкие полосы на телефоне:
-       на широком экране — весь экран, на узком — пропорция ~1.15 : 1 */
+       на широком экране – весь экран, на узком – пропорция ~1.15 : 1 */
     height: min(100svh, 115vw);
     min-height: 420px;
     background-color: #1c1c1c;
@@ -200,7 +200,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    /* приглушаем кадр — общий тон с тёмной панелью справа */
+    /* приглушаем кадр – общий тон с тёмной панелью справа */
     filter: brightness(0.86) contrast(1.04) saturate(0.96);
     transform: scale(1.06);
     transition: transform 7s cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -215,7 +215,7 @@
 .hero-split__video--mob  { display: none; }
 
 /* ---- Правая половина ---- */
-/* Всё внутри панели считается от ширины экрана — половины не переносятся,
+/* Всё внутри панели считается от ширины экрана – половины не переносятся,
    а плавно ужимаются вместе с типографикой */
 .hero-split__panel {
     position: relative;
@@ -224,7 +224,7 @@
     justify-content: center;
     align-items: center;
     padding: clamp(56px, 9vw, 120px) clamp(14px, 3.2vw, 56px) clamp(52px, 8vw, 96px);
-    /* тёплый фон страницы, а не чистый белый — иначе на стыке с секциями шов */
+    /* тёплый фон страницы, а не чистый белый – иначе на стыке с секциями шов */
     background-color: #f6f4ef;
 }
 
@@ -243,9 +243,9 @@
     transform: translateY(10px);
 }
 
-/* Описание под заголовком — в одном стиле и размере с пунктами меню:
+/* Описание под заголовком – в одном стиле и размере с пунктами меню:
    Helvetica regular, 15px, с заглавной буквы.
-   На десктопе шрифты бронзовые (тёмный фон), на мобильном оверлее — белые. */
+   На десктопе шрифты бронзовые (тёмный фон), на мобильном оверлее – белые. */
 .hero-split__eyebrow {
     display: block;
     font-family: var(--hero-title);
@@ -275,7 +275,7 @@
 
 /* Фирменный элемент: два залитых квадрата со сдвигом по диагонали,
    в цвет заголовка. Цикличная «шахматная» анимация: квадраты шагают
-   по клеткам 2×2 по кругу — влево, вниз, вправо, вверх — всегда
+   по клеткам 2×2 по кругу – влево, вниз, вправо, вверх – всегда
    оставаясь в противоположных углах. */
 /* Пагинатор внизу панели: стрелки, квадратики слайдов, знак по центру */
 .hero-split__pager {
@@ -292,8 +292,8 @@
             user-select: none;
 }
 
-/* Пагинатор: у каждого слайда слот 12×12 — ряд не дёргается при
-   смене активного. Неактивный слайд — квадрат 2×2 в центре слота. */
+/* Пагинатор: у каждого слайда слот 12×12 – ряд не дёргается при
+   смене активного. Неактивный слайд – квадрат 2×2 в центре слота. */
 .hero-split__pager .hero-split__dots {
     display: flex;
     align-items: center;
@@ -344,7 +344,7 @@
     margin: -11px 0 0 -11px;
 }
 
-/* Активный слайд — фирменный знак: квадраты «вкатываются» с полуоборота
+/* Активный слайд – фирменный знак: квадраты «вкатываются» с полуоборота
    и дальше продолжают шагать по кругу */
 .hero-split__dot--active {
     cursor: default;
@@ -415,7 +415,7 @@
 
 
 
-/* Четыре шага за цикл; каждый переход занимает ~6% времени, остальное — паузы.
+/* Четыре шага за цикл; каждый переход занимает ~6% времени, остальное – паузы.
    Верхний-правый: влево → вниз → вправо → вверх (против часовой). */
 @keyframes hero-sq-walk-a {
     0%, 19%   { transform: none; }
@@ -425,7 +425,7 @@
     100%      { transform: none; }
 }
 
-/* Нижний-левый — зеркально: вправо → вверх → влево → вниз */
+/* Нижний-левый – зеркально: вправо → вверх → влево → вниз */
 @keyframes hero-sq-walk-b {
     0%, 19%   { transform: none; }
     25%, 44%  { transform: translate(6px, 0); }
@@ -443,13 +443,13 @@
 }
 
 .hero-split__actions {
-    /* отступ уменьшен — между заголовком и кнопкой теперь стоят квадраты */
+    /* отступ уменьшен – между заголовком и кнопкой теперь стоят квадраты */
     margin-top: clamp(18px, 3vw, 40px);
     max-width: 100%;
 }
 
 /* Фирменная кнопка-шахматка. Паттерн лежит на двух псевдослоях:
-   ::before — базовая плотность, ::after — плотный слой для ховера.
+   ::before – базовая плотность, ::after – плотный слой для ховера.
    Плотность задаётся переменными --checker/--checker-hover, поэтому может
    зависеть от фона (JS подставляет значения по яркости кадра).
    Ховер: паттерн «переступает» на клетку по диагонали (как фирменный знак),
@@ -457,7 +457,7 @@
 .hero-split__btn.btn {
     --cell: 6px;
     /* Клетка держит фактуру, но кнопка не должна теряться на светлой панели:
-       0.13 читалось только текстом. Контура нет — плотность и микро-капс.
+       0.13 читалось только текстом. Контура нет – плотность и микро-капс.
        Тон квадратов светлее: средняя бронза вместо тёмной. */
     --checker: rgba(138, 113, 97, 0.20);
     --checker-hover: rgba(138, 113, 97, 0.34);
@@ -555,7 +555,7 @@
     }
 }
 
-/* Альбомная ориентация телефона — половины и так низкие, поднимаем точки */
+/* Альбомная ориентация телефона – половины и так низкие, поднимаем точки */
 @media (max-height: 460px) {
     .hero-split {
         min-height: 300px;
@@ -568,7 +568,7 @@
 }
 
 /* ==========  МОБИЛЬНЫЙ ВАРИАНТ Б: фото во весь экран, текст поверх  ==========
-   Включается классом hero-split--overlay на секции. Десктоп не меняется —
+   Включается классом hero-split--overlay на секции. Десктоп не меняется –
    правила работают только до 900px. Без класса действует вариант А (сплит). */
 @media (max-width: 900px) {
     .hero-split--overlay {
@@ -602,7 +602,7 @@
     html.jx-adaptive .hero-split__dot::after,
     html.jx-adaptive .hero-split__dot--active::before { background-color: #fff; }
 
-    /* Кадру возвращаем полную яркость — он теперь главный */
+    /* Кадру возвращаем полную яркость – он теперь главный */
     .hero-split--overlay .hero-split__img,
     .hero-split--overlay .hero-split__video {
         filter: brightness(0.96) contrast(1.02);
@@ -715,7 +715,7 @@
 
 <style>
 /* Один блок «о мастерской»: хук-заголовок + описание + кадр,
-   ниже — портрет автора с хуком. Раньше это были два дублирующих блока. */
+   ниже – портрет автора с хуком. Раньше это были два дублирующих блока. */
 .studio {
     padding: clamp(72px, 9vw, 130px) clamp(20px, 5.5vw, 80px) 0;
 }
@@ -815,7 +815,7 @@
     object-fit: cover;
 }
 
-/* Портрет автора с хуком — на всю ширину под текстом */
+/* Портрет автора с хуком – на всю ширину под текстом */
 .studio__author {
     grid-column: 1 / -1;
     position: relative;
@@ -897,7 +897,7 @@
 </section>
 
 <style>
-/* Тёмно-бронзовая эмоциональная секция — ритм страницы, как у референса */
+/* Тёмно-бронзовая эмоциональная секция – ритм страницы, как у референса */
 .design-story {
     margin-top: clamp(72px, 9vw, 130px);
     background-color: #2e2622;
@@ -1109,7 +1109,7 @@
 
 <style>
 /* ==========  КОЛЛЕКЦИИ: карточки в стилистике Bentley  ========== */
-/* Шапка секции — та же система, что у «Вопросы и ответы» и «Отзывы»:
+/* Шапка секции – та же система, что у «Вопросы и ответы» и «Отзывы»:
    заголовок 300 по центру, анимированный знак, приглушённый подзаголовок */
 .showcase__header {
     text-align: center;
@@ -1170,7 +1170,7 @@
     margin: clamp(40px, 5vw, 64px) 0 22px;
 }
 
-/* Заголовок раздела — вход в соответствующий раздел каталога */
+/* Заголовок раздела – вход в соответствующий раздел каталога */
 .col-group__link {
     display: inline-flex;
     align-items: center;
@@ -1922,7 +1922,7 @@
 <style>
 /* ==========  НОВЫЙ СТИЛЬ НИЖНИХ СЕКЦИЙ  ========== */
 
-/* --- Заголовки «Вопросы и ответы» и «Отзывы» — как «Коллекции» --- */
+/* --- Заголовки «Вопросы и ответы» и «Отзывы» – как «Коллекции» --- */
 .faq-v2__title,
 .reviews-v2__title {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -1937,7 +1937,7 @@
     color: #040404;
 }
 
-/* --- Разделители секций — фирменный шагающий знак вместо линий и ромба --- */
+/* --- Разделители секций – фирменный шагающий знак вместо линий и ромба --- */
 .faq-v2__divider::before,
 .faq-v2__divider::after,
 .reviews-v2__divider::before,
@@ -1988,7 +1988,7 @@
     stroke: #55453a;
 }
 
-/* --- Отзывы: акцент на тексте, но с опорой — линия и фирменный знак,
+/* --- Отзывы: акцент на тексте, но с опорой – линия и фирменный знак,
    иначе секция читается как пустое место --- */
 .reviews-v2__card {
     border-radius: 0;
@@ -2054,7 +2054,7 @@
     color: #8a7161;
 }
 
-/* --- Стрелки и счётчик отзывов — как пагинатор героя --- */
+/* --- Стрелки и счётчик отзывов – как пагинатор героя --- */
 .reviews-v2__arrow {
     width: 36px;
     height: 36px;
@@ -2084,7 +2084,7 @@
     color: #55453a;
 }
 
-/* --- Карточка-CTA в «Коллекциях» — крупная фирменная шахматка --- */
+/* --- Карточка-CTA в «Коллекциях» – крупная фирменная шахматка --- */
 .showcase__card--cta {
     background: #232323;
     background-image:
@@ -2117,7 +2117,7 @@
 .corner-squares i:nth-child(2) { right: 104px; bottom: 104px; background-color: rgba(85, 69, 58, 0.34); }
 .corner-squares i:nth-child(3) { right: 208px; bottom: 208px; background-color: rgba(85, 69, 58, 0.2); }
 
-/* встречная диагональ — полупрозрачная */
+/* встречная диагональ – полупрозрачная */
 .corner-squares i:nth-child(4) { right: 104px; bottom: 0;     background-color: rgba(85, 69, 58, 0.16); }
 .corner-squares i:nth-child(5) { right: 208px; bottom: 104px; background-color: rgba(85, 69, 58, 0.12); }
 .corner-squares i:nth-child(6) { right: 0;     bottom: 208px; background-color: rgba(85, 69, 58, 0.12); }
@@ -2215,7 +2215,7 @@
 
 <script>
 (function() {
-    // lum — яркость нижней трети кадра (зона кнопки на мобильном), 0…1
+    // lum – яркость нижней трети кадра (зона кнопки на мобильном), 0…1
     var slidesData = [
         {"title":"Корень ореха","text":"Тумба из новой коллекции","link":"./JEREBTSOV_col_koren-oreha.html","lum":0.12},
         {"title":"JEREBTSOV","text":"Новая коллекция 2026","link":"./JEREBTSOV_catalog.html","lum":0.35},
@@ -2411,6 +2411,6 @@
 </script>
 
 
-<script src="./assets/i18n-en.js?v=5ac51385" defer></script>
-<script src="./assets/site.js?v=cf16ec1b" defer></script>
+<script src="./assets/i18n-en.js?v=daf321a3" defer></script>
+<script src="./assets/site.js?v=b4c907eb" defer></script>
 </body><!--06d70776ebe1a49d1f939c6ecab04b6c--></html>

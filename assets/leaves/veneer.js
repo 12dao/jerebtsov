@@ -233,7 +233,7 @@
         slider.value = values[id];
         if (id === 'blend' && !leaves) {
           label.querySelector('output').value = (100 - values.blend) + ' / ' + values.blend;
-          slider.setAttribute('aria-valuetext', '1 — ' + (100 - values.blend) + '%, 4 — ' + values.blend + '%');
+          slider.setAttribute('aria-valuetext', '1 – ' + (100 - values.blend) + '%, 4 – ' + values.blend + '%');
           continue;
         }
         label.querySelector('output').value = (values[id] > 0 && id === 'offset' ? '+' : '') + values[id] + (id === 'tilt' ? '°' : '%');

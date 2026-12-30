@@ -138,8 +138,8 @@ def put_footer(s):
 def put_tagline(s):
     """Сохраняем название страницы перед общим слоганом во вкладке браузера."""
     text = ' '.join(TAGLINE)
-    s = re.sub(r'(<title>[^<]*?JEREBTSOV)(?: — [^<]*)?</title>',
-               lambda m: m[1] + ' — ' + text + '</title>', s, count=1)
+    s = re.sub(r'(<title>[^<]*?JEREBTSOV)(?: [–\u2014] [^<]*)?</title>',
+               lambda m: m[1] + ' – ' + text + '</title>', s, count=1)
     return re.sub(r'(<(?:p|h1) class="(v7-tagline|v2-tagline|showcase__subtitle)">).*?(</(?:p|h1)>)',
                   lambda m: m[1] + ('<br> '.join(TAGLINE) if m[2] == 'v7-tagline' else text) + m[3], s, flags=re.S)
 
