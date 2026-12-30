@@ -21,33 +21,43 @@ body:has(.jx-veneer--leaves) .jx-top--photo :is(.jx-top__nav, .jx-sw) a {
 body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
   filter: brightness(0) drop-shadow(0 0 1.5px #ecdac1);
 }
-/* Мягкий переход к тёмному шпону сохраняет контраст чёрного знака и меню. */
-.jx-top.jx-top--dark-wood::before {
-  background: linear-gradient(to bottom, var(--jx-bg), rgba(246,244,239,.8) 44%, transparent);
-}
-/* Тёмный шпон. Перелив дерева остаётся под металлическими вставками. */
+/* Белая шапка на тёмном шпоне Dune и Horses. */
+.jx-top.jx-top--dark-wood::before { content: none; background: none; }
+.jx-top.jx-top--dark-wood .jx-top__logo img { filter: brightness(0) invert(1); }
+.jx-top.jx-top--dark-wood .jx-top__nav a,
+.jx-top.jx-top--dark-wood .jx-sw a { color: #fff; }
+.jx-top.jx-top--dark-wood .jx-sw a:not(.is-on):not(:hover) { opacity: .8; }
 .jx-veneer--horses, .jx-veneer--dune { background: #2b221d; }
+/* Общий кадр 2:1 для шпона, света и векторов HRS_2_2.
+   Верхний силуэт начинается на 22,78% ширины от верхней кромки кадра. */
 .jx-veneer--horses {
-  --veneer-y: 76%;
-  --metal: url("../horses/inlay.svg");
-  --metal-size: 100% 100%;
-  --metal-top: 40px;
-}
-/* По одному векторному фрагменту на панель. При нехватке высоты
-   вписываем силуэты между меню и нижней кромкой без растяжения. */
-@media (max-width: 1440px), (max-height: 520px) {
-  .jx-veneer--horses { --metal-top: 100px; }
+  --metal: url("../horses/inlay.svg?v=2b9dc884");
+  --veneer-y: max(50%, calc(112px - 22.78vw));
 }
 @media (max-width: 720px) {
-  /* Три центральные панели из пяти. */
-  .jx-veneer--horses { --veneer-width: 166.667%; --metal-top: 110px; }
+  .jx-veneer--horses {
+    --veneer-width: min(168%, 920px);
+    --veneer-y: max(50%, calc(114px - min(38.27vw, 209.6px)));
+  }
 }
-/* Dune — белое меню прямо на шпоне. */
-body:has(.jx-veneer--dune) .jx-top.jx-top--dark-wood::before { content: none; background: none; }
-body:has(.jx-veneer--dune) .jx-top.jx-top--dark-wood .jx-top__logo img { filter: brightness(0) invert(1); }
-body:has(.jx-veneer--dune) .jx-top.jx-top--dark-wood .jx-top__nav a,
-body:has(.jx-veneer--dune) .jx-top--dark-wood .jx-sw a { color: #fff; }
-body:has(.jx-veneer--dune) .jx-top--dark-wood .jx-sw a:not(.is-on):not(:hover) { opacity: .8; }
+@media (min-aspect-ratio: 8/3) and (min-width: 960px) {
+  /* В низком окне оставляем под фигурой запас. Каждый конь в SVG
+     вписывается в свой участок панели с исходными пропорциями. */
+  .jx-veneer--horses {
+    --frame-height: min(50vw, calc((max(186px, 48vh) - 94px) * 7.5));
+    --metal-size: 100% 100%;
+  }
+  .jx-veneer.jx-veneer--horses > img:first-child,
+  .jx-veneer.jx-veneer--horses > canvas,
+  .jx-veneer.jx-veneer--horses::after {
+    height: var(--frame-height);
+    top: max(50% - var(--frame-height) / 2, 76px - var(--frame-height) * .4556);
+    object-fit: fill;
+  }
+  body:has(.jx-veneer--horses) .jx-top__in { padding-top: 4px; row-gap: 0; grid-template-rows: 30px auto; }
+  body:has(.jx-veneer--horses) .jx-top__nav { padding-bottom: 4px; }
+  body:has(.jx-veneer--horses) .jx-top__nav a { min-height: 28px; }
+}
 .jx-veneer--dune {
   height: min(26.4vw, 39.6vh);
   min-height: 153.45px;
