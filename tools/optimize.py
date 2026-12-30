@@ -39,11 +39,13 @@ SIZES = [
     ('v2-entry__media', '(max-width: 760px) 50vw, 560px'),
     ('v2-pubs__item', '(max-width: 700px) 50vw, 370px'),
     ('v2-story__media', '(max-width: 700px) 100vw, 660px'),
-    ('v2-banner', '(max-width: 1152px) 100vw, 1120px'),
     ('jx-hero', '100vw'),
 ]
 DEFAULT_SIZES = '(max-width: 1152px) 100vw, 1120px'
-SKIP_CLASSES = ('v2-pubs__main',)  # site.js меняет у неё src — srcset помешал бы
+SKIP_CLASSES = (
+    'v2-pubs__main',  # site.js меняет у неё src — srcset помешал бы
+    'v2-banner__in',  # Надпись и логотипы теряют резкость при повторном сжатии.
+)
 
 
 def variants(src_rel, tiny=False):
