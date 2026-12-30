@@ -156,12 +156,11 @@ def build_page():
                   '" href="./JEREBTSOV_info_service.html">')
     s = put_side_item(s, active=True)
     a = s.index('<section class="info-section"')
-    b = s.index('</nav>', s.index('<nav class="info-pager"')) + len('</nav>')
+    b = s.index('</section>', a) + len('</section>')
     body = '''<section class="info-section" id="faq">
         <div class="info-wrap">
 
             <header class="info-head">
-                <span class="info-head__label">Коротко о главном</span>
                 <h1 class="info-head__title info-head__title--h1">Вопросы и ответы</h1>
                 <div class="info-head__divider" aria-hidden="true"><span class="info-head__sq info-head__sq--a"></span><span class="info-head__sq info-head__sq--b"></span></div>
                 <p class="info-head__subtitle">Самые частые вопросы о&nbsp;панелях и&nbsp;мебели. Подробности читайте в&nbsp;разделах «Информации».</p>
@@ -174,12 +173,6 @@ def build_page():
                 </div>
             </div>
 
-        </div></section>
-        <nav class="info-pager" aria-label="Соседние разделы">
-            <a class="info-pager__link info-pager__link--next" href="./JEREBTSOV_info.html">
-                <span class="info-pager__dir">Следующий раздел</span>
-                <span class="info-pager__name">О нас</span>
-            </a>
-        </nav>'''
+        </div></section>'''
     s = s[:a] + body + s[b:]
     return put_faq(s)

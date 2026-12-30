@@ -39,8 +39,8 @@ def _links(items):
 def footer_html():
     return ('<footer class="jx-foot" id="footer">\n'
             '  <div class="jx-foot__in">\n'
-            '    <div class="jx-foot__brand"><a class="jx-foot__logo" href="./index.html"><img src="./assets/logo-white.svg" alt="JEREBTSOV" width="124" height="30"></a>'
-            '<p class="jx-foot__tag">Панели из натурального шпона ценных пород дерева</p></div>\n'
+            '    <div class="jx-foot__brand"><a class="jx-foot__logo" href="./index.html"><img src="./assets/logo-sand.svg" alt="JEREBTSOV" width="124" height="30"></a>'
+            '<p class="jx-foot__tag">Стеновые панели и коллекционная мебель<br>из ценных пород дерева</p></div>\n'
             '    <nav class="jx-foot__col" aria-label="Навигация"><span class="jx-foot__h">Навигация</span><ul>%s</ul></nav>\n'
             '    <nav class="jx-foot__col" aria-label="Информация"><span class="jx-foot__h">Информация</span><ul>%s</ul></nav>\n'
             '    <div class="jx-foot__col jx-foot__contacts"><span class="jx-foot__h">Контакты</span>%s%s</div>\n'
@@ -60,7 +60,7 @@ PROJECT_ENTRY = ('./JEREBTSOV_projects.html', 'Проекты',
 def entry_html(heading=True):
     """heading=True — с заголовком «Каталог» (главная); на странице каталога заголовка нет."""
     head = '<h2 class="jx-t1 jx-entry__head" id="jx-entry-h">Каталог</h2>' if heading else ''
-    arrow = '<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg>' if heading else ''
+    arrow = '<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg>'
     entries = [('./JEREBTSOV_catalog.html#' + group, name, src, '', ' width="823" height="721"')
                for group, name, src in ENTRY]
     entries.append((*PROJECT_ENTRY, ' jx-entry__item--project', ''))

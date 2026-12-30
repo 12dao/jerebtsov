@@ -1,7 +1,18 @@
-/* Обе кромки каждой серии совпадают с линией под навигацией. */
-.jx-pr {
-  --frame-gap: clamp(8px, 1.4vw, 18px);
-  padding-top: clamp(28px, 3.2vw, 48px);
+.jx-pr { --frame-gap: clamp(8px, 1.4vw, 18px); }
+.jx-pr__works { min-width: 0; }
+.jx-pr .jx-proj__head { padding-top: 0; }
+.jx-pr .jx-cat__side { max-height: calc(100svh - 64px); overflow-y: auto; scrollbar-width: thin; }
+@media (max-width: 900px) {
+  .jx-pr .jx-cat__side {
+    position: sticky !important; z-index: 5; top: 0; background: var(--jx-bg) !important;
+    padding: 8px 0 !important; margin-bottom: 20px; overflow: visible;
+  }
+  .jx-pr .info-side__nav[data-project-nav] {
+    overflow-x: auto !important; flex-wrap: nowrap !important; scrollbar-width: none;
+    column-gap: 22px !important;
+  }
+  .jx-pr .info-side__nav::-webkit-scrollbar { display: none; }
+  .jx-pr .jx-proj { scroll-margin-top: 60px; }
 }
 .jx-proj { display: grid; gap: var(--frame-gap); scroll-margin-top: var(--jx-line-gap); }
 .jx-proj + .jx-proj {

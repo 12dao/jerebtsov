@@ -193,7 +193,7 @@ ITEMS.insert(next(i for i, it in enumerate(ITEMS) if it['group'] == 'furniture')
              dict(slug='starsky', name='Звёздное небо', group='panels', img='./assets/starsky-card.jpg', page='./JEREBTSOV_starsky.html'))
 ITEMS.insert(next(i for i, it in enumerate(ITEMS) if it['group'] == 'furniture'),
              dict(slug='acoustic', name='STEREO', group='furniture',
-                  price='Цена по запросу', img='./assets/acoustic/catalog-stereo.webp', page='./JEREBTSOV_product_acoustic.html'))
+                  price='Цена по запросу', img='./assets/acoustic/catalog-stereo.webp', page='./JEREBTSOV_product_acoustic2.html'))
 ITEMS.append(dict(slug='radiola', name='Радиола Космос-001', group='furniture', img='./JEREBTSOV_product_radiola_files/hero-01.jpg', page='./JEREBTSOV_product_radiola.html'))
 
 GROUP_NAME = {'panels': PANEL, 'furniture': FURN}
@@ -243,14 +243,6 @@ def jsonblock(id_, data):
 # подпись-ссылка с маленькой стрелкой справа (как подпись слайдера на главной)
 ARR = ('<svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">'
        '<path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg>')
-PAGER_L = ('<svg class="info-pager__arr" viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">'
-           '<path d="M21 1 2 35l19 34"/></svg>')
-def back_link(href, dir_, name):
-    """Стрелка «назад» — тот же вид, что «Предыдущий раздел» в «Информации»."""
-    return ('<nav class="info-pager jx-back" aria-label="Назад"><a class="info-pager__link info-pager__link--prev" href="%s">%s'
-            '<span class="info-pager__txt"><span class="info-pager__dir">%s</span><span class="info-pager__name">%s</span></span></a></nav>'
-            % (href, PAGER_L, esc(dir_), esc(name)))
-
 def arr_link(href, text, cls=''):
     return '<a class="jx-arr%s" href="%s"><span>%s</span>%s</a>' % ((' ' + cls) if cls else '', href, esc(text), ARR)
 
@@ -383,8 +375,6 @@ def build_collections():
         if deliv:
             delivery = '<section class="jx-specs jx-desc"><h2 class="jx-t2">Доставка и оплата</h2><div class="jx-desc__body"><ul>%s</ul></div></section>' % ''.join(
                 '<li>%s</li>' % esc(x) for x in deliv)
-        # внизу — не «другие коллекции», а стрелка назад в каталог (как «соседние разделы» в «Информации»)
-        more = back_link('./JEREBTSOV_catalog.html#' + g, 'Вернуться в каталог', GROUP_NAME[g])
         actions = '<button type="button" class="jx-btn order-button">Заказать</button>'
         if it.get('projects'):
             actions += '<a class="jx-btn jx-btn--ghost" href="./JEREBTSOV_projects.html#%s">Смотреть в проектах</a>' % it['projects'][0]
@@ -408,7 +398,6 @@ def build_collections():
 %s
 %s
 %s
-%s
 </div>
 </main>
 %s""" % (VENEER_HERO.format(slug=it['slug'], name=esc(it['name']),
@@ -421,7 +410,7 @@ def build_collections():
              ('<p class="jx-col__price">%s</p>\n' % esc(it['price'])) if it.get('price') else '',
              ('<p class="jx-col__text">%s</p>\n' % esc(lead)) if lead else '',
              ('<ul class="jx-col__list">%s</ul>\n' % ''.join('<li>%s</li>' % esc(b) for b in params)) if params else '',
-             actions, about, vars_html, specs, delivery, more, jsonblock('jx-gallery', frames))
+             actions, about, vars_html, specs, delivery, jsonblock('jx-gallery', frames))
         fn = 'JEREBTSOV_col_%s.html' % it['slug']
         write(fn, page('%s | JEREBTSOV' % it['name'], './JEREBTSOV_catalog.html', content,
                        VENEER_HEAD if veneer else ''))
@@ -491,11 +480,15 @@ def build_projects():
     featured = ('horses-oak', 'tumba-krylya')
     projects = [P(slug) for slug in featured] + [p for p in PROJECTS if p['slug'] not in featured]
     articles = []
+    menu = []
+    labels = {'horses-oak': 'Horses · Дуб', 'horses-ash': 'Horses · Ясень'}
     for p in projects:
         it = next((i for i in ITEMS if item_href(i) == p['link']), None)
         lead = item_lead(it) if it else ''
         desc = f'<p class="jx-proj__desc">{esc(lead)}</p>' if lead else ''
         slug = p['slug']
+        label = labels.get(slug, p['title'])
+        menu.append(f'<a class="info-side__item" href="#{slug}"><span class="info-side__text">{esc(label)}</span></a>')
         articles.append(f'''<article class="jx-proj" id="{slug}" aria-labelledby="{slug}-title">
 <header class="jx-proj__head">
   <h2 class="jx-t1" id="{slug}-title">{esc(p['title'])}</h2>
@@ -504,16 +497,25 @@ def build_projects():
 </header>
 {project_media(p)}
 </article>''')
-    content = '''<main class="jx-page jx-pr">
+    content = '''<main class="jx-page jx-cat jx-pr">
 <div class="container">
+%s
 <h1 class="jx-sr">Проекты</h1>
+<div class="jx-cat__layout">
+<aside class="info-side jx-cat__side">
+<nav class="info-side__nav" data-project-nav aria-label="Проекты">%s</nav>
+</aside>
+<div class="jx-pr__works">
 %s
 <section class="jx-cta">
 <p class="jx-cta__t">Ваш следующий проект</p>
 <button type="button" class="jx-btn order-button">Обсудить проект</button>
 </section>
 </div>
-</main>''' % '\n'.join(articles)
+</div>
+</div>
+</main>''' % (crumbs([('Главная', './index.html'), ('Каталог', './JEREBTSOV_catalog.html'), ('Проекты', None)]),
+             '\n'.join(menu), '\n'.join(articles))
     assets = ('<link rel="stylesheet" href="./assets/projects.css">\n'
               '<script src="./assets/projects.js" defer></script>\n')
     write('JEREBTSOV_projects.html', page('Проекты | JEREBTSOV', None, content, assets))

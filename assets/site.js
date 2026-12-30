@@ -401,29 +401,66 @@
     });
   }
 
-  /* ---------- Главная V2: отзывы — лента карточек со стрелками ---------- */
+  // При смене кадра сохраняем фокус на кнопке. Число позиций отзывов зависит от ширины.
+  function makeDots(root, go, label) {
+    var active;
+    if (root) {
+      root.setAttribute('role', 'group');
+      root.setAttribute('aria-label', label);
+    }
+    return function (count, index) {
+      if (!root) return;
+      if (root.children.length !== count) {
+        root.hidden = count < 2;
+        root.textContent = '';
+        for (var k = 0; k < count; k++) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('aria-label', (k + 1) + ' / ' + count);
+          btn.addEventListener('click', go.bind(null, k));
+          root.appendChild(btn);
+        }
+      }
+      var next = root.children[index];
+      if (active === next) return;
+      if (active) active.removeAttribute('aria-current');
+      if (next) next.setAttribute('aria-current', 'true');
+      active = next;
+    };
+  }
+
   function initReviews() {
     var root = document.querySelector('[data-jx-reviews]');
     if (!root) return;
     var list = root.querySelector('.v2-reviews__list');
+    var card = list.querySelector('.v2-review');
+    if (!card) return;
+    var dots = makeDots(root.querySelector('[data-review-dots]'), go, tr('Отзывы'));
+    var step, count;
+    function current() {
+      return Math.max(0, Math.min(count - 1, Math.round(list.scrollLeft / step)));
+    }
+    function sync() { dots(count, current()); }
+    function measure() {
+      step = card.getBoundingClientRect().width + (parseFloat(getComputedStyle(list).columnGap) || 0);
+      count = step ? Math.round((list.scrollWidth - list.clientWidth) / step) + 1 : 1;
+      sync();
+    }
+    function go(index) {
+      var instant = index < 0 || index >= count || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      list.scrollTo({left: ((index + count) % count) * step, behavior: instant ? 'instant' : 'smooth'});
+    }
     root.querySelectorAll('[data-rev-go]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var card = list.querySelector('.v2-review');
-        if (!card) return;
-        var step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(list).columnGap);
-        var dir = Number(btn.getAttribute('data-rev-go'));
-        if (document.documentElement.classList.contains('jx-adaptive')) {
-          var end = list.scrollWidth - list.clientWidth;
-          // На краях сразу показываем противоположную группу, без прокрутки всей ленты.
-          if (dir < 0 && list.scrollLeft < 1) { list.scrollLeft = end; return; }
-          if (dir > 0 && list.scrollLeft >= end - 1) { list.scrollLeft = 0; return; }
-        }
-        var motion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-        list.scrollBy({ left: step * dir, behavior: motion });
-      });
+      btn.addEventListener('click', function () { go(current() + Number(btn.getAttribute('data-rev-go'))); });
     });
+    list.addEventListener('scroll', sync, {passive: true});
+    if (window.ResizeObserver) {
+      var observer = new ResizeObserver(measure);
+      observer.observe(card);
+      observer.observe(list);
+    } else window.addEventListener('resize', measure);
+    measure();
   }
-
 
   function initCatalog() {
     var nav = document.querySelector('[data-jx-catnav]');
@@ -454,6 +491,7 @@
     var root = document.querySelector('[data-jx-slider]');
     if (!root) return;
     var slides = root.querySelectorAll('.v2-slide'), n = slides.length, i = 0;
+    var dots = makeDots(root.querySelector('[data-slide-dots]'), show, tr('Работы мастерской'));
     var cap = document.querySelector('[data-jx-cap]');
     var more = document.querySelector('[data-jx-go]');
     var hero = document.documentElement.getAttribute('data-jx-hero');
@@ -481,6 +519,7 @@
     else window.addEventListener('load', wakeAll);
     function show(k) {
       i = (k + n) % n;
+      dots(n, i);
       wake(slides[i]); if (document.readyState === 'complete') wake(slides[(i + 1) % n]);
       slides.forEach(function (s, j) { s.classList.toggle('is-on', j === i); s.setAttribute('aria-hidden', j === i ? 'false' : 'true'); });
       if (cap) {
@@ -508,6 +547,7 @@
     root.querySelector('.v2-arrow--prev').onclick = function () { show(i - 1); };
     root.querySelector('.v2-arrow--next').onclick = function () { show(i + 1); };
     document.addEventListener('keydown', function (e) {
+      if (e.defaultPrevented || !root.contains(e.target) && e.target !== document.body) return;
       if (e.key === 'ArrowRight') show(i + 1);
       if (e.key === 'ArrowLeft') show(i - 1);
     });

@@ -41,7 +41,6 @@ NAV = [('./JEREBTSOV_catalog.html', 'Каталог'),
        ('./JEREBTSOV_contact.html', 'Контакты')]
 
 def section(name):
-    if name.startswith('JEREBTSOV_projects'): return './JEREBTSOV_projects.html'
     if name.startswith('JEREBTSOV_info'): return './JEREBTSOV_info.html'
     if name.startswith('JEREBTSOV_contact'): return './JEREBTSOV_contact.html'
     if name in ('index-v1.html', 'index.html'): return None
@@ -55,7 +54,7 @@ def v1_header(name):
             '    <div class="container">\n'
             '        <div class="header__inner">\n'
             '            <a class="header__logo" href="./index-v1.html">\n'
-            '                <img src="./assets/logo-brown-light.svg" alt="Логотип" width="160">\n'
+            '                <img src="./assets/logo-brown.svg" alt="Логотип" width="160">\n'
             '            </a>\n'
             '            <nav>\n'
             '                <ul class="header__nav">\n%s'
@@ -77,7 +76,7 @@ def header_html(name):
     ниже меню. Одна разметка на все страницы; вид — в assets/site.css («Базовая шапка»)."""
     if name == 'index-v1.html':
         return v1_header(name)
-    logo = 'logo-brown.svg' if name == 'index.html' else 'logo.svg'
+    logo = 'logo-brown.svg'
     act = section(name)
     items = ''.join('        <li><a href="%s"%s>%s</a></li>\n'
                     % (h, ' class="active" aria-current="page"' if h == act else '', t) for h, t in NAV)
@@ -94,14 +93,14 @@ def header_html(name):
 
 # На тёмном дереве меню и логотип белые, без градиента.
 DARK_WOOD = {'JEREBTSOV_col_horses.html', 'JEREBTSOV_col_dune.html'}
-PHOTO_TOP = DARK_WOOD | {'JEREBTSOV_contact.html', 'JEREBTSOV_col_leaves.html', 'JEREBTSOV_product_acoustic.html'}
+PHOTO_TOP = DARK_WOOD | {'JEREBTSOV_contact.html', 'JEREBTSOV_col_leaves.html', 'JEREBTSOV_product_acoustic.html', 'JEREBTSOV_product_acoustic2.html'}
 
 # черновой прелоадер: сразу после <body>, вид — в site.css («Прелоадер»), убирает site.js
-PRELOADER = ('<div class="jx-pre" aria-hidden="true"><img class="jx-pre__logo" src="./assets/logo.svg" alt="" width="124" height="30">'
+PRELOADER = ('<div class="jx-pre" aria-hidden="true"><img class="jx-pre__logo" src="./assets/logo-brown.svg" alt="" width="124" height="30">'
              '<span class="jx-pre__mark"><i></i><i></i></span></div>')
 def put_preloader(s):
     if 'class="jx-pre"' in s:
-        return s
+        return s.replace('class="jx-pre__logo" src="./assets/logo.svg', 'class="jx-pre__logo" src="./assets/logo-brown.svg')
     return re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n' + PRELOADER, s, count=1)
 
 HEADER_RX = re.compile(r'<header class="(?:header header--glass[^"]*|jx-top[^"]*|v2-head)">.*?</header>', re.S)
@@ -139,19 +138,6 @@ def put_side(s):
     s = SIDE_LABEL_RX.sub('', s, count=1)
     return SIDE_CONTACT_RX.sub('', s, count=1)
 
-# соседние разделы: стрелки слева и справа, название — как пункт меню
-PAGER_L = '<svg class="info-pager__arr" viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M21 1 2 35l19 34"/></svg>'
-PAGER_R = '<svg class="info-pager__arr" viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="m1 1 19 34L1 69"/></svg>'
-PAGER_RX = re.compile(r'(<a class="info-pager__link info-pager__link--(prev|next)"[^>]*>)(.*?)(</a>)', re.S)
-def put_pager(s):
-    def one(m):
-        name = re.search(r'info-pager__name">([^<]*)<', m.group(3)).group(1)
-        prev = m.group(2) == 'prev'
-        txt = ('<span class="info-pager__txt"><span class="info-pager__dir">%s</span>'
-               '<span class="info-pager__name">%s</span></span>') % ('Предыдущий раздел' if prev else 'Следующий раздел', name)
-        return m.group(1) + (PAGER_L + txt if prev else txt + PAGER_R) + m.group(4)
-    return PAGER_RX.sub(one, s)
-
 # ---------- Фоновая подгрузка: соседние страницы браузер берёт заранее ----------
 SPEC = ('<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"eager"}],'
         '"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>')
@@ -168,18 +154,8 @@ def put_contacts(s):
     return CONTACTS_RX.sub(lambda m: m.group(1) + '\n ' + phones_html('jx-phone') +
                            ' <a href="./JEREBTSOV_contact.html" class="jx-btn order-button">Связаться с нами</a>\n\t' + m.group(2), s, count=1)
 
-# карточки товаров (Крылья): вместо «Другие коллекции» — стрелка «Вернуться в каталог», как в «Информации»
-OTHERS_RX = re.compile(r'<section class="dark-sec">\s*<div class="dark-sec__container">\s*<h2 class="dark-sec__title">Другие коллекции</h2>.*?</section>', re.S)
-def back_html(href, name):
-    return ('<div class="container"><nav class="info-pager jx-back" aria-label="Назад"><a class="info-pager__link info-pager__link--prev" href="%s">%s'
-            '<span class="info-pager__txt"><span class="info-pager__dir">Вернуться в каталог</span><span class="info-pager__name">%s</span></span></a></nav></div>'
-            % (href, PAGER_L, name))
-def put_back(s):
-    return OTHERS_RX.sub(lambda m: back_html('./JEREBTSOV_catalog.html#panels', 'Стеновые панели'), s, count=1)
-
 def fix(name, s):
     s = put_header(name, s)
-    s = put_back(s)
     if name == 'JEREBTSOV_contact.html':
         s = put_contacts(s)
     s = put_footer(s)
@@ -191,7 +167,6 @@ def fix(name, s):
     if name.startswith('JEREBTSOV_info'):
         s = put_side_item(s)
         s = put_side(s)
-        s = put_pager(s)
         s = put_pack(s)   # «Упаковка и отгрузка» — только где стоят метки (техинформация)
         s = put_walls(s)  # «Подготовка стены» — там же
     s = s.replace(PENDING_OLD, PENDING)
@@ -258,7 +233,7 @@ import hashlib
 def asset_ver(path):
     return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
 
-ASSET_RX = re.compile(r'(\./assets/(?:site\.css|(?:projects|acoustic)\.(?:css|js)|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-brown(?:-light)?)?\.svg|leaves/veneer\.(?:css|js)|(?:leaves|horses|dune)/(?:wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
+ASSET_RX = re.compile(r'(\./assets/(?:site\.css|(?:projects|acoustic)\.(?:css|js)|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-sand|-brown(?:-light)?)?\.svg|leaves/veneer\.(?:css|js)|(?:leaves|horses|dune)/(?:wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
 def bust(s):
     s = s.replace('© 2026 Jerebtsov', '© 2027 Jerebtsov')   # год в подвале
     return ASSET_RX.sub(lambda m: '%s?v=%s' % (m.group(1), asset_ver(m.group(1)[2:])), s)
