@@ -56,14 +56,16 @@
 
 .jx-about .workshop__spread {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: start;
-  gap: clamp(16px, 2vw, 32px);
+  gap: 16px 0;
   margin-inline: auto;
 }
-.jx-about .workshop__spread > :last-child { grid-column: 2 / -1; margin-top: 0; }
+.jx-about .workshop__spread > :first-child { grid-column: 1 / 3; }
+.jx-about .workshop__spread > :last-child { grid-column: 3 / -1; margin-top: 0; }
+.jx-about .workshop__philosophy > :last-child { grid-row: 2; }
 .jx-about .workshop__spread h2 { font-size: clamp(21px, 2.08vw, var(--jx-feature-title)); }
-/* Непрерывная сетка HRS 2.2. Начало и шаг заданы в координатах drawing.svg. */
+/* Тонкие направляющие продолжены от шапки до подвала. */
 .jx-about { overflow-x: clip; }
 @media (min-width: 769px) {
   .jx-about {
@@ -73,29 +75,20 @@
   .jx-about .info-page { padding-bottom: var(--workshop-bottom); }
   .jx-about::before {
     content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    --joint: linear-gradient(rgb(103 74 50 / 11%) 0 0);
-    background: var(--joint) 5.506vw 0, var(--joint) 23.016vw 0, var(--joint) 40.526vw 0,
-                var(--joint) 58.036vw 0, var(--joint) 75.546vw 0;
-    background-repeat: no-repeat;
-    background-size: 1px 100%;
+    width: min(calc(100% - 32px), 1120px); margin-inline: auto;
+    background: linear-gradient(90deg, rgb(103 74 50 / 9%) 1px, transparent 1px) left top / calc(100% / 6) 100% repeat-x;
+    box-shadow: 1px 0 rgb(103 74 50 / 9%);
   }
-  .jx-about :is(.workshop__philosophy, .workshop__history) { position: relative; isolation: isolate; }
-  .jx-about :is(.workshop__philosophy, .workshop__history)::before {
+  .jx-about .workshop__history { position: relative; isolation: isolate; }
+  .jx-about .workshop__history::before {
     content: ""; position: absolute; z-index: -1; pointer-events: none;
     right: calc(min(50vw, 576px) - 50vw - 16px); width: 100vw;
-    background: center / 100% 100% no-repeat;
-  }
-  .jx-about .workshop__philosophy::before {
-    top: 50%; transform: translateY(-50%);
-    height: calc(100vw * 1940 / 3840);
-    background-image: url('./horses/drawing.svg?v=1d5c7dea');
-    opacity: .21;
-  }
-  .jx-about .workshop__history::before {
     top: 0; bottom: calc(-1 * var(--workshop-bottom));
-    background-image: url('./dune/drawing.svg?v=faa84028');
+    background: center / 100% 100% no-repeat url('./dune/drawing.svg?v=faa84028');
     opacity: .18;
   }
+  .jx-about .workshop__spread > p { font-size: clamp(14px, 1.36vw, 15.5px); }
+  .jx-about .workshop__spread h2 { overflow-wrap: anywhere; }
 }
 .jx-about .workshop #founder {
   margin-top: var(--jx-sec-pad);
@@ -153,14 +146,14 @@
 .jx-about .workshop__portrait + .workshop__spread { margin-top: clamp(28px, 4.5vw, 72px); }
 .jx-about .workshop__label { margin-bottom: 12px; }
 .jx-about .workshop blockquote {
-  width: min(100%, 870px);
+  width: calc(100% * 4 / 6);
   margin: clamp(28px, 4vw, 56px) auto 0;
-  padding: 0 0 0 clamp(16px, 3vw, 40px);
+  padding: 0 0 0 clamp(16px, 1.8vw, 28px);
   border-inline-start: 1px solid var(--jx-line);
   color: var(--jx-bronze);
   font: var(--jx-t3);
   font-size: calc(1.25 * var(--jx-fs-2));
-  line-height: 2.175;
+  line-height: 1.55;
 }
 .jx-about .workshop blockquote::before, .jx-about .workshop blockquote::after { content: none; }
 
@@ -171,9 +164,9 @@
 .jx-about .workshop__history ol { grid-template-columns: 1fr; gap: 0; margin-top: clamp(28px, 4vw, 54px); }
 .jx-about .workshop__history li {
   display: grid;
-  grid-template-columns: clamp(72px, 24%, 180px) minmax(0, 1fr);
+  grid-template-columns: calc(100% / 6) minmax(0, 1fr);
   align-items: start;
-  gap: clamp(12px, 3vw, 44px);
+  gap: 0;
   padding-block: 20px;
 }
 .jx-about .workshop__history li p { margin: 0; }
@@ -208,9 +201,10 @@
     font-size: clamp(15px, 4.8vw, var(--jx-fs-1)); letter-spacing: .12em;
   }
   .jx-about .workshop__spread { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .jx-about .workshop__spread > :first-child { grid-column: 1; }
   .jx-about .workshop__spread > :last-child { grid-column: 1; margin-inline-start: var(--detail-indent); }
   .jx-about .workshop__spread h2 { font-size: var(--jx-feature-title); }
   .jx-about .workshop__history li { grid-template-columns: var(--detail-indent) minmax(0, 1fr); gap: 0; }
-  .jx-about .workshop blockquote { line-height: 1.55; }
+  .jx-about .workshop blockquote { width: 100%; }
   .jx-about .workshop p { overflow-wrap: anywhere; }
 }

@@ -188,6 +188,7 @@ def live_items():
     return out
 
 ITEMS = live_items()
+next(it for it in ITEMS if it['slug'] == 'materials-colours')['name'] = 'Материалы и цвета'
 # страницы тестового сайта, которых нет в каталоге рабочего сайта
 ITEMS.insert(next(i for i, it in enumerate(ITEMS) if it['group'] == 'furniture'),
              dict(slug='starsky', name='Звёздное небо', group='panels', img='./assets/starsky-card.jpg', page='./JEREBTSOV_starsky.html'))
@@ -220,6 +221,12 @@ def page(title, active, content, extra_head=''):
     return head + extra_head + '</head>\n\n' + body + '\n\n' + content + '\n\n' + TAIL
 
 def card(it, show_type=True):
+    if it['slug'] == 'materials-colours':
+        return ('<a class="jx-card" href="%s"><figure class="jx-card__img jx-finishes-cover">'
+                '<img src="./assets/leaves/wood-86.webp" loading="lazy" alt="">'
+                '<span aria-hidden="true"><i></i><i></i><i></i></span></figure>'
+                '<span class="jx-card__row"><span class="jx-card__name">%s</span></span>'
+                '<span class="jx-card__price">%s</span></a>') % (item_href(it), esc(it['name']), esc(it['price']))
     price = ('<span class="jx-card__price">%s</span>' % esc(it['price'])) if it.get('price') else ''
     return ('<a class="jx-card" href="%s"><figure class="jx-card__img"><img src="%s" alt="%s" loading="lazy"></figure>'
             '<span class="jx-card__row"><span class="jx-card__name">%s</span>%s</span>%s</a>') % (
@@ -242,6 +249,7 @@ def build_catalog():
     groups = ''
     for g in ('panels', 'furniture'):
         its = [it for it in ITEMS if it['group'] == g]
+        its.sort(key=lambda it: it['slug'] != 'materials-colours')
         groups += ('<section class="jx-cat__group" data-g="%s" id="g-%s" hidden><h2 class="jx-sr">%s</h2>'
                    '<div class="jx-grid">%s</div></section>') % (g, g, GROUP_NAME[g], ''.join(card(it, False) for it in its))
     home = entry_html(False)   # тот же блок, что на главной (tools/parts.py)
@@ -303,6 +311,36 @@ VENEER_HERO = '''<div class="jx-veneer jx-veneer--{slug}{placement}" id="veneer"
   <img src="./assets/{slug}/roughness.webp" alt="" hidden>
 {panels}</div>
 '''
+
+# Номера из палитры 2026 года. Все образцы используют одну карту направления волокон.
+SAMPLES = [(86, 'Тонированный дуб'), (27, 'Тонированный дуб'), (60, 'Тонированный дуб'),
+           (3, 'Европейский дуб'), (1, 'Американский орех')]
+
+def materials_banner(it):
+    samples = []
+    for i, (number, title) in enumerate(SAMPLES):
+        suffix = '' if number == 27 else '-' + str(number)
+        dark = ' data-dark' if number in (86, 60, 1) else ''
+        samples.append(f"""  <div class="jx-veneer jx-veneer--leaves" id="n{number}" data-strength="0.75" data-angle="150" data-phase="{(i-1)*72}"{dark}>
+    <img src="./assets/leaves/wood{suffix}.webp" width="3072" height="1080" alt="LEAVES № {number}" fetchpriority="{'high' if not i else 'auto'}" decoding="async">
+    <img src="./assets/leaves/angle.png" alt="" hidden>
+    <img src="./assets/leaves/roughness.webp" alt="" hidden>
+    <div class="jx-sample-label"><span>№ {number}</span><span>{title}</span></div>
+  </div>""")
+    return ('<header class="jx-samples-head"><h1 class="jx-col__title">%s</h1>'
+            '<p class="jx-col__price">%s</p></header>\n'
+            '<div class="jx-samples" data-veneer-series>%s</div>') % (esc(it['name']), esc(it['price']), '\n'.join(samples))
+
+def finish_picker():
+    def group(title, kind, choices):
+        buttons = ''.join(
+            f'<button type="button" data-{kind}="{value}" aria-pressed="{str(active).lower()}">'
+            f'<span aria-hidden="true"></span>{label}</button>'
+            for value, label, active in choices)
+        return f'<fieldset><legend>{title}</legend><div>{buttons}</div></fieldset>'
+    woods = group('Шпон', 'wood', [(n, f'№ {n}', n == 86) for n, _ in SAMPLES[:3]])
+    metals = group('Вставки', 'metal', [('champagne', 'Шампань', False), ('gold', 'Золото', True), ('copper', 'Медь', False)])
+    return f'<div class="jx-finishes" hidden>{woods}{metals}</div>'
 
 def build_collections():
     made = []
@@ -391,13 +429,21 @@ def build_collections():
                                 angle=150 if it['slug'] == 'leaves' else 115,
                                 panels=read('tools/' + it['slug'] + '.html')
                                 if it['slug'] in ('horses', 'dune') else '') if veneer else ''
+        materials = it['slug'] == 'materials-colours'
+        before = catalog_nav(it['group'])
+        if materials:
+            before += materials_banner(it)
+        if it['slug'] in ('horses', 'dune'):
+            hero += finish_picker()
+        title = ('<h2 class="jx-t1">Палитра отделок</h2>' if materials else
+                 '<h1 class="jx-col__title">%s</h1>' % esc(it['name']))
         content = """<main class="jx-page jx-col">
 <div class="container">
 %s
 <div class="jx-col__top">
 <div class="jx-col__gallery" data-jx-gallery><img src="%s" alt="%s" width="1000" height="1000" fetchpriority="high"></div>
 <div class="jx-col__info">
-<h1 class="jx-col__title">%s</h1>
+%s
 %s<div class="jx-col__div"></div>
 %s<div class="jx-col__actions"><button type="button" class="jx-btn order-button">Заказать</button></div>
 </div>
@@ -408,16 +454,20 @@ def build_collections():
 %s
 </div>
 </main>
-%s""" % (catalog_nav(it['group']),
+%s""" % (before,
              esc(frames[0]['src']), esc(frames[0].get('alt', '')),
-             esc(it['name']),
-             ('<p class="jx-col__price">%s</p>\n' % esc(it['price'])) if it.get('price') else '',
+             title,
+             ('<p class="jx-col__price">%s</p>\n' % esc(it['price'])) if not materials and it.get('price') else '',
              ('<p class="jx-col__text">%s</p>\n' % esc(lead)) if lead else '',
              hero + about,
              vars_html, specs, delivery, jsonblock('jx-gallery', frames))
         fn = 'JEREBTSOV_col_%s.html' % it['slug']
-        write(fn, page('%s | JEREBTSOV' % it['name'], './JEREBTSOV_catalog.html', content,
-                       VENEER_HEAD if veneer else ''))
+        html = page('%s | JEREBTSOV' % it['name'], './JEREBTSOV_catalog.html', content,
+                    VENEER_HEAD if veneer or materials else '')
+        write(fn, html)
+        if materials:
+            # Сохраняем адрес экспериментальной страницы и прямые ссылки на образцы.
+            write('JEREBTSOV_materials-leaves.html', re.sub(r' +$', '', html, flags=re.M))
         made.append(fn)
     return made
 

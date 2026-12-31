@@ -253,11 +253,11 @@
     }
     // Вся техническая информация на одной странице. Не сбрасываем язык и
     // параметры URL при переходе из подвала или из мобильного меню.
-    const group = document.querySelector('.info-side .jx-tech');
+    const group = document.querySelector('.info-side .jx-tech-parts');
     if (!group) return;
     const sections = [...document.querySelectorAll('.info-content > .info-section[id]')];
     if (sections.length < 2) return;
-    const links = [...group.querySelectorAll('a')];
+    const links = [document.querySelector('.info-side .jx-tech > a'), ...group.querySelectorAll('a')];
     for (const link of document.querySelectorAll('.jx-foot .jx-info-links a')) {
       if (link.pathname === location.pathname) link.href = link.hash || links[0].hash;
     }
@@ -417,7 +417,7 @@
     var title = slug === 'horses' ? 'Horses' : 'Dune';
     var css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './assets/leaves/veneer.css?v=3a6100bd';
+    css.href = './assets/leaves/veneer.css?v=008c9f41';
     css.onload = function () {
       const top = main.querySelector('.jx-col__top');
       if (!top) return;
@@ -428,7 +428,7 @@
         '<img src="' + root + 'angle.png?v=' + maps[1] + '" alt="" hidden>' +
         '<img src="' + root + 'roughness.webp?v=' + maps[2] + '" alt="" hidden></div>');
       var light = document.createElement('script');
-      light.src = './assets/leaves/veneer.js?v=c02e0960';
+      light.src = './assets/leaves/veneer.js?v=542d0107';
       document.head.appendChild(light);
     };
     document.head.appendChild(css);

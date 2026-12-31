@@ -62,9 +62,9 @@ def info_links(page=None):
                     for source, anchor, title in TECH_PARTS)
     if not page:
         return f'<ul class="jx-info-links">{items}<li>{link(*INFO[2])}</li>{parts}</ul>'
-    sublist = f'<ul>{parts}</ul>' if expanded else ''
+    sublist = f'<ul class="jx-tech-parts">{parts}</ul>' if expanded else ''
     return (f'<ul class="jx-info-links">{items}<li class="jx-tech">{link(*INFO[2])}'
-            f'{sublist}</li></ul>')
+            f'</li></ul>{sublist}')
 
 
 def _links(items):

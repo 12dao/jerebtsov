@@ -31,3 +31,14 @@
   .jx-cat__home .jx-entry__media { aspect-ratio: 4 / 3; }
   .jx-cat__home .jx-entry__name { font-size: var(--jx-fs-4); letter-spacing: var(--jx-cap-ls); }
 }
+
+/* Три образца металла на шпоне LEAVES. */
+.jx-finishes-cover { position: relative; background: #271b15; }
+.jx-finishes-cover img { opacity: .8; }
+.jx-finishes-cover > span {
+  position: absolute; inset: 30% 16%; display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 7%; filter: drop-shadow(0 4px 5px #130a0580);
+}
+.jx-finishes-cover i:nth-child(1) { background: linear-gradient(135deg,#af9480,#fff7ed 34%,#bfa895 62%,#eedbc8); }
+.jx-finishes-cover i:nth-child(2) { background: linear-gradient(135deg,#c59b4f,#fff3bf 40%,#d09a42 74%,#f2ce89); }
+.jx-finishes-cover i:nth-child(3) { background: linear-gradient(135deg,#b25b32,#ffd7ad 43%,#a45131 75%,#e69468); }

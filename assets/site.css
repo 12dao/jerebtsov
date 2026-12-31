@@ -576,15 +576,9 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 .jx-info-links, .jx-info-links ul { list-style: none; padding: 0; margin: 0; }
 .jx-info-links li { margin: 0; padding: 0; }
 .info-side__nav .jx-info-links { width: 100%; }
-.info-side__nav .jx-tech > ul { padding-left: 16px; }
-.info-side__nav .jx-tech > ul > li { position: relative; }
-.info-side__nav .jx-tech > ul > li::before {
-  content: ""; position: absolute; top: 50%; left: -13px; transform: translateY(-50%);
-  width: 4px; height: 4px; border-radius: 50%; background: var(--jx-bronze);
-}
-.info-content .info-section + .info-section { margin-top: var(--jx-sec-pad); border-top: 1px solid var(--jx-line); padding-top: var(--jx-sec-pad); }
-.info-content .info-section[id] { scroll-margin-top: 24px; }
-.info-side__nav .jx-tech:has([aria-current]) > a { color: var(--jx-ink) !important; }
+.jx-tech-parts { list-style: none; padding: 0; margin: 0; }
+.jx-tech-parts li { margin: 0; padding: 0; }
+.jx-info-side .jx-tech-parts { padding-inline-start: 16px; }
 
 /* Та же сетка и высота строки, что у разделов каталога. */
 html:not(.jx-info-side) .info-layout { display: block; padding-top: 0 !important; }
@@ -594,21 +588,28 @@ html:not(.jx-info-side) .info-content { padding-top: var(--jx-line-gap); }
     position: static !important; margin: 0 !important; padding: 0 !important;
     border-bottom: 1px solid var(--jx-line) !important;
   }
-  html:not(.jx-info-side) .info-side__nav > ul {
+  html:not(.jx-info-side) .info-side__nav > .jx-info-links {
     display: flex; flex-wrap: wrap; justify-content: center; column-gap: 36px;
   }
-  html:not(.jx-info-side) .info-side__nav > ul > li { display: contents; }
-  html:not(.jx-info-side) .info-side__nav > ul > li > a {
+  html:not(.jx-info-side) .info-side__nav > .jx-info-links > li { display: contents; }
+  html:not(.jx-info-side) .info-side__nav > .jx-info-links > li > a {
     min-height: 44px; align-items: center !important; padding: 0 !important;
     color: #040404 !important; font: 400 var(--jx-fs-4)/1.3 var(--jx-menu) !important;
     text-transform: uppercase !important; letter-spacing: var(--jx-menu-ls) !important;
   }
-  html:not(.jx-info-side) .info-side__nav .jx-tech > ul {
-    display: flex; flex-wrap: wrap; justify-content: center; flex-basis: 100%; gap: 0 28px;
-    padding: 0 0 8px; border-top: 1px solid var(--jx-line);
+  /* Подразделы техники занимают первые 1,5 колонки из шести. */
+  html:not(.jx-info-side) .info-layout:has(.jx-tech-parts) {
+    display: grid; grid-template-columns: minmax(178px, 1fr) minmax(0, 3fr);
+    gap: 0; align-items: start;
   }
-  html:not(.jx-info-side) .info-side__nav .jx-tech > ul > li::before { content: none; }
-  html:not(.jx-info-side) .info-side__nav .jx-tech > ul a { font-size: 14px !important; }
+  html:not(.jx-info-side) .info-layout:has(.jx-tech-parts) :is(.info-side, .info-side__nav) { display: contents; }
+  html:not(.jx-info-side) .info-side__nav:has(.jx-tech-parts) > .jx-info-links {
+    grid-column: 1 / -1; border-bottom: 1px solid var(--jx-line);
+  }
+  html:not(.jx-info-side) .jx-tech-parts {
+    position: sticky; top: 16px; padding: calc(var(--jx-line-gap) - 5px) 20px 0 0;
+  }
+  html:not(.jx-info-side) .jx-tech-parts a { white-space: normal; }
 }
 
 /* ---------- Единая сетка ----------
@@ -672,7 +673,7 @@ html:not(.jx-info-side) .info-content { padding-top: var(--jx-line-gap); }
    Тот же вид, что на главной: крупный вопрос, ответ чёрным, фирменная стрелка. */
 .jx-faq { margin-top: 8px; }
 .jx-faq .faq-v2__item { border-bottom: 1px solid var(--jx-line); }
-.jx-faq .faq-v2__item:first-child { border-top: 1px solid var(--jx-line); }
+.jx-faq .faq-v2__item:first-child { border-top: 0; }
 .jx-faq .faq-v2__question { display: flex; align-items: center; gap: 24px; width: 100%; padding: 24px 0; border: 0; background: none; cursor: pointer; text-align: left; font-family: inherit; color: inherit; }
 .jx-faq .faq-v2__question-text { flex: 1; font: 300 clamp(21px, 2vw, 28px)/1.25 var(--jx-sans); color: #1a1a1a; }
 .jx-faq .faq-v2__question-icon { flex-shrink: 0; display: flex; color: #8f8a83; transition: transform .3s ease, color .2s; }
@@ -690,9 +691,9 @@ html:not(.jx-info-side) .info-content { padding-top: var(--jx-line-gap); }
 [data-jx-faq] .faq-v2__answer-inner p:last-child { margin-bottom: 0; }
 @media (min-width: 769px) {
   [data-jx-faq] .faq-v2__answer-inner {
-    width: max(66.6667%, min(100%, 660px)); column-count: 2; column-gap: clamp(24px, 3vw, 48px);
+    margin-inline-start: calc((100% + clamp(24px, 4vw, 56px)) / 3);
   }
-  .jx-info-side .jx-faq .faq-v2__answer-inner { width: 100%; }
+  .jx-info-side .jx-faq .faq-v2__answer-inner { margin-inline-start: 0; }
 }
 
 /* «Оплата и доставка»: одна колонка, простыми списками (без двух колонок и крупных 70/30) */
@@ -849,7 +850,14 @@ html:not(.jx-info-side) .info-content { padding-top: var(--jx-line-gap); }
 
 /* Три входа на главной и в каталоге. */
 .jx-entry__item--project .jx-entry__media { display: grid; place-items: center; }
-.jx-entry--home .jx-entry__item--project .jx-entry__media img { width: 75%; height: 75%; object-fit: cover; }
+.jx-entry--home .jx-entry__media { flex: none; }
+.jx-entry--home .jx-entry__item--project .jx-entry__media img {
+  width: 75%; height: 75%; object-fit: cover; position: relative; top: -5.5%;
+}
+.jx-entry--home .jx-entry__name { margin-top: auto; padding-top: 16px; }
+@media (max-width: 600px) {
+  .jx-entry--home .jx-entry__name { margin-top: 0; padding-top: 12px; }
+}
 .jx-cat__home .jx-entry__item--project .jx-entry__media img { object-fit: cover; }
 @media (max-width: 600px) {
   .jx-entry--home .jx-entry__list { column-gap: 12px; }
@@ -1421,3 +1429,29 @@ dialog.jx-contact {
   .jx-contact form { gap: 10px; }
   .jx-contact form > input:not([type=hidden], [hidden]) { padding-block: 10px; }
 }
+
+/* На планшете с сенсорным меню все подразделы доступны из шапки. */
+@media (max-width: 960px) and (pointer: coarse) {
+  html.jx-mobile-ready:not(.jx-info-side) .info-layout:has(.jx-tech-parts) { display: block; }
+}
+/* Короткая диагональ на оси разделителя. */
+:is(.v2-cols#concept-1, .jx-entry--home, .v2-pubs, .v2-reviews) {
+  background: linear-gradient(118deg, transparent calc(50% - .55px), var(--jx-line) 50%, transparent calc(50% + .55px))
+              center bottom / 16px 14px no-repeat;
+}
+:is(.jx-col .jx-desc--split, .jx-col .jx-vars, .info-content .info-section + .info-section, .workshop__history) {
+  background: linear-gradient(118deg, transparent calc(50% - .55px), var(--jx-line) 50%, transparent calc(50% + .55px))
+              center top / 16px 14px no-repeat;
+}
+
+/* На устройствах, требующих разрешение, запрос привязан к действию посетителя. */
+.jx-motion-enable {
+  display: block; position: absolute; z-index: 5; right: 12px; bottom: 12px;
+  background: #f8f4eced; color: #281d14; padding: 10px 14px; border: 1px solid #5b493747;
+  min-height: 44px; border-radius: 24px; cursor: pointer; font: 400 13px/1.4 var(--jx-sans);
+}
+.jx-motion-enable:disabled { cursor: auto; }
+.jx-veneer + .jx-motion-enable {
+  position: relative; display: block; inset: auto; margin: -56px 12px 12px auto;
+}
+.jx-samples-head .jx-motion-enable { position: static; margin: 16px auto 0; }

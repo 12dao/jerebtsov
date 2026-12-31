@@ -191,8 +191,8 @@ def put_tagline(s):
     text = ' '.join(TAGLINE)
     s = re.sub(r'(<title>[^<]*?JEREBTSOV)(?: [–\u2014] [^<]*)?</title>',
                lambda m: m[1] + ' – ' + text + '</title>', s, count=1)
-    return re.sub(r'(<(?:p|h1) class="(v7-tagline|v2-tagline|showcase__subtitle)"(?: id="concept-title")?>).*?(</(?:p|h1)>)',
-                  lambda m: m[1] + ('<br> '.join(TAGLINE) if m[2] == 'v7-tagline' else text) + m[3], s, flags=re.S)
+    return re.sub(r'(<p class="(?:v2-tagline|showcase__subtitle)">).*?(</p>)',
+                  lambda m: m[1] + text + m[2], s, flags=re.S)
 
 # Боковое меню «Информации» содержит только разделы.
 SIDE_LABEL_RX = re.compile(r'\n?[ \t]*<span class="info-side__label">[^<]*</span>')
@@ -345,7 +345,7 @@ def fix(name, s):
     # подключение общих файлов
     if './assets/site.css' not in s:
         s = s.replace('</head>', HEAD_SNIP + '</head>', 1)
-    if name.startswith(('JEREBTSOV_col_', 'JEREBTSOV_product_')) or name == 'JEREBTSOV_starsky.html':
+    if name.startswith(('JEREBTSOV_col_', 'JEREBTSOV_product_')) or name in ('JEREBTSOV_starsky.html', 'JEREBTSOV_materials-leaves.html'):
         s = GALLERY_RX.sub(gallery_media, s)
         s = re.sub(r'data-jx-gallery(?: data-arrows="(?:white|black)")?', 'data-jx-gallery', s)
         if not CATALOG_NAV_RX.search(s):
@@ -365,7 +365,7 @@ import hashlib
 def asset_ver(path):
     return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
 
-ASSET_RX = re.compile(r'(\./assets/(?:site\.css|workshop\.css|catalog-wide\.css|(?:projects|acoustic)\.(?:css|js)|content\.js|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-sand|-brown(?:-light)?)?\.svg|leaves/(?:veneer\.(?:css|js)|wood-[0-9]+\.webp)|horses/espresso\.webp|(?:leaves|horses|dune)/(?:wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
+ASSET_RX = re.compile(r'(\./assets/(?:site\.css|workshop\.css|catalog-wide\.css|(?:projects|acoustic)\.(?:css|js)|content\.js|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-sand|-brown(?:-light)?)?\.svg|leaves/(?:sheet-(?:27|60)\.webp|veneer\.(?:css|js)|wood-[0-9]+\.webp)|horses/espresso\.webp|(?:leaves|horses|dune)/(?:wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
 def bust(s):
     s = s.replace('© 2026 Jerebtsov', '© 2027 Jerebtsov')   # год в подвале
     if './assets/content.js' not in s:

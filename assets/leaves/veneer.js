@@ -2,7 +2,139 @@
 (() => {
   'use strict';
   const epoch = performance.now();
-  let tiltPermission;
+  function initFinishes() {
+    const picker = document.querySelector('.jx-finishes');
+    const panel = picker?.previousElementSibling;
+    const sheet = panel?.querySelector('.jx-veneer__panels image');
+    if (!sheet) return;
+    const sheets = {
+      86: sheet.getAttribute('href'),
+      27: './assets/leaves/sheet-27.webp?v=9540a1e7',
+      60: './assets/leaves/sheet-60.webp?v=95a9ca5c'
+    };
+    let revision = 0;
+    function select(key, value) {
+      panel.dataset[key] = value;
+      for (const button of picker.querySelectorAll('button[data-' + key + ']')) {
+        button.setAttribute('aria-pressed', String(button.dataset[key] === value));
+      }
+    }
+    select('metal', 'gold');
+    select('wood', '86');
+    picker.addEventListener('click', async event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.dataset.metal) {
+        select('metal', button.dataset.metal);
+        return;
+      }
+      const wood = button.dataset.wood;
+      const current = ++revision;
+      picker.setAttribute('aria-busy', 'true');
+      try {
+        const image = new Image();
+        image.src = sheets[wood];
+        await image.decode();
+        if (revision !== current) return;
+        // Тот же лист для всех SVG-фрагментов. Стыки и углы остаются на месте.
+        sheet.setAttribute('href', sheets[wood]);
+        select('wood', wood);
+        panel.dispatchEvent(new Event('finishchange'));
+      } catch {
+        if (revision === current) select('wood', panel.dataset.wood);
+      } finally {
+        if (revision === current) picker.removeAttribute('aria-busy');
+      }
+    });
+    picker.hidden = false;
+  }
+  initFinishes();
+  // На серию панелей нужен один поток показаний и одно разрешение.
+  function motionInput() {
+    const sensor = window.DeviceOrientationEvent;
+    const motion = window.DeviceMotionEvent;
+    if (!window.isSecureContext || !(sensor || motion) ||
+        !(navigator.maxTouchPoints || matchMedia('(any-pointer: coarse)').matches)) return;
+    const clients = new Set();
+    const ask = [sensor, motion].find(source => typeof source?.requestPermission === 'function');
+    let permitted = !ask, listening = false, button;
+    let reference, direction, last = 0, orientationAt = -Infinity;
+    function project(x, y, source) {
+      const angle = screen.orientation?.angle ?? window.orientation ?? 0;
+      if (direction !== angle || source !== reference?.source) {
+        direction = angle;
+        reference = {x, y, source};
+        last = 0;
+        return;
+      }
+      const a = angle * Math.PI / 180;
+      const dx = x - reference.x, dy = y - reference.y;
+      const position = (Math.cos(a) + .32 * Math.sin(a)) * dx + (Math.sin(a) - .32 * Math.cos(a)) * dy;
+      const value = .56 * Math.tanh(3.6 * position);
+      if (Math.abs(value - last) < .013) return;
+      last = value;
+      for (const receive of clients) receive(value);
+    }
+    function orient({alpha, beta, gamma}) {
+      if (!Number.isFinite(beta) || !Number.isFinite(gamma) || !window.DOMMatrix) return;
+      orientationAt = performance.now();
+      // Нормаль к экрану в начальной системе координат. Добавка крена
+      // даёт отклик и при повороте вертикально стоящего телефона вокруг себя.
+      const pose = new DOMMatrix().rotateSelf(0, 0, Number.isFinite(alpha) ? alpha : 0)
+        .rotateSelf(beta, 0, 0).rotateSelf(0, gamma, 0);
+      if (!reference?.neutral || direction !== (screen.orientation?.angle ?? window.orientation ?? 0)) {
+        reference = null;
+        project(0, 0, 'angles');
+        reference.neutral = pose.inverse();
+      }
+      const relative = reference.neutral.multiply(pose);
+      project(relative.m31 + .52 * relative.m12, relative.m32, 'angles');
+    }
+    function gravity(event) {
+      if (performance.now() - orientationAt < 500) return;
+      const a = event.accelerationIncludingGravity;
+      if (Number.isFinite(a?.x) && Number.isFinite(a?.y)) project(a.x / 9.81, a.y / 9.81, 'gravity');
+    }
+    function listen() {
+      const active = permitted && !document.hidden && clients.size > 0;
+      if (active === listening) return;
+      listening = active;
+      reference = null;
+      orientationAt = -Infinity;
+      const method = active ? 'addEventListener' : 'removeEventListener';
+      window[method]('deviceorientation', orient);
+      window[method]('devicemotion', gravity);
+    }
+    async function enable() {
+      button.disabled = true;
+      try { permitted = await ask.requestPermission() === 'granted'; }
+      catch { permitted = false; }
+      if (permitted) {
+        button.remove();
+        listen();
+      } else {
+        button.textContent = document.documentElement.lang === 'en' ? 'Motion unavailable · automatic light' : 'Наклон недоступен · автоперелив';
+        setTimeout(() => button.remove(), 3500);
+      }
+    }
+    if (ask) {
+      button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'jx-motion-enable';
+      button.textContent = document.documentElement.lang === 'en' ? 'Enable tilt' : 'Включить наклон';
+      button.addEventListener('click', enable);
+      const host = document.querySelector('.jx-samples-head, .v2-concept__banner, .jx-veneer--after-gallery');
+      if (host?.classList.contains('jx-veneer')) host.after(button);
+      else host?.append(button);
+    }
+    document.addEventListener('visibilitychange', listen);
+    return receive => active => {
+      if (active) clients.add(receive);
+      else clients.delete(receive);
+      listen();
+    };
+  }
+  const trackTilt = motionInput();
   document.querySelectorAll('.jx-veneer, .v2-concept__veneer').forEach(mount);
 
 function mount(panel) {
@@ -157,7 +289,8 @@ function mount(panel) {
   function reflection(glint, scale) {
     const p = lighting.values;
     return [
-      p.light / 100 * (leaves && !pale ? .58 : 1), p.shadow / 100, p.limit / 100,
+      p.light / 100 * (panel.id === 'n60' ? .48 : leaves && !pale ? .62 : leaves ? 1.6 : 1),
+      panel.dataset.wood === '27' ? 0 : p.shadow / 100, p.limit / 100,
       (glint * .82 + p.offset / 100) * scale, p.width / 200 * scale
     ];
   }
@@ -317,7 +450,7 @@ function mount(panel) {
     const source = gl.getUniformLocation(program, 'source');
     const secondBeam = gl.getUniformLocation(program, 'secondBeam');
     return (x, y, glint) => {
-      const scale = Math.min(1, (window.devicePixelRatio || 1) *
+      const scale = Math.min(series ? .55 : 1, (window.devicePixelRatio || 1) *
         Math.max(wood.clientWidth / wood.naturalWidth, wood.clientHeight / wood.naturalHeight));
       const w = Math.round(wood.naturalWidth * scale), h = Math.round(wood.naturalHeight * scale);
       if (canvas.width !== w || canvas.height !== h) {
@@ -344,7 +477,7 @@ function mount(panel) {
 
   // Без WebGL 2 уменьшаем только слой света. Изображение под ним остаётся чётким.
   function cpu(canvas) {
-    const w = canvas.width = 1024, h = canvas.height = Math.round(w * wood.naturalHeight / wood.naturalWidth);
+    const w = canvas.width = series ? 660 : 1024, h = canvas.height = Math.round(w * wood.naturalHeight / wood.naturalWidth);
     const ctx = canvas.getContext('2d', {willReadFrequently: true});
     const [rot, rough, base] = maps.map((img, i) => {
       ctx.imageSmoothingEnabled = i !== 0;
@@ -471,65 +604,6 @@ function mount(panel) {
     new ResizeObserver(fit).observe(panel);
   }
 
-  // Точка отсчёта – положение телефона при появлении панорамы на экране.
-  function trackTilt(onTilt, surface) {
-    const sensor = window.DeviceOrientationEvent;
-    if (!lighting || !sensor || !window.isSecureContext || !window.DOMMatrix ||
-        !matchMedia('(pointer: coarse)').matches) return;
-
-    let neutral, screenAngle, lastTilt, denied = false;
-    // Safari допускает запрос доступа только во время действия пользователя.
-    // Координаты касания не участвуют в расчёте света.
-    async function requestTilt() {
-      try {
-        tiltPermission ??= sensor.requestPermission();
-        denied = await tiltPermission !== 'granted';
-      }
-      catch { denied = true; }
-      listen();
-    }
-    function orient({alpha, beta, gamma}) {
-      if (!Number.isFinite(beta) || !Number.isFinite(gamma)) return;
-      if (!neutral) surface.removeEventListener('click', requestTilt);
-      if (lighting.controls?.lock.checked) return;
-      const direction = screen.orientation?.angle ?? window.orientation ?? 0;
-      // Порядок поворотов устройства Z–X–Y. Относительная нормаль к экрану
-      // непрерывна и в вертикальном положении, где углы могут сменить знак.
-      const pose = new DOMMatrix().rotateSelf(0, 0, Number.isFinite(alpha) ? alpha : 0)
-        .rotateSelf(beta, 0, 0).rotateSelf(0, gamma, 0);
-      if (!neutral || screenAngle !== direction) {
-        screenAngle = direction;
-        neutral = pose.rotate(0, 0, -direction).inverse();
-        lastTilt = 0;
-        onTilt(0);
-        return;
-      }
-      const relative = neutral.multiply(pose);
-      const tilt = relative.m31 - .18 * relative.m32;
-      // Около полуградуса свободного хода в центре и плавные края диапазона.
-      const value = .56 * Math.sign(tilt) * Math.tanh(2.6 * Math.max(0, Math.abs(tilt) - .009));
-      if (Math.abs(value - lastTilt) < .003) return;
-      lastTilt = value;
-      onTilt(value);
-    }
-    let inView = true;
-    function listen() {
-      window.removeEventListener('deviceorientation', orient);
-      neutral = null;
-      if (inView && !document.hidden && !denied) window.addEventListener('deviceorientation', orient);
-    }
-    if (typeof sensor.requestPermission === 'function') {
-      surface.addEventListener('click', requestTilt, {once: true});
-    }
-    document.addEventListener('visibilitychange', listen);
-    listen();
-    return visible => {
-      if (visible === inView) return;
-      inView = visible;
-      listen();
-    };
-  }
-
   function start() {
     // На Horses и Dune фактуру вырезают векторные контуры. Растр нужен только для
     // расчёта освещения и как фон, пока загружается лист Espresso.
@@ -549,16 +623,18 @@ function mount(panel) {
     if (!draw) use2d();
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const surface = backdrop ? panel.parentElement : panel;
-    let manual = false, phase = 0, tilt = 0, scroll = 0;
+    let manual = false, phase = 0, tilt = 0, scroll = 0, moved = -Infinity;
     function scrollPosition() {
       const {top, height} = panel.getBoundingClientRect();
       scroll = .14 * Math.sin(Math.PI * ((innerHeight - top) / (innerHeight + height) - .5));
     }
     if (backdrop) scrollPosition();
     // Все образцы идут по общим часам, даже если один из них был вне экрана.
-    const cycle = 2 * Math.PI / 6800;
+    // Проход за 1,8 с и короткая остановка у каждого края.
+    const cycle = 2 * Math.PI / 4700;
     const seriesPhase = now => offset + (now - epoch) * cycle;
-    let glint = series ? .38 * Math.sin(reduce.matches ? offset : seriesPhase(performance.now())) : 0;
+    const sweep = t => .52 * Math.sin(Math.max(-1, Math.min(1, Math.asin(Math.sin(t)) / 1.21)) * Math.PI / 2);
+    let glint = series ? sweep(reduce.matches ? offset : seriesPhase(performance.now())) : 0;
     let targetGlint = glint;
     let angle = initial + 360 * glint, goal = angle, frame = 0, last = 0, visible = true;
     function requestPaint() {
@@ -567,23 +643,23 @@ function mount(panel) {
     function paint(now) {
       frame = 0;
       const auto = !manual && !reduce.matches && !lighting?.controls?.lock.checked;
-      // Фаза не меняется за пределами экрана. На телефоне наклон смещает
-      // центр перелива, а на главной к нему добавляется прокрутка.
-      if (auto && last && now - last < 32) {
+      // Пока телефон движется, положение блика задаёт только датчик.
+      // Через 0,6 с покоя плавно возвращаемся к общему ритму.
+      const influence = Math.min(1, Math.max(0, (moved + 1150 - now) / 550));
+      if (auto && !influence && last && now - last < 32) {
         requestPaint();
         return;
       }
       const dt = last ? Math.min(now - last, 100) : 16;
       if (auto) {
         phase = series ? seriesPhase(now) : phase + dt * cycle;
-        const center = tilt + scroll;
-        const amplitude = Math.max(.08, .38 - .6 * Math.abs(center));
-        targetGlint = Math.max(-.56, Math.min(.56, center + amplitude * Math.sin(phase)));
+        const idle = sweep(phase) + scroll * .45;
+        targetGlint = Math.max(-.56, Math.min(.56, idle + (tilt - idle) * influence));
         goal = initial + 360 * targetGlint;
         if (lighting) lighting.glint = targetGlint;
       }
       const delta = ((goal - angle) % 360 + 540) % 360 - 180;
-      const ease = reduce.matches ? 1 : 1 - Math.exp(-dt / (auto ? 210 : 65));
+      const ease = reduce.matches ? 1 : 1 - Math.exp(-dt / (auto && !influence ? 110 : 65));
       angle = Math.abs(delta) < 0.15 ? goal : angle + delta * ease;
       if (lighting) {
         const shift = targetGlint - glint;
@@ -618,6 +694,7 @@ function mount(panel) {
       requestPaint();
     }
     function point(event) {
+      if (event.target.closest('.jx-motion-enable')) return;
       if (event.pointerType !== 'mouse' || !event.isPrimary || lighting?.controls?.lock.checked) return;
       if (backdrop && reduce.matches) return;
       const rect = panel.getBoundingClientRect();
@@ -630,7 +707,7 @@ function mount(panel) {
       if (!manual) return;
       manual = false;
       // Подхватываем свет там, где пользователь оставил его.
-      phase = Math.asin(Math.max(-1, Math.min(1, (glint - tilt - scroll) / .38)));
+      phase = Math.asin(Math.max(-1, Math.min(1, (glint - scroll * .45) / .52))) * 2.42 / Math.PI;
       requestPaint();
     }
     function show() {
@@ -666,11 +743,15 @@ function mount(panel) {
     surface.addEventListener('pointerleave', resume);
     surface.addEventListener('pointercancel', resume);
     panel.addEventListener('blur', resume);
-    const setTiltVisible = trackTilt(value => {
+    const setTiltVisible = trackTilt?.(value => {
+      if (manual || lighting?.controls?.lock.checked) return;
       tilt = value;
-      if (reduce.matches && !backdrop && !manual) lighting.aim(series ? .38 * Math.sin(offset) + .38 * value : value);
+      moved = performance.now();
+      if (reduce.matches) lighting?.aim(value);
       else requestPaint();
-    }, series || surface);
+    });
+    if (!('IntersectionObserver' in window)) setTiltVisible?.(true);
+    panel.addEventListener('finishchange', requestPaint);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) requestPaint();
       else {
@@ -744,12 +825,12 @@ function mount(panel) {
       start();
     } catch { /* При недоступной карте остаётся фотография. */ }
   }
-  if (backdrop && 'IntersectionObserver' in window) {
+  if ((backdrop || series) && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry], observer) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
       loadMaps();
-    }, {rootMargin: '180px 0px'}).observe(panel);
+    }, {rootMargin: '320px 0px'}).observe(panel);
   } else loadMaps();
 }
 })();
