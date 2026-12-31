@@ -469,6 +469,79 @@
     new ResizeObserver(fit).observe(panel);
   }
 
+  // Точка отсчёта – положение телефона при появлении панорамы на экране.
+  function trackTilt() {
+    const sensor = window.DeviceOrientationEvent;
+    if (!lighting || !sensor || !window.isSecureContext || !window.DOMMatrix ||
+        !matchMedia('(pointer: coarse)').matches) return;
+
+    let neutral, screenAngle, lastTilt, button, denied = false;
+    function dismiss() {
+      if (!button) return;
+      button.remove();
+      button = null;
+      panel.setAttribute('role', 'slider');
+      panel.tabIndex = 0;
+    }
+    function orient({alpha, beta, gamma}) {
+      if (!Number.isFinite(beta) || !Number.isFinite(gamma)) return;
+      dismiss();
+      if (lighting.controls?.lock.checked) return;
+      const direction = screen.orientation?.angle ?? window.orientation ?? 0;
+      // Порядок поворотов устройства Z–X–Y. Относительная нормаль к экрану
+      // непрерывна и в вертикальном положении, где углы могут сменить знак.
+      const pose = new DOMMatrix().rotateSelf(0, 0, Number.isFinite(alpha) ? alpha : 0)
+        .rotateSelf(beta, 0, 0).rotateSelf(0, gamma, 0);
+      if (!neutral || screenAngle !== direction) {
+        screenAngle = direction;
+        neutral = pose.rotate(0, 0, -direction).inverse();
+        lastTilt = 0;
+        lighting.aim(0);
+        return;
+      }
+      const relative = neutral.multiply(pose);
+      const tilt = relative.m31 - .18 * relative.m32;
+      // Около полуградуса свободного хода в центре и плавные края диапазона.
+      const value = .56 * Math.sign(tilt) * Math.tanh(2.6 * Math.max(0, Math.abs(tilt) - .009));
+      if (Math.abs(value - lastTilt) < .003) return;
+      lastTilt = value;
+      lighting.aim(value);
+    }
+    let inView = true;
+    function listen() {
+      window.removeEventListener('deviceorientation', orient);
+      neutral = null;
+      if (inView && !document.hidden && !denied) window.addEventListener('deviceorientation', orient);
+    }
+    if (typeof sensor.requestPermission === 'function') {
+      // Кнопка нужна только до разрешения. Если доступ уже есть, её уберёт первый отсчёт.
+      button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'jx-veneer__tilt';
+      button.textContent = lighting.tr('Включить гироскоп', 'Enable tilt');
+      // Не показываем кнопку на миг при автоматической выдаче показаний.
+      button.hidden = true;
+      setTimeout(() => { if (button) button.hidden = false; }, 500);
+      button.onclick = async () => {
+        button.disabled = true;
+        try { denied = await sensor.requestPermission() !== 'granted'; }
+        catch { denied = true; }
+        dismiss();
+        listen();
+      };
+      panel.removeAttribute('role');
+      panel.removeAttribute('tabindex');
+      panel.append(button);
+    }
+    document.addEventListener('visibilitychange', listen);
+    listen();
+    return visible => {
+      if (visible === inView) return;
+      inView = visible;
+      listen();
+    };
+  }
+
   function start() {
     // На Horses и Dune фактуру вырезают векторные контуры. Растр нужен только для
     // расчёта освещения и как фон, пока загружается лист Espresso.
@@ -503,7 +576,7 @@
         glint = Math.abs(shift) < 0.0003 ? targetGlint : glint + shift * ease;
         if (!leaves) {
           // Крайние силуэты HRS_2_2 расположены на 31% и 69% ширины кадра.
-          // Замедляем блик у них, оставляя свет на шпоне под полным управлением мыши.
+          // Замедляем блик у них, сохраняя полный ход света на шпоне.
           const metal = collection === 'horses' ? .19 * Math.sin(Math.PI * glint / 1.2) : glint;
           panel.style.setProperty('--glint', metal);
         }
@@ -530,15 +603,10 @@
     }
     function point(event) {
       const controls = lighting?.controls;
-      if (!event.isPrimary || controls?.lock.checked || controls?.box.contains(event.target)) return;
-      const touch = event.pointerType === 'touch';
-      if (touch && !panel.contains(event.target)) return;
-      // Мышь управляет светом со всей видимой страницы. Касания работают на образце.
-      const area = touch ? panel.getBoundingClientRect() : {
-        left: 0, top: 0, width: window.innerWidth, height: window.innerHeight
-      };
-      const x = (event.clientX - area.left) / area.width - 0.5;
-      const y = (event.clientY - area.top) / area.height - 0.5;
+      if (event.pointerType !== 'mouse' || !event.isPrimary) return;
+      if (controls?.lock.checked || controls?.box.contains(event.target)) return;
+      const x = event.clientX / window.innerWidth - 0.5;
+      const y = event.clientY / window.innerHeight - 0.5;
       // Угол меняет свет на шпоне. Блик скользит за указателем без скачка на 360°.
       if (lighting) lighting.aim(x - .18 * y);
       else aim(initial + 360 * x - 72 * y, x - .18 * y);
@@ -579,10 +647,11 @@
     panel.setAttribute('aria-valuemax', '360');
     aim(angle, glint);
     window.addEventListener('pointermove', point, {capture: true, passive: true});
-    panel.addEventListener('pointerdown', point, {passive: true});
+    const setTiltVisible = trackTilt();
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
+        setTiltVisible?.(visible);
         if (visible) requestPaint();
         else {
           cancelAnimationFrame(frame);
