@@ -574,23 +574,16 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 .info-layout { max-width: 1152px !important; padding: var(--jx-line-gap) 16px 0 !important; }
 .jx-info-links, .jx-info-links ul { list-style: none; padding: 0; margin: 0; }
 .jx-info-links li { margin: 0; padding: 0; }
-.jx-tech__row { display: flex; align-items: center; gap: 4px; }
-.jx-tech__row button {
-  position: relative; flex: none; width: 30px; height: 30px; padding: 0;
-  background: none; color: inherit; border: 0; cursor: pointer;
-}
-.jx-tech__row button::after {
-  content: ""; display: block; width: 7px; height: 7px; margin: -3px auto 0;
-  border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg);
-}
-.jx-tech__row button[aria-expanded="true"]::after { transform: rotate(225deg); margin-top: 4px; }
-.jx-info-links .jx-tech > ul[hidden] { display: none; }
-.jx-info-links .jx-tech > ul { padding: 6px 0 4px 16px; }
 .info-side__nav .jx-info-links { width: 100%; }
-.info-side__nav .jx-tech > ul { padding-block: 0; }
+.info-side__nav .jx-tech > ul { padding-left: 16px; }
+.info-side__nav .jx-tech > ul > li { position: relative; }
+.info-side__nav .jx-tech > ul > li::before {
+  content: ""; position: absolute; top: 50%; left: -13px; transform: translateY(-50%);
+  width: 4px; height: 4px; border-radius: 50%; background: var(--jx-bronze);
+}
 .info-content .info-section + .info-section { margin-top: var(--jx-sec-pad); border-top: 1px solid var(--jx-line); padding-top: var(--jx-sec-pad); }
 .info-content .info-section[id] { scroll-margin-top: 24px; }
-.info-side__nav .jx-tech:has([aria-current]) > .jx-tech__row a { color: var(--jx-ink) !important; }
+.info-side__nav .jx-tech:has([aria-current]) > a { color: var(--jx-ink) !important; }
 
 /* ---------- Единая сетка ----------
    Колонка контента = колонка шапки: max 1152px, поля 16px на любой ширине.
@@ -678,7 +671,32 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 .jx-pack__lead { font-size: 15px; font-weight: 300; line-height: 1.65; color: rgba(4,4,4,.65); margin: 0 0 28px; max-width: 640px; }
 .jx-pack__photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(12px, 1.4vw, 20px); margin-bottom: clamp(32px, 4vw, 56px); }
 .jx-pack__photos button { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; min-width: 0; }
-.jx-pack__photos img { display: block; width: 100%; height: auto; }
+/* Студийный фон как в каталоге мебели. Контуры заданы для двух кадров 3:4. */
+.jx-lb__arrow, .jx-lb__close { z-index: 1; }
+.jx-lb .jx-pack-stage { width: min(100%, 75vh - 105px, 1086px); aspect-ratio: 3 / 4; }
+.jx-pack__photos button, .jx-lb .jx-pack-stage {
+  display: block; position: relative; overflow: hidden;
+  background:
+    radial-gradient(ellipse 32% 1.8% at 63% 91%, #32211ba6, transparent 93%),
+    radial-gradient(ellipse 12% 1.25% at 32% 90.5%, #35201599, transparent),
+    radial-gradient(ellipse 42% 5% at 57% 91.3%, #58453c66, transparent),
+    linear-gradient(transparent 78%, #c1bbb735 87%, #afa9a7 100%),
+    radial-gradient(ellipse 98% 73% at 24% 45%, #fff 7%, #f6f5f4 47%, #cbc7c5 98%);
+}
+.jx-pack__photos img, .jx-lb .jx-pack-stage img {
+  display: block; width: 100%; height: auto;
+  clip-path: polygon(26.9% 4%, 31.7% 2.45%, 34.2% 2.42%, 35.9% 3.4%, 36.3% 6%,
+    35.8% 89.4%, 38.5% 90.25%, 38.85% 49.2%, 40% 49%, 70.7% 49.45%, 74.4% 48.27%, 75.4% 48.3%,
+    76.2% 49.3%, 80.04% 49.7%, 80% 91.2%, 41.9% 91.45%, 41.85% 90.4%, 38.5% 90.25%,
+    35.8% 89.4%, 35.35% 90.7%, 26.55% 90.4%, 26.72% 21%);
+}
+:is(.jx-pack__photos button, .jx-lb .jx-pack-stage):has(img[src*="packaging-detail"]) {
+  background: radial-gradient(ellipse 90% 62% at 49% 32%, #fff, #f8f7f6 38%, #c5c0bd 89%);
+}
+:is(.jx-pack__photos, .jx-lb .jx-pack-stage) img[src*="packaging-detail"] {
+  clip-path: polygon(0 0,30% 0,31% 12%,34.2% 44.8%,85.3% 35.3%,88.3% 33.3%,90.4% 33.3%,
+    92.4% 35.3%,96.4% 34.8%,100% 35.3%,93.4% 94%,86.4% 100%,10% 100%,0 58%);
+}
 .jx-pack__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: center; }
 .jx-pack__fig { margin: 0; }
 .jx-pack__fig svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
@@ -896,10 +914,6 @@ body > footer.jx-foot, footer.jx-foot {
 .jx-foot__logo { display: inline-block; width: var(--jx-logo-w); transition: opacity .2s; }
 .jx-foot__logo:hover { opacity: .7; }
 .jx-foot__logo img { display: block; width: 100%; height: auto; }
-.jx-foot__tag {
-  margin: 16px 0 0; text-align: left; text-transform: uppercase; text-wrap: pretty;
-  font: 400 var(--jx-fs-4)/1.55 var(--jx-menu); letter-spacing: .18em; color: var(--jx-foot-text);
-}
 /* Образец фирменного знака в справочнике стилей. */
 .jx-foot__mark { position: absolute; left: 0; bottom: 0; width: 16px; height: 16px; }
 .jx-foot__mark i { position: absolute; width: 8px; height: 8px; background: #b09a89; animation: 7.2s cubic-bezier(.65,0,.35,1) infinite; }
@@ -932,9 +946,6 @@ body > footer.jx-foot, footer.jx-foot {
 @media (max-width: 600px) {
   body > footer.jx-foot, footer.jx-foot { padding-top: 44px !important; }
   .jx-foot__in { grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); gap: 42px 16px; }
-  .jx-foot__brand { display: grid; grid-template-columns: .88fr 1.12fr; gap: 16px; align-items: start; }
-  .jx-foot__brand .jx-foot__tag { margin: 0; padding: 0; font-size: clamp(10px, 2.45vw, 12px); letter-spacing: .09em; }
-  .jx-foot__tag br { display: none; }
   .jx-foot__brand .jx-foot__logo { max-width: 100%; }
   .jx-foot__col ul { gap: 13px; }
   .jx-foot__contacts .jx-btn { max-width: none; }
@@ -1065,6 +1076,7 @@ body :is(.jx-desc__body, .info-list, .dark-spec__list, .detail-product__params) 
 .jx-col__price { font: var(--jx-t3); }
 .jx-col__text, .jx-desc__body p, .jx-desc__body li, .jx-specs dt, .jx-specs dd { font: var(--jx-text); }
 .jx-specs h2, .jx-vars__head h2 { font: var(--jx-t2) !important; letter-spacing: var(--jx-t2-ls) !important; text-transform: uppercase; }
+.jx-vars__head h2 { font-weight: 600 !important; }
 .jx-desc__body .jx-desc__h { font: var(--jx-cap); letter-spacing: var(--jx-cap-ls); }
 .jx-desc__sub { margin: 40px 0 8px !important; font-size: var(--jx-fs-4) !important; color: var(--jx-mute) !important; }
 .jx-desc__body .jx-desc__sub:first-child { margin-top: 0 !important; }
@@ -1080,7 +1092,9 @@ body :is(.jx-desc__body, .info-list, .dark-spec__list, .detail-product__params) 
   text-wrap: pretty;
 }
 .jx-desc--split .jx-dl dt { font-weight: 600; color: var(--jx-ink); }
-.jx-desc--split { padding-block: 32px; }
+.jx-col { --jx-panel-gap: clamp(32px, 4vw, 48px); }
+.jx-desc--split { padding-block: var(--jx-panel-gap); }
+.jx-desc--split .jx-dl > dt:first-of-type { padding-top: 0; }
 .jx-desc--split + :is(.jx-vars, .jx-specs.jx-desc) { margin-top: 0; }
 .jx-desc--split .jx-dl { align-self: start; }
 @media (min-width: 701px) {
@@ -1203,18 +1217,15 @@ html:has(.jx-mobile-menu[open]), html:has(.jx-mobile-menu[open]) body { overflow
   .jx-mobile-menu nav :is(div, ul) a {
     color: #ded3c7; text-transform: none; letter-spacing: .02em; font-size: 16px;
   }
-  .jx-mobile-menu .jx-tech__row { justify-content: space-between; }
-  .jx-mobile-menu .jx-tech__row button { width: 44px; height: 44px; }
   .jx-mobile-menu nav a[aria-current] { color: var(--jx-sand); }
   .jx-mobile-menu :focus-visible, .jx-menu-toggle:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
 
   /* Подложка заканчивается сразу за шапкой. На фото тон под знаком и кнопкой может отличаться. */
   .jx-top { --jx-wash-light: rgb(255 253 248 / 55%); --jx-wash-dark: rgb(19 12 9 / 44%); }
-  .jx-top--slide { --jx-wash-dark: rgb(19 12 9 / 65%); }
   .jx-top--dark-wood, .jx-top.is-dark-logo { --jx-wash: var(--jx-wash-dark); }
   .jx-top.is-dark-right { --jx-wash-right: var(--jx-wash-dark); }
   .jx-top.is-light-right { --jx-wash-right: var(--jx-wash-light); }
-  html.jx-mobile-ready body .jx-top:is(.jx-top--photo, .jx-top--slide)::before {
+  html.jx-mobile-ready body .jx-top.jx-top--photo::before {
     content: ""; position: absolute; z-index: -1; pointer-events: none; inset: 0 0 -26px; opacity: 1;
     background: linear-gradient(90deg, var(--jx-wash, var(--jx-wash-light)) 61%,
       var(--jx-wash-right, var(--jx-wash, var(--jx-wash-light))) 95%);
@@ -1226,7 +1237,7 @@ html:has(.jx-mobile-menu[open]), html:has(.jx-mobile-menu[open]) body { overflow
   .jx-mobile-ready .jx-veneer--horses.is-overlay { --clearance: 65px; }
 }
 
-.jx-desc--split .jx-dl > :is(dt:last-of-type, dd:last-of-type) { border-bottom: 0; }
+.jx-desc--split .jx-dl > :is(dt:last-of-type, dd:last-of-type) { border-bottom: 0; padding-bottom: 0; }
 @media (max-width: 768px) {
   .jx-col .jx-col__actions .jx-btn, .jx-vars__head .jx-btn.jx-vars__download {
     width: 100%; min-width: 0 !important; max-width: none; justify-content: center;

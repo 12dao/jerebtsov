@@ -37,16 +37,13 @@
         ['offset', tr('Смещение', 'Side offset'), 14, -70, 70],
         ['limit', tr('Порог яркости', 'Luminance cutoff'), ...(leaves ? [83, 55, 100] : [23, 8, 32])]
       ]],
-      leaves ? [tr('Меню', 'Menu'), [
-        ['menu', tr('Свет под меню', 'Menu light'), 72, 0, 100],
-        ['fade', tr('Длина градиента', 'Fade length'), 52, 0, 90]
-      ]] : [tr('Золото', 'Gold'), [
+      !leaves && [tr('Золото', 'Gold'), [
         ['metal', tr('Светлота золота', 'Gold lightness'), 100, 0, 100],
         ['gold', tr('Яркость блика', 'Glint intensity'), 57, 0, 100],
         ['spread', tr('Ширина блика', 'Glint width'), 126, 10, 150],
         ['white', tr('Белая зона', 'White core'), 21, 0, 85]
       ]]
-    ];
+    ].filter(Boolean);
     const ranges = groups.flatMap(([, list]) => list);
     // Рассеянный свет, направленный свет, отражение от волокон и форма источника.
     const profiles = leaves ? [
@@ -120,10 +117,7 @@
     function apply() {
       const {id: variant, values} = api.profile;
       panel.dataset.variant = variant;
-      if (leaves) {
-        header?.style.setProperty('--leaves-menu', values.menu / 100);
-        header?.style.setProperty('--leaves-fade', -values.fade + '%');
-      } else {
+      if (!leaves) {
         const over = !afterGallery && !!values.overlay;
         header?.classList.toggle('jx-top--photo', over);
         header?.classList.toggle('jx-top--dark-wood', over);
@@ -557,8 +551,10 @@
         // Прокрутка ведёт свет по листу и на телефоне, и на компьютере.
         // Мышь смещает луч относительно текущего положения без скачка.
         const {top, height} = panel.getBoundingClientRect();
+        // Обе составляющие независимы. Даже у края окна прокрутка меняет угол.
         const progress = (innerHeight - top) / (innerHeight + height) - .5;
-        targetGlint = reduce.matches ? 0 : .56 * Math.tanh(2 * (pointer + progress));
+        const sweep = .4 * Math.sin(Math.PI * progress);
+        targetGlint = reduce.matches ? 0 : sweep + .35 * Math.tanh(2.6 * pointer);
         goal = initial + 360 * targetGlint;
       }
       const delta = ((goal - angle) % 360 + 540) % 360 - 180;

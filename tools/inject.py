@@ -140,7 +140,7 @@ def header_html(name):
 
 # На тёмном дереве меню и логотип белые, без градиента.
 DARK_WOOD = {'JEREBTSOV_col_dune.html'}
-PHOTO_TOP = DARK_WOOD | {'JEREBTSOV_contact.html', 'JEREBTSOV_col_leaves.html', 'JEREBTSOV_product_acoustic.html', 'JEREBTSOV_product_acoustic2.html'}
+PHOTO_TOP = DARK_WOOD | {'JEREBTSOV_contact.html', 'JEREBTSOV_product_acoustic.html', 'JEREBTSOV_product_acoustic2.html'}
 
 # Два квадрата без логотипа. При переходах внутри вкладки экран не перекрываем.
 PRELOADER = '<div class="jx-pre" aria-hidden="true"><span class="jx-pre__mark"><i></i><i></i></span></div>'

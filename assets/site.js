@@ -248,15 +248,6 @@
     // параметры URL при переходе из подвала или из мобильного меню.
     const group = document.querySelector('.info-side .jx-tech');
     if (!group) return;
-    const button = group.querySelector('button');
-    function expand(open) {
-      group.querySelector('ul').hidden = !open;
-      button.setAttribute('aria-expanded', String(open));
-    }
-    document.addEventListener('click', function (e) {
-      if (button.contains(e.target)) expand(button.getAttribute('aria-expanded') !== 'true');
-      if (e.target.closest('.jx-tech a')) expand(true);
-    });
     const sections = [...document.querySelectorAll('.info-content > .info-section[id]')];
     if (sections.length < 2) return;
     const links = [...group.querySelectorAll('a')];
@@ -281,7 +272,7 @@
     }
     window.addEventListener('scroll', schedule, {passive: true});
     window.addEventListener('resize', schedule);
-    window.addEventListener('hashchange', () => { expand(true); schedule(); });
+    window.addEventListener('hashchange', schedule);
     update();
   }
 
@@ -419,7 +410,7 @@
     var title = slug === 'horses' ? 'Horses' : 'Dune';
     var css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './assets/leaves/veneer.css?v=ce2166d3';
+    css.href = './assets/leaves/veneer.css?v=f688f84d';
     css.onload = function () {
       header.classList.add('jx-top--photo', 'jx-top--dark-wood');
       main.insertAdjacentHTML('afterbegin',
@@ -428,7 +419,7 @@
         '<img src="' + root + 'angle.png?v=' + maps[1] + '" alt="" hidden>' +
         '<img src="' + root + 'roughness.webp?v=' + maps[2] + '" alt="" hidden></div>');
       var light = document.createElement('script');
-      light.src = './assets/leaves/veneer.js?v=da5fcad3';
+      light.src = './assets/leaves/veneer.js?v=b5a6cb31';
       document.head.appendChild(light);
     };
     document.head.appendChild(css);
@@ -456,13 +447,14 @@
 
   /* Варианты рисунка: плитки → крупный просмотр поверх страницы */
   // общий просмотр картинок во весь экран: data = [{src, name}]
-  function makeLightbox(data) {
+  function makeLightbox(data, packaging) {
     var box = document.createElement('div');
     box.className = 'jx-lb'; box.hidden = true;
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     box.innerHTML = '<button type="button" class="jx-lb__close" aria-label="' + tr('Закрыть') + '">×</button>' +
       '<button type="button" class="jx-lb__arrow jx-lb__arrow--prev" aria-label="' + tr('Предыдущий кадр') + '">' + ARROW_L + '</button>' +
-      '<img alt=""><span class="jx-lb__name"></span>' +
+      (packaging ? '<span class="jx-pack-stage"><img alt=""></span>' : '<img alt="">') +
+      '<span class="jx-lb__name"></span>' +
       '<button type="button" class="jx-lb__arrow jx-lb__arrow--next" aria-label="' + tr('Следующий кадр') + '">' + ARROW_R + '</button>';
     document.body.appendChild(box);
     var im = box.querySelector('img'), nm = box.querySelector('.jx-lb__name'), cur = 0, last = null;
@@ -495,7 +487,7 @@
     var buttons = Array.from(document.querySelectorAll('.jx-pack__photos button'));
     if (!buttons.length) return;
     var photos = buttons.map(function (button) { return button.querySelector('img'); });
-    var viewer = makeLightbox(photos);
+    var viewer = makeLightbox(photos, true);
     buttons.forEach(function (button, index) {
       button.addEventListener('click', function () { viewer.open(index, button); });
     });

@@ -44,7 +44,7 @@ TECH_PARTS = [
 ]
 
 def info_links(page=None):
-    """В подвале все строки видны, сбоку текущая группа открыта сразу."""
+    """В подвале все строки видны, сбоку показываем подразделы текущей страницы."""
     tech = INFO[2][0]
     on_tech = page == tech[2:]
     expanded = on_tech or any(page == source for source, _, _ in TECH_PARTS)
@@ -62,29 +62,26 @@ def info_links(page=None):
                     for source, anchor, title in TECH_PARTS)
     if not page:
         return f'<ul class="jx-info-links">{items}<li>{link(*INFO[2])}</li>{parts}</ul>'
-    hidden = '' if expanded else ' hidden'
-    return (f'<ul class="jx-info-links">{items}<li class="jx-tech"><div class="jx-tech__row">{link(*INFO[2])}'
-            f'<button type="button" aria-label="Подразделы технической информации" aria-expanded="{str(expanded).lower()}"></button>'
-            f'</div><ul{hidden}>{parts}</ul></li></ul>')
+    sublist = f'<ul>{parts}</ul>' if expanded else ''
+    return (f'<ul class="jx-info-links">{items}<li class="jx-tech">{link(*INFO[2])}'
+            f'{sublist}</li></ul>')
+
 
 def _links(items):
     return ''.join('<li><a href="%s">%s</a></li>' % (h, html.escape(t)) for h, t in items)
 
 def footer_html():
-    # Узкая колонка подвала. Союз остаётся рядом со словом «коллекционная».
-    panels, furniture = TAGLINE[0].split(' и ', 1)
-    footer_tagline = '<br> '.join((panels, 'и ' + furniture, TAGLINE[1]))
     return ('<footer class="jx-foot" id="footer">\n'
             '  <div class="jx-foot__in">\n'
             '    <div class="jx-foot__brand"><a class="jx-foot__logo" href="./index.html"><img src="./assets/logo-white.svg" alt="JEREBTSOV" width="124" height="30"></a>'
-            '<p class="jx-foot__tag">%s</p></div>\n'
+            '</div>\n'
             '    <nav class="jx-foot__col" aria-label="Навигация"><ul>%s</ul></nav>\n'
             '    <nav class="jx-foot__col" aria-label="Информация">%s</nav>\n'
             '    <div class="jx-foot__col jx-foot__contacts">%s%s</div>\n'
             '  </div>\n'
             '  <div class="jx-foot__bottom"><span>© 2027 Jerebtsov. Все права защищены.</span>'
             '<a href="https://jerebtsov.ru/privacy-policy.html">Политика конфиденциальности</a></div>\n'
-            '</footer>') % (footer_tagline, _links(FOOT_NAV), info_links(), contact_links('jx-foot__phone'), contact_btn('jx-btn--light'))
+            '</footer>') % (_links(FOOT_NAV), info_links(), contact_links('jx-foot__phone'), contact_btn('jx-btn--light'))
 
 # ---------- Вход в каталог: изображения на прозрачном фоне ----------
 ENTRY = [

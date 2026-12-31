@@ -26,8 +26,9 @@
   --jx-btn-font: 500 var(--jx-fs-4)/1 var(--jx-sans);
 }
 
+.jx-about .workshop__opening { z-index: auto; }
 .jx-about .workshop__team {
-  position: relative;
+  position: relative; z-index: 1;
   margin: 0;
   background: #171717;
 }
@@ -64,16 +65,22 @@
 .jx-about .workshop__spread h2 { font-size: clamp(21px, 2.08vw, var(--jx-feature-title)); }
 /* Чертёж прокручивается вместе с текстом. Контент касается правого поля сетки 1152 px. */
 .jx-about { overflow-x: clip; }
-.jx-about .workshop__philosophy { position: relative; isolation: isolate; }
-.jx-about .workshop__philosophy::before {
+.jx-about :is(.workshop__philosophy, .workshop__history) { position: relative; isolation: isolate; }
+.jx-about :is(.workshop__philosophy, .workshop__history)::before {
   content: ""; position: absolute; z-index: -1; pointer-events: none;
-  right: calc(min(50vw, 576px) - 50vw - 16px);
-  width: 100vw; inset-block: calc(-1 * clamp(28px, 4.5vw, 72px)) calc(-1 * var(--jx-sec-pad));
-  background: url('./horses/drawing.svg?v=6fd9aca9') center / cover no-repeat;
-  opacity: .3;
-  mask-image: linear-gradient(90deg, #000 20%, #0005 34% 81%, #000),
-              linear-gradient(transparent, #000 15% 85%, transparent);
-  mask-composite: intersect;
+  right: calc(min(50vw, 576px) - 50vw - 16px); width: 100vw;
+  background: center / cover no-repeat;
+}
+.jx-about .workshop__philosophy::before {
+  top: 50%; transform: translateY(-50%);
+  height: max(100%, min(30vw, 550px));
+  background-image: url('./horses/drawing.svg?v=b7c03a73');
+  opacity: .21;
+}
+.jx-about .workshop__history::before {
+  top: 0; height: clamp(240px, 24.7vw, 100%);
+  background-image: url('./dune/drawing.svg?v=a537c1a5');
+  opacity: .16;
 }
 .jx-about .workshop #founder {
   margin-top: var(--jx-sec-pad);
@@ -179,8 +186,6 @@
   .jx-about .workshop__spread { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .jx-about .workshop__spread > :last-child { grid-column: 1; }
   .jx-about .workshop__spread h2 { font-size: var(--jx-feature-title); }
-  .jx-about .workshop__philosophy::before {
-    background-position: left center; opacity: .22;
-    mask-image: linear-gradient(transparent, #000 22%, #0007 44% 88%, transparent);
-  }
+  .jx-about .workshop__philosophy::before { background-position: 19% center; opacity: .13; }
+  .jx-about .workshop__history::before { background-position: 70% center; opacity: .12; }
 }

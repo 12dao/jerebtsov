@@ -1,4 +1,4 @@
-/* Панорама коллекции идёт от края до края, вне сетки карточки товара. */
+/* Интерактивная панорама коллекции. */
 .jx-veneer {
   position: relative;
   width: 100%;
@@ -10,13 +10,6 @@
   -webkit-user-select: none;
 }
 .jx-veneer + .container > .jx-col__top { padding-top: var(--jx-line-gap); }
-/* Привязываем светлую растяжку к шапке, включая строки меню на телефоне. */
-body:has(.jx-veneer--leaves) .jx-top--photo::before {
-  bottom: var(--leaves-fade, -52%);
-  background: linear-gradient(180deg, #fffdf8, rgb(255 253 248 / 76%) 42%,
-    rgb(255 253 248 / 24%) 76%, transparent);
-  opacity: var(--leaves-menu, .72);
-}
 /* Белая шапка на тёмном шпоне Dune и Horses. */
 .jx-top.jx-top--dark-wood::before { content: none; background: none; }
 .jx-top.jx-top--dark-wood .jx-top__logo img { filter: brightness(0) invert(1); }
@@ -68,11 +61,13 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before {
 }
 /* Горизонтальная вставка под галереей. Меню остаётся над карточкой. */
 .jx-veneer--horses.jx-veneer--after-gallery {
-  margin-top: var(--jx-sec-pad);
   --clearance: 0px;
   --frame-top: calc(50% - var(--frame-height) / 2);
 }
-.jx-veneer--after-gallery + .container > .jx-desc--split { margin-top: 0; border-top: 0; }
+.jx-veneer--after-gallery { margin-top: var(--jx-panel-gap); }
+.jx-veneer--leaves.jx-veneer--after-gallery { height: clamp(208px, 32vw, 426px); }
+.jx-veneer--after-gallery + .container > .jx-desc--split,
+.jx-veneer--after-gallery + .jx-specs.jx-desc--split { margin-top: 0; border-top: 0; }
 .jx-veneer--dune {
   --veneer-width: max(100%, 960px);
   --veneer-y: 50%;

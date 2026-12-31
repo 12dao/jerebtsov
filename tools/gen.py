@@ -383,7 +383,7 @@ def build_collections():
             delivery = '<section class="jx-specs jx-desc"><h2 class="jx-t2">Доставка и оплата</h2><div class="jx-desc__body"><ul>%s</ul></div></section>' % ''.join(
                 '<li>%s</li>' % esc(x) for x in deliv)
         veneer = it['slug'] in ('leaves', 'horses', 'dune')
-        after_gallery = it['slug'] == 'horses'
+        after_gallery = it['slug'] in ('horses', 'leaves')
         hero = VENEER_HERO.format(slug=it['slug'], name=esc(it['name']),
                                 placement=' jx-veneer--after-gallery' if after_gallery else '',
                                 priority='auto' if after_gallery else 'high',
@@ -413,7 +413,8 @@ def build_collections():
              esc(it['name']),
              ('<p class="jx-col__price">%s</p>\n' % esc(it['price'])) if it.get('price') else '',
              ('<p class="jx-col__text">%s</p>\n' % esc(lead)) if lead else '',
-             ('</div>\n' + hero + '<div class="container">\n' if after_gallery else '') + about,
+             (hero if it['slug'] == 'leaves' else
+              '</div>\n' + hero + '<div class="container">\n' if after_gallery else '') + about,
              vars_html, specs, delivery, jsonblock('jx-gallery', frames))
         fn = 'JEREBTSOV_col_%s.html' % it['slug']
         write(fn, page('%s | JEREBTSOV' % it['name'], './JEREBTSOV_catalog.html', content,
