@@ -7,7 +7,7 @@ from faq import put_faq, CHEV, build_page, FAQ_PAGE
 from pack import put_pack
 from walls import put_walls
 from styles import build as build_styles, PAGE as STYLES_PAGE
-from parts import TAGLINE, catalog_nav, footer_html, entry_html, foot_pattern, contact_links, info_links, CONTACT_EMAIL
+from parts import TAGLINE, catalog_nav, footer_html, entry_html, foot_pattern, contact_links, info_links, CONTACT_EMAIL, TECH_PARTS
 
 PAGES = (['index-v1.html'] + sorted(glob.glob('JEREBTSOV_*.html')))
 SKIP = {'JEREBTSOV_info_partners.html', 'JEREBTSOV_tz_radiola.html', 'JEREBTSOV_tz_spacesound.html', 'JEREBTSOV_varianty.html',
@@ -139,7 +139,7 @@ def header_html(name):
             '</header>') % (('' if name in FLOW or name.startswith(('JEREBTSOV_col_', 'JEREBTSOV_product_', 'JEREBTSOV_info')) else ' jx-top--over') + (' jx-top--photo' if name in PHOTO_TOP else '') + (' jx-top--dark-wood' if name in DARK_WOOD else ''), logo, items)
 
 # На тёмном дереве меню и логотип белые, без градиента.
-DARK_WOOD = {'JEREBTSOV_col_horses.html', 'JEREBTSOV_col_dune.html'}
+DARK_WOOD = {'JEREBTSOV_col_dune.html'}
 PHOTO_TOP = DARK_WOOD | {'JEREBTSOV_contact.html', 'JEREBTSOV_col_leaves.html', 'JEREBTSOV_product_acoustic.html', 'JEREBTSOV_product_acoustic2.html'}
 
 # Два квадрата без логотипа. При переходах внутри вкладки экран не перекрываем.
@@ -209,7 +209,8 @@ def put_catalog_nav(s):
         return s
     return s.replace('</head>', '<link rel="stylesheet" href="./assets/catalog-wide.css">\n</head>', 1)
 
-# Общий для всей галереи цвет остаётся тем же и после замены фотографий в редакторе.
+# Яркость под левой и правой стрелками, включая кадры с внешнего домена.
+# Измерения привязаны к файлам, чтобы сохраняться при перестановке слайдов.
 with open(os.path.join(os.path.dirname(__file__), 'gallery_arrows.json'), encoding='utf-8') as f:
     GALLERY_ARROWS = json.load(f)
 
@@ -237,10 +238,28 @@ def gallery_media(match):
                 seen.add(frame['src'])
                 frame['poster'] = './assets/posters/' + poster
                 frame.pop('thumb', None)
+        ref = frame.get('poster') or frame.get('thumb') if frame['type'] == 'video' else frame['src']
+        edges = GALLERY_ARROWS.get(os.path.basename(ref or ''))
+        frame.pop('arrows', None)
+        if edges:
+            frame['arrows'] = 'white' if sum(edges) < 2 * 125 else 'black'
         frames.append(frame)
     multiline = '\n' in match[2]
     content = json.dumps(frames, ensure_ascii=False, indent=2 if multiline else None).replace('</', '<\\/')
     return match[1] + ('\n' + content + '\n' if multiline else content) + match[3]
+
+def tech_sections(s):
+    """Один документ с якорями. Исходные страницы доступны и по старым адресам."""
+    start, end = '<!-- jx-tech-parts -->', '<!-- /jx-tech-parts -->'
+    parts = []
+    for source, anchor, _ in TECH_PARTS:
+        with open(source, encoding='utf-8') as file:
+            body = file.read()
+        i = body.index('<section class="info-section" id="' + anchor + '">')
+        close = '</div></section>'
+        section = body[i:body.index(close, i) + len(close)]
+        parts.append(section.replace('<h1 ', '<h2 ').replace('</h1>', '</h2>'))
+    return s[:s.index(start)] + start + '\n' + '\n'.join(parts) + '\n' + s[s.index(end):]
 
 def fix(name, s):
     s = put_header(name, s)
@@ -260,6 +279,8 @@ def fix(name, s):
         s = re.sub(r'(<nav class="info-side__nav"[^>]*>).*?</nav>',
                    lambda m: m[1] + info_links(name) + '</nav>', s, count=1, flags=re.S)
         s = put_side(s)
+        if name == 'JEREBTSOV_info_tech.html':
+            s = tech_sections(s)
         s = put_pack(s)   # «Упаковка и отгрузка» — только где стоят метки (техинформация)
         s = put_walls(s)  # «Подготовка стены» — там же
     s = s.replace(PENDING_OLD, PENDING)
@@ -308,8 +329,7 @@ def fix(name, s):
         s = re.sub(r'<div class="container">' + CATALOG_NAV_RX.pattern + r'</div>\n?', '', s)
         s = re.sub(r'(?m)^[ \t]*' + CATALOG_NAV_RX.pattern + r'\n?', '', s)
         s = GALLERY_RX.sub(gallery_media, s)
-        arrows = GALLERY_ARROWS.get(name, 'black')
-        s = re.sub(r'data-jx-gallery(?: data-arrows="(?:white|black)")?', f'data-jx-gallery data-arrows="{arrows}"', s)
+        s = re.sub(r'data-jx-gallery(?: data-arrows="(?:white|black)")?', 'data-jx-gallery', s)
     else:
         s = put_catalog_nav(s)
     if './assets/site.js' not in s:

@@ -200,7 +200,15 @@
       nav.append(categories);
       const info = document.querySelector('.jx-foot .jx-info-links');
       nav.append(main[1].cloneNode(true));
-      if (info) nav.append(info.cloneNode(true));
+      if (info) {
+        const links = info.cloneNode(true);
+        const here = document.querySelector('.info-side__nav a[aria-current]');
+        if (here) {
+          const active = [...links.querySelectorAll('a')].find(a => a.href === here.href);
+          if (active) active.setAttribute('aria-current', 'location');
+        }
+        nav.append(links);
+      }
       nav.append(main[2].cloneNode(true));
       toggle.setAttribute('aria-expanded', 'true');
       menu.showModal();
@@ -236,14 +244,45 @@
   }
 
   function initInfoLinks() {
-    // И для меню, которое заново собирается при открытии.
+    // Вся техническая информация на одной странице. Не сбрасываем язык и
+    // параметры URL при переходе из подвала или из мобильного меню.
+    const group = document.querySelector('.info-side .jx-tech');
+    if (!group) return;
+    const button = group.querySelector('button');
+    function expand(open) {
+      group.querySelector('ul').hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+    }
     document.addEventListener('click', function (e) {
-      const button = e.target.closest('.jx-tech__row button');
-      if (!button) return;
-      const list = button.parentElement.nextElementSibling;
-      list.hidden = !list.hidden;
-      button.setAttribute('aria-expanded', String(!list.hidden));
+      if (button.contains(e.target)) expand(button.getAttribute('aria-expanded') !== 'true');
+      if (e.target.closest('.jx-tech a')) expand(true);
     });
+    const sections = [...document.querySelectorAll('.info-content > .info-section[id]')];
+    if (sections.length < 2) return;
+    const links = [...group.querySelectorAll('a')];
+    for (const link of document.querySelectorAll('.jx-foot .jx-info-links a')) {
+      if (link.pathname === location.pathname) link.href = link.hash || links[0].hash;
+    }
+    let current, frame = 0;
+    function update() {
+      frame = 0;
+      const section = sections.filter(el => el.getBoundingClientRect().top <= innerHeight * .3).pop() || sections[0];
+      if (current === section) return;
+      current = section;
+      for (const link of links) {
+        const active = link.hash === '#' + section.id;
+        link.classList.toggle('info-side__item--active', active);
+        if (active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    window.addEventListener('scroll', schedule, {passive: true});
+    window.addEventListener('resize', schedule);
+    window.addEventListener('hashchange', () => { expand(true); schedule(); });
+    update();
   }
 
   /* ---------- Просмотрщик: большой кадр + плитки ---------- */
@@ -300,6 +339,7 @@
     if (k === this.i) return;
     this.i = k;
     var f = this.frames[k];
+    if (this.opts.square) this.root.dataset.arrows = f.arrows || 'black';
     this.media.innerHTML = '';
     if (f.type === 'video') {
       var v = document.createElement('video');
@@ -315,6 +355,25 @@
       this.media.appendChild(v);
     } else {
       var img = document.createElement('img');
+      // У заменённого в редакторе фото нет готового замера. Измеряем
+      // обе зоны стрелок локально, только если кадр всё ещё открыт.
+      if (this.opts.square && !f.arrows) img.onload = () => {
+        if (!this.media.contains(img) || img.naturalWidth < .85 * img.naturalHeight) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = 20; canvas.height = 10;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        try {
+          const w = img.naturalWidth, h = img.naturalHeight;
+          [.018, .898].forEach((x, i) => ctx.drawImage(img, w*x, h*.414, w*.084, h*.172, i*10, 0, 10, 10));
+          const pixels = ctx.getImageData(0, 0, 20, 10).data;
+          let total = 0;
+          for (let i = 0; i < pixels.length; i += 4) {
+            total += .299 * pixels[i] + .587 * pixels[i+1] + .114 * pixels[i+2];
+          }
+          this.root.dataset.arrows = f.arrows = total / 200 < 125 ? 'white' : 'black';
+        } catch { /* Для внешней картинки без доступа к пикселям остаётся контрастная обводка. */ }
+      };
       img.src = f.src; img.alt = f.alt || '';
       this.media.appendChild(img);
       if (this.opts.zoom) {

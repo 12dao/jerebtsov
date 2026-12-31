@@ -4,8 +4,8 @@
   const panel = document.querySelector('.jx-veneer, .v2-concept__veneer');
   if (!panel) return;
   const backdrop = panel.classList.contains('v2-concept__veneer');
-  const template = panel.querySelector('template');
-  const images = [...(template?.content || panel).querySelectorAll('img')];
+  const afterGallery = panel.classList.contains('jx-veneer--after-gallery');
+  const images = [...panel.querySelectorAll('img')];
   const lightMaps = images.slice(1);
   const wood = images[0];
   const strength = Number(panel.dataset.strength);
@@ -83,7 +83,7 @@
     }
     if (leaves) profiles.unshift({id: 'mix', name: tr('Шёлк + веер', 'Satin + fan'),
       settings: {...silkMix(defaultBlend), shadow: 0}});
-    const fields = leaves ? ranges : [...ranges, ['overlay', '', 1, 0, 1]];
+    const fields = leaves || afterGallery ? ranges : [...ranges, ['overlay', '', 1, 0, 1]];
     for (const p of profiles) {
       p.defaults = {};
       for (const [id, , value] of fields) {
@@ -124,7 +124,7 @@
         header?.style.setProperty('--leaves-menu', values.menu / 100);
         header?.style.setProperty('--leaves-fade', -values.fade + '%');
       } else {
-        const over = !!values.overlay;
+        const over = !afterGallery && !!values.overlay;
         header?.classList.toggle('jx-top--photo', over);
         header?.classList.toggle('jx-top--dark-wood', over);
         panel.classList.toggle('is-overlay', over);
@@ -545,7 +545,7 @@
     }
     if (!draw) use2d();
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    const followScroll = backdrop && matchMedia('(hover: none), (pointer: coarse), (max-width: 760px)');
+    let pointer = 0;
     let glint = 0, targetGlint = 0;
     let angle = initial, goal = initial, frame = 0, last = 0, visible = true;
     function requestPaint() {
@@ -553,12 +553,12 @@
     }
     function paint(now) {
       frame = 0;
-      if (backdrop && (followScroll.matches || reduce.matches)) {
-        // На телефоне блик идёт вдоль листа за обычной прокруткой страницы.
-        // Видимую высоту берём после поворота фона, сам текст остаётся на месте.
+      if (backdrop) {
+        // Прокрутка ведёт свет по листу и на телефоне, и на компьютере.
+        // Мышь смещает луч относительно текущего положения без скачка.
         const {top, height} = panel.getBoundingClientRect();
-        const progress = (innerHeight - top) / (innerHeight + height);
-        targetGlint = reduce.matches ? 0 : Math.max(-.5, Math.min(.5, progress - .5));
+        const progress = (innerHeight - top) / (innerHeight + height) - .5;
+        targetGlint = reduce.matches ? 0 : .56 * Math.tanh(2 * (pointer + progress));
         goal = initial + 360 * targetGlint;
       }
       const delta = ((goal - angle) % 360 + 540) % 360 - 180;
@@ -598,14 +598,17 @@
       requestPaint();
     }
     function point(event) {
-      if (backdrop && (!visible || reduce.matches || followScroll.matches)) return;
+      if (backdrop && (!visible || reduce.matches)) return;
       const controls = lighting?.controls;
       if (event.pointerType !== 'mouse' || !event.isPrimary) return;
       if (controls?.lock.checked || controls?.box.contains(event.target)) return;
       const x = event.clientX / window.innerWidth - 0.5;
       const y = event.clientY / window.innerHeight - 0.5;
       // Угол меняет свет на шпоне. Блик скользит за указателем без скачка на 360°.
-      if (lighting) lighting.aim(x - .18 * y);
+      if (backdrop) {
+        pointer = x - .18 * y;
+        requestPaint();
+      } else if (lighting) lighting.aim(x - .18 * y);
       else aim(initial + 360 * x - 72 * y, x - .18 * y);
     }
     function show() {
@@ -652,10 +655,9 @@
     }
     if (backdrop) {
       window.addEventListener('scroll', () => {
-        if (followScroll.matches && !reduce.matches) requestPaint();
+        if (!reduce.matches) requestPaint();
       }, {passive: true});
       reduce.addEventListener('change', requestPaint);
-      followScroll.addEventListener('change', requestPaint);
       return;
     }
     panel.tabIndex = 0;
@@ -690,11 +692,17 @@
   if (!backdrop && lighting && window !== parent) window.addEventListener('load', () => {
     if (window.jxModel) window.jxModel.lighting = lighting;
   }, {once: true});
-  function loadMaps() {
-    if (template) template.replaceWith(template.content);
-    Promise.all([ready, ...images.map(image => image.decode())]).then(start).catch(() => {});
+  async function loadMaps() {
+    try {
+      if (backdrop) {
+        // Видимый лист загружается обычной картинкой, карты не конкурируют с ним.
+        await wood.decode();
+        for (const map of lightMaps) map.src = map.dataset.map;
+      }
+      await Promise.all([ready, ...images.map(image => image.decode())]);
+      start();
+    } catch { /* При недоступной карте остаётся фотография. */ }
   }
-  // Пока пользователь на первом экране, приоритет у фотографий слайдера.
   if (backdrop && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry], observer) => {
       if (!entry.isIntersecting) return;

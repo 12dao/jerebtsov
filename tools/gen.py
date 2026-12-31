@@ -297,8 +297,8 @@ VENEER_PREVIEWS = json.loads(read('tools/veneer_previews.json'))
 VENEER_HEAD = '''<link rel="stylesheet" href="./assets/leaves/veneer.css">
 <script defer src="./assets/leaves/veneer.js"></script>
 '''
-VENEER_HERO = '''<div class="jx-veneer jx-veneer--{slug}" data-strength="0.75" data-angle="{angle}">
-  <img src="./assets/{slug}/wood.webp" width="3072" height="{height}" alt="{name}" fetchpriority="high" decoding="async" draggable="false" style="background-image:url(data:image/jpeg;base64,{preview})">
+VENEER_HERO = '''<div class="jx-veneer jx-veneer--{slug}{placement}" data-strength="0.75" data-angle="{angle}">
+  <img src="./assets/{slug}/wood.webp" width="3072" height="{height}" alt="{name}" fetchpriority="{priority}" decoding="async" draggable="false" style="background-image:url(data:image/jpeg;base64,{preview})">
   <img src="./assets/{slug}/angle.png" alt="" hidden>
   <img src="./assets/{slug}/roughness.webp" alt="" hidden>
 {panels}</div>
@@ -362,9 +362,7 @@ def build_collections():
             specs_dl = '<dl class="jx-dl">%s</dl>' % ''.join(
                 '<dt>%s</dt><dd>%s</dd>' % (esc(a), esc(b)) for a, b in specs.items())
             about = ('<div class="jx-specs jx-desc jx-desc--split" id="description">'
-                     '<section><h2 class="jx-t2">Описание</h2><div class="jx-desc__body">%s</div></section>'
-                     '<section><h2 class="jx-t2">Характеристики панелей</h2>%s</section></div>'
-                     % (body_html, specs_dl))
+                     '%s<div class="jx-desc__body">%s</div></div>' % (specs_dl, body_html))
         else:
             about = ('<section class="jx-specs jx-desc"><h2 class="jx-t2">Описание</h2><div class="jx-desc__body">%s</div></section>'
                      % body_html) if body_html else ''
@@ -385,6 +383,15 @@ def build_collections():
             delivery = '<section class="jx-specs jx-desc"><h2 class="jx-t2">Доставка и оплата</h2><div class="jx-desc__body"><ul>%s</ul></div></section>' % ''.join(
                 '<li>%s</li>' % esc(x) for x in deliv)
         veneer = it['slug'] in ('leaves', 'horses', 'dune')
+        after_gallery = it['slug'] == 'horses'
+        hero = VENEER_HERO.format(slug=it['slug'], name=esc(it['name']),
+                                placement=' jx-veneer--after-gallery' if after_gallery else '',
+                                priority='auto' if after_gallery else 'high',
+                                preview=VENEER_PREVIEWS[it['slug']],
+                                height={'leaves': 1080, 'dune': 758, 'horses': 1536}[it['slug']],
+                                angle=150 if it['slug'] == 'leaves' else 115,
+                                panels=read('tools/' + it['slug'] + '.html')
+                                if it['slug'] in ('horses', 'dune') else '') if veneer else ''
         content = """<main class="jx-page jx-col">
 %s<div class="container">
 <div class="jx-col__top">
@@ -401,17 +408,13 @@ def build_collections():
 %s
 </div>
 </main>
-%s""" % (VENEER_HERO.format(slug=it['slug'], name=esc(it['name']),
-                                preview=VENEER_PREVIEWS[it['slug']],
-                                height={'leaves': 1080, 'dune': 758, 'horses': 1536}[it['slug']],
-                                angle=150 if it['slug'] == 'leaves' else 115,
-                                panels=read('tools/' + it['slug'] + '.html')
-                                if it['slug'] in ('horses', 'dune') else '') if veneer else '',
+%s""" % ('' if after_gallery else hero,
              esc(frames[0]['src']), esc(frames[0].get('alt', '')),
              esc(it['name']),
              ('<p class="jx-col__price">%s</p>\n' % esc(it['price'])) if it.get('price') else '',
              ('<p class="jx-col__text">%s</p>\n' % esc(lead)) if lead else '',
-             about, vars_html, specs, delivery, jsonblock('jx-gallery', frames))
+             ('</div>\n' + hero + '<div class="container">\n' if after_gallery else '') + about,
+             vars_html, specs, delivery, jsonblock('jx-gallery', frames))
         fn = 'JEREBTSOV_col_%s.html' % it['slug']
         write(fn, page('%s | JEREBTSOV' % it['name'], './JEREBTSOV_catalog.html', content,
                        VENEER_HEAD if veneer else ''))

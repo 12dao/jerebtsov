@@ -10,8 +10,8 @@ import html
 
 INFO = {
     'tech': ('./JEREBTSOV_info_tech.html', 'Техническая информация'),
-    'pay': ('./JEREBTSOV_info_payment.html', 'Оплата и доставка'),
-    'service': ('./JEREBTSOV_info_service.html', 'Сервис'),
+    'pay': ('./JEREBTSOV_info_tech.html#oplata-i-dostavka', 'Оплата и доставка'),
+    'service': ('./JEREBTSOV_info_tech.html#servis', 'Сервис'),
 }
 
 # Вопрос, абзацы ответа и раздел с подробностями

@@ -36,26 +36,36 @@ FOOT_NAV = [('./index.html', 'Главная'), ('./JEREBTSOV_catalog.html', 'К
             ('./mockups.html', 'Макеты')]
 INFO = [('./JEREBTSOV_info.html', 'О нас'), ('./JEREBTSOV_info_faq.html', 'Вопросы и ответы'),
         ('./JEREBTSOV_info_tech.html', 'Техническая информация')]
-TECH_LINKS = [('./JEREBTSOV_info_payment.html', 'Оплата и доставка'),
-              ('./JEREBTSOV_info_service.html', 'Сервис'),
-              ('./JEREBTSOV_info_return.html', 'Возврат'),
-              ('./JEREBTSOV_info_certificates.html', 'Сертификаты')]
+TECH_PARTS = [
+    ('JEREBTSOV_info_payment.html', 'oplata-i-dostavka', 'Оплата и доставка'),
+    ('JEREBTSOV_info_service.html', 'servis', 'Сервис'),
+    ('JEREBTSOV_info_return.html', 'vozvrat', 'Возврат'),
+    ('JEREBTSOV_info_certificates.html', 'sertifikaty', 'Сертификаты'),
+]
 
 def info_links(page=None):
-    """Одни и те же ссылки для подвала, мобильного и бокового меню."""
-    def link(item):
-        href, title = item
+    """В подвале все строки видны, сбоку текущая группа открыта сразу."""
+    tech = INFO[2][0]
+    on_tech = page == tech[2:]
+    expanded = on_tech or any(page == source for source, _, _ in TECH_PARTS)
+    def link(href, title, source=None):
         if not page:
             return f'<a href="{href}">{title}</a>'
-        active = href == './' + page
+        active = (source or href[2:]) == page
+        if on_tech and href.startswith(tech):
+            href = href[len(tech):] or '#tekhnicheskaya-informatsiya'
         cls = 'info-side__item' + (' info-side__item--active' if active else '')
         current = ' aria-current="page"' if active else ''
         return f'<a class="{cls}" href="{href}"{current}><span class="info-side__text">{title}</span></a>'
-    items = ''.join(f'<li>{link(item)}</li>' for item in INFO[:2])
-    tech = ''.join(f'<li>{link(item)}</li>' for item in TECH_LINKS)
-    return (f'<ul class="jx-info-links">{items}<li class="jx-tech"><div class="jx-tech__row">{link(INFO[2])}'
-            '<button type="button" aria-label="Подразделы технической информации" aria-expanded="false"></button>'
-            f'</div><ul hidden>{tech}</ul></li></ul>')
+    items = ''.join(f'<li>{link(*item)}</li>' for item in INFO[:2])
+    parts = ''.join(f'<li>{link(tech + "#" + anchor, title, source)}</li>'
+                    for source, anchor, title in TECH_PARTS)
+    if not page:
+        return f'<ul class="jx-info-links">{items}<li>{link(*INFO[2])}</li>{parts}</ul>'
+    hidden = '' if expanded else ' hidden'
+    return (f'<ul class="jx-info-links">{items}<li class="jx-tech"><div class="jx-tech__row">{link(*INFO[2])}'
+            f'<button type="button" aria-label="Подразделы технической информации" aria-expanded="{str(expanded).lower()}"></button>'
+            f'</div><ul{hidden}>{parts}</ul></li></ul>')
 
 def _links(items):
     return ''.join('<li><a href="%s">%s</a></li>' % (h, html.escape(t)) for h, t in items)
@@ -68,9 +78,9 @@ def footer_html():
             '  <div class="jx-foot__in">\n'
             '    <div class="jx-foot__brand"><a class="jx-foot__logo" href="./index.html"><img src="./assets/logo-white.svg" alt="JEREBTSOV" width="124" height="30"></a>'
             '<p class="jx-foot__tag">%s</p></div>\n'
-            '    <nav class="jx-foot__col" aria-label="Навигация"><span class="jx-foot__h">Навигация</span><ul>%s</ul></nav>\n'
-            '    <nav class="jx-foot__col" aria-label="Информация"><span class="jx-foot__h">Информация</span>%s</nav>\n'
-            '    <div class="jx-foot__col jx-foot__contacts"><span class="jx-foot__h">Контакты</span>%s%s</div>\n'
+            '    <nav class="jx-foot__col" aria-label="Навигация"><ul>%s</ul></nav>\n'
+            '    <nav class="jx-foot__col" aria-label="Информация">%s</nav>\n'
+            '    <div class="jx-foot__col jx-foot__contacts">%s%s</div>\n'
             '  </div>\n'
             '  <div class="jx-foot__bottom"><span>© 2027 Jerebtsov. Все права защищены.</span>'
             '<a href="https://jerebtsov.ru/privacy-policy.html">Политика конфиденциальности</a></div>\n'

@@ -72,6 +72,7 @@ window.jxContent = function (lang) {
         if (item.img) changeImage(item.img, item.src);
         if (item.record) {
           item.record.src = item.src;
+          delete item.record.arrows;
           if ('thumb' in item.record) item.record.thumb = item.src;
         }
       }
@@ -143,6 +144,6 @@ window.jxContent = function (lang) {
     group('project-' + (root.id || i), root.querySelector('h2,h3')?.textContent || 'Проект ' + (i + 1), all('img', root).map(img => photo(img, img.closest('picture') || img)));
   });
   group('workshop', 'Мастерская', all('.workshop__team img, .workshop__portrait img').map(img => photo(img)));
-  const other = all('img').filter(img => !used.has(img) && !img.closest('[data-jx-gallery],header,footer,.jx-pre,.jx-veneer,.v2-pubs__main,.v2-review__av,.jx-logo,.jx-lb') && !/\.svg(\?|$)/i.test(img.getAttribute('src') || ''));
+  const other = all('img').filter(img => !used.has(img) && !img.closest('[data-jx-gallery],header,footer,.jx-pre,.jx-veneer,.v2-concept__veneer,.v2-pubs__main,.v2-review__av,.jx-logo,.jx-lb') && !/\.svg(\?|$)/i.test(img.getAttribute('src') || ''));
   group('photos', 'Фото страницы', other.map(img => photo(img, img.closest('picture') || img)));
 };

@@ -66,6 +66,13 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before {
     --clearance: 92px;
   }
 }
+/* Горизонтальная вставка под галереей. Меню остаётся над карточкой. */
+.jx-veneer--horses.jx-veneer--after-gallery {
+  margin-top: var(--jx-sec-pad);
+  --clearance: 0px;
+  --frame-top: calc(50% - var(--frame-height) / 2);
+}
+.jx-veneer--after-gallery + .container > .jx-desc--split { margin-top: 0; border-top: 0; }
 .jx-veneer--dune {
   --veneer-width: max(100%, 960px);
   --veneer-y: 50%;

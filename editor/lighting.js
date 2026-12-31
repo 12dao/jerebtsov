@@ -33,7 +33,7 @@ window.jxEditLighting = function (document, api, onChange) {
         <button type="button" aria-label="${next}">${chevron}</button>
       </div>
       <div class="jx-tune__body">
-        ${!leaves ? `<div class="jx-tune__switch jx-tune__layout" role="group" aria-label="${tr('Положение баннера', 'Banner position')}">
+        ${fields.some(([id]) => id === 'overlay') ? `<div class="jx-tune__switch jx-tune__layout" role="group" aria-label="${tr('Положение баннера', 'Banner position')}">
           <button type="button">${tr('Под меню', 'Below menu')}</button>
           <button type="button">${tr('За меню', 'Behind menu')}</button>
         </div>` : ''}

@@ -55,13 +55,26 @@
 
 .jx-about .workshop__spread {
   display: grid;
-  grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
-  gap: clamp(25px, 7vw, 108px);
+  gap: clamp(16px, 2vw, 32px);
   margin-inline: auto;
 }
-.jx-about .workshop__spread > :last-child { margin-top: 0; }
-.jx-about .workshop__intro-copy { grid-column: -2 / -1; }
+.jx-about .workshop__spread > :last-child { grid-column: 2 / -1; margin-top: 0; }
+.jx-about .workshop__spread h2 { font-size: clamp(21px, 2.08vw, var(--jx-feature-title)); }
+/* Чертёж прокручивается вместе с текстом. Контент касается правого поля сетки 1152 px. */
+.jx-about { overflow-x: clip; }
+.jx-about .workshop__philosophy { position: relative; isolation: isolate; }
+.jx-about .workshop__philosophy::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  right: calc(min(50vw, 576px) - 50vw - 16px);
+  width: 100vw; inset-block: calc(-1 * clamp(28px, 4.5vw, 72px)) calc(-1 * var(--jx-sec-pad));
+  background: url('./horses/drawing.svg?v=6fd9aca9') center / cover no-repeat;
+  opacity: .3;
+  mask-image: linear-gradient(90deg, #000 20%, #0005 34% 81%, #000),
+              linear-gradient(transparent, #000 15% 85%, transparent);
+  mask-composite: intersect;
+}
 .jx-about .workshop #founder {
   margin-top: var(--jx-sec-pad);
   padding-top: 0;
@@ -164,4 +177,10 @@
 
 @media (max-width: 760px) {
   .jx-about .workshop__spread { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .jx-about .workshop__spread > :last-child { grid-column: 1; }
+  .jx-about .workshop__spread h2 { font-size: var(--jx-feature-title); }
+  .jx-about .workshop__philosophy::before {
+    background-position: left center; opacity: .22;
+    mask-image: linear-gradient(transparent, #000 22%, #0007 44% 88%, transparent);
+  }
 }
