@@ -178,7 +178,7 @@
     const home = logo.cloneNode(true);
     home.className = 'jx-mobile-menu__home';
     home.setAttribute('aria-label', lang === 'en' ? 'Home' : 'Главная');
-    close.before(home);
+    close.before(home, languageLinks());
 
     // Собираем ссылки при открытии, чтобы сохранить текущий фильтр каталога и язык.
     const nav = menu.querySelector('nav');
@@ -198,16 +198,10 @@
         });
       }
       nav.append(categories);
-      const info = document.querySelectorAll('nav.jx-foot__col a[href*="JEREBTSOV_info"]');
-      if (info.length) {
-        const details = document.createElement('details');
-        const summary = document.createElement('summary');
-        summary.textContent = main[1].textContent;
-        details.append(summary);
-        info.forEach(a => details.append(a.cloneNode(true)));
-        nav.append(details);
-      } else nav.append(main[1].cloneNode(true));
-      nav.append(main[2].cloneNode(true), languageLinks());
+      const info = document.querySelector('.jx-foot .jx-info-links');
+      nav.append(main[1].cloneNode(true));
+      if (info) nav.append(info.cloneNode(true));
+      nav.append(main[2].cloneNode(true));
       toggle.setAttribute('aria-expanded', 'true');
       menu.showModal();
       menu.scrollTop = 0;
@@ -241,27 +235,15 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   }
 
-  /* Хлебные крошки на любой странице — на одном расстоянии от линии под меню (--jx-line-gap),
-     сколько бы отступов ни задавал шаблон страницы. */
-  function fitCrumbs() {
-    var nav = document.querySelector('.jx-top__nav');
-    var c = document.querySelector('.jx-crumbs, .bx-breadcrumb.breadcrumbs, .breadcrumbs-contacts, .detail-breadcrumbs');
-    if (!nav || !c || !nav.closest('.jx-top--over')) return;
-    function fit() {
-      c.style.marginTop = '';
-      var gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--jx-line-gap')) || 24;
-      var r = document.createRange(); r.selectNodeContents(c);
-      var rects = r.getClientRects(), top = null;
-      for (var k = 0; k < rects.length; k++) if (rects[k].height > 0) { top = rects[k].top; break; }
-      if (top == null) return;
-      var edge = nav.offsetHeight ? nav : nav.closest('.jx-top');
-      var delta = gap - (top - edge.getBoundingClientRect().bottom);
-      if (Math.abs(delta) < 1) return;
-      c.style.marginTop = (parseFloat(getComputedStyle(c).marginTop) || 0) + delta + 'px';
-    }
-    fit();
-    window.addEventListener('resize', fit);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  function initInfoLinks() {
+    // И для меню, которое заново собирается при открытии.
+    document.addEventListener('click', function (e) {
+      const button = e.target.closest('.jx-tech__row button');
+      if (!button) return;
+      const list = button.parentElement.nextElementSibling;
+      list.hidden = !list.hidden;
+      button.setAttribute('aria-expanded', String(!list.hidden));
+    });
   }
 
   /* ---------- Просмотрщик: большой кадр + плитки ---------- */
@@ -349,9 +331,6 @@
     this.count.textContent = (k + 1) + ' / ' + n;
     this.count.hidden = n < 2;
     this.prev.hidden = this.next.hidden = n < 2;
-    // У каждой стрелки один цвет по всей длине, включая наведение.
-    this.prev.classList.toggle('is-white', f.whiteArrows === 'left' || f.whiteArrows === 'both');
-    this.next.classList.toggle('is-white', f.whiteArrows === 'right' || f.whiteArrows === 'both');
     this.thumbs.querySelectorAll('.jx-thumb').forEach(function (b, j) { b.classList.toggle('is-on', j === k); });
     var on = this.thumbs.children[k];
     if (on && on.scrollIntoView && this.thumbs.scrollWidth > this.thumbs.clientWidth) {
@@ -731,6 +710,8 @@
       pre.classList.add('is-off');
       setTimeout(function () { if (pre.parentNode) pre.parentNode.removeChild(pre); }, 600);
     }
+    // Статичный кадр шпона уже встроен в HTML, можно не ждать карт освещения.
+    if (document.querySelector('.jx-veneer')) { off(); return; }
     var hero = document.querySelector('.v2-slide img');
     if (hero) {
       if (hero.complete) off();
@@ -769,7 +750,7 @@
     buildSwitches();
     initMobileMenu();
     fitOverHeader();
-    fitCrumbs();
+    initInfoLinks();
     initCollection();
     initPackPhotos();
     initCatalog();

@@ -14,7 +14,7 @@ import html, random
 TAGLINE = ('Стеновые панели и коллекционная мебель', 'из ценных пород древесины')
 
 # ---------- Контакты: один источник на весь сайт ----------
-# Личную почту на сайте не показываем (просьба 09.12): связь — телефон и кнопка «Связаться с нами».
+CONTACT_EMAIL = 'denis.jerebtsov@gmail.com'
 CONTACTS = [
     ('+7 916 230 02 11', '+79162300211'),
     ('+7 963 720 53 09', '+79637205309'),
@@ -24,17 +24,38 @@ CONTACT_PAGE = './JEREBTSOV_contact.html'
 def phones_html(cls='jx-phone'):
     return ''.join('<a class="%s" href="tel:%s">%s</a>' % (cls, tel, html.escape(t)) for t, tel in CONTACTS)
 
+def contact_links(cls='jx-phone'):
+    return phones_html(cls) + f'<a class="{cls} jx-email" href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>'
+
 def contact_btn(cls=''):
-    return '<a class="jx-btn%s" href="%s">Связаться с нами</a>' % ((' ' + cls) if cls else '', CONTACT_PAGE)
+    return '<a class="jx-btn%s" href="%s">Связаться</a>' % ((' ' + cls) if cls else '', CONTACT_PAGE)
 
 # ---------- Подвал ----------
 FOOT_NAV = [('./index.html', 'Главная'), ('./JEREBTSOV_catalog.html', 'Каталог'),
             ('./JEREBTSOV_projects.html', 'Проекты'), ('./JEREBTSOV_contact.html', 'Контакты'),
             ('./mockups.html', 'Макеты')]
-FOOT_INFO = [('./JEREBTSOV_info_faq.html', 'Вопросы и ответы'), ('./JEREBTSOV_info.html', 'О нас'),
-             ('./JEREBTSOV_info_partners.html', 'Сотрудничество'), ('./JEREBTSOV_info_tech.html', 'Техническая информация'),
-             ('./JEREBTSOV_info_payment.html', 'Оплата и доставка'), ('./JEREBTSOV_info_service.html', 'Сервис'),
-             ('./JEREBTSOV_info_return.html', 'Возврат'), ('./JEREBTSOV_info_certificates.html', 'Сертификаты')]
+INFO = [('./JEREBTSOV_info.html', 'О нас'), ('./JEREBTSOV_info_faq.html', 'Вопросы и ответы'),
+        ('./JEREBTSOV_info_tech.html', 'Техническая информация')]
+TECH_LINKS = [('./JEREBTSOV_info_payment.html', 'Оплата и доставка'),
+              ('./JEREBTSOV_info_service.html', 'Сервис'),
+              ('./JEREBTSOV_info_return.html', 'Возврат'),
+              ('./JEREBTSOV_info_certificates.html', 'Сертификаты')]
+
+def info_links(page=None):
+    """Одни и те же ссылки для подвала, мобильного и бокового меню."""
+    def link(item):
+        href, title = item
+        if not page:
+            return f'<a href="{href}">{title}</a>'
+        active = href == './' + page
+        cls = 'info-side__item' + (' info-side__item--active' if active else '')
+        current = ' aria-current="page"' if active else ''
+        return f'<a class="{cls}" href="{href}"{current}><span class="info-side__text">{title}</span></a>'
+    items = ''.join(f'<li>{link(item)}</li>' for item in INFO[:2])
+    tech = ''.join(f'<li>{link(item)}</li>' for item in TECH_LINKS)
+    return (f'<ul class="jx-info-links">{items}<li class="jx-tech"><div class="jx-tech__row">{link(INFO[2])}'
+            '<button type="button" aria-label="Подразделы технической информации" aria-expanded="false"></button>'
+            f'</div><ul hidden>{tech}</ul></li></ul>')
 
 def _links(items):
     return ''.join('<li><a href="%s">%s</a></li>' % (h, html.escape(t)) for h, t in items)
@@ -48,12 +69,12 @@ def footer_html():
             '    <div class="jx-foot__brand"><a class="jx-foot__logo" href="./index.html"><img src="./assets/logo-white.svg" alt="JEREBTSOV" width="124" height="30"></a>'
             '<p class="jx-foot__tag">%s</p></div>\n'
             '    <nav class="jx-foot__col" aria-label="Навигация"><span class="jx-foot__h">Навигация</span><ul>%s</ul></nav>\n'
-            '    <nav class="jx-foot__col" aria-label="Информация"><span class="jx-foot__h">Информация</span><ul>%s</ul></nav>\n'
+            '    <nav class="jx-foot__col" aria-label="Информация"><span class="jx-foot__h">Информация</span>%s</nav>\n'
             '    <div class="jx-foot__col jx-foot__contacts"><span class="jx-foot__h">Контакты</span>%s%s</div>\n'
             '  </div>\n'
             '  <div class="jx-foot__bottom"><span>© 2027 Jerebtsov. Все права защищены.</span>'
             '<a href="https://jerebtsov.ru/privacy-policy.html">Политика конфиденциальности</a></div>\n'
-            '</footer>') % (footer_tagline, _links(FOOT_NAV), _links(FOOT_INFO), phones_html('jx-foot__phone'), contact_btn('jx-btn--light'))
+            '</footer>') % (footer_tagline, _links(FOOT_NAV), info_links(), contact_links('jx-foot__phone'), contact_btn('jx-btn--light'))
 
 # ---------- Вход в каталог: изображения на прозрачном фоне ----------
 ENTRY = [

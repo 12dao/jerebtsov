@@ -122,39 +122,13 @@ def put_faq(s):
 
 
 # ---------- Отдельная страница «Вопросы и ответы» в «Информации» ----------
-# Строится из страницы «Сервис» (та же вёрстка раздела): первый пункт бокового меню,
-# список вопросов тот же, что на главной (вставляет put_faq по меткам).
-import re as _re
-
+# Шаблон сервиса, общее боковое меню устанавливает inject.py.
 FAQ_PAGE = 'JEREBTSOV_info_faq.html'
-FAQ_ITEM = ('<a class="info-side__item%s" href="./JEREBTSOV_info_faq.html"%s>\n'
-            '                    <span class="info-side__num">00</span>\n'
-            '                    <span class="info-side__text">Вопросы и ответы</span>\n'
-            '                </a>\n                ')
-
-def put_side_item(s, active=False):
-    """Пункт «Вопросы и ответы» первым в боковом меню «Информации»."""
-    i = s.find('<nav class="info-side__nav"')
-    if i < 0:
-        return s
-    nav = s[i:s.index('</nav>', i)]
-    if 'href="./JEREBTSOV_info_faq.html"' in nav:
-        if active:   # страница самого раздела: пункт уже есть (скопирован с «Сервиса») — делаем его текущим
-            s = s.replace('<a class="info-side__item" href="./JEREBTSOV_info_faq.html">',
-                          '<a class="info-side__item info-side__item--active" href="./JEREBTSOV_info_faq.html" aria-current="page">', 1)
-        return s
-    item = FAQ_ITEM % ((' info-side__item--active', ' aria-current="page"') if active else ('', ''))
-    return _re.sub(r'(<nav class="info-side__nav"[^>]*>\s*)', lambda m: m.group(1) + item, s, count=1)
 
 def build_page():
     s = open('JEREBTSOV_info_service.html', encoding='utf-8').read()
     s = s.replace('<title>Сервис | JEREBTSOV', '<title>Вопросы и ответы | JEREBTSOV', 1)
     s = s.replace('JEREBTSOV_info_service.html" rel="canonical', 'JEREBTSOV_info_faq.html" rel="canonical')
-    s = s.replace('        <span>Сервис</span>\n    </div><div style="clear:both">',
-                  '        <span>Вопросы и ответы</span>\n    </div><div style="clear:both">')
-    s = s.replace(' info-side__item--active" href="./JEREBTSOV_info_service.html" aria-current="page">',
-                  '" href="./JEREBTSOV_info_service.html">')
-    s = put_side_item(s, active=True)
     a = s.index('<section class="info-section"')
     b = s.index('</section>', a) + len('</section>')
     body = '''<section class="info-section" id="faq">

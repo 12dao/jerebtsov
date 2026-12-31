@@ -3,7 +3,7 @@
   margin: 0 auto var(--jx-line-gap); border-bottom: 1px solid rgba(26,26,26,.16);
 }
 .jx-catalog-nav[data-jx-catnav] { margin-bottom: 0; }
-.jx-cat__home { margin: 16px 0 0; }
+.jx-cat__home { margin: clamp(32px, 3.2vw, 48px) 0 0; }
 .jx-cat__group {
   --jx-card-gap: clamp(18px, 5.7%, 64px);
   margin: calc(var(--jx-card-gap) / 2) 0 0;

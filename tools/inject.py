@@ -3,14 +3,14 @@
 assets/site.css + site.js + словарь EN, ссылки каталога, видео с рабочего сайта."""
 import glob, html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from faq import put_faq, CHEV, put_side_item, build_page, FAQ_PAGE
+from faq import put_faq, CHEV, build_page, FAQ_PAGE
 from pack import put_pack
 from walls import put_walls
 from styles import build as build_styles, PAGE as STYLES_PAGE
-from parts import TAGLINE, catalog_nav, footer_html, entry_html, foot_pattern, phones_html
+from parts import TAGLINE, catalog_nav, footer_html, entry_html, foot_pattern, contact_links, info_links, CONTACT_EMAIL
 
 PAGES = (['index-v1.html'] + sorted(glob.glob('JEREBTSOV_*.html')))
-SKIP = {'JEREBTSOV_tz_radiola.html', 'JEREBTSOV_tz_spacesound.html', 'JEREBTSOV_varianty.html',
+SKIP = {'JEREBTSOV_info_partners.html', 'JEREBTSOV_tz_radiola.html', 'JEREBTSOV_tz_spacesound.html', 'JEREBTSOV_varianty.html',
         'JEREBTSOV_projects_variants.html'}
 PAGES = [p for p in PAGES if p not in SKIP and '.backup.' not in p]
 
@@ -116,7 +116,7 @@ def v1_header(name):
 
 # Шапка в потоке на главной V2, в каталоге и на страницах товаров;
 # на остальных она лежит поверх верха страницы, как раньше, — их вёрстка рассчитана на это.
-FLOW = {'index.html', 'JEREBTSOV_catalog.html', 'JEREBTSOV_projects.html', 'JEREBTSOV_starsky.html'}
+FLOW = {'JEREBTSOV_styles.html', 'JEREBTSOV_projects.v1.html', 'index.html', 'JEREBTSOV_catalog.html', 'JEREBTSOV_projects.html', 'JEREBTSOV_starsky.html'}
 
 def header_html(name):
     """Базовая шапка: логотип по центру, справа RU/EN,
@@ -136,19 +136,18 @@ def header_html(name):
             '      </ul>\n'
             '    </nav>\n'
             '  </div>\n'
-            '</header>') % (('' if name in FLOW or name.startswith(('JEREBTSOV_col_', 'JEREBTSOV_product_')) else ' jx-top--over') + (' jx-top--photo' if name in PHOTO_TOP else '') + (' jx-top--dark-wood' if name in DARK_WOOD else ''), logo, items)
+            '</header>') % (('' if name in FLOW or name.startswith(('JEREBTSOV_col_', 'JEREBTSOV_product_', 'JEREBTSOV_info')) else ' jx-top--over') + (' jx-top--photo' if name in PHOTO_TOP else '') + (' jx-top--dark-wood' if name in DARK_WOOD else ''), logo, items)
 
 # На тёмном дереве меню и логотип белые, без градиента.
 DARK_WOOD = {'JEREBTSOV_col_horses.html', 'JEREBTSOV_col_dune.html'}
 PHOTO_TOP = DARK_WOOD | {'JEREBTSOV_contact.html', 'JEREBTSOV_col_leaves.html', 'JEREBTSOV_product_acoustic.html', 'JEREBTSOV_product_acoustic2.html'}
 
-# черновой прелоадер: сразу после <body>, вид — в site.css («Прелоадер»), убирает site.js
-PRELOADER = ('<div class="jx-pre" aria-hidden="true"><img class="jx-pre__logo" src="./assets/logo.svg" alt="" width="124" height="30">'
-             '<span class="jx-pre__mark"><i></i><i></i></span></div>')
+# Два квадрата без логотипа. При переходах внутри вкладки экран не перекрываем.
+PRELOADER = '<div class="jx-pre" aria-hidden="true"><span class="jx-pre__mark"><i></i><i></i></span></div>'
 def put_preloader(s):
     if 'class="jx-pre"' in s:
-        return s.replace('class="jx-pre__logo" src="./assets/logo-brown.svg', 'class="jx-pre__logo" src="./assets/logo.svg')
-    return re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n' + PRELOADER, s, count=1)
+        return re.sub(r'<div class="jx-pre"[^>]*>.*?</div>', PRELOADER, s, count=1, flags=re.S)
+    return re.sub(r'(<body[^>]*>)', lambda m: m[1] + '\n' + PRELOADER, s, count=1)
 
 HEADER_RX = re.compile(r'<header class="(?:header header--glass[^"]*|jx-top[^"]*|v2-head)">.*?</header>', re.S)
 
@@ -162,13 +161,6 @@ FAQ_ICON_OLD = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><pat
 def put_faq_look(s):
     s = FAQ_NUM_RX.sub('', s)
     return s.replace(FAQ_ICON_OLD, CHEV)
-
-# «Вопросы и ответы» в колонке «Информация» подвала — первым пунктом
-FOOT_FAQ = '<li><a href="./JEREBTSOV_info_faq.html">Вопросы и ответы</a></li>'
-def put_footer_faq(s):
-    if FOOT_FAQ in s:
-        return s
-    return re.sub(r'(\s*)(<li><a href="\./JEREBTSOV_info\.html">О нас</a></li>)', lambda m: m.group(1) + FOOT_FAQ + m.group(1) + m.group(2), s, count=1)
 
 # баннер «Обсудим ваш проект» на тёмном фоне внизу «Информации» убран (просьба 03.12)
 FINAL_RX = re.compile(r'\n?[ \t]*<div class="info-wrap">\s*<section class="info-final">.*?</section>\s*</div>', re.S)
@@ -186,8 +178,7 @@ def put_tagline(s):
     return re.sub(r'(<(?:p|h1) class="(v7-tagline|v2-tagline|showcase__subtitle)">).*?(</(?:p|h1)>)',
                   lambda m: m[1] + ('<br> '.join(TAGLINE) if m[2] == 'v7-tagline' else text) + m[3], s, flags=re.S)
 
-# ---------- «Информация»: без заголовка «Информация» над меню (он уже в крошках),
-# Боковое меню «Информации» содержит только разделы. Контакты остаются в подвале.
+# Боковое меню «Информации» содержит только разделы.
 SIDE_LABEL_RX = re.compile(r'\n?[ \t]*<span class="info-side__label">[^<]*</span>')
 SIDE_CONTACT_RX = re.compile(r'\n?[ \t]*<div class="info-side__contact">.*?</div>', re.S)
 def put_side(s):
@@ -204,11 +195,11 @@ def put_spec(s):
         return s
     return s.replace('</head>', SEEN + '\n' + SPEC + '\n</head>', 1)
 
-# «Контакты»: те же телефоны, что в подвале (tools/parts.py CONTACTS), без почты
+# «Контакты» и подвал используют общие телефоны и почту.
 CONTACTS_RX = re.compile(r'(<div class="contacts__inner">).*?(</div>)', re.S)
 def put_contacts(s):
-    return CONTACTS_RX.sub(lambda m: m.group(1) + '\n ' + phones_html('jx-phone') +
-                           ' <a href="./JEREBTSOV_contact.html" class="jx-btn order-button">Связаться с нами</a>\n\t' + m.group(2), s, count=1)
+    return CONTACTS_RX.sub(lambda m: m.group(1) + '\n ' + contact_links() +
+                           f' <a href="mailto:{CONTACT_EMAIL}" class="jx-btn">Связаться</a>\n\t' + m.group(2), s, count=1)
 
 # Включая карточки с собственной вёрсткой, которые не собирает gen.py.
 CATALOG_NAV_RX = re.compile(r'<nav class="jx-catalog-nav" data-section="(\w+)".*?</nav>', re.S)
@@ -218,10 +209,10 @@ def put_catalog_nav(s):
         return s
     return s.replace('</head>', '<link rel="stylesheet" href="./assets/catalog-wide.css">\n</head>', 1)
 
-# Цвета рассчитаны по светлоте левого и правого края фотографий и постеров.
-# Для внешних файлов браузер не разрешает читать пиксели через canvas.
+# Общий для всей галереи цвет остаётся тем же и после замены фотографий в редакторе.
 with open(os.path.join(os.path.dirname(__file__), 'gallery_arrows.json'), encoding='utf-8') as f:
-    WHITE_ARROWS = json.load(f)
+    GALLERY_ARROWS = json.load(f)
+
 GALLERY_RX = re.compile(r'(<script type="application/json" id="jx-gallery">)(.*?)(</script>)', re.S)
 
 # В выгрузке каталога у разных видео бывает общая обложка коллекции.
@@ -247,28 +238,27 @@ def gallery_media(match):
                 frame['poster'] = './assets/posters/' + poster
                 frame.pop('thumb', None)
         frames.append(frame)
-        src = (frame.get('poster') or frame.get('thumb')) if frame['type'] == 'video' else frame['src']
-        tone = WHITE_ARROWS.get(os.path.basename(src or ''))
-        if tone:
-            frame['whiteArrows'] = tone
-        else:
-            frame.pop('whiteArrows', None)
     multiline = '\n' in match[2]
     content = json.dumps(frames, ensure_ascii=False, indent=2 if multiline else None).replace('</', '<\\/')
     return match[1] + ('\n' + content + '\n' if multiline else content) + match[3]
 
 def fix(name, s):
     s = put_header(name, s)
-    if name == 'JEREBTSOV_contact.html':
-        s = put_contacts(s)
     s = put_footer(s)
+    if name == 'JEREBTSOV_contact.html':
+        # В статической версии кнопка открывает письмо вместо перехода на ту же страницу.
+        s = put_contacts(s).replace('href="./JEREBTSOV_contact.html">Связаться</a>',
+                                    f'href="mailto:{CONTACT_EMAIL}">Связаться</a>')
     s = put_spec(s)
     s = put_faq_look(put_faq(s))
     s = put_preloader(s)
-    s = put_footer_faq(s)
+    # Убираем разметку навигационной цепочки вместе с её отступами.
+    s = re.sub(r'<div class="bx-breadcrumb breadcrumbs container"[^>]*>.*?<div style="clear:both"></div></div>\s*', '', s, flags=re.S)
+    s = re.sub(r'<div class="breadcrumbs-contacts breadcrumbs">.*?</div>\s*', '', s, flags=re.S)
     s = FINAL_RX.sub('', s)
     if name.startswith('JEREBTSOV_info'):
-        s = put_side_item(s)
+        s = re.sub(r'(<nav class="info-side__nav"[^>]*>).*?</nav>',
+                   lambda m: m[1] + info_links(name) + '</nav>', s, count=1, flags=re.S)
         s = put_side(s)
         s = put_pack(s)   # «Упаковка и отгрузка» — только где стоят метки (техинформация)
         s = put_walls(s)  # «Подготовка стены» — там же
@@ -318,6 +308,8 @@ def fix(name, s):
         s = re.sub(r'<div class="container">' + CATALOG_NAV_RX.pattern + r'</div>\n?', '', s)
         s = re.sub(r'(?m)^[ \t]*' + CATALOG_NAV_RX.pattern + r'\n?', '', s)
         s = GALLERY_RX.sub(gallery_media, s)
+        arrows = GALLERY_ARROWS.get(name, 'black')
+        s = re.sub(r'data-jx-gallery(?: data-arrows="(?:white|black)")?', f'data-jx-gallery data-arrows="{arrows}"', s)
     else:
         s = put_catalog_nav(s)
     if './assets/site.js' not in s:

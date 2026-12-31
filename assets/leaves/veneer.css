@@ -152,6 +152,8 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before {
   pointer-events: none;
 }
 .jx-veneer > img:first-child, .jx-veneer > .jx-veneer__wood {
+  background-size: cover;
+  background-position: 50% var(--veneer-y, 50%);
   filter: contrast(1.08) brightness(1.015);
 }
 /* Поверх фотографии меняется только свет. */

@@ -100,9 +100,9 @@ PANEL_SPECS = [
     ('Толщина', 'Панель 17 мм, с креплением 27 мм'),
     ('Материал', 'Натуральный шпон ценных пород дерева, основа МДФ'),
     ('Минимальный заказ', '6 панелей'),
-    ('Срок изготовления', 'от 30 рабочих дней'),
-    ('По спецзаказу', 'изменение композиции, тонировка, индивидуальный раскрой'),
-    ('Уход', 'протирать неабразивной бытовой ветошью'),
+    ('Срок изготовления', 'От 30 рабочих дней'),
+    ('По спецзаказу', 'Изменение композиции, тонировка, индивидуальный раскрой'),
+    ('Уход', 'Протирать неабразивной бытовой ветошью'),
 ]
 
 def P(slug):
@@ -292,11 +292,13 @@ def para_html(p):
         return '<p><strong>%s</strong> %s</p>' % (esc(p[1]), esc(p[2]))
     return '<p>%s</p>' % esc(p[1])
 
+# Небольшой кадр в HTML виден, пока браузер скачивает и декодирует карты шпона.
+VENEER_PREVIEWS = json.loads(read('tools/veneer_previews.json'))
 VENEER_HEAD = '''<link rel="stylesheet" href="./assets/leaves/veneer.css">
 <script defer src="./assets/leaves/veneer.js"></script>
 '''
 VENEER_HERO = '''<div class="jx-veneer jx-veneer--{slug}" data-strength="0.75" data-angle="{angle}">
-  <img src="./assets/{slug}/wood.webp" width="3072" height="{height}" alt="{name}" fetchpriority="high" draggable="false">
+  <img src="./assets/{slug}/wood.webp" width="3072" height="{height}" alt="{name}" fetchpriority="high" decoding="async" draggable="false" style="background-image:url(data:image/jpeg;base64,{preview})">
   <img src="./assets/{slug}/angle.png" alt="" hidden>
   <img src="./assets/{slug}/roughness.webp" alt="" hidden>
 {panels}</div>
@@ -400,6 +402,7 @@ def build_collections():
 </div>
 </main>
 %s""" % (VENEER_HERO.format(slug=it['slug'], name=esc(it['name']),
+                                preview=VENEER_PREVIEWS[it['slug']],
                                 height={'leaves': 1080, 'dune': 758, 'horses': 1536}[it['slug']],
                                 angle=150 if it['slug'] == 'leaves' else 115,
                                 panels=read('tools/' + it['slug'] + '.html')

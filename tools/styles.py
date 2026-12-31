@@ -7,7 +7,7 @@ tools/parts.py, что и остальные страницы. Поэтому п
 Собирается из inject.py (до общих правок), отдельно запускать не нужно.
 """
 import html
-from parts import entry_html, phones_html, CONTACTS
+from parts import entry_html, contact_links
 
 PAGE = 'JEREBTSOV_styles.html'
 
@@ -34,7 +34,7 @@ def build():
                     ('--jx-fs-1', 'Размер 1', 'заголовки разделов, название работы'),
                     ('--jx-fs-2', 'Размер 2', 'подзаголовки, вопросы, цитаты, телефоны'),
                     ('--jx-fs-3', 'Размер 3', 'основной текст, боковое меню, подвал'),
-                    ('--jx-fs-4', 'Размер 4', 'меню, подписи, крошки, кнопки, ссылки')]),
+                    ('--jx-fs-4', 'Размер 4', 'меню, подписи, кнопки, ссылки')]),
         'Четыре размера на весь сайт. Меняются только здесь, в переменных assets/site.css.'))
     secs.append(sec(2, 'Начертания',
         row('Заголовок раздела · jx-t1', '--jx-t1', '<h3 class="jx-t1">Концепция</h3>') +
@@ -52,21 +52,20 @@ def build():
         row('Пункт меню · обычный / текущий', '', '<nav class="jx-top__nav sg-nav"><ul><li><a href="#s4">Каталог</a></li><li><a class="active" href="#s4">Информация</a></li><li><a href="#s4">Контакты</a></li></ul></nav>') +
         row('Язык · RU / EN', '', '<div class="jx-top__sw"><div class="jx-sw jx-lang"><a class="is-on" href="#s4">RU</a><a href="#s4">EN</a></div></div>') +
         row('Варианты вёрстки (служебный)', '', '<div class="jx-vsw"><button type="button" class="is-on">V1</button><button type="button">V2</button><button type="button">V3</button></div>') +
-        row('Хлебные крошки', '', '<nav class="jx-crumbs sg-crumbs"><a href="#s4">Главная</a><span>/</span><a href="#s4">Каталог</a><span>/</span><span>Horses</span></nav>') +
-        row('Боковое меню', '', '<nav class="info-side__nav sg-side"><a class="info-side__item info-side__item--active" href="#s4"><span class="info-side__text">О нас</span></a><a class="info-side__item" href="#s4"><span class="info-side__text">Сотрудничество</span></a><a class="info-side__item" href="#s4"><span class="info-side__text">Сервис</span></a></nav>'),
+        row('Боковое меню', '', '<nav class="info-side__nav sg-side"><a class="info-side__item info-side__item--active" href="#s4"><span class="info-side__text">О нас</span></a><a class="info-side__item" href="#s4"><span class="info-side__text">Вопросы и ответы</span></a><a class="info-side__item" href="#s4"><span class="info-side__text">Техническая информация</span></a></nav>'),
         'Меню общее для всех страниц (tools/inject.py → header_html). Подчёркивание расходится из центра.'))
     secs.append(sec(5, 'Кнопки и ссылки',
-        row('Кнопка · обычная', '--jx-btn-h', '<a class="jx-btn" href="#s5">Связаться с нами</a>') +
-        row('Кнопка · наведение', '', '<a class="jx-btn sg-hover" href="#s5">Связаться с нами</a>') +
-        row('Кнопка на тёмном · обычная / наведение', '', '<div class="sg-dark"><a class="jx-btn jx-btn--light" href="#s5">Связаться с нами</a><a class="jx-btn jx-btn--light sg-hover" href="#s5">Связаться с нами</a></div>') +
+        row('Кнопка · обычная', '--jx-btn-h', '<a class="jx-btn" href="#s5">Связаться</a>') +
+        row('Кнопка · наведение', '', '<a class="jx-btn sg-hover" href="#s5">Связаться</a>') +
+        row('Кнопка на тёмном · обычная / наведение', '', '<div class="sg-dark"><a class="jx-btn jx-btn--light" href="#s5">Связаться</a><a class="jx-btn jx-btn--light sg-hover" href="#s5">Связаться</a></div>') +
         row('Ссылка со стрелкой · обычная / наведение', '', '<a class="jx-arr" href="#s5"><span>Смотреть в каталоге</span>%s</a><a class="jx-arr sg-hover" href="#s5"><span>Смотреть в каталоге</span>%s</a>' % (ARR, ARR)) +
         row('Стрелки слайдера · обычная / наведение', '', '<div class="sg-arrows"><button type="button" class="v2-arrow sg-arrow">%s</button><button type="button" class="v2-arrow sg-arrow sg-hover">%s</button></div>' % (L, R)) +
         row('Соседние разделы, «назад»', '', '<nav class="info-pager sg-pager"><a class="info-pager__link info-pager__link--prev" href="#s5">%s<span class="info-pager__txt"><span class="info-pager__dir">Предыдущий раздел</span><span class="info-pager__name">Сервис</span></span></a>'
             '<a class="info-pager__link info-pager__link--next" href="#s5"><span class="info-pager__txt"><span class="info-pager__dir">Следующий раздел</span><span class="info-pager__name">Возврат</span></span>%s</a></nav>' % (PL, PR)),
         'Кнопка-«таблетка» служит только для действий (связаться, заказать, обсудить). Для переходов используем ссылку со стрелкой.'))
     secs.append(sec(6, 'Контакты',
-        row('Телефоны и кнопка', '', '<div class="sg-contacts">%s<a class="jx-btn" href="./JEREBTSOV_contact.html">Связаться с нами</a></div>' % phones_html('jx-phone')),
-        'Один список для подвала, страницы «Контакты» и этого гайда в tools/parts.py (CONTACTS). Личную почту на сайте не показываем.'))
+        row('Телефоны, почта и кнопка', '', '<div class="sg-contacts">%s<a class="jx-btn" href="./JEREBTSOV_contact.html">Связаться</a></div>' % contact_links()),
+        'Один список для подвала, страницы «Контакты» и этого гайда в tools/parts.py (CONTACTS и CONTACT_EMAIL).'))
     secs.append(sec(7, 'Вход в каталог', entry_html(False),
         'На главной и в каталоге используются те же изображения на общем фоне и подписи под ними.'))
     secs.append(sec(8, 'Узоры и рамки',
@@ -115,7 +114,6 @@ code:empty { display: none; }
 .sg-color__sw { display: block; height: 72px; border: 1px solid var(--jx-line); }
 .sg-nav { border: 0; padding: 0; }
 .sg-nav ul { justify-content: flex-start; }
-.sg-crumbs { padding: 0 !important; margin: 0 !important; }
 .sg-side { display: flex; flex-direction: column; }
 .sg-dark { display: flex; flex-wrap: wrap; gap: 16px; padding: 24px; background: var(--foot-wood); }
 .sg-arrows { display: flex; gap: 24px; }
@@ -151,7 +149,6 @@ code:empty { display: none; }
 <body>
 <header class="jx-top"></header>
 <main class="sg">
-<nav class="jx-crumbs" aria-label="Хлебные крошки"><a href="./index.html">Главная</a><span aria-hidden="true">/</span><a href="./mockups.html">Макеты</a><span aria-hidden="true">/</span><span>Стили</span></nav>
 <div class="sg-intro"><div><h1 class="jx-t1">Стили сайта</h1><p class="jx-text">Исходная страница, от которой верстаются все элементы сайта. Образцы ниже собраны из тех же стилей, что и страницы, поэтому любая правка в assets/site.css видна здесь и сразу на всём сайте.</p></div>
 <nav class="sg-toc" aria-label="Разделы гайда">@@TOC@@</nav></div>
 @@SECS@@
