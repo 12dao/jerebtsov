@@ -14,6 +14,8 @@
     return /^(?:(?:index(?:-v1)?|JEREBTSOV_[\w-]+(?:\.v1)?)\.html)?$/.test(file) ? url.href : root.href;
   }
   let baseline = window.JX_EDITS, draft = structuredClone(baseline);
+  const publisher = window.jxPublisher;
+  let checking = true, signingIn = false;
   const history = [], uploads = new Map();
   let model, syncing = false, editing = true, dirty = false, busy = false, loading = false;
   let active, groupId, itemId, restore, timer, dragId, textSession, notice;
@@ -31,7 +33,12 @@
     $('summary').textContent = dirty ? 'Есть изменения' : '';
     $('undo').disabled = !history.length || busy || loading;
     $('photos').disabled = !model?.groups.length || busy || loading || !editing;
-    $('publish').disabled = !dirty || busy || loading;
+    $('publish').disabled = !dirty || busy || loading || checking;
+    $('account').disabled = busy || checking;
+    $('account').textContent = publisher.signedIn ? 'Выйти' : 'Войти';
+    $('account').title = publisher.remembered ? 'Выйти и удалить вход из этого браузера' :
+      publisher.signedIn ? 'Выйти из аккаунта в этой вкладке' : 'Войти через GitHub';
+    $('account').setAttribute('aria-label', $('account').title);
     $('mode').disabled = busy || loading || !model;
     $('exit').disabled = busy;
     panel.inert = busy || loading;
@@ -306,31 +313,81 @@
       }
     } else if (editing) message('Нажмите на текст или фото. Для перехода по сайту включите «Просмотр».', 5500);
   };
-  $('publish').onclick = () => {
-    closePanel();
+  window.addEventListener('jx-login-change', controls);
+  publisher.restore().finally(() => { checking = false; controls(); });
+
+  function askLogin(onlyLogin, error = '') {
+    message('');
+    signingIn = onlyLogin;
+    $('title').textContent = onlyLogin ? 'Вход в редактор' : 'Вход и публикация';
+    $('changes').hidden = onlyLogin;
     $('changes').textContent = 'Все изменения в этой вкладке станут видны посетителям сайта.';
-    $('status').textContent = '';
-    dialog.showModal();
+    $('send').textContent = onlyLogin ? 'Войти' : 'Сохранить и опубликовать';
+    $('status').textContent = error;
+    if (!dialog.open) dialog.showModal();
     $('token').focus();
+  }
+  $('remember').onchange = () => {
+    $('privacy').textContent = $('remember').checked
+      ? 'Вход сохранится после закрытия браузера. Любой, кто пользуется этим профилем, сможет публиковать изменения. На общем компьютере снимите галочку.'
+      : 'Вход действует только в этой вкладке до закрытия или обновления страницы.';
   };
   $('cancel').onclick = () => dialog.close();
   dialog.oncancel = event => { if (busy) event.preventDefault(); };
   dialog.onclose = () => { $('token').value = ''; };
-  $('form').onsubmit = async event => {
-    event.preventDefault();
-    if (!dirty || busy) return;
-    const progress = text => { $('status').textContent = text; };
-    busy = true;
-    $('send').disabled = $('cancel').disabled = $('token').disabled = true;
+
+  function lock(value) {
+    busy = value;
+    frame.inert = busy;
+    $('send').disabled = $('cancel').disabled = $('token').disabled = $('remember').disabled = busy;
     controls();
+  }
+  $('account').onclick = async () => {
+    closePanel();
+    if (!publisher.signedIn) return askLogin(true);
+    lock(true);
     try {
-      const request = window.jxPublish($('token').value.trim(), baseline, draft, uploads, progress);
-      $('token').value = '';
-      const result = await request;
+      await publisher.signOut();
+      message('Вы вышли из аккаунта. Для публикации потребуется новый вход.');
+    } catch (error) {
+      message(error.message, 12000);
+    } finally { lock(false); }
+  };
+  $('publish').onclick = () => {
+    closePanel();
+    if (!publisher.signedIn) return askLogin(false);
+    run(false);
+  };
+  $('form').onsubmit = event => {
+    event.preventDefault();
+    const token = $('token').value.trim();
+    $('token').value = '';
+    if (token) run(signingIn, token);
+  };
+  async function run(onlyLogin, token) {
+    if (busy || (!onlyLogin && !dirty)) return;
+    const progress = text => {
+      if (dialog.open) $('status').textContent = text;
+      else message(text, 0);
+    };
+    lock(true);
+    try {
+      const persist = $('remember').checked;
+      const fallback = 'Браузер не разрешил сохранить вход. Он действует только в этой вкладке.';
+      if (onlyLogin) {
+        progress('Проверяю доступ к репозиторию…');
+        await publisher.signIn(token, persist);
+        dialog.close();
+        message(publisher.remembered ? 'Вход сохранён в этом браузере.' :
+          persist ? fallback : 'Вы вошли до закрытия или обновления вкладки.');
+        return;
+      }
+      const result = await publisher.publish(baseline, draft, uploads, progress, token, persist);
       baseline = structuredClone(draft);
       history.length = 0;
-      dialog.close();
-      message('Сохранено в GitHub. Идёт публикация сайта…', 10000);
+      if (dialog.open) dialog.close();
+      message('Сохранено в GitHub. Идёт публикация сайта…' +
+        (token && persist && !publisher.remembered ? ' ' + fallback : ''), 10000);
       clearInterval(notice);
       let attempt = 0;
       notice = setInterval(async () => {
@@ -344,13 +401,14 @@
         } catch (_) { /* The commit already succeeded. */ }
       }, 7000);
     } catch (error) {
-      progress(error.message);
+      if (dialog.open) progress(error.message);
+      else if (!publisher.signedIn) { message(''); askLogin(false, error.message); }
+      else message(error.message, 12000);
     } finally {
-      busy = false;
-      $('send').disabled = $('cancel').disabled = $('token').disabled = false;
-      controls();
+      lock(false);
+      if (dialog.open) $('token').focus();
     }
-  };
+  }
   controls();
   frame.src = safePage(new URLSearchParams(location.search).get('page'));
 })();

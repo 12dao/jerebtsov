@@ -37,13 +37,14 @@ textarea,select,input{display:block;background:white;width:100%;margin-top:7px;l
 dialog{max-width:min(440px,96%);padding:26px}
 dialog::backdrop{background:#1b16118a}
 dialog .row{justify-content:flex-end}
-a{color:#234e96;text-decoration:underline;text-underline-offset:3px}
+a{color:#124fc2;text-decoration:underline;text-underline-offset:3px}
 .note{font-size:13px;color:#645b54}
 #status{color:#873715}
-@media(max-width:850px){.brand,#summary{display:none}header{gap:5px;padding:7px}button{font-size:13px;padding:8px 10px}}
+@media(max-width:980px){.brand,#summary{display:none}header{gap:5px;padding:7px}button{font-size:13px;padding:8px 10px}}
 @media(max-width:560px){
   header .primary{order:6;width:100%}
-  #exit{margin-left:auto}
+  #account{margin-left:auto}
+  #exit{padding:5px 6px}
   aside{width:100%;right:0;bottom:0;max-height:65%;padding:12px;border-radius:8px 8px 0 0}
   aside.upper{top:0;border-radius:0 0 8px 8px}
   dialog{padding:18px}
@@ -51,3 +52,9 @@ a{color:#234e96;text-decoration:underline;text-underline-offset:3px}
   #strip button{flex-basis:60px;height:58px}
   #position{font-size:12px}
 }
+
+.remember{display:flex;align-items:center;gap:9px;cursor:pointer}
+#remember{width:17px;height:17px;margin:0;accent-color:var(--bronze);flex-shrink:0}
+#account{border-color:#9c806b}
+#hint{overflow-wrap:anywhere}
+@media(max-width:360px){header button{padding:8px 6px;font-size:12px}#exit{padding:4px}}
