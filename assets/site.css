@@ -306,7 +306,7 @@ html[data-jx-start="furniture"] #g-furniture { display: block; }
 .jx-stage__arrow[hidden] { display: none; }
 .jx-stage__count { position: absolute; right: 0; bottom: -2px; z-index: 2; font: 400 11px/1 var(--jx-sans); letter-spacing: 1.4px; color: var(--jx-faint); }
 .jx-stage--square .jx-stage__count { right: 12px; bottom: 12px; color: #fff; background: rgba(0,0,0,.35); padding: 6px 9px; border-radius: 100px; }
-.jx-thumbs { display: flex; gap: 10px; margin-top: 16px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.jx-thumbs { display: flex; gap: 10px; margin-top: 16px; overflow-x: auto; scrollbar-width: none; padding: 4px; margin-inline: -4px; position: relative; }
 .jx-thumbs::-webkit-scrollbar { display: none; }
 .jx-thumbs[hidden] { display: none; }
 .jx-thumb {
@@ -315,7 +315,7 @@ html[data-jx-start="furniture"] #g-furniture { display: block; }
 }
 .jx-stage--square ~ .jx-thumbs .jx-thumb { width: 84px; height: 84px; }
 .jx-thumb:hover { opacity: .85; }
-.jx-thumb.is-on { opacity: 1; box-shadow: 0 0 0 1px #1a1a1a; }
+.jx-thumb.is-on { opacity: 1; outline: 1px solid #1a1a1a; outline-offset: 3px; }
 .jx-thumb__play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .jx-thumb__play::before { content: ""; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M11 9l9 5-9 5z' fill='%231a1a1a'/%3E%3C/svg%3E") center / 26px no-repeat; }
 @media (max-width: 600px) {
@@ -367,6 +367,7 @@ html[data-jx-start="furniture"] #g-furniture { display: block; }
   :root { --jx-banner-height: max(184px, min(30vw, 44svh)); }
 }
 .jx-col { padding-bottom: 40px; }
+.jx-col .jx-catalog-nav { margin-bottom: 0; }
 .jx-col > .container:first-child > .jx-col__top,
 .st-hero + .container > .jx-col__top { padding-top: var(--jx-line-gap); }
 .jx-col, .jx-desc--split { --col-tracks: minmax(0, 1.15fr) minmax(0, 1fr); --col-gap: 64px; }
@@ -419,7 +420,7 @@ html[data-jx-start="furniture"] #g-furniture { display: block; }
 .jx-desc__body li { position: relative; padding: 6px 0 6px 20px; color: rgba(26,26,26,.75); font: 300 15px/1.6 var(--jx-sans); }
 .jx-desc__body li::before { content: ""; position: absolute; left: 2px; top: 15px; width: 5px; height: 5px; background: #55453a; }
 .jx-vars { margin-top: 72px; border-top: 1px solid var(--jx-line); padding-top: 32px; }
-.jx-vars__head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin: 0 0 24px; }
+.jx-vars__head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; margin: 0 0 24px; }
 .jx-vars__head h2 { margin: 0; text-wrap: balance; }
 .jx-vars__download { --jx-btn-px: 22px; gap: 12px; }
 .jx-vars__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px 14px; }
@@ -585,6 +586,31 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 .info-content .info-section[id] { scroll-margin-top: 24px; }
 .info-side__nav .jx-tech:has([aria-current]) > a { color: var(--jx-ink) !important; }
 
+/* Та же сетка и высота строки, что у разделов каталога. */
+html:not(.jx-info-side) .info-layout { display: block; padding-top: 0 !important; }
+html:not(.jx-info-side) .info-content { padding-top: var(--jx-line-gap); }
+@media (min-width: 769px) {
+  html:not(.jx-info-side) .info-side {
+    position: static !important; margin: 0 !important; padding: 0 !important;
+    border-bottom: 1px solid var(--jx-line) !important;
+  }
+  html:not(.jx-info-side) .info-side__nav > ul {
+    display: flex; flex-wrap: wrap; justify-content: center; column-gap: 36px;
+  }
+  html:not(.jx-info-side) .info-side__nav > ul > li { display: contents; }
+  html:not(.jx-info-side) .info-side__nav > ul > li > a {
+    min-height: 44px; align-items: center !important; padding: 0 !important;
+    color: #040404 !important; font: 400 var(--jx-fs-4)/1.3 var(--jx-menu) !important;
+    text-transform: uppercase !important; letter-spacing: var(--jx-menu-ls) !important;
+  }
+  html:not(.jx-info-side) .info-side__nav .jx-tech > ul {
+    display: flex; flex-wrap: wrap; justify-content: center; flex-basis: 100%; gap: 0 28px;
+    padding: 0 0 8px; border-top: 1px solid var(--jx-line);
+  }
+  html:not(.jx-info-side) .info-side__nav .jx-tech > ul > li::before { content: none; }
+  html:not(.jx-info-side) .info-side__nav .jx-tech > ul a { font-size: 14px !important; }
+}
+
 /* ---------- Единая сетка ----------
    Колонка контента = колонка шапки: max 1152px, поля 16px на любой ширине.
    Так линия под меню, хлебные крошки, боковое меню и контент начинаются с одного края.
@@ -652,8 +678,22 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 .jx-faq .faq-v2__question-icon { flex-shrink: 0; display: flex; color: #8f8a83; transition: transform .3s ease, color .2s; }
 .jx-faq .faq-v2__question:hover .faq-v2__question-icon { color: #1a1a1a; }
 .jx-faq .faq-v2__item--open .faq-v2__question-icon { transform: rotate(180deg); }
-.jx-faq .faq-v2__answer { max-height: 0; overflow: hidden; transition: max-height .4s cubic-bezier(.4,0,.2,1); }
-.jx-faq .faq-v2__answer-inner { padding: 0 0 28px; font: 400 16px/1.6 var(--jx-sans); color: #1a1a1a; }
+[data-jx-faq] .faq-v2__answer { display: none; max-height: none; transition: none; }
+[data-jx-faq] .faq-v2__item--open .faq-v2__answer { display: block; }
+[data-jx-faq] .faq-v2__answer-inner {
+  padding: 0 0 32px;
+  font: var(--jx-text);
+  color: var(--jx-ink);
+  text-wrap: pretty;
+}
+[data-jx-faq] .faq-v2__answer-inner p { orphans: 2; widows: 2; }
+[data-jx-faq] .faq-v2__answer-inner p:last-child { margin-bottom: 0; }
+@media (min-width: 769px) {
+  [data-jx-faq] .faq-v2__answer-inner {
+    width: max(66.6667%, min(100%, 660px)); column-count: 2; column-gap: clamp(24px, 3vw, 48px);
+  }
+  .jx-info-side .jx-faq .faq-v2__answer-inner { width: 100%; }
+}
 
 /* «Оплата и доставка»: одна колонка, простыми списками (без двух колонок и крупных 70/30) */
 .info-simple { max-width: 760px; }
@@ -809,7 +849,7 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 
 /* Три входа на главной и в каталоге. */
 .jx-entry__item--project .jx-entry__media { display: grid; place-items: center; }
-.jx-entry--home .jx-entry__item--project .jx-entry__media img { width: 90%; height: 75%; object-fit: cover; }
+.jx-entry--home .jx-entry__item--project .jx-entry__media img { width: 75%; height: 75%; object-fit: cover; }
 .jx-cat__home .jx-entry__item--project .jx-entry__media img { object-fit: cover; }
 @media (max-width: 600px) {
   .jx-entry--home .jx-entry__list { column-gap: 12px; }
@@ -1075,8 +1115,8 @@ body :is(.jx-desc__body, .info-list, .dark-spec__list, .detail-product__params) 
 
 .jx-col__price { font: var(--jx-t3); }
 .jx-col__text, .jx-desc__body p, .jx-desc__body li, .jx-specs dt, .jx-specs dd { font: var(--jx-text); }
-.jx-specs h2, .jx-vars__head h2 { font: var(--jx-t2) !important; letter-spacing: var(--jx-t2-ls) !important; text-transform: uppercase; }
-.jx-vars__head h2 { font-weight: 600 !important; }
+.jx-specs h2 { font: var(--jx-t2) !important; letter-spacing: var(--jx-t2-ls) !important; text-transform: uppercase; }
+.jx-vars__head h2 { font: var(--jx-t1) !important; letter-spacing: var(--jx-t1-ls) !important; text-transform: uppercase; }
 .jx-desc__body .jx-desc__h { font: var(--jx-cap); letter-spacing: var(--jx-cap-ls); }
 .jx-desc__sub { margin: 40px 0 8px !important; font-size: var(--jx-fs-4) !important; color: var(--jx-mute) !important; }
 .jx-desc__body .jx-desc__sub:first-child { margin-top: 0 !important; }
@@ -1128,13 +1168,7 @@ html :is(.jx-faq, .v2-faq) .faq-v2__question-text {
   text-shadow: .35px 0 currentColor;
   text-decoration: none;
 }
-@media (prefers-reduced-motion: no-preference) {
-  :is(.jx-faq, .v2-faq) .faq-v2__question-icon svg { transition: transform .25s ease; }
-  :is(.jx-faq, .v2-faq) .faq-v2__question:is(:hover, :focus-visible) .faq-v2__question-icon svg {
-    transform: translateY(3px) scale(1.12);
-  }
-}
-.jx-faq .faq-v2__answer-inner { font: var(--jx-text); color: #1a1a1a; }
+html [data-jx-faq] .faq-v2__question-icon { transition: none; }
 .sg-arrow { border: 0 !important; background: none !important; }
 @media (max-width: 600px) {
   .jx-top__in {

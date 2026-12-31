@@ -244,6 +244,13 @@
   }
 
   function initInfoLinks() {
+    if (document.documentElement.classList.contains('jx-info-side')) {
+      for (const link of document.querySelectorAll('a[href*="JEREBTSOV_info"]')) {
+        const url = new URL(link.href);
+        url.searchParams.set('info', '1');
+        link.href = url.href;
+      }
+    }
     // Вся техническая информация на одной странице. Не сбрасываем язык и
     // параметры URL при переходе из подвала или из мобильного меню.
     const group = document.querySelector('.info-side .jx-tech');
@@ -410,16 +417,18 @@
     var title = slug === 'horses' ? 'Horses' : 'Dune';
     var css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './assets/leaves/veneer.css?v=f688f84d';
+    css.href = './assets/leaves/veneer.css?v=3a6100bd';
     css.onload = function () {
-      header.classList.add('jx-top--photo', 'jx-top--dark-wood');
-      main.insertAdjacentHTML('afterbegin',
-        '<div class="jx-veneer jx-veneer--' + slug + '" data-strength="0.75" data-angle="115">' +
+      const top = main.querySelector('.jx-col__top');
+      if (!top) return;
+      header.classList.remove('jx-top--photo', 'jx-top--dark-wood');
+      top.insertAdjacentHTML('afterend',
+        '<div class="jx-veneer jx-veneer--' + slug + ' jx-veneer--after-gallery" id="veneer" data-strength="0.75" data-angle="115">' +
         '<img src="' + root + 'wood.webp?v=' + maps[0] + '" width="3072" height="1536" alt="' + title + '" fetchpriority="high" draggable="false">' +
         '<img src="' + root + 'angle.png?v=' + maps[1] + '" alt="" hidden>' +
         '<img src="' + root + 'roughness.webp?v=' + maps[2] + '" alt="" hidden></div>');
       var light = document.createElement('script');
-      light.src = './assets/leaves/veneer.js?v=b5a6cb31';
+      light.src = './assets/leaves/veneer.js?v=c02e0960';
       document.head.appendChild(light);
     };
     document.head.appendChild(css);
@@ -773,7 +782,7 @@
     setTimeout(off, 3000);
   }
 
-  /* ---------- Вопросы и ответы на странице «Информации» (на главных — свой скрипт) ---------- */
+  /* Вопросы на главной и в разделе «Информация». */
   function initFaq() {
     var root = document.querySelector('[data-jx-faq]');
     if (!root) return;
@@ -781,14 +790,18 @@
     function set(it, open) {
       it.classList.toggle('faq-v2__item--open', open);
       it.querySelector('.faq-v2__question').setAttribute('aria-expanded', open ? 'true' : 'false');
-      var a = it.querySelector('.faq-v2__answer');
-      a.style.maxHeight = open ? a.scrollHeight + 'px' : '0';
+      it.querySelector('.faq-v2__answer').hidden = !open;
     }
     items.forEach(function (it) {
+      set(it, false);
       it.querySelector('.faq-v2__question').addEventListener('click', function () {
+        var y = it.getBoundingClientRect().top;
         var open = !it.classList.contains('faq-v2__item--open');
         items.forEach(function (o) { if (o !== it) set(o, false); });
         set(it, open);
+        // Если закрыли длинный ответ выше, вопрос остаётся под указателем.
+        var shift = it.getBoundingClientRect().top - y;
+        if (shift) window.scrollBy({top: shift, behavior: 'instant'});
       });
     });
   }

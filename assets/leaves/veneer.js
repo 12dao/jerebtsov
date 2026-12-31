@@ -126,7 +126,7 @@
         const level = values.metal / 100;
         panel.style.setProperty('--gold-base', 'rgb(' + (140 + 58 * level) + ' ' + (94 + 87 * level) + ' ' + (57 + 85 * level) + ')');
         panel.style.setProperty('--gold-amount', values.gold / 100);
-        panel.style.setProperty('--gold-width', values.spread + 'vw');
+        panel.style.setProperty('--gold-width', values.spread + 'cqw');
         panel.style.setProperty('--gold-core', values.white / 2 + '%');
       }
       api.repaint?.();
@@ -466,7 +466,7 @@
   }
 
   // Точка отсчёта – положение телефона при появлении панорамы на экране.
-  function trackTilt() {
+  function trackTilt(onTilt, surface) {
     const sensor = window.DeviceOrientationEvent;
     if (!lighting || !sensor || !window.isSecureContext || !window.DOMMatrix ||
         !matchMedia('(pointer: coarse)').matches) return;
@@ -481,7 +481,7 @@
     }
     function orient({alpha, beta, gamma}) {
       if (!Number.isFinite(beta) || !Number.isFinite(gamma)) return;
-      if (!neutral) panel.removeEventListener('click', requestTilt);
+      if (!neutral) surface.removeEventListener('click', requestTilt);
       if (lighting.controls?.lock.checked) return;
       const direction = screen.orientation?.angle ?? window.orientation ?? 0;
       // Порядок поворотов устройства Z–X–Y. Относительная нормаль к экрану
@@ -492,7 +492,7 @@
         screenAngle = direction;
         neutral = pose.rotate(0, 0, -direction).inverse();
         lastTilt = 0;
-        lighting.aim(0);
+        onTilt(0);
         return;
       }
       const relative = neutral.multiply(pose);
@@ -501,7 +501,7 @@
       const value = .56 * Math.sign(tilt) * Math.tanh(2.6 * Math.max(0, Math.abs(tilt) - .009));
       if (Math.abs(value - lastTilt) < .003) return;
       lastTilt = value;
-      lighting.aim(value);
+      onTilt(value);
     }
     let inView = true;
     function listen() {
@@ -510,7 +510,7 @@
       if (inView && !document.hidden && !denied) window.addEventListener('deviceorientation', orient);
     }
     if (typeof sensor.requestPermission === 'function') {
-      panel.addEventListener('click', requestTilt, {once: true});
+      surface.addEventListener('click', requestTilt, {once: true});
     }
     document.addEventListener('visibilitychange', listen);
     listen();
@@ -539,27 +539,38 @@
     }
     if (!draw) use2d();
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    let pointer = 0;
+    const surface = backdrop ? panel.parentElement : panel;
+    let manual = false, phase = 0, tilt = 0, scroll = 0;
+    function scrollPosition() {
+      const {top, height} = panel.getBoundingClientRect();
+      scroll = .14 * Math.sin(Math.PI * ((innerHeight - top) / (innerHeight + height) - .5));
+    }
+    if (backdrop) scrollPosition();
     let glint = 0, targetGlint = 0;
     let angle = initial, goal = initial, frame = 0, last = 0, visible = true;
     function requestPaint() {
-      if (visible && !frame) frame = requestAnimationFrame(paint);
+      if (visible && !document.hidden && !frame) frame = requestAnimationFrame(paint);
     }
     function paint(now) {
       frame = 0;
-      if (backdrop) {
-        // Прокрутка ведёт свет по листу и на телефоне, и на компьютере.
-        // Мышь смещает луч относительно текущего положения без скачка.
-        const {top, height} = panel.getBoundingClientRect();
-        // Обе составляющие независимы. Даже у края окна прокрутка меняет угол.
-        const progress = (innerHeight - top) / (innerHeight + height) - .5;
-        const sweep = .4 * Math.sin(Math.PI * progress);
-        targetGlint = reduce.matches ? 0 : sweep + .35 * Math.tanh(2.6 * pointer);
+      const auto = !manual && !reduce.matches && !lighting?.controls?.lock.checked;
+      // Фаза не меняется за пределами экрана. На телефоне наклон смещает
+      // центр перелива, а на главной к нему добавляется прокрутка.
+      if (auto && last && now - last < 32) {
+        requestPaint();
+        return;
+      }
+      const dt = last ? Math.min(now - last, 100) : 16;
+      if (auto) {
+        phase += dt * 2 * Math.PI / 6800;
+        const center = tilt + scroll;
+        const amplitude = Math.max(.08, .38 - .6 * Math.abs(center));
+        targetGlint = Math.max(-.56, Math.min(.56, center + amplitude * Math.sin(phase)));
         goal = initial + 360 * targetGlint;
+        if (lighting) lighting.glint = targetGlint;
       }
       const delta = ((goal - angle) % 360 + 540) % 360 - 180;
-      const dt = last ? Math.min(now - last, 80) : 16;
-      const ease = reduce.matches ? 1 : 1 - Math.exp(-dt / 65);
+      const ease = reduce.matches ? 1 : 1 - Math.exp(-dt / (auto ? 210 : 65));
       angle = Math.abs(delta) < 0.15 ? goal : angle + delta * ease;
       if (lighting) {
         const shift = targetGlint - glint;
@@ -571,7 +582,7 @@
           panel.style.setProperty('--glint', metal);
         }
       }
-      if (angle !== goal || (lighting && glint !== targetGlint)) {
+      if (auto || angle !== goal || (lighting && glint !== targetGlint)) {
         last = now;
         requestPaint();
       } else {
@@ -594,18 +605,20 @@
       requestPaint();
     }
     function point(event) {
-      if (backdrop && (!visible || reduce.matches)) return;
-      const controls = lighting?.controls;
-      if (event.pointerType !== 'mouse' || !event.isPrimary) return;
-      if (controls?.lock.checked || controls?.box.contains(event.target)) return;
-      const x = event.clientX / window.innerWidth - 0.5;
-      const y = event.clientY / window.innerHeight - 0.5;
-      // Угол меняет свет на шпоне. Блик скользит за указателем без скачка на 360°.
-      if (backdrop) {
-        pointer = x - .18 * y;
-        requestPaint();
-      } else if (lighting) lighting.aim(x - .18 * y);
-      else aim(initial + 360 * x - 72 * y, x - .18 * y);
+      if (event.pointerType !== 'mouse' || !event.isPrimary || lighting?.controls?.lock.checked) return;
+      if (backdrop && reduce.matches) return;
+      const rect = panel.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - .5;
+      const y = (event.clientY - rect.top) / rect.height - .5;
+      manual = true;
+      aim(initial + 360 * x - 65 * y, x - .18 * y);
+    }
+    function resume() {
+      if (!manual) return;
+      manual = false;
+      // Подхватываем свет там, где пользователь оставил его.
+      phase = Math.asin(Math.max(-1, Math.min(1, (glint - tilt - scroll) / .38)));
+      requestPaint();
     }
     function show() {
       canvas.className = 'jx-veneer__light';
@@ -635,13 +648,32 @@
       }
     }
     show();
-    window.addEventListener('pointermove', point, {capture: true, passive: true});
-    const setTiltVisible = backdrop ? null : trackTilt();
+    surface.addEventListener('pointerenter', point, {passive: true});
+    surface.addEventListener('pointermove', point, {passive: true});
+    surface.addEventListener('pointerleave', resume);
+    surface.addEventListener('pointercancel', resume);
+    panel.addEventListener('blur', resume);
+    const setTiltVisible = trackTilt(value => {
+      tilt = value;
+      if (reduce.matches && !backdrop && !manual) lighting.aim(value);
+      else requestPaint();
+    }, surface);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) requestPaint();
+      else {
+        cancelAnimationFrame(frame);
+        frame = last = 0;
+      }
+    });
+    reduce.addEventListener('change', requestPaint);
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         setTiltVisible?.(visible);
-        if (visible) requestPaint();
+        if (visible) {
+          if (backdrop) scrollPosition();
+          requestPaint();
+        }
         else {
           cancelAnimationFrame(frame);
           frame = 0;
@@ -651,9 +683,8 @@
     }
     if (backdrop) {
       window.addEventListener('scroll', () => {
-        if (!reduce.matches) requestPaint();
+        if (visible && !reduce.matches) scrollPosition();
       }, {passive: true});
-      reduce.addEventListener('change', requestPaint);
       return;
     }
     panel.tabIndex = 0;
@@ -675,6 +706,7 @@
       else if (steps[e.key]) aim(goal + steps[e.key]);
       else return;
       e.preventDefault();
+      manual = true;
       e.stopPropagation(); // Стрелки внутри образца не должны листать галерею.
     });
   }

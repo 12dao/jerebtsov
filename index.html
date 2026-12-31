@@ -33,7 +33,7 @@
 <link rel="preload" as="image" href="./assets/img/garderobnaya.webp" fetchpriority="high">
 <link rel="preload" href="./assets/fonts/jost-v20-92zatBhPNqw73oDd4iYl.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/fonts/fonts.css">
-<link rel="stylesheet" href="./assets/site.css?v=9846fe3b">
+<link rel="stylesheet" href="./assets/site.css?v=d9bbc336">
 <style>
 /* Главная V2: логотип по центру, меню с тонкой линией, одна фотография
    по центру с тонкими стрелками, слоган, «Концепция» в три колонки,
@@ -77,20 +77,20 @@ a { color: inherit; text-decoration: none; }
 /* Секции ниже первого экрана: один ритм – отступ 72px, тонкая линия, заголовок по центру */
 .v2-cols-sec, .v2-faq, .v2-pubs, .v2-reviews { padding: 72px 0; border-bottom: 1px solid var(--v2-line); }
 .v2-cols-sec h2, .v2-faq .faq-v2__title, .v2-pubs h2, .v2-reviews h2 { text-align: center; margin: 0 0 56px; font: var(--jx-t1); letter-spacing: var(--jx-t1-ls); text-transform: uppercase; color: var(--v2-ink); background: none; -webkit-text-fill-color: currentColor; }
-/* Концепция. Лист занимает всю секцию, а текст остаётся в сетке страницы. */
-.v2-concept { padding-bottom: var(--jx-sec-pad); border-bottom: 1px solid var(--v2-line); }
+/* Шпон, колонки и разделитель ограничены одной сеткой. */
+.v2-concept { width: min(calc(100% - 32px), 1120px); margin-inline: auto; padding-bottom: var(--jx-sec-pad); border-bottom: 1px solid var(--v2-line); }
+.v2-concept .v2-cols { padding-inline: 0; }
 .v2-concept__banner {
   position: relative; isolation: isolate; display: grid; place-items: center; align-content: center;
-  min-height: clamp(228px, 21vw, 380px); padding: 40px 16px; row-gap: clamp(16px, 1.65vw, 26px);
+  min-height: clamp(280px, 26vw, 410px); padding: 40px 16px;
   margin-bottom: clamp(32px, 4vw, 64px); overflow: hidden; background: #e2d0b6;
 }
-.v2-concept__banner .jx-t1 { margin: 0; text-align: center; }
 .v2-concept__veneer {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: center / cover no-repeat;
+  background: center top / cover no-repeat;
 }
 .v2-concept__veneer > :is(img:not([hidden]), canvas) {
-  display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top;
 }
 .v2-concept__veneer > :is(img, .jx-veneer__wood) { filter: contrast(1.08) brightness(1.015); }
 .v2-concept__veneer::after {
@@ -99,11 +99,11 @@ a { color: inherit; text-decoration: none; }
 }
 .v2-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); }
 .v2-col { display: flex; flex-direction: column; align-items: flex-start; }
-.v2-col h3, .v2-concept__banner .v7-tagline {
-  margin: 0 0 18px; font: var(--jx-t3); font-size: clamp(21px, 2.45vw, var(--jx-feature-title)); line-height: 1.26;
+.v2-col h3 { margin: 0 0 18px; font: var(--jx-t3); font-size: 18px; line-height: 1.3; white-space: nowrap; }
+.v2-concept__banner .v7-tagline {
+  margin: 0; text-align: center; text-wrap: balance; color: var(--v2-ink);
+  font: var(--jx-t3); font-size: clamp(21px, 2.45vw, var(--jx-feature-title)); line-height: 1.26;
 }
-.v2-col h3 { white-space: nowrap; }
-.v2-concept__banner .v7-tagline { margin: 0; text-align: center; text-wrap: balance; color: var(--v2-ink); }
 .v2-col p { margin: 0 0 22px; color: rgb(26 26 26 / 80%); font: var(--jx-text); }
 .v2-col .jx-arr { margin-top: auto; color: #493422; }
 .v2-col .jx-arr:is(:hover, :focus-visible) { color: #100d0b; }
@@ -154,33 +154,6 @@ a { color: inherit; text-decoration: none; }
 .v2-faq .faq-v2__question-icon { flex-shrink: 0; display: flex; color: #8f8a83; transition: transform .3s ease, color .2s; }
 .v2-faq .faq-v2__question:hover .faq-v2__question-icon { color: var(--v2-ink); }
 .v2-faq .faq-v2__item--open .faq-v2__question-icon { transform: rotate(180deg); }
-.v2-faq .faq-v2__answer { display: grid; grid-template-rows: 0fr; visibility: hidden; }
-.v2-faq .faq-v2__item--open .faq-v2__answer { grid-template-rows: 1fr; visibility: visible; }
-.v2-faq .faq-v2__answer-inner { min-height: 0; overflow: hidden; font: var(--jx-text); color: #1a1a1a; letter-spacing: .1px; }
-.v2-faq .faq-v2__item--open .faq-v2__answer { padding-bottom: 24px; }
-@media (prefers-reduced-motion: no-preference) {
-  .v2-faq .faq-v2__answer { transition: grid-template-rows .4s cubic-bezier(.4,0,.2,1), visibility .4s; }
-}
-@media (min-width: 901px) {
-  /* Раскрытый ответ занимает всю ширину, абзацы читаются по колонкам. */
-  .v2-faq .faq-v2__answer-inner { column-gap: clamp(32px, 5vw, 64px); }
-  .v2-faq .faq-v2__answer-inner:has(p + p):not(:has(figure)) { columns: 2; }
-  .v2-faq .faq-v2__answer-inner > p { break-inside: avoid; }
-  .v2-faq .faq-v2__answer-inner > p:last-of-type { break-after: avoid; }
-  .v2-faq .faq-v2__answer-inner:has(figure) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(4, min-content) 1fr;
-    align-items: start;
-    justify-items: start;
-  }
-  .v2-faq .faq-v2__answer-inner > figure { grid-area: 1 / 2 / -1; margin: 0; justify-self: center; }
-  .v2-faq .faq-v2__answer-inner:not(:has(p + p, figure)) { max-width: calc(50% - clamp(16px, 2.5vw, 32px)); }
-}
-.v2-faq .faq-v2__answer-inner p { margin: 0 0 12px; }
-.v2-faq .faq-v2__answer-inner p:last-child { margin-bottom: 0; }
-.v2-faq .faq-v2__answer-inner strong { font-weight: 500; color: rgba(26,26,26,.75); }
-.v2-faq .faq-v2__answer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
 
 @media (min-width: 761px) and (max-width: 1024px) { .v2-colgrid { gap: 32px 24px; } }
 
@@ -205,7 +178,10 @@ a { color: inherit; text-decoration: none; }
   .v2-cols { grid-template-columns: 1fr; gap: 28px; max-width: 560px; padding-inline: clamp(20px, 6vw, 32px); }
   .v2-col + .v2-col { padding-top: 24px; border-top: 1px solid rgb(73 52 34 / 28%); }
   .v2-col .jx-arr { min-height: 44px; margin-block: -6px -10px; }
-  .v2-concept__banner { min-height: clamp(196px, 48vw, 228px); padding: 32px 20px; }
+  .v2-concept__banner { min-height: 88vh; min-height: 88svh; padding: 32px 16px; }
+  .v2-concept__veneer > :is(img:not([hidden]), canvas) { object-position: 44% center; }
+  .v2-concept__veneer { background-position: 44% center; }
+  .v2-concept__veneer::after { background: radial-gradient(ellipse at center, #faf6ef80, transparent 56%); }
   .v2-concept__banner .v7-tagline br { display: none; }
 }
 
@@ -218,22 +194,15 @@ a { color: inherit; text-decoration: none; }
 }
 :is(.v2-pubs__item, .v2-pubs__main)::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: color-mix(in srgb, var(--jx-bg) 43%, transparent); transition: opacity .45s ease;
+  background: rgb(227 209 185 / 50%); transition: opacity .45s ease;
 }
 .v2-pubs__item img, .v2-pubs__main img {
   display: block; width: 100%; aspect-ratio: 960 / 1196; object-fit: cover;
-  filter: var(--pub-filter, saturate(.72));
-  transition: filter .45s ease, transform .6s ease;
-}
-:is(.v2-pubs__item, .v2-pubs__main):is(:focus-visible, :active) {
-  --pub-filter: none;
+  transition: transform .6s ease;
 }
 :is(.v2-pubs__item, .v2-pubs__main):is(:focus-visible, :active)::after { opacity: 0; }
 @media (hover: hover) {
   :is(.v2-pubs__item, .v2-pubs__main):hover::after { opacity: 0; }
-  :is(.v2-pubs__item, .v2-pubs__main):hover {
-    --pub-filter: none;
-  }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .v2-pubs__item:hover img { transform: scale(1.03); }
@@ -404,9 +373,8 @@ html[data-jx-main="v6"] .v2-frame::after {
 
 /* V7: шапка V2, квадрат от нижнего края меню, подпись кадра над точками. */
 .v2-caption-group { display: contents; }
-.v7-tagline { display: none; }
+.v2-tagline { display: none; }
 html[data-jx-hero="7"] .jx-top__nav { border-bottom: 0; }
-html[data-jx-hero="7"] .v2-tagline { display: none; }
 html[data-jx-hero="7"] .v2-slider {
   --v7-side: min(calc(100% - 144px), max(320px, calc(100svh - 144px)));
   --v7-dot-row: clamp(44px, calc(5svh + 9px), 61px);
@@ -423,7 +391,6 @@ html[data-jx-hero="7"] .v2-caption-group {
   container-type: inline-size;
   text-shadow: 0 1px 5px rgba(0,0,0,.6);
 }
-html[data-jx-hero="7"] .v7-tagline { display: block; }
 html[data-jx-hero="7"] .v2-cap {
   display: flex; justify-content: center; min-height: 0; margin: 12px 0 0;
   line-height: 1; color: rgba(255,255,255,.86);
@@ -486,7 +453,7 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
 }
 /* На телефоне фотография заполняет видимую область, включая место за шапкой. */
 @media (max-width: 600px), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
-  html[data-jx-hero="7"] .v2-first { position: relative; border: 0; padding-bottom: 0; }
+  html[data-jx-hero="7"] .v2-first { position: relative; border: 0; padding-bottom: 24px; }
   html[data-jx-hero="7"] .jx-top { position: absolute; inset: 0 -16px auto; pointer-events: none; }
   html[data-jx-hero="7"] .jx-top a {
     color: #111; pointer-events: auto;
@@ -558,9 +525,6 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
       <figure class="v2-slide" data-href="./JEREBTSOV_col_garderobnaya.html" data-cap="Гардеробная · Мебель"><img src="./assets/img/garderobnaya.webp" width="1500" height="1500" alt="Гардеробная" loading="eager" decoding="async" fetchpriority="high"></figure>
       <figure class="v2-slide" data-href="./JEREBTSOV_col_koren-oreha.html" data-cap="Корень ореха · Мебель"><img data-src="./JEREBTSOV_main_files/hero-05.jpg" alt="Шкаф из корня ореха" loading="lazy" data-srcset="./assets/img/hero-05-360.webp 360w, ./assets/img/hero-05-540.webp 540w, ./assets/img/hero-05-720.webp 720w, ./assets/img/hero-05-1080.webp 1080w, ./assets/img/hero-05-1440.webp 1440w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" decoding="async"></figure>
       <figure class="v2-slide" data-href="./JEREBTSOV_product_crilo.html" data-cap="Крылья · Стеновые панели"><img data-src="./JEREBTSOV_main_files/hero-02.jpg" alt="Крылья" loading="lazy" data-srcset="./assets/img/hero-02-360.webp 360w, ./assets/img/hero-02-540.webp 540w, ./assets/img/hero-02-720.webp 720w, ./assets/img/hero-02-1080.webp 1080w, ./assets/img/hero-02-1440.webp 1440w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" decoding="async"></figure>
-      <figure class="v2-slide" data-href="./JEREBTSOV_col_tumba-krylya.html" data-cap="Тумба Крылья · Мебель"><img data-src="./JEREBTSOV_main_files/brand-01.jpg" alt="Тумба с рифлёными фасадами из бронзового шпона" loading="lazy" data-srcset="./assets/img/brand-01-360.webp 360w, ./assets/img/brand-01-540.webp 540w, ./assets/img/brand-01-720.webp 720w, ./assets/img/brand-01-1080.webp 1080w, ./assets/img/brand-01-1440.webp 1440w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" decoding="async"></figure>
-      <figure class="v2-slide" data-href="./JEREBTSOV_product_crilo.html" data-cap="Крылья · Стеновые панели"><img data-src="./JEREBTSOV_main_files/hero-06.jpg" alt="Изогнутые фасады коллекции Крылья · деталь" loading="lazy" data-srcset="./assets/img/hero-06-360.webp 360w, ./assets/img/hero-06-540.webp 540w, ./assets/img/hero-06-720.webp 720w, ./assets/img/hero-06-1080.webp 1080w, ./assets/img/hero-06-1440.webp 1440w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" decoding="async"></figure>
-      <figure class="v2-slide" data-href="./JEREBTSOV_product_radiola.html" data-cap="Радиола Космос-001 · Мебель"><img data-src="./JEREBTSOV_product_radiola_files/hero-01.jpg" alt="Радиола Космос-001" loading="lazy" data-srcset="./assets/img/hero-01-360.webp 360w, ./assets/img/hero-01-540.webp 540w, ./assets/img/hero-01-620.webp 620w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" decoding="async"></figure>
       <figure class="v2-slide" data-href="./JEREBTSOV_col_horses.html" data-cap="Horses · Стеновые панели"><img data-src="./JEREBTSOV_main_files/7g53owkyf1cg1v1x3pv982i7gm54lzrz.webp" alt="Horses" loading="lazy" data-srcset="./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-360.webp 360w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-540.webp 540w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-720.webp 720w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-900.webp 900w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" decoding="async"></figure>
     </div>
     <button class="v2-arrow v2-arrow--prev" type="button" aria-label="Предыдущее фото"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M21 1 2 35l19 34"/></svg></button>
@@ -581,8 +545,7 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
         <img data-map="./assets/leaves/angle.png?v=69741066" alt="" hidden>
         <img data-map="./assets/leaves/roughness.webp?v=cf1eb318" alt="" hidden>
       </div>
-      <h2 class="jx-t1" id="concept-title">Концепция</h2>
-      <h1 class="v7-tagline">Стеновые панели и коллекционная мебель<br> из ценных пород древесины</h1>
+      <h1 class="v7-tagline" id="concept-title">Стеновые панели и коллекционная мебель<br> из ценных пород древесины</h1>
     </div>
     <div class="v2-cols v2" id="concept-1">
       <div class="v2-col">
@@ -631,23 +594,23 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
     <div class="v2-pubs__nav"><button type="button" data-pubs-go="-1" aria-label="Назад"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M21 1 2 35l19 34"/></svg></button><button type="button" data-pubs-go="1" aria-label="Вперёд"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="m1 1 19 34L1 69"/></svg></button></div>
   </section>
 
-  <section class="v2-faq">
+  <section class="v2-faq" data-jx-faq>
         <div class="faq-v2">
             <div class="faq-v2__header">
                 <h2 class="faq-v2__title" id="faq">Вопросы и ответы</h2>
             </div>
             <div class="faq-v2__list">
 <!-- jx-faq -->
-<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Как оформить заказ и сколько стоят панели?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Для расчёта пришлите нам размеры стен и фотографии интерьера. В смету включим проектирование для вашего объекта, боковые доборы и запас материала на подрезку.</p><p>При расчёте бюджета ориентируйтесь на стоимость от 87 000 ₽ за м². Минимальный заказ составляет 7 м². Доставка и монтаж в стоимость не входят.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_contact.html"><span>Контакты</span><span aria-hidden="true">↗</span></a></div></div></div>
-<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Из чего сделаны панели и какие у них размеры?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Стандартная панель имеет размер 900 × 1370 мм. По вашим размерам изготовим панели до 900 × 2700 мм.</p><p>Толщина самой панели составляет 17 мм. При монтаже прямо на стену панель вместе с креплениями выступает на 27 мм.</p><p>Мы раскраиваем панели под каждый проект. Они приезжают готовыми к монтажу, поэтому на месте ничего резать не нужно.</p><p>На основу из МДФ наносим натуральный шпон. Для инкрустации используем металлизированный лак.</p><figure class="faq-v2__fig"><svg viewBox="0 0 236 310" role="img" aria-label="Панель 900 × 1370 × 17 мм" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" fill="#1a1a1a"><polygon points="71.1,208.0 180.2,271.0 180.2,79.2 71.1,16.2" fill="#efe8de" stroke="#1a1a1a" stroke-width="1" stroke-linejoin="round"/><polygon points="187.4,266.8 180.2,271.0 180.2,79.2 187.4,75.0" fill="#d8ccbd" stroke="#1a1a1a" stroke-width="1" stroke-linejoin="round"/><polygon points="78.3,12.0 187.4,75.0 180.2,79.2 71.1,16.2" fill="#f7f2ea" stroke="#1a1a1a" stroke-width="1" stroke-linejoin="round"/><line x1="71.1" y1="208.0" x2="47.7" y2="221.5" stroke="#1a1a1a" stroke-width=".8"/><line x1="180.2" y1="271.0" x2="156.8" y2="284.5" stroke="#1a1a1a" stroke-width=".8"/><line x1="52.0" y1="219.0" x2="161.1" y2="282.0" stroke="#1a1a1a" stroke-width=".8"/><text x="94.6" y="270.5" text-anchor="middle">900</text><line x1="71.1" y1="16.2" x2="47.7" y2="29.7" stroke="#1a1a1a" stroke-width=".8"/><line x1="52.0" y1="219.0" x2="52.0" y2="27.2" stroke="#1a1a1a" stroke-width=".8"/><text x="44.0" y="127.1" text-anchor="end">1370</text><line x1="183.8" y1="77.1" x2="203.4" y2="67.0" stroke="#1a1a1a" stroke-width=".8"/><text x="206.4" y="71.0" text-anchor="start">17</text></svg><figcaption>Стандартная панель, мм. С креплением толщина 27 мм.</figcaption></figure><a class="jx-arr faq-v2__more" href="./JEREBTSOV_info_tech.html"><span>Техническая информация</span><span aria-hidden="true">↗</span></a></div></div></div>
-<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Можно ли изменить рисунок и цвет?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Для каждого проекта мы разрабатываем индивидуальный рисунок с учётом особенностей помещения.</p><p>Мы проверили все оттенки нашей палитры в работе и знаем, как они выглядят на шпоне. Если подходящего оттенка нет, разработаем цвет на заказ.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_info_tech.html#servis"><span>Сервис</span><span aria-hidden="true">↗</span></a></div></div></div>
-<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Делаете ли вы накладки для скрытых дверей и мебельные фасады?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Да. Для скрытых дверей мы изготавливаем накладки толщиной 4 мм. Можем приклеить накладку к дверному полотну в нашей мастерской или отправить её вашему производителю дверей.</p><p>Мы также изготавливаем мебельные фасады. Для высоких фасадов рекомендуем использовать натяжители.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_contact.html"><span>Контакты</span><span aria-hidden="true">↗</span></a></div></div></div>
-<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Где можно посмотреть панели вживую?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Посмотреть образцы можно в нашем шоуруме рядом с метро «Щукинская».</p><p>Москва, ул. Авиационная, 57, 3-й этаж.</p><p>Вы также можете заказать доставку образца в любой город.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_contact.html"><span>Контакты</span><span aria-hidden="true">↗</span></a></div></div></div>
-<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Сколько времени занимает изготовление?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Изготовление занимает от 40 до 110 рабочих дней. Срок отсчитываем после оплаты и согласования чертежей и образцов.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_info_tech.html#oplata-i-dostavka"><span>Оплата и доставка</span><span aria-hidden="true">↗</span></a></div></div></div>
-<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Как подготовить стены к монтажу?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Для монтажа без обрешётки стены нужно выровнять, зашпаклевать и загрунтовать. Панели повторяют плоскость стены, поэтому важно устранить все неровности.</p><p>В крупных комплексных проектах мы крепим панели к несущей обрешётке. В этом случае достаточно оштукатурить и загрунтовать стены.</p><figure class="faq-v2__fig jx-walls"><div class="jx-walls__row"><div class="jx-walls__v"><svg viewBox="0 0 246 216" role="img" aria-label="Монтаж на шпатлёвку: крепление 10 мм, панель 17 мм, всего 27 мм" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a"><defs><pattern id="jxw-h-putty" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#9a948c" stroke-width=".8"/></pattern></defs><rect x="0" y="26" width="36" height="150" fill="#e9e6e1"/><rect x="0" y="26" width="36" height="150" fill="url(#jxw-h-putty)"/><rect x="36" y="26" width="4" height="150" fill="#f6f3ee"/><line x1="40" y1="26" x2="40" y2="176" stroke="#1a1a1a" stroke-width=".8"/><text x="18" y="17" text-anchor="middle" fill="#6b6259">стена</text><rect x="40.0" y="26" width="40.0" height="150" fill="#e4d8ca" stroke="#1a1a1a" stroke-width=".8"/><rect x="41.0" y="38" width="38.0" height="7" fill="#55453a"/><rect x="41.0" y="156" width="38.0" height="7" fill="#55453a"/><text x="60.0" y="17" text-anchor="middle">10</text><text x="63.5" y="101" text-anchor="middle" font-size="10.5" transform="rotate(-90 63.5 101)">крепление</text><rect x="80.0" y="26" width="68.0" height="150" fill="#efe8de" stroke="#1a1a1a" stroke-width=".8"/><rect x="144.0" y="26" width="4" height="150" fill="#a8865f"/><line x1="148.0" y1="26" x2="148.0" y2="176" stroke="#1a1a1a" stroke-width=".8"/><text x="114.0" y="17" text-anchor="middle">17</text><text x="117.5" y="101" text-anchor="middle" font-size="10.5" transform="rotate(-90 117.5 101)">панель</text><line x1="40" y1="180" x2="40" y2="197" stroke="#1a1a1a" stroke-width=".8"/><line x1="148.0" y1="180" x2="148.0" y2="197" stroke="#1a1a1a" stroke-width=".8"/><line x1="40" y1="192" x2="148.0" y2="192" stroke="#1a1a1a" stroke-width=".8"/><line x1="37.0" y1="195" x2="43.0" y2="189" stroke="#1a1a1a" stroke-width="1.1"/><line x1="145.0" y1="195" x2="151.0" y2="189" stroke="#1a1a1a" stroke-width="1.1"/><text x="94.0" y="209" text-anchor="middle">27 мм</text></svg><span class="jx-walls__cap">Шпатлёвка: панели прямо на стену</span></div><div class="jx-walls__v"><svg viewBox="0 0 246 216" role="img" aria-label="Монтаж на штукатурку: выравнивание 5 мм, обрешётка 16 мм, крепление 10 мм, панель 17 мм, всего от 48 мм" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" fill="#1a1a1a"><defs><pattern id="jxw-h-plaster" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#9a948c" stroke-width=".8"/></pattern></defs><rect x="0" y="26" width="36" height="150" fill="#e9e6e1"/><rect x="0" y="26" width="36" height="150" fill="url(#jxw-h-plaster)"/><polygon points="36,26 44.0,26.0 45.9,31.0 47.3,36.0 48.0,41.0 47.9,46.0 47.3,51.0 46.4,56.0 45.8,61.0 45.6,66.0 45.8,71.0 46.4,76.0 46.8,81.0 46.7,86.0 45.9,91.0 44.5,96.0 42.6,101.0 40.9,106.0 39.6,111.0 39.1,116.0 39.4,121.0 40.4,126.0 41.6,131.0 42.6,136.0 43.2,141.0 43.3,146.0 43.0,151.0 42.7,156.0 42.9,161.0 43.6,166.0 44.8,171.0 46.5,176.0 36,176" fill="#f1ebe3"/><polyline points="44.0,26.0 45.9,31.0 47.3,36.0 48.0,41.0 47.9,46.0 47.3,51.0 46.4,56.0 45.8,61.0 45.6,66.0 45.8,71.0 46.4,76.0 46.8,81.0 46.7,86.0 45.9,91.0 44.5,96.0 42.6,101.0 40.9,106.0 39.6,111.0 39.1,116.0 39.4,121.0 40.4,126.0 41.6,131.0 42.6,136.0 43.2,141.0 43.3,146.0 43.0,151.0 42.7,156.0 42.9,161.0 43.6,166.0 44.8,171.0 46.5,176.0" fill="none" stroke="#1a1a1a" stroke-width=".8"/><text x="18" y="17" text-anchor="middle" fill="#6b6259">стена</text><line x1="40.0" y1="26" x2="60.0" y2="26" stroke="#1a1a1a" stroke-width=".6" stroke-dasharray="2 2"/><line x1="40.0" y1="176" x2="60.0" y2="176" stroke="#1a1a1a" stroke-width=".6" stroke-dasharray="2 2"/><text x="50.0" y="17" text-anchor="middle">5</text><text x="55.5" y="101" text-anchor="middle" font-size="10.5" transform="rotate(-90 55.5 101)">выравнивание</text><rect x="60.0" y="26" width="64.0" height="150" fill="#e8d6b6" stroke="#1a1a1a" stroke-width=".8"/><path d="M79.2 30 C 84.2 81, 74.2 126, 80.2 172" fill="none" stroke="rgba(138,113,97,.45)" stroke-width=".7"/><path d="M99.7 30 C 104.7 81, 94.7 126, 100.7 172" fill="none" stroke="rgba(138,113,97,.45)" stroke-width=".7"/><text x="92.0" y="17" text-anchor="middle">16</text><text x="95.5" y="101" text-anchor="middle" font-size="10.5" transform="rotate(-90 95.5 101)">обрешётка</text><rect x="124.0" y="26" width="40.0" height="150" fill="#e4d8ca" stroke="#1a1a1a" stroke-width=".8"/><rect x="125.0" y="38" width="38.0" height="7" fill="#55453a"/><rect x="125.0" y="156" width="38.0" height="7" fill="#55453a"/><text x="144.0" y="17" text-anchor="middle">10</text><text x="147.5" y="101" text-anchor="middle" font-size="10.5" transform="rotate(-90 147.5 101)">крепление</text><rect x="164.0" y="26" width="68.0" height="150" fill="#efe8de" stroke="#1a1a1a" stroke-width=".8"/><rect x="228.0" y="26" width="4" height="150" fill="#a8865f"/><line x1="232.0" y1="26" x2="232.0" y2="176" stroke="#1a1a1a" stroke-width=".8"/><text x="198.0" y="17" text-anchor="middle">17</text><text x="201.5" y="101" text-anchor="middle" font-size="10.5" transform="rotate(-90 201.5 101)">панель</text><line x1="40" y1="180" x2="40" y2="197" stroke="#1a1a1a" stroke-width=".8"/><line x1="232.0" y1="180" x2="232.0" y2="197" stroke="#1a1a1a" stroke-width=".8"/><line x1="40" y1="192" x2="232.0" y2="192" stroke="#1a1a1a" stroke-width=".8"/><line x1="37.0" y1="195" x2="43.0" y2="189" stroke="#1a1a1a" stroke-width="1.1"/><line x1="229.0" y1="195" x2="235.0" y2="189" stroke="#1a1a1a" stroke-width="1.1"/><text x="136.0" y="209" text-anchor="middle">от 48 мм</text></svg><span class="jx-walls__cap">Штукатурка: панели на обрешётку</span></div></div><figcaption>Разрез стены, размеры в&nbsp;мм.</figcaption></figure><a class="jx-arr faq-v2__more" href="./JEREBTSOV_info_tech.html#podgotovka-sten"><span>Подготовка стены</span><span aria-hidden="true">↗</span></a></div></div></div>
-<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Как проходит монтаж?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Панели устанавливают после укладки пола и отделки потолка. Крепления фиксируют на стене саморезами. Весь необходимый крепёж входит в комплект. Подрезать панели на месте не нужно.</p><p>Вы можете установить панели самостоятельно по видеоинструкции. В Москве и Московской области монтаж можно поручить нашим мастерам.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_info_tech.html#servis"><span>Сервис</span><span aria-hidden="true">↗</span></a></div></div></div>
-<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Как вы доставляете панели?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Отправляем панели по всему миру по тарифам транспортной компании. Перед отправкой оборачиваем панели стрейч-плёнкой и защищаем кромки уголками.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_info_tech.html#upakovka"><span>Упаковка и отгрузка</span><span aria-hidden="true">↗</span></a></div></div></div>
-<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Как ведут себя панели со временем?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Шпон делают из натурального дерева, поэтому текстура и рисунок могут отличаться от партии к партии. Между фрагментами мозаики допустимы зазоры до 2 мм.</p><p>Под действием солнечного света шпон может изменить цвет. Во время акклиматизации в помещении или при резких перепадах температуры на шпоне могут появиться трещины. Такие участки легко восстановить.</p><a class="jx-arr faq-v2__more" href="./JEREBTSOV_info_tech.html"><span>Техническая информация</span><span aria-hidden="true">↗</span></a></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Как оформить заказ и сколько стоят панели?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Для расчёта пришлите нам размеры стен и фотографии интерьера. В смету включим проектирование для вашего объекта, боковые доборы и запас материала на подрезку.</p><p>При расчёте бюджета ориентируйтесь на стоимость от 87 000 ₽ за м². Минимальный заказ составляет 7 м². Доставка и монтаж в стоимость не входят.</p></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Из чего сделаны панели и какие у них размеры?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Стандартная панель имеет размер 900 × 1370 мм. По вашим размерам изготовим панели до 900 × 2700 мм.</p><p>Толщина самой панели составляет 17 мм. При монтаже прямо на стену панель вместе с креплениями выступает на 27 мм.</p><p>Мы раскраиваем панели под каждый проект. Они приезжают готовыми к монтажу, поэтому на месте ничего резать не нужно.</p><p>На основу из МДФ наносим натуральный шпон. Для инкрустации используем металлизированный лак.</p></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Можно ли изменить рисунок и цвет?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Для каждого проекта мы разрабатываем индивидуальный рисунок с учётом особенностей помещения.</p><p>Мы проверили все оттенки нашей палитры в работе и знаем, как они выглядят на шпоне. Если подходящего оттенка нет, разработаем цвет на заказ.</p></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Делаете ли вы накладки для скрытых дверей и мебельные фасады?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Да. Для скрытых дверей мы изготавливаем накладки толщиной 4 мм. Можем приклеить накладку к дверному полотну в нашей мастерской или отправить её вашему производителю дверей.</p><p>Мы также изготавливаем мебельные фасады. Для высоких фасадов рекомендуем использовать натяжители.</p></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Где можно посмотреть панели вживую?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Посмотреть образцы можно в нашем шоуруме рядом с метро «Щукинская».</p><p>Москва, ул. Авиационная, 57, 3-й этаж.</p><p>Вы также можете заказать доставку образца в любой город.</p></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Сколько времени занимает изготовление?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Изготовление занимает от 40 до 110 рабочих дней. Срок отсчитываем после оплаты и согласования чертежей и образцов.</p></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Как подготовить стены к монтажу?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Для монтажа без обрешётки стены нужно выровнять, зашпаклевать и загрунтовать. Панели повторяют плоскость стены, поэтому важно устранить все неровности.</p><p>В крупных комплексных проектах мы крепим панели к несущей обрешётке. В этом случае достаточно оштукатурить и загрунтовать стены.</p></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Как проходит монтаж?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Панели устанавливают после укладки пола и отделки потолка. Крепления фиксируют на стене саморезами. Весь необходимый крепёж входит в комплект. Подрезать панели на месте не нужно.</p><p>Вы можете установить панели самостоятельно по видеоинструкции. В Москве и Московской области монтаж можно поручить нашим мастерам.</p></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Как вы доставляете панели?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Отправляем панели по всему миру по тарифам транспортной компании. Перед отправкой оборачиваем панели стрейч-плёнкой и защищаем кромки уголками.</p></div></div></div>
+<div class="faq-v2__item"><button class="faq-v2__question" aria-expanded="false"><span class="faq-v2__question-text">Как ведут себя панели со временем?</span><span class="faq-v2__question-icon" aria-hidden="true"><svg viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 1l29 18L59 1" vector-effect="non-scaling-stroke"/></svg></span></button><div class="faq-v2__answer"><div class="faq-v2__answer-inner"><p>Шпон делают из натурального дерева, поэтому текстура и рисунок могут отличаться от партии к партии. Между фрагментами мозаики допустимы зазоры до 2 мм.</p><p>Под действием солнечного света шпон может изменить цвет. Во время акклиматизации в помещении или при резких перепадах температуры на шпоне могут появиться трещины. Такие участки легко восстановить.</p></div></div></div>
 <!-- /jx-faq -->
 </div>
         </div>
@@ -663,25 +626,10 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   </div>
   <div class="jx-foot__bottom"><span>© 2027 Jerebtsov. Все права защищены.</span><a href="https://jerebtsov.ru/privacy-policy.html">Политика конфиденциальности</a></div>
 </footer>
-<script>
-    (function() {
-        var questions = document.querySelectorAll('.v2-faq .faq-v2__question');
-        questions.forEach(function(btn) {
-            btn.addEventListener('click', function() {
-                var expand = btn.getAttribute('aria-expanded') !== 'true';
-                questions.forEach(function(question) {
-                    var open = question === btn && expand;
-                    question.closest('.faq-v2__item').classList.toggle('faq-v2__item--open', open);
-                    question.setAttribute('aria-expanded', String(open));
-                });
-            });
-        });
-    })();
-    </script>
 <script src="./assets/i18n-en.js?v=f90b6768" defer></script>
 <script src="./assets/edits.js" defer></script>
 <script src="./assets/content.js?v=713e44f3" defer></script>
-<script src="./assets/site.js?v=156cfc57" defer></script>
-<script src="./assets/leaves/veneer.js?v=b5a6cb31" defer></script>
+<script src="./assets/site.js?v=c92c4c82" defer></script>
+<script src="./assets/leaves/veneer.js?v=c02e0960" defer></script>
 </body>
 </html>

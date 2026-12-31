@@ -63,24 +63,39 @@
 }
 .jx-about .workshop__spread > :last-child { grid-column: 2 / -1; margin-top: 0; }
 .jx-about .workshop__spread h2 { font-size: clamp(21px, 2.08vw, var(--jx-feature-title)); }
-/* Чертёж прокручивается вместе с текстом. Контент касается правого поля сетки 1152 px. */
+/* Непрерывная сетка HRS 2.2. Начало и шаг заданы в координатах drawing.svg. */
 .jx-about { overflow-x: clip; }
-.jx-about :is(.workshop__philosophy, .workshop__history) { position: relative; isolation: isolate; }
-.jx-about :is(.workshop__philosophy, .workshop__history)::before {
-  content: ""; position: absolute; z-index: -1; pointer-events: none;
-  right: calc(min(50vw, 576px) - 50vw - 16px); width: 100vw;
-  background: center / cover no-repeat;
-}
-.jx-about .workshop__philosophy::before {
-  top: 50%; transform: translateY(-50%);
-  height: max(100%, min(30vw, 550px));
-  background-image: url('./horses/drawing.svg?v=b7c03a73');
-  opacity: .21;
-}
-.jx-about .workshop__history::before {
-  top: 0; height: clamp(240px, 24.7vw, 100%);
-  background-image: url('./dune/drawing.svg?v=a537c1a5');
-  opacity: .16;
+@media (min-width: 769px) {
+  .jx-about {
+    position: relative; isolation: isolate;
+    --workshop-bottom: clamp(56px, 7vw, 96px);
+  }
+  .jx-about .info-page { padding-bottom: var(--workshop-bottom); }
+  .jx-about::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    --joint: linear-gradient(rgb(103 74 50 / 11%) 0 0);
+    background: var(--joint) 5.506vw 0, var(--joint) 23.016vw 0, var(--joint) 40.526vw 0,
+                var(--joint) 58.036vw 0, var(--joint) 75.546vw 0;
+    background-repeat: no-repeat;
+    background-size: 1px 100%;
+  }
+  .jx-about :is(.workshop__philosophy, .workshop__history) { position: relative; isolation: isolate; }
+  .jx-about :is(.workshop__philosophy, .workshop__history)::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    right: calc(min(50vw, 576px) - 50vw - 16px); width: 100vw;
+    background: center / 100% 100% no-repeat;
+  }
+  .jx-about .workshop__philosophy::before {
+    top: 50%; transform: translateY(-50%);
+    height: calc(100vw * 1940 / 3840);
+    background-image: url('./horses/drawing.svg?v=1d5c7dea');
+    opacity: .21;
+  }
+  .jx-about .workshop__history::before {
+    top: 0; bottom: calc(-1 * var(--workshop-bottom));
+    background-image: url('./dune/drawing.svg?v=faa84028');
+    opacity: .18;
+  }
 }
 .jx-about .workshop #founder {
   margin-top: var(--jx-sec-pad);
@@ -134,19 +149,6 @@
     background: linear-gradient(transparent 24%, rgba(0,0,0,.52) 60%, rgba(0,0,0,.8));
   }
 }
-@media (max-width: 600px) {
-  .jx-about .workshop__photo-title { font-size: clamp(16px, 5.5vw, var(--jx-fs-1)); }
-  .jx-about .workshop__team figcaption {
-    gap: 6px;
-    font-size: clamp(13px, 3.8vw, var(--jx-fs-3));
-    line-height: 1.4;
-  }
-  .jx-about .workshop__team .workshop__photo-title {
-    font-size: clamp(15px, 4.8vw, var(--jx-fs-1));
-    letter-spacing: .12em;
-  }
-  .jx-about .workshop__portrait figcaption { font-size: clamp(13px, 4.1vw, var(--jx-fs-3)); }
-}
 .jx-about .workshop__team + .workshop__spread,
 .jx-about .workshop__portrait + .workshop__spread { margin-top: clamp(28px, 4.5vw, 72px); }
 .jx-about .workshop__label { margin-bottom: 12px; }
@@ -182,10 +184,33 @@
   font-variant-numeric: lining-nums;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 768px) {
+  .jx-about .workshop { --detail-indent: 25%; }
+  html.jx-mobile-ready .jx-about .jx-top { position: absolute; inset: 0 0 auto; }
+  html.jx-mobile-ready .jx-about .jx-top__logo img { filter: brightness(0) invert(1); }
+  html.jx-mobile-ready .jx-about .jx-menu-toggle { color: white; }
+  html.jx-mobile-ready .jx-about :is(.info-layout, .info-content) { padding-top: 0 !important; }
+  .jx-about .workshop :is(.workshop__team, .workshop__portrait) {
+    width: calc(100% + 32px); margin-inline: -16px;
+  }
+  .jx-mobile-ready .jx-about .workshop__team {
+    padding-top: max(42px, calc(env(safe-area-inset-top) + 32px)); background: #101010;
+  }
+  .jx-about .workshop__team img { mask-image: linear-gradient(transparent, black 10%); }
+  .jx-about .workshop__portrait { min-height: max(280px, 55vw); }
+  .jx-about .workshop__team figcaption { padding: 16% 16px 18px; }
+  .jx-about .workshop__portrait figcaption { margin: 0 16px 18px; }
+  .jx-about .workshop figcaption {
+    gap: 6px; font-size: clamp(13px, 3.8vw, var(--jx-fs-3)); line-height: 1.4;
+    text-wrap: pretty; color: rgba(255,255,255,.94);
+  }
+  .jx-about .workshop .workshop__photo-title {
+    font-size: clamp(15px, 4.8vw, var(--jx-fs-1)); letter-spacing: .12em;
+  }
   .jx-about .workshop__spread { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .jx-about .workshop__spread > :last-child { grid-column: 1; }
+  .jx-about .workshop__spread > :last-child { grid-column: 1; margin-inline-start: var(--detail-indent); }
   .jx-about .workshop__spread h2 { font-size: var(--jx-feature-title); }
-  .jx-about .workshop__philosophy::before { background-position: 19% center; opacity: .13; }
-  .jx-about .workshop__history::before { background-position: 70% center; opacity: .12; }
+  .jx-about .workshop__history li { grid-template-columns: var(--detail-indent) minmax(0, 1fr); gap: 0; }
+  .jx-about .workshop blockquote { line-height: 1.55; }
+  .jx-about .workshop p { overflow-wrap: anywhere; }
 }

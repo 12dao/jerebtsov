@@ -297,7 +297,7 @@ VENEER_PREVIEWS = json.loads(read('tools/veneer_previews.json'))
 VENEER_HEAD = '''<link rel="stylesheet" href="./assets/leaves/veneer.css">
 <script defer src="./assets/leaves/veneer.js"></script>
 '''
-VENEER_HERO = '''<div class="jx-veneer jx-veneer--{slug}{placement}" data-strength="0.75" data-angle="{angle}">
+VENEER_HERO = '''<div class="jx-veneer jx-veneer--{slug}{placement}" id="veneer" data-strength="0.75" data-angle="{angle}">
   <img src="./assets/{slug}/wood.webp" width="3072" height="{height}" alt="{name}" fetchpriority="{priority}" decoding="async" draggable="false" style="background-image:url(data:image/jpeg;base64,{preview})">
   <img src="./assets/{slug}/angle.png" alt="" hidden>
   <img src="./assets/{slug}/roughness.webp" alt="" hidden>
@@ -368,7 +368,7 @@ def build_collections():
                      % body_html) if body_html else ''
         vars_html = ''
         if it.get('tex'):
-            vars_html = ('<section class="jx-vars" id="textures"><div class="jx-vars__head"><h2 class="jx-t2">Текстуры для вашего проекта</h2>'
+            vars_html = ('<section class="jx-vars" id="textures"><div class="jx-vars__head"><h2 class="jx-t1">Текстуры для вашего проекта</h2>'
                          '<a class="jx-btn jx-btn--ghost jx-vars__download" href="./assets/textures/%s.zip" download="JEREBTSOV-%s.zip">Скачать все текстуры'
                          '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">'
                          '<path d="M10 2v11m-5-5 5 5 5-5M2 13v4h16v-4"/></svg></a></div>'
@@ -383,17 +383,17 @@ def build_collections():
             delivery = '<section class="jx-specs jx-desc"><h2 class="jx-t2">Доставка и оплата</h2><div class="jx-desc__body"><ul>%s</ul></div></section>' % ''.join(
                 '<li>%s</li>' % esc(x) for x in deliv)
         veneer = it['slug'] in ('leaves', 'horses', 'dune')
-        after_gallery = it['slug'] in ('horses', 'leaves')
         hero = VENEER_HERO.format(slug=it['slug'], name=esc(it['name']),
-                                placement=' jx-veneer--after-gallery' if after_gallery else '',
-                                priority='auto' if after_gallery else 'high',
+                                placement=' jx-veneer--after-gallery',
+                                priority='auto',
                                 preview=VENEER_PREVIEWS[it['slug']],
                                 height={'leaves': 1080, 'dune': 758, 'horses': 1536}[it['slug']],
                                 angle=150 if it['slug'] == 'leaves' else 115,
                                 panels=read('tools/' + it['slug'] + '.html')
                                 if it['slug'] in ('horses', 'dune') else '') if veneer else ''
         content = """<main class="jx-page jx-col">
-%s<div class="container">
+<div class="container">
+%s
 <div class="jx-col__top">
 <div class="jx-col__gallery" data-jx-gallery><img src="%s" alt="%s" width="1000" height="1000" fetchpriority="high"></div>
 <div class="jx-col__info">
@@ -408,13 +408,12 @@ def build_collections():
 %s
 </div>
 </main>
-%s""" % ('' if after_gallery else hero,
+%s""" % (catalog_nav(it['group']),
              esc(frames[0]['src']), esc(frames[0].get('alt', '')),
              esc(it['name']),
              ('<p class="jx-col__price">%s</p>\n' % esc(it['price'])) if it.get('price') else '',
              ('<p class="jx-col__text">%s</p>\n' % esc(lead)) if lead else '',
-             (hero if it['slug'] == 'leaves' else
-              '</div>\n' + hero + '<div class="container">\n' if after_gallery else '') + about,
+             hero + about,
              vars_html, specs, delivery, jsonblock('jx-gallery', frames))
         fn = 'JEREBTSOV_col_%s.html' % it['slug']
         write(fn, page('%s | JEREBTSOV' % it['name'], './JEREBTSOV_catalog.html', content,

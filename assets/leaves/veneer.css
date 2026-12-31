@@ -17,17 +17,15 @@
 .jx-top.jx-top--dark-wood .jx-sw a { color: #fff; }
 .jx-top.jx-top--dark-wood .jx-sw a:not(.is-on):not(:hover) { opacity: .8; }
 .jx-veneer--horses, .jx-veneer--dune { background: #2b221d; }
-/* Шпон, стыки, свет и инкрустация HRS_2_2 в одном кадре 2:1.
-   Верхний силуэт начинается на 45,56% высоты исходного чертежа. */
+/* Размер общего кадра задаёт видимая часть образца, включая портретный режим. */
+.jx-veneer--horses, .jx-veneer--dune { container-type: size; }
 .jx-veneer--horses {
-  container-type: inline-size;
   --metal: url("../horses/inlay.svg?v=2b9dc884");
   --metal-size: 100% 100%;
   --veneer-y: 50%;
-  --veneer-width: 100cqw;
-  --frame-height: min(var(--veneer-width) / 2, calc((var(--jx-banner-height) - var(--clearance) - 8px) * 7.5));
-  --clearance: 112px;
-  --frame-top: max(50% - var(--frame-height) / 2, var(--clearance) - var(--frame-height) * .4556);
+  --veneer-width: max(100cqw, 200cqh);
+  --frame-height: calc(var(--veneer-width) / 2);
+  --frame-top: calc(50% - var(--frame-height) / 2);
 }
 /* Все слои, включая золотую маску, занимают один и тот же кадр. */
 .jx-veneer:is(.jx-veneer--horses, .jx-veneer--dune) > :is(img:first-child, canvas, svg),
@@ -53,23 +51,19 @@
   .jx-veneer > .jx-veneer__joints { stroke-width: .5px; }
 }
 .jx-veneer:is(.jx-veneer--horses, .jx-veneer--dune) > .jx-veneer__light { filter: none; }
-@media (max-width: 720px) {
-  .jx-veneer--horses {
-    --veneer-width: min(168cqw, 920px);
-    --clearance: 92px;
-  }
+.jx-veneer--after-gallery {
+  margin-top: var(--jx-panel-gap);
+  height: clamp(280px, 32vw, 426px);
 }
-/* Горизонтальная вставка под галереей. Меню остаётся над карточкой. */
-.jx-veneer--horses.jx-veneer--after-gallery {
-  --clearance: 0px;
-  --frame-top: calc(50% - var(--frame-height) / 2);
+.jx-veneer--after-gallery + .jx-specs.jx-desc--split {
+  margin-top: var(--jx-panel-gap);
+  border-top: 1px solid var(--jx-line);
 }
-.jx-veneer--after-gallery { margin-top: var(--jx-panel-gap); }
-.jx-veneer--leaves.jx-veneer--after-gallery { height: clamp(208px, 32vw, 426px); }
-.jx-veneer--after-gallery + .container > .jx-desc--split,
-.jx-veneer--after-gallery + .jx-specs.jx-desc--split { margin-top: 0; border-top: 0; }
+@media (max-width: 768px), (max-width: 960px) and (pointer: coarse) {
+  .jx-veneer--after-gallery { height: 88vh; height: 88svh; }
+}
 .jx-veneer--dune {
-  --veneer-width: max(100%, 960px);
+  --veneer-width: max(100cqw, 210cqh);
   --veneer-y: 50%;
   --metal: url("../dune/inlay.svg?v=1a4fe948");
   --metal-size: 100% 100%;
@@ -110,7 +104,7 @@
   pointer-events: none;
   -webkit-mask: var(--metal) 50% var(--veneer-y) / var(--metal-size, cover) no-repeat;
   mask: var(--metal) 50% var(--veneer-y) / var(--metal-size, cover) no-repeat;
-  --glint-position: calc(50% + var(--glint, 0) * 100vw) 50%;
+  --glint-position: calc(50% + var(--glint, 0) * 100cqw) 50%;
   background-repeat: no-repeat;
   background-position: var(--glint-position);
 }
@@ -123,7 +117,7 @@
     transparent 0%, var(--shine) calc(50% - var(--edge)),
     var(--shine) calc(50% + var(--edge)), transparent 100%);
   background-image: var(--beam);
-  background-size: var(--gold-width, 126vw) 100%;
+  background-size: var(--gold-width, 126cqw) 100%;
 }
 /* Волокна инкрустации перпендикулярны шпону. Рассеянный свет сохраняет
    тёплый оттенок золота за пределами движущегося отражения. */
@@ -131,12 +125,16 @@
   --shine: rgb(255 246 220 / var(--gold-amount, .57));
   --ambient: rgb(255 225 149 / calc(.29 * var(--gold-amount, .57)));
   /* В background-position 100% равны ширине кадра за вычетом ширины блика. */
-  --glint-position: calc(50% + var(--glint, 0) * (100% + var(--gold-width, 126vw))) 50%;
+  --glint-position: calc(50% + var(--glint, 0) * min(100% + var(--gold-width, 126cqw), 230cqw)) 50%;
   background-image: url("../horses/inlay-grain.webp?v=73dcd046"), url("../horses/lacquer.svg?v=grain2"),
     var(--beam), linear-gradient(var(--ambient), var(--ambient));
   background-blend-mode: overlay, overlay, normal, normal;
-  background-size: var(--metal-size, cover), var(--metal-size, cover), var(--gold-width, 126vw) 100%, 100% 100%;
+  background-size: var(--metal-size, cover), var(--metal-size, cover), var(--gold-width, 126cqw) 100%, 100% 100%;
   background-position: 50% var(--veneer-y), 50% var(--veneer-y), var(--glint-position), center;
+}
+/* В узком окне оставляем трёх лошадей центральной панели целиком. */
+@container (aspect-ratio < 4/5) {
+  .jx-veneer--horses::after { clip-path: inset(0 39%); }
 }
 .jx-veneer:is(.jx-veneer--horses, .jx-veneer--dune, .jx-veneer--leaves) > .jx-veneer__light { mix-blend-mode: normal; }
 .jx-veneer > img[hidden] { display: none; }

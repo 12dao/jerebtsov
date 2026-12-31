@@ -153,7 +153,7 @@ def header_html(name):
             '</header>') % (('' if name in FLOW or name.startswith(('JEREBTSOV_col_', 'JEREBTSOV_product_', 'JEREBTSOV_project_', 'JEREBTSOV_info')) else ' jx-top--over') + (' jx-top--photo' if name in PHOTO_TOP else '') + (' jx-top--dark-wood' if name in DARK_WOOD else ''), logo, items)
 
 # На тёмном дереве меню и логотип белые, без градиента.
-DARK_WOOD = {'JEREBTSOV_col_dune.html'}
+DARK_WOOD = set()
 PHOTO_TOP = DARK_WOOD | {'JEREBTSOV_contact.html', 'JEREBTSOV_product_acoustic.html', 'JEREBTSOV_product_acoustic2.html'}
 
 # Два квадрата без логотипа. При переходах внутри вкладки экран не перекрываем.
@@ -189,7 +189,7 @@ def put_tagline(s):
     text = ' '.join(TAGLINE)
     s = re.sub(r'(<title>[^<]*?JEREBTSOV)(?: [–\u2014] [^<]*)?</title>',
                lambda m: m[1] + ' – ' + text + '</title>', s, count=1)
-    return re.sub(r'(<(?:p|h1) class="(v7-tagline|v2-tagline|showcase__subtitle)">).*?(</(?:p|h1)>)',
+    return re.sub(r'(<(?:p|h1) class="(v7-tagline|v2-tagline|showcase__subtitle)"(?: id="concept-title")?>).*?(</(?:p|h1)>)',
                   lambda m: m[1] + ('<br> '.join(TAGLINE) if m[2] == 'v7-tagline' else text) + m[3], s, flags=re.S)
 
 # Боковое меню «Информации» содержит только разделы.
@@ -290,6 +290,10 @@ def fix(name, s):
     s = re.sub(r'<div class="breadcrumbs-contacts breadcrumbs">.*?</div>\s*', '', s, flags=re.S)
     s = FINAL_RX.sub('', s)
     if name.startswith('JEREBTSOV_info'):
+        # Вторая компоновка по умолчанию. Старая доступна для сравнения по ?info=1.
+        layout = '<script>if(new URLSearchParams(location.search).get("info")==="1")document.documentElement.classList.add("jx-info-side")</script>'
+        if layout not in s:
+            s = s.replace('</head>', layout + '\n</head>', 1)
         s = re.sub(r'(<nav class="info-side__nav"[^>]*>).*?</nav>',
                    lambda m: m[1] + info_links(name) + '</nav>', s, count=1, flags=re.S)
         s = put_side(s)
@@ -340,12 +344,12 @@ def fix(name, s):
     if './assets/site.css' not in s:
         s = s.replace('</head>', HEAD_SNIP + '</head>', 1)
     if name.startswith(('JEREBTSOV_col_', 'JEREBTSOV_product_')) or name == 'JEREBTSOV_starsky.html':
-        s = re.sub(r'<div class="container">' + CATALOG_NAV_RX.pattern + r'</div>\n?', '', s)
-        s = re.sub(r'(?m)^[ \t]*' + CATALOG_NAV_RX.pattern + r'\n?', '', s)
         s = GALLERY_RX.sub(gallery_media, s)
         s = re.sub(r'data-jx-gallery(?: data-arrows="(?:white|black)")?', 'data-jx-gallery', s)
-    else:
-        s = put_catalog_nav(s)
+        if not CATALOG_NAV_RX.search(s):
+            group = 'panels' if name in ('JEREBTSOV_starsky.html', 'JEREBTSOV_product_crilo.html') else 'furniture'
+            s = s.replace('<div class="jx-col__top">', catalog_nav(group) + '\n<div class="jx-col__top">', 1)
+    s = put_catalog_nav(s)
     if './assets/site.js' not in s:
         i = s.rfind('</body>')
         s = s[:i] + BODY_SNIP + s[i:]
