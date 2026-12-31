@@ -811,7 +811,7 @@
   const contactURL = 'https://jerebtsov.ru/local/templates/jerebtsov/ajax/';
 
   function privacyLink(text) {
-    return `<a class="jx-policy" href="${policyURL}" target="_blank" rel="noopener noreferrer">${text} <span aria-hidden="true">↗</span></a>`;
+    return `<a class="jx-policy" href="${policyURL}" target="_blank" rel="noopener noreferrer">${text}</a>`;
   }
 
   function initCookieNotice() {
@@ -829,15 +829,13 @@
       card.setAttribute('aria-labelledby', 'jx-cookie-title');
       card.innerHTML = `
         <img src="./assets/J-co.svg" width="32" height="32" alt="">
-        <div>
-          <p id="jx-cookie-title">${en ? 'We value your privacy' : 'Мы ценим вашу конфиденциальность'}</p>
-          <p>${en
-            ? 'We use cookies to improve the website and personalise content. By continuing to use this site, you agree to our ' + privacyLink('privacy policy')
-            : 'Мы используем файлы cookie для улучшения работы сайта и персонализации контента. Продолжая использование, вы соглашаетесь с ' + privacyLink('политикой обработки данных')}.</p>
-        </div>
+        <p id="jx-cookie-title">${en ? 'We value your privacy' : 'Мы ценим вашу конфиденциальность'}</p>
+        <p>${en
+          ? 'We use cookies to improve the website and personalise content. By continuing to use this site, you agree to our ' + privacyLink('privacy policy')
+          : 'Мы используем файлы cookie для улучшения работы сайта и персонализации контента. Продолжая использование, вы соглашаетесь с ' + privacyLink('политикой обработки данных')}.</p>
         <div class="jx-cookies__actions">
-          <button type="button" class="jx-form-btn">${en ? 'Accept' : 'Принять'}</button>
           <a class="jx-form-btn jx-form-btn--outline" href="${policyURL}" target="_blank" rel="noopener noreferrer">${en ? 'Learn more' : 'Подробнее'}</a>
+          <button type="button" class="jx-form-btn">${en ? 'Accept' : 'Принять'}</button>
         </div>`;
       function dismiss() {
         window.removeEventListener('storage', sync);
@@ -859,19 +857,22 @@
     if (!window.HTMLDialogElement) return;
     const en = lang === 'en';
     const close = en ? 'Close' : 'Закрыть';
-    const send = en ? 'Send request' : 'Отправить заявку';
+    const send = en ? 'Send' : 'Отправить';
+    const nameLabel = en ? 'Name (optional)' : 'Имя (необязательно)';
+    const contactLabel = en ? 'Phone or email' : 'Телефон или email';
     const dialog = document.createElement('dialog');
     dialog.className = 'jx-contact';
     dialog.setAttribute('aria-labelledby', 'jx-contact-title');
     dialog.innerHTML = `
       <button type="button" class="jx-contact__close" aria-label="${close}"></button>
-      <h2 id="jx-contact-title">${en ? 'Send a request' : 'Оставить заявку'}</h2>
+      <h2 id="jx-contact-title">${en ? 'Contact us' : 'Связаться с нами'}</h2>
       <form method="post" action="${contactURL}" novalidate>
-        <p>${en ? 'Fill in the form and we’ll be in touch shortly.' : 'Заполните форму, и мы свяжемся с вами в ближайшее время.'}</p>
         <input type="hidden" name="action" value="sendForm">
-        <input type="text" name="name" autocomplete="name" placeholder="${en ? 'Name' : 'Имя'}" aria-label="${en ? 'Name' : 'Имя'}" autofocus>
-        <input type="tel" name="phone" autocomplete="tel" placeholder="${en ? 'Phone' : 'Телефон'}" aria-label="${en ? 'Phone' : 'Телефон'}">
-        <input type="email" name="email" autocomplete="email" placeholder="Email" aria-label="Email">
+        <input type="text" name="name" autocomplete="name" placeholder="${nameLabel}" aria-label="${nameLabel}" autofocus>
+        <input type="text" id="jx-reply-to" required inputmode="email" autocapitalize="none" spellcheck="false"
+          placeholder="${contactLabel}" aria-label="${contactLabel}">
+        <input type="hidden" name="phone">
+        <input type="email" name="email" autocomplete="off" hidden>
         <label><input type="checkbox" required>
           <span>${en ? 'I agree to the ' + privacyLink('privacy policy') : 'Я согласен с ' + privacyLink('политикой конфиденциальности')}</span>
         </label>
@@ -881,12 +882,13 @@
       <div class="jx-contact__reply" hidden>
         <p role="status"></p>
         <iframe name="jx-contact-response" title="${en ? 'Server response' : 'Ответ сайта'}" sandbox="allow-same-origin"></iframe>
-        <a class="jx-policy" href="https://jerebtsov.ru/contacts/" target="_blank" rel="noopener noreferrer">${en ? 'Workshop contacts' : 'Контакты мастерской'} ↗</a>
+        <a class="jx-policy" href="https://jerebtsov.ru/contacts/" target="_blank" rel="noopener noreferrer">${en ? 'Workshop contacts' : 'Контакты мастерской'}</a>
         <button class="jx-form-btn" type="button">${close}</button>
       </div>`;
     const title = dialog.querySelector('h2');
     const originalTitle = title.textContent;
     const form = dialog.querySelector('form');
+    const contact = form.querySelector('#jx-reply-to');
     const { phone, email } = form.elements;
     const agree = form.querySelector('[type=checkbox]');
     const error = form.querySelector('[role=alert]');
@@ -942,11 +944,18 @@
       event.preventDefault();
       if (pending) return;
       clearError();
-      for (const field of [form.elements.namedItem('name'), phone, email]) field.value = field.value.trim();
-      if (!phone.value && !email.value) return invalid(phone, en ? 'Enter a phone number or email address.' : 'Укажите телефон или email.');
-      if (phone.value && (!/^[+\d\s().-]+$/.test(phone.value) || phone.value.replace(/\D/g, '').length < 7))
-        return invalid(phone, en ? 'Check your phone number.' : 'Проверьте номер телефона.');
-      if (!email.validity.valid) return invalid(email, en ? 'Check your email address.' : 'Проверьте email.');
+      const name = form.elements.namedItem('name');
+      name.value = name.value.trim();
+      const value = contact.value.trim();
+      if (!value) return invalid(contact, en ? 'Enter a phone number or email address.' : 'Укажите телефон или email.');
+      // Обработчик сайта по-прежнему принимает два отдельных поля.
+      const isEmail = value.includes('@');
+      email.value = isEmail ? value : '';
+      phone.value = isEmail ? '' : value;
+      if (isEmail && (!email.validity.valid || !/@.+\./.test(email.value)))
+        return invalid(contact, en ? 'Check your email address.' : 'Проверьте email.');
+      if (!isEmail && (!/^\+?[\d\s().-]+$/.test(value) || !/^\d{7,15}$/.test(value.replace(/\D/g, ''))))
+        return invalid(contact, en ? 'Check your phone number or email address.' : 'Проверьте телефон или email.');
       if (!agree.checked) return invalid(agree, en ? 'Please agree to the privacy policy.' : 'Подтвердите согласие с политикой конфиденциальности.');
       pending = true;
       status.textContent = en ? 'Sending…' : 'Отправляем…';
