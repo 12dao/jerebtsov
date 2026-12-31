@@ -629,6 +629,7 @@
     hidePreloader();
     initFaq();
     if (lang === 'en') translatePage();
+    if (window.jxContent) window.jxContent(lang);
     buildSwitches();
     fitOverHeader();
     fitCrumbs();

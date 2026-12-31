@@ -246,9 +246,16 @@ import hashlib
 def asset_ver(path):
     return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
 
-ASSET_RX = re.compile(r'(\./assets/(?:site\.css|catalog-wide\.css|(?:projects|acoustic)\.(?:css|js)|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-sand|-brown(?:-light)?)?\.svg|leaves/veneer\.(?:css|js)|horses/espresso\.webp|(?:leaves|horses|dune)/(?:wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
+ASSET_RX = re.compile(r'(\./assets/(?:site\.css|catalog-wide\.css|(?:projects|acoustic)\.(?:css|js)|content\.js|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-sand|-brown(?:-light)?)?\.svg|leaves/veneer\.(?:css|js)|horses/espresso\.webp|(?:leaves|horses|dune)/(?:wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
 def bust(s):
     s = s.replace('© 2026 Jerebtsov', '© 2027 Jerebtsov')   # год в подвале
+    if './assets/content.js' not in s:
+        def with_content(match):
+            tag = match.group()
+            attr = ' defer' if ' defer' in tag else ''
+            return ('<script src="./assets/edits.js"%s></script>\n'
+                    '<script src="./assets/content.js"%s></script>\n' % (attr, attr)) + tag
+        s = re.sub(r'<script [^<>]*src="\./assets/site\.js(?:\?v=[0-9a-f]+)?"[^<>]*></script>', with_content, s)
     return ASSET_RX.sub(lambda m: '%s?v=%s' % (m.group(1), asset_ver(m.group(1)[2:])), s)
 
 if __name__ == '__main__':

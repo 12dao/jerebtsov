@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' blob: data: https:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Редактор · JEREBTSOV</title>
+  <link rel="stylesheet" href="ui.css">
+  <script defer src="../assets/edits.js"></script>
+  <script defer src="publish.js"></script>
+  <script defer src="editor.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">JEREBTSOV <small>Редактор</small></div>
+    <button id="mode" aria-pressed="false">Просмотр</button>
+    <button id="photos">Фото</button>
+    <button id="undo" disabled>Отменить</button>
+    <span id="summary" aria-live="polite"></span>
+    <button class="primary" id="publish" disabled>Сохранить и опубликовать</button>
+    <button id="exit" title="Выйти из редактора" aria-label="Выйти из редактора">×</button>
+  </header>
+  <main>
+    <iframe id="site" title="Редактируемая страница" sandbox="allow-scripts allow-same-origin"></iframe>
+    <aside id="panel" hidden>
+      <div class="row"><h2 id="heading"></h2><button id="done">Готово</button></div>
+      <div id="media" hidden>
+        <select id="group" aria-label="Группа фотографий"></select>
+        <div id="strip" aria-label="Порядок фотографий"></div>
+        <div class="row">
+          <button id="left" aria-label="Переместить раньше">←</button>
+          <span id="position"></span>
+          <button id="right" aria-label="Переместить позже">→</button>
+          <button id="replace">Заменить фото</button>
+          <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+        </div>
+      </div>
+      <label id="copy" hidden><span id="label">Текст</span><textarea rows="4" id="text" maxlength="16000"></textarea></label>
+    </aside>
+    <div id="hint" role="status" hidden></div>
+  </main>
+  <dialog id="dialog" aria-labelledby="title">
+    <form id="form" autocomplete="off">
+      <h2 id="title">Публикация</h2>
+      <p id="changes"></p>
+      <p>Для записи на сайт нужен персональный токен GitHub только для <b>12dao/jerebtsov</b> с правом <b>Contents → Read and write</b>.</p>
+      <a href="https://github.com/settings/personal-access-tokens/new?name=JEREBTSOV&amp;target_name=12dao&amp;contents=write" target="_blank" rel="noopener noreferrer">Создать токен GitHub ↗</a>
+      <label>Токен GitHub<input type="password" id="token" autocomplete="off" placeholder="github_pat_…" spellcheck="false" required></label>
+      <p class="note">Редактор отправит его напрямую в GitHub и не сохранит.</p>
+      <p role="status" id="status"></p>
+      <div class="row"><button id="cancel" type="button">Отмена</button><button class="primary" id="send">Сохранить и опубликовать</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
