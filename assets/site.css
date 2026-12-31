@@ -609,7 +609,9 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 .faq-v2__question-icon svg { display: block; width: 30px !important; height: 10px !important; }
 .faq-v2__answer-inner { padding-left: 0 !important; }
 .faq-v2__answer-inner p { margin: 0 0 12px; }
-.faq-v2__more { margin-top: 2px; }
+.faq-v2 a.faq-v2__more { margin-top: 2px; color: #124fc2; gap: .45em; }
+.faq-v2 a.faq-v2__more span:first-child { text-decoration: underline; text-underline-offset: .24em; }
+.faq-v2 a.faq-v2__more span[aria-hidden] { font: 16px/1 Arial, sans-serif; }
 /* крошки шаблона: на узком экране пункт целиком переносится на новую строку, а не ломается внутри */
 .bx-breadcrumb.breadcrumbs { display: flex !important; flex-wrap: wrap; row-gap: 4px; }
 .bx-breadcrumb.breadcrumbs .bx-breadcrumb-item { flex: none; white-space: nowrap; }
