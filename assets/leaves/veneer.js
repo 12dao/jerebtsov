@@ -1,16 +1,18 @@
 /* Карты одного фрагмента шпона: цвет, поворот волокон на 360°, шероховатость. */
 (() => {
   'use strict';
-  const panel = document.querySelector('.jx-veneer');
+  const panel = document.querySelector('.jx-veneer, .v2-concept__veneer');
   if (!panel) return;
-  const images = [...panel.querySelectorAll('img')];
+  const backdrop = panel.classList.contains('v2-concept__veneer');
+  const template = panel.querySelector('template');
+  const images = [...(template?.content || panel).querySelectorAll('img')];
   const lightMaps = images.slice(1);
   const wood = images[0];
   const strength = Number(panel.dataset.strength);
   const stretch = Math.exp(1.82 * strength);
   const initial = Number(panel.dataset.angle);
   const radians = Math.PI / 180;
-  const leaves = panel.classList.contains('jx-veneer--leaves');
+  const leaves = backdrop || panel.classList.contains('jx-veneer--leaves');
 
   // Профиль хранит свои параметры. Положение руки общее для сравнения при одном угле.
   function setupLighting(collection) {
@@ -90,7 +92,7 @@
       p.values = {...p.defaults};
     }
 
-    const header = document.querySelector('.jx-top');
+    const header = backdrop ? null : document.querySelector('.jx-top');
     const api = {
       collection, wood, leaves, en, tr, groups, fields, ranges, profiles, primary, secondary, silkMix,
       index: profiles.findIndex(p => p.id === 'mix'),
@@ -135,7 +137,7 @@
       }
       api.repaint?.();
     }
-    const page = location.pathname.split('/').pop();
+    const page = backdrop ? 'JEREBTSOV_col_leaves.html' : location.pathname.split('/').pop();
     select(window.JX_EDITS?.[page]?.lighting?.profile);
     return api;
   }
@@ -543,6 +545,7 @@
     }
     if (!draw) use2d();
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const followScroll = backdrop && matchMedia('(hover: none), (pointer: coarse), (max-width: 760px)');
     let glint = 0, targetGlint = 0;
     let angle = initial, goal = initial, frame = 0, last = 0, visible = true;
     function requestPaint() {
@@ -550,6 +553,14 @@
     }
     function paint(now) {
       frame = 0;
+      if (backdrop && (followScroll.matches || reduce.matches)) {
+        // На телефоне блик идёт вдоль листа за обычной прокруткой страницы.
+        // Видимую высоту берём после поворота фона, сам текст остаётся на месте.
+        const {top, height} = panel.getBoundingClientRect();
+        const progress = (innerHeight - top) / (innerHeight + height);
+        targetGlint = reduce.matches ? 0 : Math.max(-.5, Math.min(.5, progress - .5));
+        goal = initial + 360 * targetGlint;
+      }
       const delta = ((goal - angle) % 360 + 540) % 360 - 180;
       const dt = last ? Math.min(now - last, 80) : 16;
       const ease = reduce.matches ? 1 : 1 - Math.exp(-dt / 65);
@@ -579,12 +590,15 @@
         lighting.glint = targetGlint;
         if (lighting.controls) lighting.controls.position.value = targetGlint * 100;
       }
-      const degrees = Math.round(goal);
-      panel.setAttribute('aria-valuenow', degrees);
-      panel.setAttribute('aria-valuetext', degrees + '°');
+      if (!backdrop) {
+        const degrees = Math.round(goal);
+        panel.setAttribute('aria-valuenow', degrees);
+        panel.setAttribute('aria-valuetext', degrees + '°');
+      }
       requestPaint();
     }
     function point(event) {
+      if (backdrop && (!visible || reduce.matches || followScroll.matches)) return;
       const controls = lighting?.controls;
       if (event.pointerType !== 'mouse' || !event.isPrimary) return;
       if (controls?.lock.checked || controls?.box.contains(event.target)) return;
@@ -622,15 +636,8 @@
       }
     }
     show();
-    panel.tabIndex = 0;
-    panel.setAttribute('role', 'slider');
-    panel.setAttribute('aria-label', document.documentElement.lang === 'en'
-      ? 'Light angle on the ' + wood.alt + ' veneer' : 'Угол света на шпоне ' + wood.alt);
-    panel.setAttribute('aria-valuemin', '0');
-    panel.setAttribute('aria-valuemax', '360');
-    aim(angle, glint);
     window.addEventListener('pointermove', point, {capture: true, passive: true});
-    const setTiltVisible = trackTilt();
+    const setTiltVisible = backdrop ? null : trackTilt();
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
@@ -643,6 +650,21 @@
         }
       }).observe(panel);
     }
+    if (backdrop) {
+      window.addEventListener('scroll', () => {
+        if (followScroll.matches && !reduce.matches) requestPaint();
+      }, {passive: true});
+      reduce.addEventListener('change', requestPaint);
+      followScroll.addEventListener('change', requestPaint);
+      return;
+    }
+    panel.tabIndex = 0;
+    panel.setAttribute('role', 'slider');
+    panel.setAttribute('aria-label', document.documentElement.lang === 'en'
+      ? 'Light angle on the ' + wood.alt + ' veneer' : 'Угол света на шпоне ' + wood.alt);
+    panel.setAttribute('aria-valuemin', '0');
+    panel.setAttribute('aria-valuemax', '360');
+    aim(angle, glint);
     panel.addEventListener('keydown', e => {
       const steps = {ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5};
       if (lighting) {
@@ -665,8 +687,19 @@
     else document.addEventListener('DOMContentLoaded', resolve, {once: true});
   });
   // К моменту загрузки iframe content.js уже подготовил модель редактора.
-  if (lighting && window !== parent) window.addEventListener('load', () => {
+  if (!backdrop && lighting && window !== parent) window.addEventListener('load', () => {
     if (window.jxModel) window.jxModel.lighting = lighting;
   }, {once: true});
-  Promise.all([ready, ...images.map(image => image.decode())]).then(start).catch(() => {});
+  function loadMaps() {
+    if (template) template.replaceWith(template.content);
+    Promise.all([ready, ...images.map(image => image.decode())]).then(start).catch(() => {});
+  }
+  // Пока пользователь на первом экране, приоритет у фотографий слайдера.
+  if (backdrop && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      loadMaps();
+    }, {rootMargin: '180px 0px'}).observe(panel);
+  } else loadMaps();
 })();

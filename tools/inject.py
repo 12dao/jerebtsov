@@ -350,6 +350,12 @@ if __name__ == '__main__':
     s0 = open('index.html', encoding='utf-8').read()
     n0 = put_footer(put_spec(put_preloader(put_faq_look(put_faq(put_header('index.html', s0))))))
     n0 = ENTRY_RX.sub(lambda m: '<!-- jx-entry -->\n  ' + entry_html(True) + '\n  <!-- /jx-entry -->', n0, count=1)
+    # Тот же первый кадр, что у коллекции Leaves, до загрузки карт фона.
+    with open('tools/veneer_previews.json', encoding='utf-8') as file:
+        leaves = json.load(file)['leaves']
+    n0 = re.sub(r'(<div class="v2-concept__veneer"[^>]*?)(?: style="[^"]*")?>',
+                lambda m: m[1] + ' style="background-image:url(data:image/jpeg;base64,' + leaves + ')">',
+                n0, count=1)
     n0 = put_share('index.html', bust(put_tagline(n0)))
     if n0 != s0:
         open('index.html', 'w', encoding='utf-8').write(n0)
