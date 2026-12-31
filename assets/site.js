@@ -793,6 +793,193 @@
     });
   }
 
+  /* ---------- Уведомление о cookie и заявка с jerebtsov.ru ---------- */
+  const policyURL = 'https://jerebtsov.ru/privacy-policy.html';
+  const contactURL = 'https://jerebtsov.ru/local/templates/jerebtsov/ajax/';
+
+  function privacyLink(text) {
+    return `<a class="jx-policy" href="${policyURL}" target="_blank" rel="noopener noreferrer">${text} <span aria-hidden="true">↗</span></a>`;
+  }
+
+  function initCookieNotice() {
+    const key = 'cookieConsent';
+    function accepted() {
+      try { return localStorage.getItem(key) === 'accepted'; } catch { return false; }
+    }
+    if (accepted()) return;
+    setTimeout(() => {
+      if (accepted()) return;
+      const en = lang === 'en';
+      const card = document.createElement('aside');
+      card.id = 'cookieConsent';
+      card.className = 'jx-cookies';
+      card.setAttribute('aria-labelledby', 'jx-cookie-title');
+      card.innerHTML = `
+        <img src="./assets/J-co.svg" width="32" height="32" alt="">
+        <div>
+          <p id="jx-cookie-title">${en ? 'We value your privacy' : 'Мы ценим вашу конфиденциальность'}</p>
+          <p>${en
+            ? 'We use cookies to improve the website and personalise content. By continuing to use this site, you agree to our ' + privacyLink('privacy policy')
+            : 'Мы используем файлы cookie для улучшения работы сайта и персонализации контента. Продолжая использование, вы соглашаетесь с ' + privacyLink('политикой обработки данных')}.</p>
+        </div>
+        <div class="jx-cookies__actions">
+          <button type="button" class="jx-form-btn">${en ? 'Accept' : 'Принять'}</button>
+          <a class="jx-form-btn jx-form-btn--outline" href="${policyURL}" target="_blank" rel="noopener noreferrer">${en ? 'Learn more' : 'Подробнее'}</a>
+        </div>`;
+      function dismiss() {
+        window.removeEventListener('storage', sync);
+        card.inert = true;
+        card.classList.add('is-leaving');
+        setTimeout(() => card.remove(), 350);
+      }
+      function sync(e) { if (e.key === key && accepted()) dismiss(); }
+      window.addEventListener('storage', sync);
+      card.querySelector('button').onclick = () => {
+        try { localStorage.setItem(key, 'accepted'); } catch {}
+        dismiss();
+      };
+      document.body.append(card);
+    }, 1500);
+  }
+
+  function initContactForm() {
+    if (!window.HTMLDialogElement) return;
+    const en = lang === 'en';
+    const close = en ? 'Close' : 'Закрыть';
+    const send = en ? 'Send request' : 'Отправить заявку';
+    const dialog = document.createElement('dialog');
+    dialog.className = 'jx-contact';
+    dialog.setAttribute('aria-labelledby', 'jx-contact-title');
+    dialog.innerHTML = `
+      <button type="button" class="jx-contact__close" aria-label="${close}"></button>
+      <h2 id="jx-contact-title">${en ? 'Send a request' : 'Оставить заявку'}</h2>
+      <form method="post" action="${contactURL}" novalidate>
+        <p>${en ? 'Fill in the form and we’ll be in touch shortly.' : 'Заполните форму, и мы свяжемся с вами в ближайшее время.'}</p>
+        <input type="hidden" name="action" value="sendForm">
+        <input type="text" name="name" autocomplete="name" placeholder="${en ? 'Name' : 'Имя'}" aria-label="${en ? 'Name' : 'Имя'}" autofocus>
+        <input type="tel" name="phone" autocomplete="tel" placeholder="${en ? 'Phone' : 'Телефон'}" aria-label="${en ? 'Phone' : 'Телефон'}">
+        <input type="email" name="email" autocomplete="email" placeholder="Email" aria-label="Email">
+        <label><input type="checkbox" required>
+          <span>${en ? 'I agree to the ' + privacyLink('privacy policy') : 'Я согласен с ' + privacyLink('политикой конфиденциальности')}</span>
+        </label>
+        <p id="jx-contact-error" class="jx-contact__error" role="alert"></p>
+        <button type="submit" class="jx-form-btn">${send}</button>
+      </form>
+      <div class="jx-contact__reply" hidden>
+        <p role="status"></p>
+        <iframe name="jx-contact-response" title="${en ? 'Server response' : 'Ответ сайта'}" sandbox="allow-same-origin"></iframe>
+        <a class="jx-policy" href="https://jerebtsov.ru/contacts/" target="_blank" rel="noopener noreferrer">${en ? 'Workshop contacts' : 'Контакты мастерской'} ↗</a>
+        <button class="jx-form-btn" type="button">${close}</button>
+      </div>`;
+    const title = dialog.querySelector('h2');
+    const originalTitle = title.textContent;
+    const form = dialog.querySelector('form');
+    const { phone, email } = form.elements;
+    const agree = form.querySelector('[type=checkbox]');
+    const error = form.querySelector('[role=alert]');
+    const reply = dialog.querySelector('.jx-contact__reply');
+    const status = reply.querySelector('[role=status]');
+    const frame = reply.querySelector('iframe');
+    const contacts = reply.querySelector('a');
+    const triggers = '.order-button, .jx-btn[href^="./JEREBTSOV_contact.html"], .contacts__inner .jx-btn, .jx-foot__contacts .jx-btn';
+    document.querySelectorAll(triggers).forEach(button => {
+      button.setAttribute('aria-haspopup', 'dialog');
+      // В сохранённых страницах есть старый обработчик Bitrix с относительным адресом.
+      button.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!dialog.isConnected) {
+          document.getElementById('main_form')?.closest('.popup')?.remove();
+          document.body.append(dialog);
+        }
+        dialog.showModal();
+        dialog.scrollTop = 0;
+      }, true);
+    });
+    dialog.querySelectorAll('button[type=button]').forEach(button => button.onclick = () => dialog.close());
+    dialog.addEventListener('click', e => {
+      if (e.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
+    });
+    dialog.addEventListener('keydown', e => e.stopPropagation());
+    function clearError() {
+      error.textContent = '';
+      const invalid = form.querySelector('[aria-invalid]');
+      if (invalid) {
+        invalid.removeAttribute('aria-invalid');
+        invalid.removeAttribute('aria-describedby');
+      }
+    }
+    form.oninput = clearError;
+    function invalid(input, message) {
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', 'jx-contact-error');
+      error.textContent = message;
+      input.focus();
+    }
+
+    // Обычный POST сохраняет формат sendForm. На GitHub Pages ответ другого домена
+    // читается только посетителем. Событие load само по себе не подтверждает заявку.
+    form.target = frame.name;
+    let pending = false;
+    let timeout;
+    form.onsubmit = event => {
+      event.preventDefault();
+      if (pending) return;
+      clearError();
+      for (const field of [form.elements.namedItem('name'), phone, email]) field.value = field.value.trim();
+      if (!phone.value && !email.value) return invalid(phone, en ? 'Enter a phone number or email address.' : 'Укажите телефон или email.');
+      if (phone.value && (!/^[+\d\s().-]+$/.test(phone.value) || phone.value.replace(/\D/g, '').length < 7))
+        return invalid(phone, en ? 'Check your phone number.' : 'Проверьте номер телефона.');
+      if (!email.validity.valid) return invalid(email, en ? 'Check your email address.' : 'Проверьте email.');
+      if (!agree.checked) return invalid(agree, en ? 'Please agree to the privacy policy.' : 'Подтвердите согласие с политикой конфиденциальности.');
+      pending = true;
+      status.textContent = en ? 'Sending…' : 'Отправляем…';
+      title.textContent = en ? 'Your request' : 'Ваша заявка';
+      form.hidden = true;
+      reply.hidden = false;
+      frame.hidden = false;
+      contacts.hidden = true;
+      reply.querySelector('button').focus();
+      dialog.scrollTop = 0;
+      timeout = setTimeout(() => {
+        status.textContent = en ? 'No confirmation received. Please contact the workshop.' : 'Подтверждения пока нет. Свяжитесь с мастерской.';
+        contacts.hidden = false;
+      }, 15000);
+      form.submit();
+    };
+    frame.onload = () => {
+      if (!pending) return;
+      const doc = frame.contentDocument;
+      if (doc?.URL === 'about:blank') return;
+      clearTimeout(timeout);
+      pending = false;
+      if (doc) {
+        frame.hidden = true;
+        const ok = doc.body.textContent.trim() === 'OK';
+        title.textContent = ok ? (en ? 'Request sent' : 'Заявка отправлена') : (en ? 'Request not confirmed' : 'Нет подтверждения');
+        status.textContent = ok ? (en ? 'We’ll be in touch shortly.' : 'Мы свяжемся с вами в ближайшее время.') :
+          (en ? 'Please contact the workshop.' : 'Пожалуйста, свяжитесь с мастерской.');
+        contacts.hidden = ok;
+      } else {
+        status.textContent = en ? '“OK” below means your request has been received.' : 'Код «OK» в ответе сайта подтверждает приём заявки.';
+        contacts.hidden = false;
+      }
+    };
+    dialog.onclose = () => {
+      clearTimeout(timeout);
+      pending = false;
+      frame.src = 'about:blank';
+      title.textContent = originalTitle;
+      reply.hidden = true;
+      form.hidden = false;
+      clearError();
+      form.reset();
+    };
+  }
+
   function boot() {
     hidePreloader();
     initFaq();
@@ -800,6 +987,8 @@
     if (window.jxContent) window.jxContent(lang);
     buildSwitches();
     initMobileMenu();
+    initCookieNotice();
+    initContactForm();
     fitOverHeader();
     initInfoLinks();
     initCollection();
