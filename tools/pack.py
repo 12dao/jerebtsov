@@ -99,10 +99,10 @@ def pack_block():
                 <p class="jx-pack__lead">Данные для расчёта доставки транспортной компанией. Панели оборачиваем стрейч-плёнкой, ставим уголки на&nbsp;рёбра и&nbsp;укладываем в&nbsp;жёсткую тару.</p>
                 <div class="jx-pack__photos">
                     <button type="button" aria-haspopup="dialog">
-                        <img src="./assets/img/panel-packaging.webp" alt="Стеновые панели в упаковке перед отгрузкой" width="1086" height="1448" loading="lazy" decoding="async">
+                        <img src="./assets/img/panel-packaging.webp?v=54159315" alt="Стеновые панели в упаковке перед отгрузкой" width="1086" height="1448" loading="lazy" decoding="async">
                     </button>
                     <button type="button" aria-haspopup="dialog">
-                        <img src="./assets/img/panel-packaging-detail.webp" alt="Защитные уголки, стрейч-плёнка и обвязка панелей" width="1086" height="1448" loading="lazy" decoding="async">
+                        <img src="./assets/img/panel-packaging-detail.webp?v=7dc4072e" alt="Защитные уголки, стрейч-плёнка и обвязка панелей" width="1086" height="1448" loading="lazy" decoding="async">
                     </button>
                 </div>
                 <div class="jx-pack__body">
