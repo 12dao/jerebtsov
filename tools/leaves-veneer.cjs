@@ -1,20 +1,25 @@
-// node tools/leaves-veneer.cjs <лист N.60 в JPEG>
-// Раскладка шпона для двух дополнительных вариантов LEAVES на странице материалов.
+// node tools/leaves-veneer.cjs 3=dub.jpg 1=orekh.jpg
+// Сохранён и прежний вызов с одним листом N.60 для сборки пары N.86 и N.60.
 const sharp = require('sharp');
 const path = require('node:path');
 const assets = path.join(__dirname, '../assets');
 const leaves = file => path.join(assets, 'leaves', file);
 
-async function build(sheet60) {
-  if (!sheet60) throw new Error('Укажите путь к исходному листу N.60');
+async function build(files) {
+  if (!files.length) throw new Error('Укажите листы шпона, например 3=dub.jpg 1=orekh.jpg');
+  if (files.length === 1 && !files[0].includes('=')) {
+    files = ['86=' + path.join(assets, 'horses/espresso.webp'), '60=' + files[0]];
+  }
   const {data: angles, info: {width, height}} = await sharp(leaves('angle.png'))
     .greyscale().raw().toBuffer({resolveWithObject: true});
   const reference = await sharp(leaves('wood.webp')).greyscale().raw().toBuffer();
-  const sheet = file => sharp(file).resize(1200).removeAlpha().toColourspace('srgb')
-    .raw().toBuffer({resolveWithObject: true});
-  const sheets = await Promise.all([sheet(path.join(assets, 'horses/espresso.webp')), sheet(sheet60)]);
-  const materials = sheets.map(({data, info}, i) => ({
-    src: data, w: info.width, h: info.height, dst: Buffer.alloc(3 * angles.length), number: [86, 60][i]
+  const materials = await Promise.all(files.map(async arg => {
+    const match = /^(\d+)=(.+)$/.exec(arg);
+    if (!match) throw new Error('Нужны номер цвета и файл в формате 3=dub.jpg');
+    const [, number, file] = match;
+    const {data, info} = await sharp(file).resize(1200).removeAlpha().toColourspace('srgb')
+      .raw().toBuffer({resolveWithObject: true});
+    return {src: data, w: info.width, h: info.height, dst: Buffer.alloc(3 * angles.length), number};
   }));
   const visited = new Uint8Array(angles.length);
   const piece = new Int32Array(angles.length);
@@ -73,4 +78,4 @@ async function build(sheet60) {
   }
 }
 
-build(process.argv[2]).catch(error => { console.error(error); process.exitCode = 1; });
+build(process.argv.slice(2)).catch(error => { console.error(error); process.exitCode = 1; });
