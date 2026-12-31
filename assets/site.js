@@ -428,7 +428,7 @@
         '<img src="' + root + 'angle.png?v=' + maps[1] + '" alt="" hidden>' +
         '<img src="' + root + 'roughness.webp?v=' + maps[2] + '" alt="" hidden></div>');
       var light = document.createElement('script');
-      light.src = './assets/leaves/veneer.js?v=542d0107';
+      light.src = './assets/leaves/veneer.js?v=cca82127';
       document.head.appendChild(light);
     };
     document.head.appendChild(css);

@@ -57,9 +57,10 @@
         !(navigator.maxTouchPoints || matchMedia('(any-pointer: coarse)').matches)) return;
     const clients = new Set();
     const ask = [sensor, motion].find(source => typeof source?.requestPermission === 'function');
-    let permitted = !ask, listening = false, button;
+    let listening = false, hasSignal = false, requested = false;
     let reference, direction, last = 0, orientationAt = -Infinity;
     function project(x, y, source) {
+      hasSignal = true;
       const angle = screen.orientation?.angle ?? window.orientation ?? 0;
       if (direction !== angle || source !== reference?.source) {
         direction = angle;
@@ -96,7 +97,7 @@
       if (Number.isFinite(a?.x) && Number.isFinite(a?.y)) project(a.x / 9.81, a.y / 9.81, 'gravity');
     }
     function listen() {
-      const active = permitted && !document.hidden && clients.size > 0;
+      const active = !document.hidden && clients.size > 0;
       if (active === listening) return;
       listening = active;
       reference = null;
@@ -105,27 +106,22 @@
       window[method]('deviceorientation', orient);
       window[method]('devicemotion', gravity);
     }
-    async function enable() {
-      button.disabled = true;
-      try { permitted = await ask.requestPermission() === 'granted'; }
-      catch { permitted = false; }
-      if (permitted) {
-        button.remove();
-        listen();
-      } else {
-        button.textContent = document.documentElement.lang === 'en' ? 'Motion unavailable · automatic light' : 'Наклон недоступен · автоперелив';
-        setTimeout(() => button.remove(), 3500);
-      }
-    }
+    // Подписываемся сразу при появлении шпона в кадре. Если браузер
+    // ждёт явного разрешения, используем первое касание самого образца.
     if (ask) {
-      button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'jx-motion-enable';
-      button.textContent = document.documentElement.lang === 'en' ? 'Enable tilt' : 'Включить наклон';
-      button.addEventListener('click', enable);
-      const host = document.querySelector('.jx-samples-head, .v2-concept__banner, .jx-veneer--after-gallery');
-      if (host?.classList.contains('jx-veneer')) host.after(button);
-      else host?.append(button);
+      async function enable(event) {
+        if (hasSignal || requested || !event.isTrusted) return;
+        requested = true;
+        try {
+          if (await ask.requestPermission() !== 'granted') return;
+          // WebKit может пропустить подписки, сделанные до разрешения.
+          listening = false;
+          listen();
+        } catch { /* Без доступа к датчику продолжает работать автоперелив. */ }
+      }
+      for (const surface of document.querySelectorAll('.v2-concept__banner, .jx-veneer, .jx-finishes')) {
+        surface.addEventListener('click', enable, {capture: true});
+      }
     }
     document.addEventListener('visibilitychange', listen);
     return receive => active => {
@@ -286,10 +282,12 @@ function mount(panel) {
   }
 
   // Ширина и смещение заданы в процентах видимой панорамы.
+  const lightGain = backdrop ? .8 : panel.id === 'n60' ? .48
+    : leaves && !pale ? .62 : leaves ? 1.6 : 1;
   function reflection(glint, scale) {
     const p = lighting.values;
     return [
-      p.light / 100 * (panel.id === 'n60' ? .48 : leaves && !pale ? .62 : leaves ? 1.6 : 1),
+      p.light / 100 * lightGain,
       panel.dataset.wood === '27' ? 0 : p.shadow / 100, p.limit / 100,
       (glint * .82 + p.offset / 100) * scale, p.width / 200 * scale
     ];
@@ -694,7 +692,6 @@ function mount(panel) {
       requestPaint();
     }
     function point(event) {
-      if (event.target.closest('.jx-motion-enable')) return;
       if (event.pointerType !== 'mouse' || !event.isPrimary || lighting?.controls?.lock.checked) return;
       if (backdrop && reduce.matches) return;
       const rect = panel.getBoundingClientRect();
