@@ -112,31 +112,28 @@
 .jx-veneer--dune::after, .jx-veneer--horses::after {
   background-color: var(--gold-base, #c6b58e);
   --shine: rgb(255 254 249 / var(--gold-amount, .57));
-  --edge: var(--gold-core, 10.5%);
-  --beam: linear-gradient(108deg,
-    transparent var(--glint-fade, 0%), var(--shine) calc(50% - var(--edge)),
-    var(--shine) calc(50% + var(--edge)), transparent calc(100% - var(--glint-fade, 0%)));
-  background-image: var(--beam);
-  background-size: var(--gold-width, 126cqw) 100%;
-}
-.jx-veneer--dune::after {
-  /* На краях слоя наклонный блик должен полностью затухнуть.
-     Утраиваем длину градиента с учётом наклона 18° и оставляем свет в средней трети. */
-  --glint-fade: calc(100% / 3);
+  /* Учитываем высоту всего слоя, включая обрезанные края HORSES.
+     В средней трети градиента сохраняем ширину блика, по краям даём ему затухнуть. */
+  --beam-tilt: 18deg;
+  --beam-width: calc(3 * var(--gold-width, 126cqw) + 2 * var(--frame-height, 100cqh) * tan(var(--beam-tilt)));
   --edge: calc(var(--gold-core, 10.5%) / 3);
-  background-size: calc(3 * var(--gold-width, 126cqw) + 200cqh * tan(18deg)) 100%;
+  --beam: linear-gradient(calc(90deg + var(--beam-tilt)),
+    transparent calc(100% / 3), var(--shine) calc(50% - var(--edge)),
+    var(--shine) calc(50% + var(--edge)), transparent calc(200% / 3));
+  background-image: var(--beam);
+  background-size: var(--beam-width) 100%;
 }
 /* Волокна инкрустации перпендикулярны шпону. Рассеянный свет сохраняет
    тёплый оттенок золота за пределами движущегося отражения. */
 .jx-veneer--horses::after {
   --shine: rgb(255 246 220 / var(--gold-amount, .57));
   --ambient: rgb(255 225 149 / calc(.29 * var(--gold-amount, .57)));
-  /* В background-position 100% равны ширине кадра за вычетом ширины блика. */
-  --glint-position: calc(50% + var(--glint, 0) * min(100% + var(--gold-width, 126cqw), 230cqw)) 50%;
+  /* Ход света зависит от ширины панорамы и не зависит от ширины слоя блика. */
+  --glint-position: calc(50% + var(--glint, 0) * min(var(--veneer-width), 230cqw)) 50%;
   background-image: url("../horses/inlay-grain.webp?v=73dcd046"), url("../horses/lacquer.svg?v=grain2"),
     var(--beam), linear-gradient(var(--ambient), var(--ambient));
   background-blend-mode: overlay, overlay, normal, normal;
-  background-size: var(--metal-size, cover), var(--metal-size, cover), var(--gold-width, 126cqw) 100%, 100% 100%;
+  background-size: var(--metal-size, cover), var(--metal-size, cover), var(--beam-width) 100%, 100% 100%;
   background-position: 50% var(--veneer-y), 50% var(--veneer-y), var(--glint-position), center;
 }
 /* В узком окне оставляем трёх лошадей центральной панели целиком. */
