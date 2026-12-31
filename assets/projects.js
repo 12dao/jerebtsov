@@ -34,3 +34,24 @@
     else showPoster();
   }
 })();
+
+// Скопированный из адресной строки URL открывает работу, видимую в ленте.
+(() => {
+  const links = [...document.querySelectorAll('.jx-proj__head h2 a')];
+  if (!links.length || window !== window.top || location.protocol === 'file:') return;
+  const feed = location.pathname;
+  const items = links.map(a => ({article: a.closest('article'), path: a.pathname}));
+  function updateAddress() {
+    let path = feed;
+    if (window.scrollY > 0) {
+      const middle = window.innerHeight / 2;
+      // В промежутке между работами уже виден заголовок следующего проекта.
+      const active = items.find(({article}) => article.getBoundingClientRect().bottom > middle);
+      if (active) path = active.path;
+    }
+    if (path !== location.pathname) history.replaceState(history.state, '', path + location.search);
+  }
+  window.addEventListener('scroll', updateAddress, {passive: true});
+  window.addEventListener('resize', updateAddress);
+  window.addEventListener('pageshow', updateAddress);
+})();

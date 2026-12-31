@@ -481,35 +481,53 @@ def project_media(project):
     return '\n'.join(rows)
 
 
-def build_projects():
-    featured = ('horses-oak', 'tumba-krylya')
-    projects = [P(slug) for slug in featured] + [p for p in PROJECTS if p['slug'] not in featured]
-    articles = []
-    for p in projects:
-        it = next((i for i in ITEMS if item_href(i) == p['link']), None)
-        lead = item_lead(it) if it else ''
-        desc = f'<p class="jx-proj__desc">{esc(lead)}</p>' if lead else ''
-        slug = p['slug']
-        articles.append(f'''<article class="jx-proj" id="{slug}" aria-labelledby="{slug}-title">
+def project_article(p, permalink=None):
+    it = next((i for i in ITEMS if item_href(i) == p['link']), None)
+    lead = item_lead(it) if it else ''
+    desc = f'<p class="jx-proj__desc">{esc(lead)}</p>' if lead else ''
+    slug, title = p['slug'], esc(p['title'])
+    if permalink:
+        title = f'<a href="./{permalink}">{title}</a>'
+    return f'''<article class="jx-proj" id="{slug}" aria-labelledby="{slug}-title">
 <header class="jx-proj__head">
-  <h2 class="jx-t1" id="{slug}-title">{esc(p['title'])}</h2>
+  <h2 class="jx-t1" id="{slug}-title">{title}</h2>
   {desc}
   {arr_link(p['link'], 'Смотреть в каталоге')}
 </header>
 {project_media(p)}
-</article>''')
+</article>'''
+
+
+def project_page(articles, title='Проекты', description=''):
     content = '''<main class="jx-page jx-cat jx-pr">
 <div class="container">
-<h1 class="jx-sr">Проекты</h1>
+<h1 class="jx-sr">%s</h1>
 %s
 <div class="jx-pr__works">
 %s
 </div>
 </div>
-</main>''' % (catalog_nav('projects'), '\n'.join(articles))
+</main>''' % (esc(title), catalog_nav('projects'), '\n'.join(articles))
     assets = ('<link rel="stylesheet" href="./assets/projects.css">\n'
               '<script src="./assets/projects.js" defer></script>\n')
-    write('JEREBTSOV_projects.html', page('Проекты | JEREBTSOV', None, content, assets))
+    if description:
+        assets += f'<meta name="description" content="{esc(description)}">\n'
+    return page(title + ' | JEREBTSOV', None, content, assets)
+
+
+def build_projects():
+    featured = ('horses-oak', 'tumba-krylya')
+    projects = [P(slug) for slug in featured] + [p for p in PROJECTS if p['slug'] not in featured]
+    articles = []
+    for p in projects:
+        # У фрагментов #id одна общая карточка ссылки. Каждой работе нужен свой HTML.
+        name = f"JEREBTSOV_project_{p['slug']}.html"
+        material = {'horses-oak': ' · дуб', 'horses-ash': ' · ясень'}.get(p['slug'], '')
+        title = 'Проект ' + p['title'] + material
+        detail = project_page([project_article(p)], title, p['desc'])
+        write(name, re.sub(r'(?m)[ \t]+$', '', detail))
+        articles.append(project_article(p, name))
+    write('JEREBTSOV_projects.html', project_page(articles))
 
 
 if __name__ == '__main__':

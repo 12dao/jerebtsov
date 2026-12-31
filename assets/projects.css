@@ -18,6 +18,13 @@
   font-size: var(--jx-fs-name);
   letter-spacing: .12em; text-wrap: balance;
 }
+.jx-proj__head .jx-t1 a { color: inherit; font: inherit; letter-spacing: inherit; text-decoration: none; }
+.jx-proj__head .jx-t1 a:is(:hover, :focus-visible) {
+  color: #124fc2; text-decoration: underline; text-underline-offset: .14em; text-decoration-thickness: 1px;
+}
+@media (hover: hover) and (min-width: 760px) {
+  .jx-proj__head .jx-t1 a:is(:hover, :focus-visible)::after { content: " ↗"; font-size: .45em; position: absolute; }
+}
 .jx-proj__desc { max-width: 42em; margin: 0; color: #554f49; font: var(--jx-text); }
 .jx-proj__head .jx-arr { padding-block: 4px; }
 .jx-proj__wide, .jx-pair { min-width: 0; }

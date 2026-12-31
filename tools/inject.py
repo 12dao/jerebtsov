@@ -16,11 +16,21 @@ PAGES = [p for p in PAGES if p not in SKIP and '.backup.' not in p]
 
 # Роботы мессенджеров читают исходный HTML, не запуская скрипты сайта.
 SITE_URL = 'https://12dao.github.io/jerebtsov/'
-SHARE_IMAGE = SITE_URL + 'assets/horses/share-horses.jpg'
-SHARE_ALT = 'Кони с золотой инкрустацией на дубовых панелях HORSES мастерской JEREBTSOV'
 DEFAULT_DESCRIPTION = 'Стеновые панели и коллекционная мебель из ценных пород древесины.'
 SHARE_RX = re.compile(r'\n<!-- jx-share -->.*?<!-- /jx-share -->', re.S)
 OLD_FAVICON_RX = re.compile(r'^[ \t]*<link\b[^>]*href="\./assets/favicon-red\.svg"[^>]*>[ \t]*\n', re.I | re.M)
+
+def share_cover(name, section):
+    if name.startswith('index'):
+        return 'assets/horses/share-horses.jpg', 'Кони с золотой инкрустацией на дубовых панелях HORSES мастерской JEREBTSOV'
+    key = name.removeprefix('JEREBTSOV_').removesuffix('.html')
+    if key.startswith(('col_', 'product_', 'project_')) or key == 'starsky':
+        return f'assets/share/{key}.jpg', f'{section} · JEREBTSOV'
+    if key.startswith('projects'):
+        return 'assets/share/projects.jpg', 'Тумба Крылья в студии JEREBTSOV'
+    if key == 'catalog':
+        return 'assets/share/catalog.jpg', 'Стеновые панели Крылья мастерской JEREBTSOV'
+    return 'assets/share/workshop.jpg', 'Команда мастерской JEREBTSOV'
 
 def put_share(name, markup):
     head, end, body = markup.partition('</head>')
@@ -32,6 +42,10 @@ def put_share(name, markup):
     # В заголовке карточки оставляем название раздела и марки, слоган идёт ниже.
     section = html.unescape(title[1]).split('|', 1)[0].strip()
     label = 'JEREBTSOV' if name.startswith('index') else html.escape(section + ' | JEREBTSOV')
+    photo, alt = share_cover(name, section)
+    if not os.path.isfile(photo):
+        raise FileNotFoundError(f'{name}: нет обложки {photo}. Запустите node tools/share.cjs')
+    image = SITE_URL + photo
     desc = re.search(r'<meta\s+name="description"\s+content="([^"]+)"', head, re.I)
     description = html.escape(html.unescape(desc[1]) if desc else DEFAULT_DESCRIPTION)
     url = SITE_URL if name in ('index.html', 'index-v2.html') else SITE_URL + name
@@ -48,16 +62,16 @@ def put_share(name, markup):
 <meta property="og:title" content="{label}">
 <meta property="og:description" content="{description}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SHARE_IMAGE}">
+<meta property="og:image" content="{image}">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{SHARE_ALT}">
+<meta property="og:image:alt" content="{html.escape(alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{label}">
 <meta name="twitter:description" content="{description}">
-<meta name="twitter:image" content="{SHARE_IMAGE}">
-<meta name="twitter:image:alt" content="{SHARE_ALT}">
+<meta name="twitter:image" content="{image}">
+<meta name="twitter:image:alt" content="{html.escape(alt)}">
 <!-- /jx-share -->'''
     return head[:charset.end()] + block + head[charset.end():] + end + body
 
@@ -136,7 +150,7 @@ def header_html(name):
             '      </ul>\n'
             '    </nav>\n'
             '  </div>\n'
-            '</header>') % (('' if name in FLOW or name.startswith(('JEREBTSOV_col_', 'JEREBTSOV_product_', 'JEREBTSOV_info')) else ' jx-top--over') + (' jx-top--photo' if name in PHOTO_TOP else '') + (' jx-top--dark-wood' if name in DARK_WOOD else ''), logo, items)
+            '</header>') % (('' if name in FLOW or name.startswith(('JEREBTSOV_col_', 'JEREBTSOV_product_', 'JEREBTSOV_project_', 'JEREBTSOV_info')) else ' jx-top--over') + (' jx-top--photo' if name in PHOTO_TOP else '') + (' jx-top--dark-wood' if name in DARK_WOOD else ''), logo, items)
 
 # На тёмном дереве меню и логотип белые, без градиента.
 DARK_WOOD = {'JEREBTSOV_col_dune.html'}
