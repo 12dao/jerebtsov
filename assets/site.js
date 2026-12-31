@@ -816,7 +816,9 @@
 
   function initCookieNotice() {
     const key = 'cookieConsent';
+    const preview = new URLSearchParams(location.search).get('cookies') === 'preview';
     function accepted() {
+      if (preview) return false;
       try { return localStorage.getItem(key) === 'accepted'; } catch { return false; }
     }
     if (accepted()) return;
@@ -846,11 +848,12 @@
       function sync(e) { if (e.key === key && accepted()) dismiss(); }
       window.addEventListener('storage', sync);
       card.querySelector('button').onclick = () => {
+        if (preview) return dismiss();
         try { localStorage.setItem(key, 'accepted'); } catch {}
         dismiss();
       };
       document.body.append(card);
-    }, 1500);
+    }, preview ? 0 : 1500);
   }
 
   function initContactForm() {
