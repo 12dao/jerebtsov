@@ -19,7 +19,7 @@
     try { en ||= sessionStorage.getItem('jx-lang') === 'en'; } catch {}
     if (query.has('lang')) en = query.get('lang') === 'en';
     const tr = (ru, english) => en ? english : ru;
-    const defaultBlend = leaves ? 20 : collection === 'horses' ? 66 : 50;
+    const defaultBlend = leaves ? 8 : collection === 'horses' ? 66 : 50;
     const groups = [
       [tr('Шпон', 'Veneer'), [
         ['blend', leaves ? tr('Доля перелива', 'Shimmer share') : tr('Баланс 1 / 4', 'Mix 1 / 4'), defaultBlend, 0, 100],
@@ -79,135 +79,44 @@
       }
       return result;
     }
-    if (leaves) profiles.unshift({id: 'mix', name: tr('Шёлк + веер', 'Satin + fan'), settings: silkMix(defaultBlend)});
-    const key = 'jx-' + collection + '-light-v3';
-    const read = name => { try { return JSON.parse(localStorage.getItem(name)); } catch { return null; } };
-    const legacy = collection === 'dune' ? read('jx-dune-light-v2') : null;
-    const saved = read(key);
+    if (leaves) profiles.unshift({id: 'mix', name: tr('Шёлк + веер', 'Satin + fan'),
+      settings: {...silkMix(defaultBlend), shadow: 0}});
     const fields = leaves ? ranges : [...ranges, ['overlay', '', 1, 0, 1]];
-    const oldLink = !leaves && !query.has('variant') && fields.some(([id]) => query.has(id));
-    const previous = leaves && !saved?.mix ? null : saved;
-    const requested = oldLink ? 'classic' : query.get('variant') || previous?.selected || (legacy ? 'classic' : 'mix');
-    let index = Math.max(0, profiles.findIndex(p => p.id === requested));
-    function clamp(raw, fallback, min, max) {
-      const n = Number(raw ?? fallback);
-      return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
-    }
-    for (const [i, p] of profiles.entries()) {
-      const stored = saved?.[p.id] ?? (p.id === 'classic' ? legacy : null);
-      const blend = leaves && p.id === 'mix' && i === index ? query.get('blend') : null;
-      const linked = blend == null ? null : silkMix(clamp(blend, defaultBlend, 0, 100));
-      p.values = {};
+    for (const p of profiles) {
       p.defaults = {};
-      for (const [id, , value, min, max] of fields) {
-        if (id === 'blend' && p.id !== 'mix') continue;
-        const fallback = p.settings[id] ?? value;
-        p.defaults[id] = fallback;
-        p.values[id] = clamp((i === index ? query.get(id) : null) ?? linked?.[id] ?? stored?.[id], fallback, min, max);
+      for (const [id, , value] of fields) {
+        if (id !== 'blend' || p.id === 'mix') p.defaults[id] = p.settings[id] ?? value;
       }
+      p.values = {...p.defaults};
     }
 
-    const box = document.createElement('div');
-    box.className = 'jx-tune';
-    const label = tr('Блики', 'Light');
-    const heading = tr('Настройка света', 'Lighting');
-    const next = tr('Следующий вариант', 'Next variant');
-    const chevron = '<svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg>';
-    box.innerHTML = `
-      <div class="jx-tune__dock">
-        <button type="button" class="jx-tune__tab" aria-controls="jx-tune-body" aria-label="${heading}">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
-            <path d="M1 4h3m4 0h7M1 12h7m4 0h3"/><circle cx="6" cy="4" r="2"/><circle cx="10" cy="12" r="2"/>
-          </svg>${label} <span></span>
-        </button>
-        <button type="button" aria-label="${next}" title="${next}">${chevron}</button>
-      </div>
-      <aside id="jx-tune-body" aria-label="${heading}" hidden>
-        <div class="jx-tune__head"><strong>${wood.alt} · ${label}</strong>
-          <button type="button" aria-label="${tr('Свернуть', 'Collapse')}">×</button>
-        </div>
-        <div class="jx-tune__picker">
-          <button type="button" aria-label="${tr('Предыдущий вариант', 'Previous variant')}">${chevron}</button>
-          <div aria-live="polite" aria-atomic="true"><strong></strong><span></span></div>
-          <button type="button" aria-label="${next}">${chevron}</button>
-        </div>
-        <div class="jx-tune__body">
-          ${!leaves ? `<div class="jx-tune__switch jx-tune__layout" role="group" aria-label="${tr('Положение баннера', 'Banner position')}">
-            <button type="button">${tr('Под меню', 'Below menu')}</button>
-            <button type="button">${tr('За меню', 'Behind menu')}</button>
-          </div>` : ''}
-          <div class="jx-tune__pose">
-            <label class="jx-tune__lock"><input type="checkbox">${tr('Зафиксировать блик', 'Freeze light')}</label>
-            <input id="${collection}-position" type="range" min="-60" max="60" step="0.1" value="0" aria-label="${tr('Положение блика', 'Light position')}">
-          </div>
-          <div class="jx-tune__switch jx-tune__groups" role="group" aria-label="${tr('Настройки', 'Settings')}">
-            ${groups.map(([name], i) => `<button type="button" aria-controls="${collection}-group-${i}">${name}</button>`).join('')}
-          </div>
-          ${groups.map(([, list], i) => `<section id="${collection}-group-${i}">
-            ${list.map(([id, title, , min, max]) => `
-              <label for="${collection}-${id}">${title}<output for="${collection}-${id}"></output></label>
-              <input type="range" id="${collection}-${id}" min="${min}" max="${max}">`).join('')}
-          </section>`).join('')}
-        </div>
-        <div class="jx-tune__actions">
-          <button type="button">${tr('Сбросить вариант', 'Reset variant')}</button>
-          <button type="button">${tr('Скопировать ссылку', 'Copy link')}</button>
-        </div>
-        <input type="text" aria-label="${tr('Ссылка на настройки', 'Settings URL')}" hidden readonly>
-      </aside>`;
-    document.body.append(box);
     const header = document.querySelector('.jx-top');
-    const dock = box.querySelector('.jx-tune__dock');
-    const [tab, step] = dock.querySelectorAll('button');
-    const aside = box.querySelector('aside');
-    const close = box.querySelector('.jx-tune__head button');
-    const picker = box.querySelector('.jx-tune__picker');
-    const [prev, forward] = picker.querySelectorAll('button');
-    const layouts = [...box.querySelectorAll('.jx-tune__layout button')];
-    const tabs = [...box.querySelectorAll('.jx-tune__groups button')];
-    const sections = [...box.querySelectorAll('section')];
-    const lock = box.querySelector('[type=checkbox]');
-    const position = box.querySelector('#' + collection + '-position');
-    const link = box.querySelector('[type=text]');
-    const [reset, copy] = box.querySelectorAll('.jx-tune__actions button');
-    const copyText = copy.textContent;
-    const sliders = ranges.map(([id]) => [id, box.querySelector('#' + collection + '-' + id)]);
-    const api = {get values() { return profiles[index].values; },
-      get profile() { return profiles[index]; }, primary, secondary,
-      box, lock, position, repaint: null, aim: null};
-    const pose = query.get('pose') ?? (query.has('variant') || oldLink ? null : previous?.pose);
-    lock.checked = pose != null;
-    position.value = clamp(pose, 0, -600, 600) / 10;
-
-    function open(show) {
-      aside.hidden = !show;
-      dock.hidden = show;
-      tab.setAttribute('aria-expanded', String(show));
-    }
-    function group(selected) {
-      tabs.forEach((button, i) => {
-        button.setAttribute('aria-pressed', String(i === selected));
-        sections[i].hidden = i !== selected;
-      });
-    }
-    function save() {
-      const keys = ['variant', 'pose', ...fields.map(([id]) => id)];
-      if (keys.some(id => query.has(id))) {
-        keys.forEach(id => query.delete(id));
-        history.replaceState(history.state, '', location.pathname + (query.size ? '?' + query : '') + location.hash);
+    const api = {
+      collection, wood, leaves, en, tr, groups, fields, ranges, profiles, primary, secondary, silkMix,
+      index: profiles.findIndex(p => p.id === 'mix'),
+      glint: 0, controls: null, repaint: null, aim: null,
+      get profile() { return profiles[this.index]; },
+      get values() { return this.profile.values; },
+      snapshot() { return {variant: this.profile.id, ...this.values}; },
+      select, apply
+    };
+    api.original = api.snapshot();
+    function select(config = api.original) {
+      const index = profiles.findIndex(p => p.id === config.variant);
+      api.index = index < 0 ? profiles.findIndex(p => p.id === 'mix') : index;
+      const {defaults, values} = api.profile;
+      const blend = Number(config.blend);
+      const mix = leaves && api.profile.id === 'mix' && Number.isFinite(blend)
+        ? silkMix(Math.min(100, Math.max(0, Math.round(blend)))) : {};
+      for (const [id, , , min, max] of fields) {
+        if (!(id in defaults)) continue;
+        const n = Number(config[id] ?? mix[id] ?? defaults[id]);
+        values[id] = Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : defaults[id];
       }
-      const state = {selected: profiles[index].id};
-      if (lock.checked) state.pose = Math.round(position.valueAsNumber * 10);
-      for (const p of profiles) state[p.id] = p.values;
-      try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
+      apply();
     }
-    function apply(persist = true) {
-      const {id: variant, name, values} = profiles[index];
-      const number = (index + 1) + ' / ' + profiles.length;
-      picker.querySelector('strong').textContent = name;
-      picker.querySelector('span').textContent = tab.querySelector('span').textContent = number;
-      tab.title = name;
-      tab.setAttribute('aria-label', heading + ' · ' + name + ' · ' + number);
+    function apply() {
+      const {id: variant, values} = api.profile;
       panel.dataset.variant = variant;
       if (leaves) {
         header?.style.setProperty('--leaves-menu', values.menu / 100);
@@ -217,7 +126,6 @@
         header?.classList.toggle('jx-top--photo', over);
         header?.classList.toggle('jx-top--dark-wood', over);
         panel.classList.toggle('is-overlay', over);
-        layouts.forEach((button, i) => button.setAttribute('aria-pressed', String(i === values.overlay)));
         // От тёплой бронзы в тени до прежнего светлого золота.
         const level = values.metal / 100;
         panel.style.setProperty('--gold-base', 'rgb(' + (140 + 58 * level) + ' ' + (94 + 87 * level) + ' ' + (57 + 85 * level) + ')');
@@ -225,86 +133,10 @@
         panel.style.setProperty('--gold-width', values.spread + 'vw');
         panel.style.setProperty('--gold-core', values.white / 2 + '%');
       }
-      for (const [id, slider] of sliders) {
-        const hidden = !(id in values) || variant === 'classic' && ['beam','fiber','tilt','tone'].includes(id);
-        const label = slider.labels[0];
-        slider.hidden = label.hidden = hidden;
-        if (hidden) continue;
-        slider.value = values[id];
-        if (id === 'blend' && !leaves) {
-          label.querySelector('output').value = (100 - values.blend) + ' / ' + values.blend;
-          slider.setAttribute('aria-valuetext', '1 – ' + (100 - values.blend) + '%, 4 – ' + values.blend + '%');
-          continue;
-        }
-        label.querySelector('output').value = (values[id] > 0 && id === 'offset' ? '+' : '') + values[id] + (id === 'tilt' ? '°' : '%');
-      }
-      copy.textContent = copyText;
-      link.hidden = true;
-      if (persist) save();
       api.repaint?.();
     }
-    function cycle(direction) {
-      index = (index + direction + profiles.length) % profiles.length;
-      apply();
-    }
-    tab.onclick = () => { open(true); close.focus({preventScroll: true}); };
-    step.onclick = forward.onclick = () => cycle(1);
-    prev.onclick = () => cycle(-1);
-    close.onclick = () => { open(false); tab.focus({preventScroll: true}); };
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && !aside.hidden) close.click();
-    });
-    box.addEventListener('keydown', e => { if (e.key !== 'Escape') e.stopPropagation(); });
-    tabs.forEach((button, i) => button.onclick = () => group(i));
-    layouts.forEach((button, i) => button.onclick = () => { api.values.overlay = i; apply(); });
-    for (const [id, slider] of sliders) {
-      slider.oninput = () => {
-        if (leaves && id === 'blend') {
-          // Двигаем вместе со смесью только те параметры, которые не правили вручную.
-          const old = silkMix(api.values.blend);
-          const next = silkMix(slider.valueAsNumber);
-          for (const key of Object.keys(old)) {
-            if (api.values[key] === old[key]) api.values[key] = next[key];
-          }
-        }
-        api.values[id] = slider.valueAsNumber;
-        apply();
-      };
-    }
-    position.oninput = () => {
-      lock.checked = true;
-      api.aim?.(position.valueAsNumber / 100);
-      link.hidden = true;
-    };
-    position.onchange = save;
-    lock.onchange = () => {
-      link.hidden = true;
-      save();
-    };
-    reset.onclick = () => {
-      Object.assign(api.values, profiles[index].defaults);
-      apply();
-    };
-    copy.onclick = async () => {
-      const url = new URL(location.pathname, location.origin);
-      if (en) url.searchParams.set('lang', 'en');
-      url.searchParams.set('tune', '1');
-      url.searchParams.set('variant', profiles[index].id);
-      if (lock.checked) url.searchParams.set('pose', Math.round(position.valueAsNumber * 10));
-      for (const [id, n] of Object.entries(api.values)) url.searchParams.set(id, n);
-      try {
-        await navigator.clipboard.writeText(url.href);
-        copy.textContent = tr('Скопировано', 'Copied');
-        setTimeout(() => { copy.textContent = copyText; }, 1800);
-      } catch {
-        link.hidden = false;
-        link.value = url.href;
-        link.select();
-      }
-    };
-    group(0);
-    apply(false);
-    open(query.get('tune') === '1');
+    const page = location.pathname.split('/').pop();
+    select(window.JX_EDITS?.[page]?.lighting?.profile);
     return api;
   }
   const collection = leaves ? 'leaves' : panel.classList.contains('jx-veneer--horses') ? 'horses'
@@ -687,14 +519,18 @@
     function aim(value, position) {
       goal = value === 360 ? 360 : (value % 360 + 360) % 360;
       if (lighting) targetGlint = position ?? (goal / 360 - 0.5);
-      if (lighting) lighting.position.value = targetGlint * 100;
+      if (lighting) {
+        lighting.glint = targetGlint;
+        if (lighting.controls) lighting.controls.position.value = targetGlint * 100;
+      }
       const degrees = Math.round(goal);
       panel.setAttribute('aria-valuenow', degrees);
       panel.setAttribute('aria-valuetext', degrees + '°');
       requestPaint();
     }
     function point(event) {
-      if (!event.isPrimary || (lighting && (lighting.lock.checked || lighting.box.contains(event.target)))) return;
+      const controls = lighting?.controls;
+      if (!event.isPrimary || controls?.lock.checked || controls?.box.contains(event.target)) return;
       const touch = event.pointerType === 'touch';
       if (touch && !panel.contains(event.target)) return;
       // Мышь управляет светом со всей видимой страницы. Касания работают на образце.
@@ -729,8 +565,8 @@
     if (lighting) {
       lighting.repaint = requestPaint;
       lighting.aim = value => aim(initial + 360 * value, value);
-      if (lighting.lock.checked) {
-        targetGlint = glint = lighting.position.valueAsNumber / 100;
+      if (lighting.controls?.lock.checked) {
+        targetGlint = glint = lighting.controls.position.valueAsNumber / 100;
         goal = angle = initial + 360 * glint;
       }
     }
@@ -758,12 +594,10 @@
     panel.addEventListener('keydown', e => {
       const steps = {ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5};
       if (lighting) {
-        const value = Number(lighting.position.value);
         if (e.key === 'Home') lighting.aim(leaves ? -initial / 360 : -.5);
         else if (e.key === 'End') lighting.aim(leaves ? 1 - initial / 360 : .5);
-        else if (steps[e.key]) lighting.aim(Math.max(-.6, Math.min(.6, value / 100 + steps[e.key] / 360)));
+        else if (steps[e.key]) lighting.aim(Math.max(-.6, Math.min(.6, targetGlint + steps[e.key] / 360)));
         else return;
-        if (lighting.lock.checked) lighting.position.dispatchEvent(new Event('change'));
       } else if (e.key === 'Home') aim(0);
       else if (e.key === 'End') aim(360);
       else if (steps[e.key]) aim(goal + steps[e.key]);
@@ -778,5 +612,9 @@
     if (document.readyState !== 'loading') resolve();
     else document.addEventListener('DOMContentLoaded', resolve, {once: true});
   });
+  // К моменту загрузки iframe content.js уже подготовил модель редактора.
+  if (lighting && window !== parent) window.addEventListener('load', () => {
+    if (window.jxModel) window.jxModel.lighting = lighting;
+  }, {once: true});
   Promise.all([ready, ...images.map(image => image.decode())]).then(start).catch(() => {});
 })();

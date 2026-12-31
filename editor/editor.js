@@ -22,6 +22,22 @@
   window.jxDraft = page => draft[page];
   window.jxPreviewURL = path => uploads.get(path)?.url;
 
+  let removeLighting;
+  function syncLighting() {
+    const light = model?.lighting;
+    if (!light || !editing || !publisher.signedIn) {
+      removeLighting?.();
+      removeLighting = null;
+      return;
+    }
+    if (removeLighting) return;
+    removeLighting = window.jxEditLighting(frame.contentDocument, light, value => {
+      if (!publisher.signedIn || !editing || busy || loading || light !== model?.lighting) return;
+      remember();
+      set('lighting', 'profile', value, light.original);
+    });
+  }
+
   function message(value, delay = 4500) {
     clearTimeout(timer);
     $('hint').textContent = value;
@@ -42,6 +58,7 @@
     $('mode').disabled = busy || loading || !model;
     $('exit').disabled = busy;
     panel.inert = busy || loading;
+    syncLighting();
   }
   function remember() {
     history.push(structuredClone(draft));
@@ -275,9 +292,12 @@
     }
   }
   frame.onload = () => {
+    removeLighting?.();
+    removeLighting = null;
     loading = false;
     const doc = frame.contentDocument;
     model = doc && frame.contentWindow.jxModel;
+    model?.lighting?.select(draft[model.page]?.lighting?.profile);
     const prev = restore;
     restore = null;
     closePanel();
@@ -291,7 +311,7 @@
     doc.head.append(style);
     doc.documentElement.toggleAttribute('data-jx-editing', editing);
     doc.addEventListener('click', event => {
-      if (event.target.closest('[data-slide-dots]')) return;
+      if (event.target.closest('[data-slide-dots],.jx-tune')) return;
       const link = event.target.closest('a[href]');
       if (link && (link.target === '_blank' || link.href !== safePage(link.href))) {
         event.preventDefault();
