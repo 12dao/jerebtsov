@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Общие правки во все страницы тестового сайта: красный фавикон,
 assets/site.css + site.js + словарь EN, ссылки каталога, видео с рабочего сайта."""
-import glob, json, os, re, sys
+import glob, html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from faq import put_faq, CHEV, put_side_item, build_page, FAQ_PAGE
 from pack import put_pack
@@ -13,6 +13,53 @@ PAGES = (['index-v1.html'] + sorted(glob.glob('JEREBTSOV_*.html')))
 SKIP = {'JEREBTSOV_tz_radiola.html', 'JEREBTSOV_tz_spacesound.html', 'JEREBTSOV_varianty.html',
         'JEREBTSOV_projects_variants.html'}
 PAGES = [p for p in PAGES if p not in SKIP and '.backup.' not in p]
+
+# Роботы мессенджеров читают исходный HTML, не запуская скрипты сайта.
+SITE_URL = 'https://12dao.github.io/jerebtsov/'
+SHARE_IMAGE = SITE_URL + 'assets/horses/share-horses.jpg'
+SHARE_ALT = 'Кони с золотой инкрустацией на дубовых панелях HORSES мастерской JEREBTSOV'
+DEFAULT_DESCRIPTION = 'Стеновые панели и коллекционная мебель из ценных пород древесины.'
+SHARE_RX = re.compile(r'\n<!-- jx-share -->.*?<!-- /jx-share -->', re.S)
+OLD_FAVICON_RX = re.compile(r'^[ \t]*<link\b[^>]*href="\./assets/favicon-red\.svg"[^>]*>[ \t]*\n', re.I | re.M)
+
+def put_share(name, markup):
+    head, end, body = markup.partition('</head>')
+    head = OLD_FAVICON_RX.sub('', SHARE_RX.sub('', head))
+    charset = re.search(r'<meta\b[^>]*charset\s*=[^>]*>', head, re.I)
+    title = re.search(r'<title>(.*?)</title>', head, re.I | re.S)
+    if not end or not charset or not title:
+        raise ValueError(f'Некорректный заголовок страницы {name}')
+    # В заголовке карточки оставляем название раздела и марки, слоган идёт ниже.
+    section = html.unescape(title[1]).split('|', 1)[0].strip()
+    label = 'JEREBTSOV' if name.startswith('index') else html.escape(section + ' | JEREBTSOV')
+    desc = re.search(r'<meta\s+name="description"\s+content="([^"]+)"', head, re.I)
+    description = html.escape(html.unescape(desc[1]) if desc else DEFAULT_DESCRIPTION)
+    url = SITE_URL if name in ('index.html', 'index-v2.html') else SITE_URL + name
+    block = f'''
+<!-- jx-share -->
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="JEREBTSOV">
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/favicon-192.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon-red.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JEREBTSOV">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="{label}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SHARE_IMAGE}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{SHARE_ALT}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{label}">
+<meta name="twitter:description" content="{description}">
+<meta name="twitter:image" content="{SHARE_IMAGE}">
+<meta name="twitter:image:alt" content="{SHARE_ALT}">
+<!-- /jx-share -->'''
+    return head[:charset.end()] + block + head[charset.end():] + end + body
 
 PENDING_OLD = "<script>try{if(/[?&]lang=en\\b/.test(location.search)||(localStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>"
 # английский прячет страницу до перевода; язык помнится только в пределах вкладки, по умолчанию русский
@@ -311,13 +358,14 @@ if __name__ == '__main__':
     s0 = open('index.html', encoding='utf-8').read()
     n0 = put_footer(put_spec(put_preloader(put_faq_look(put_faq(put_header('index.html', s0))))))
     n0 = ENTRY_RX.sub(lambda m: '<!-- jx-entry -->\n  ' + entry_html(True) + '\n  <!-- /jx-entry -->', n0, count=1)
-    n0 = bust(put_tagline(n0))
+    n0 = put_share('index.html', bust(put_tagline(n0)))
     if n0 != s0:
         open('index.html', 'w', encoding='utf-8').write(n0)
         print('updated index.html')
-    for p in PAGES:
+    for p in PAGES + ['index-v2.html']:
         s = open(p, encoding='utf-8').read()
-        n = bust(put_tagline(fix(p, s)))
+        # index-v2 — короткий переход на главную без шапки и подвала.
+        n = put_share(p, s if p == 'index-v2.html' else bust(put_tagline(fix(p, s))))
         if n != s:
             open(p, 'w', encoding='utf-8').write(n)
             print('updated', p)
