@@ -653,6 +653,9 @@ footer .footer__logo img { width: var(--jx-logo-w) !important; max-width: none !
 .jx-pack { margin-top: clamp(40px, 6vw, 72px); border-top: 1px solid rgba(4,4,4,.14); padding-top: 20px; }
 .jx-pack__title { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 22px; font-weight: 300; line-height: 1.3; letter-spacing: normal; text-transform: none; color: #040404; margin: 0 0 10px; }
 .jx-pack__lead { font-size: 15px; font-weight: 300; line-height: 1.65; color: rgba(4,4,4,.65); margin: 0 0 28px; max-width: 640px; }
+.jx-pack__photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(12px, 1.4vw, 20px); margin-bottom: clamp(32px, 4vw, 56px); }
+.jx-pack__photos button { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; min-width: 0; }
+.jx-pack__photos img { display: block; width: 100%; height: auto; }
 .jx-pack__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: center; }
 .jx-pack__fig { margin: 0; }
 .jx-pack__fig svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; }

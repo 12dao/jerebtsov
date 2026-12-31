@@ -453,6 +453,16 @@
     };
   }
 
+  function initPackPhotos() {
+    var buttons = Array.from(document.querySelectorAll('.jx-pack__photos button'));
+    if (!buttons.length) return;
+    var photos = buttons.map(function (button) { return button.querySelector('img'); });
+    var viewer = makeLightbox(photos);
+    buttons.forEach(function (button, index) {
+      button.addEventListener('click', function () { viewer.open(index, button); });
+    });
+  }
+
   function initVariants() {
     var grid = document.querySelector('[data-jx-vars]');
     var data = readJSON('jx-variants');
@@ -761,6 +771,7 @@
     fitOverHeader();
     fitCrumbs();
     initCollection();
+    initPackPhotos();
     initCatalog();
     initSlider();
     initPubs();
