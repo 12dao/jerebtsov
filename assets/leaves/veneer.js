@@ -1,8 +1,13 @@
 /* Карты одного фрагмента шпона: цвет, поворот волокон на 360°, шероховатость. */
 (() => {
   'use strict';
-  const panel = document.querySelector('.jx-veneer, .v2-concept__veneer');
-  if (!panel) return;
+  const epoch = performance.now();
+  let tiltPermission;
+  document.querySelectorAll('.jx-veneer, .v2-concept__veneer').forEach(mount);
+
+function mount(panel) {
+  const series = panel.closest('[data-veneer-series]');
+  const offset = Number(panel.dataset.phase || 0) * Math.PI / 180;
   const backdrop = panel.classList.contains('v2-concept__veneer');
   const afterGallery = panel.classList.contains('jx-veneer--after-gallery');
   const images = [...panel.querySelectorAll('img')];
@@ -13,6 +18,7 @@
   const initial = Number(panel.dataset.angle);
   const radians = Math.PI / 180;
   const leaves = backdrop || panel.classList.contains('jx-veneer--leaves');
+  const pale = leaves && !panel.hasAttribute('data-dark');
 
   // Профиль хранит свои параметры. Положение руки общее для сравнения при одном угле.
   function setupLighting(collection) {
@@ -131,7 +137,7 @@
       }
       api.repaint?.();
     }
-    const page = backdrop ? 'JEREBTSOV_col_leaves.html' : location.pathname.split('/').pop();
+    const page = backdrop || series ? 'JEREBTSOV_col_leaves.html' : location.pathname.split('/').pop();
     select(window.JX_EDITS?.[page]?.lighting?.profile);
     return api;
   }
@@ -151,7 +157,7 @@
   function reflection(glint, scale) {
     const p = lighting.values;
     return [
-      p.light / 100, p.shadow / 100, p.limit / 100,
+      p.light / 100 * (leaves && !pale ? .58 : 1), p.shadow / 100, p.limit / 100,
       (glint * .82 + p.offset / 100) * scale, p.width / 200 * scale
     ];
   }
@@ -202,7 +208,7 @@
       in vec2 uv;
       uniform sampler2D rotation, roughness, veneer;
       uniform bool lighting;
-      const bool pale = ${leaves};
+      const bool pale = ${pale};
       uniform float scaleY;
       uniform vec3 strength;
       uniform vec2 band;
@@ -273,7 +279,7 @@
         }
         float luminance = dot(mix(base, screen, lit), vec3(.2126, .7152, .0722));
         float low = 1.0 - smoothstep(strength.z - .09, strength.z, luminance);
-        float skew = pale ? .16 * scaleY / beam.x : .16;
+        float skew = ${leaves} ? .16 * scaleY / beam.x : .16;
         float distanceX = abs(uv.x - .5 + skew * (uv.y - .5) - band.x);
         float dark = strength.y * low * (1.0 - smoothstep(0.0, band.y, distanceX));
         // Два слоя (свет, затем тень) в одной прозрачной текстуре.
@@ -366,7 +372,7 @@
     return (lx, ly, glint) => {
       const [sx, sy] = frameScale();
       const skew = leaves ? .16 * sy / sx : .16;
-      const mid = leaves ? .76 : .085;
+      const mid = pale ? .76 : .085;
       const [light, depth, cutoff, center, radius] = lighting ? reflection(glint, 1 / sx) : [];
       const [scale, pos, size, slope, contrast, warmth, ambient, diffuse, gain, shape, sizeB, slopeB, weight] =
         lighting ? illumination(glint, sx) : [];
@@ -414,7 +420,7 @@
             sr = 1 - (1 - red) * satin * (.06 - .06 * warmth) / total;
             sg = 1 - (1 - green) * (satin * (.06 + .08 * warmth) + grain * (.08 + .34 * warmth)) / total;
             sb = 1 - (1 - blue) * (satin * .25 * warmth + grain * (.12 + .44 * warmth)) / total;
-            const mask = leaves ? smooth((green - .41) / .31) : smooth((red - .01) / .095);
+            const mask = pale ? smooth((green - .41) / .31) : smooth((red - .01) / .095);
             lit = light * Math.min(.76, total) * mask;
           }
           const luma = (1 - lit) * (.2126 * red + .7152 * green + .0722 * blue)
@@ -475,7 +481,10 @@
     // Safari допускает запрос доступа только во время действия пользователя.
     // Координаты касания не участвуют в расчёте света.
     async function requestTilt() {
-      try { denied = await sensor.requestPermission() !== 'granted'; }
+      try {
+        tiltPermission ??= sensor.requestPermission();
+        denied = await tiltPermission !== 'granted';
+      }
       catch { denied = true; }
       listen();
     }
@@ -546,8 +555,12 @@
       scroll = .14 * Math.sin(Math.PI * ((innerHeight - top) / (innerHeight + height) - .5));
     }
     if (backdrop) scrollPosition();
-    let glint = 0, targetGlint = 0;
-    let angle = initial, goal = initial, frame = 0, last = 0, visible = true;
+    // Все образцы идут по общим часам, даже если один из них был вне экрана.
+    const cycle = 2 * Math.PI / 6800;
+    const seriesPhase = now => offset + (now - epoch) * cycle;
+    let glint = series ? .38 * Math.sin(reduce.matches ? offset : seriesPhase(performance.now())) : 0;
+    let targetGlint = glint;
+    let angle = initial + 360 * glint, goal = angle, frame = 0, last = 0, visible = true;
     function requestPaint() {
       if (visible && !document.hidden && !frame) frame = requestAnimationFrame(paint);
     }
@@ -562,7 +575,7 @@
       }
       const dt = last ? Math.min(now - last, 100) : 16;
       if (auto) {
-        phase += dt * 2 * Math.PI / 6800;
+        phase = series ? seriesPhase(now) : phase + dt * cycle;
         const center = tilt + scroll;
         const amplitude = Math.max(.08, .38 - .6 * Math.abs(center));
         targetGlint = Math.max(-.56, Math.min(.56, center + amplitude * Math.sin(phase)));
@@ -655,9 +668,9 @@
     panel.addEventListener('blur', resume);
     const setTiltVisible = trackTilt(value => {
       tilt = value;
-      if (reduce.matches && !backdrop && !manual) lighting.aim(value);
+      if (reduce.matches && !backdrop && !manual) lighting.aim(series ? .38 * Math.sin(offset) + .38 * value : value);
       else requestPaint();
-    }, surface);
+    }, series || surface);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) requestPaint();
       else {
@@ -717,7 +730,7 @@
     else document.addEventListener('DOMContentLoaded', resolve, {once: true});
   });
   // К моменту загрузки iframe content.js уже подготовил модель редактора.
-  if (!backdrop && lighting && window !== parent) window.addEventListener('load', () => {
+  if (!backdrop && !series && lighting && window !== parent) window.addEventListener('load', () => {
     if (window.jxModel) window.jxModel.lighting = lighting;
   }, {once: true});
   async function loadMaps() {
@@ -738,4 +751,5 @@
       loadMaps();
     }, {rootMargin: '180px 0px'}).observe(panel);
   } else loadMaps();
+}
 })();

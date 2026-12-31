@@ -24,6 +24,8 @@ def share_cover(name, section):
     if name.startswith('index'):
         return 'assets/horses/share-horses.jpg', 'Кони с золотой инкрустацией на дубовых панелях HORSES мастерской JEREBTSOV'
     key = name.removeprefix('JEREBTSOV_').removesuffix('.html')
+    if key == 'materials-leaves':
+        return 'assets/share/col_leaves.jpg', 'LEAVES · JEREBTSOV'
     if key.startswith(('col_', 'product_', 'project_')) or key == 'starsky':
         return f'assets/share/{key}.jpg', f'{section} · JEREBTSOV'
     if key.startswith('projects'):
@@ -363,7 +365,7 @@ import hashlib
 def asset_ver(path):
     return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
 
-ASSET_RX = re.compile(r'(\./assets/(?:site\.css|workshop\.css|catalog-wide\.css|(?:projects|acoustic)\.(?:css|js)|content\.js|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-sand|-brown(?:-light)?)?\.svg|leaves/veneer\.(?:css|js)|horses/espresso\.webp|(?:leaves|horses|dune)/(?:wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
+ASSET_RX = re.compile(r'(\./assets/(?:site\.css|workshop\.css|catalog-wide\.css|(?:projects|acoustic)\.(?:css|js)|content\.js|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-sand|-brown(?:-light)?)?\.svg|leaves/(?:veneer\.(?:css|js)|wood-(?:60|86)\.webp)|horses/espresso\.webp|(?:leaves|horses|dune)/(?:wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
 def bust(s):
     s = s.replace('© 2026 Jerebtsov', '© 2027 Jerebtsov')   # год в подвале
     if './assets/content.js' not in s:
