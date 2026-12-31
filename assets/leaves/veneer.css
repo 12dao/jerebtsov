@@ -114,10 +114,17 @@
   --shine: rgb(255 254 249 / var(--gold-amount, .57));
   --edge: var(--gold-core, 10.5%);
   --beam: linear-gradient(108deg,
-    transparent 0%, var(--shine) calc(50% - var(--edge)),
-    var(--shine) calc(50% + var(--edge)), transparent 100%);
+    transparent var(--glint-fade, 0%), var(--shine) calc(50% - var(--edge)),
+    var(--shine) calc(50% + var(--edge)), transparent calc(100% - var(--glint-fade, 0%)));
   background-image: var(--beam);
   background-size: var(--gold-width, 126cqw) 100%;
+}
+.jx-veneer--dune::after {
+  /* На краях слоя наклонный блик должен полностью затухнуть.
+     Утраиваем длину градиента с учётом наклона 18° и оставляем свет в средней трети. */
+  --glint-fade: calc(100% / 3);
+  --edge: calc(var(--gold-core, 10.5%) / 3);
+  background-size: calc(3 * var(--gold-width, 126cqw) + 200cqh * tan(18deg)) 100%;
 }
 /* Волокна инкрустации перпендикулярны шпону. Рассеянный свет сохраняет
    тёплый оттенок золота за пределами движущегося отражения. */
