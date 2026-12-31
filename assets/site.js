@@ -135,7 +135,12 @@
     if (after && after.parentNode === inner) inner.insertBefore(el, after.nextSibling);
     else inner.insertBefore(el, inner.querySelector('.burger'));
   }
-  // В общей шапке оставляем только выбор языка.
+  function languageLinks() {
+    return group('jx-lang', [
+      { label: 'RU', href: setLangUrl('ru'), on: lang === 'ru', click: function () { remember('ru'); } },
+      { label: 'EN', href: setLangUrl('en'), on: lang === 'en', click: function () { remember('en'); } }
+    ]);
+  }
   function buildSwitches() {
     var inner = document.querySelector('.header__inner');
     if (document.documentElement.dataset.jxMain === 'v6') {
@@ -144,10 +149,79 @@
         a.href = withLang(home + '?hero=6');
       });
     }
-    place(group('jx-lang', [
-      { label: 'RU', href: setLangUrl('ru'), on: lang === 'ru', click: function () { remember('ru'); } },
-      { label: 'EN', href: setLangUrl('en'), on: lang === 'en', click: function () { remember('en'); } }
-    ]), document.querySelector('[data-jx-lang]'), inner && inner.querySelector('nav'));
+    place(languageLinks(), document.querySelector('[data-jx-lang]'), inner && inner.querySelector('nav'));
+  }
+
+  function initMobileMenu() {
+    const header = document.querySelector('.jx-top__in, .jx-header .header__inner');
+    if (!header || !window.HTMLDialogElement) return;
+    const logo = header.querySelector('.jx-top__logo, .header__logo');
+    const main = header.querySelectorAll('nav a');
+    if (!logo || main.length < 3) return;
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'jx-menu-toggle';
+    toggle.setAttribute('aria-label', lang === 'en' ? 'Open menu' : 'Открыть меню');
+    toggle.setAttribute('aria-haspopup', 'dialog');
+    toggle.setAttribute('aria-controls', 'jx-mobile-menu');
+    toggle.setAttribute('aria-expanded', 'false');
+    header.append(toggle);
+    const menu = document.createElement('dialog');
+    menu.id = 'jx-mobile-menu';
+    menu.className = 'jx-mobile-menu';
+    menu.setAttribute('aria-label', lang === 'en' ? 'Main menu' : 'Главное меню');
+    menu.innerHTML = '<div class="jx-mobile-menu__bar"><button type="button" class="jx-menu-toggle" autofocus></button></div><nav></nav>';
+    const close = menu.querySelector('button');
+    close.setAttribute('aria-label', lang === 'en' ? 'Close menu' : 'Закрыть меню');
+    close.onclick = () => menu.close();
+    const home = logo.cloneNode(true);
+    home.className = 'jx-mobile-menu__home';
+    home.setAttribute('aria-label', lang === 'en' ? 'Home' : 'Главная');
+    close.before(home);
+
+    // Собираем ссылки при открытии, чтобы сохранить текущий фильтр каталога и язык.
+    const nav = menu.querySelector('nav');
+    function openMenu() {
+      nav.replaceChildren(main[0].cloneNode(true));
+      const categories = document.createElement('div');
+      const sections = document.querySelectorAll('.jx-catalog-nav a');
+      if (sections.length) {
+        sections.forEach(a => categories.append(a.cloneNode(true)));
+      } else {
+        [['Стеновые панели', 'catalog.html#panels'], ['Мебель', 'catalog.html#furniture'],
+         ['Проекты', 'projects.html']].forEach(([name, path]) => {
+          const a = document.createElement('a');
+          a.href = withLang('./JEREBTSOV_' + path);
+          a.textContent = tr(name);
+          categories.append(a);
+        });
+      }
+      nav.append(categories);
+      const info = document.querySelectorAll('nav.jx-foot__col a[href*="JEREBTSOV_info"]');
+      if (info.length) {
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = main[1].textContent;
+        details.append(summary);
+        info.forEach(a => details.append(a.cloneNode(true)));
+        nav.append(details);
+      } else nav.append(main[1].cloneNode(true));
+      nav.append(main[2].cloneNode(true), languageLinks());
+      toggle.setAttribute('aria-expanded', 'true');
+      menu.showModal();
+      menu.scrollTop = 0;
+    }
+    toggle.onclick = openMenu;
+    menu.addEventListener('click', e => {
+      if (e.target.closest('a')) menu.close();
+    });
+    menu.addEventListener('close', () => toggle.setAttribute('aria-expanded', 'false'));
+    window.addEventListener('resize', () => {
+      if (menu.open && !toggle.offsetWidth) menu.close();
+    });
+    document.body.append(menu);
+    document.documentElement.classList.add('jx-mobile-ready');
   }
 
   /* ---------- Базовая шапка поверх страницы: место под неё ----------
@@ -180,7 +254,8 @@
       var rects = r.getClientRects(), top = null;
       for (var k = 0; k < rects.length; k++) if (rects[k].height > 0) { top = rects[k].top; break; }
       if (top == null) return;
-      var delta = gap - (top - nav.getBoundingClientRect().bottom);
+      var edge = nav.offsetHeight ? nav : nav.closest('.jx-top');
+      var delta = gap - (top - edge.getBoundingClientRect().bottom);
       if (Math.abs(delta) < 1) return;
       c.style.marginTop = (parseFloat(getComputedStyle(c).marginTop) || 0) + delta + 'px';
     }
@@ -306,7 +381,7 @@
     var title = slug === 'horses' ? 'Horses' : 'Dune';
     var css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './assets/leaves/veneer.css?v=c7c1f1d5';
+    css.href = './assets/leaves/veneer.css?v=ce2166d3';
     css.onload = function () {
       header.classList.add('jx-top--photo', 'jx-top--dark-wood');
       main.insertAdjacentHTML('afterbegin',
@@ -315,7 +390,7 @@
         '<img src="' + root + 'angle.png?v=' + maps[1] + '" alt="" hidden>' +
         '<img src="' + root + 'roughness.webp?v=' + maps[2] + '" alt="" hidden></div>');
       var light = document.createElement('script');
-      light.src = './assets/leaves/veneer.js?v=34cbd91f';
+      light.src = './assets/leaves/veneer.js?v=da5fcad3';
       document.head.appendChild(light);
     };
     document.head.appendChild(css);
@@ -335,7 +410,7 @@
     var v = new Viewer(el, frames, opts);
     var lb = initVariants();
     document.addEventListener('keydown', function (e) {
-      if ((lb && lb.open()) || (zoom && zoom.isOpen())) return;
+      if ((lb && lb.open()) || (zoom && zoom.isOpen()) || e.target.closest?.('.jx-mobile-menu')) return;
       if (e.key === 'ArrowRight') v.go(v.i + 1);
       if (e.key === 'ArrowLeft') v.go(v.i - 1);
     });
@@ -524,6 +599,53 @@
     // каждый кадр ведёт на свою страницу каталога: и подпись со стрелкой, и само фото
     var frame = root.querySelector('.v2-frame');
     if (frame) frame.addEventListener('click', function () { location.href = withLang(slides[i].getAttribute('data-href')); });
+    // На телефоне верхний край кадра находится прямо под шапкой. Смотрим
+    // две небольшие области исходного фото с учётом обрезки object-fit: cover.
+    const header = hero === '7' && document.querySelector('.jx-top');
+    function fitSlideHeader() {
+      if (!header) return;
+      const photo = slides[i].querySelector('img');
+      const button = header.querySelector('.jx-menu-toggle');
+      if (!button?.offsetWidth || getComputedStyle(header).position !== 'absolute') {
+        header.classList.remove('jx-top--slide', 'is-dark-logo', 'is-dark-right', 'is-light-right');
+        return;
+      }
+      if (!photo?.naturalWidth) return;
+      const box = photo.getBoundingClientRect();
+      const scale = Math.max(box.width / photo.naturalWidth, box.height / photo.naturalHeight);
+      if (!scale) return;
+      const sample = document.createElement('canvas');
+      sample.width = sample.height = 8;
+      const ctx = sample.getContext('2d', {willReadFrequently: true});
+      function isDark(node) {
+        const area = node.getBoundingClientRect();
+        const x = (area.left - box.left + (photo.naturalWidth * scale - box.width) / 2) / scale;
+        const y = (area.top - box.top + (photo.naturalHeight * scale - box.height) / 2) / scale;
+        ctx.drawImage(photo, x, y, area.width / scale, area.height / scale, 0, 0, 8, 8);
+        const data = ctx.getImageData(0, 0, 8, 8).data;
+        let brightness = 0;
+        for (let k = 0; k < data.length; k += 4) {
+          brightness += .2126 * data[k] + .7152 * data[k+1] + .0722 * data[k+2];
+        }
+        return brightness / 64 < 140;
+      }
+      header.classList.add('jx-top--slide');
+      try {
+        const right = isDark(button);
+        header.classList.toggle('is-dark-logo', isDark(header.querySelector('.jx-top__logo')));
+        header.classList.toggle('is-dark-right', right);
+        header.classList.toggle('is-light-right', !right);
+      } catch {
+        // Если стороннее фото запрещает чтение пикселей, оставляем светлую подложку.
+        header.classList.remove('is-dark-logo', 'is-dark-right', 'is-light-right');
+      }
+    }
+    if (header) {
+      root.addEventListener('load', e => {
+        if (slides[i].contains(e.target)) fitSlideHeader();
+      }, true);
+      window.addEventListener('resize', fitSlideHeader);
+    }
     // кадры со 2-го ждут в data-src/data-srcset (tools/optimize.py), чтобы не мешать первому
     function wake(s) {
       var im = s && s.querySelector('img[data-src]');
@@ -540,6 +662,7 @@
       dots(n, i);
       wake(slides[i]); if (document.readyState === 'complete') wake(slides[(i + 1) % n]);
       slides.forEach(function (s, j) { s.classList.toggle('is-on', j === i); s.setAttribute('aria-hidden', j === i ? 'false' : 'true'); });
+      fitSlideHeader();
       if (cap) {
         var s = slides[i];
         cap.innerHTML = '';
@@ -634,6 +757,7 @@
     if (lang === 'en') translatePage();
     if (window.jxContent) window.jxContent(lang);
     buildSwitches();
+    initMobileMenu();
     fitOverHeader();
     fitCrumbs();
     initCollection();

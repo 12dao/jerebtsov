@@ -9,11 +9,6 @@
   user-select: none;
   -webkit-user-select: none;
 }
-/* На Dune тонкая тёмная кромка отделяет белые буквы от золотых жил. */
-body:has(.jx-veneer--dune) .jx-top--dark-wood a {
-  text-shadow: 0 0 1px #1d130d, 0 0 2px #1d130d, 0 0 4px #1d130d;
-  filter: drop-shadow(0 0 1.5px #1d130d);
-}
 .jx-veneer + .container > .jx-col__top { padding-top: var(--jx-line-gap); }
 /* Привязываем светлую растяжку к шапке, включая строки меню на телефоне. */
 body:has(.jx-veneer--leaves) .jx-top--photo::before {
@@ -21,13 +16,6 @@ body:has(.jx-veneer--leaves) .jx-top--photo::before {
   background: linear-gradient(180deg, #fffdf8, rgb(255 253 248 / 76%) 42%,
     rgb(255 253 248 / 24%) 76%, transparent);
   opacity: var(--leaves-menu, .72);
-}
-/* Leaves — тонкий светлый край не даёт швам сливаться с буквами. */
-body:has(.jx-veneer--leaves) .jx-top--photo :is(.jx-top__nav, .jx-sw) a {
-  text-shadow: 0 0 1px #ecdac1, 0 0 2px #ecdac1, 0 0 3px #ecdac1;
-}
-body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
-  filter: brightness(0) drop-shadow(0 0 1.5px #ecdac1);
 }
 /* Белая шапка на тёмном шпоне Dune и Horses. */
 .jx-top.jx-top--dark-wood::before { content: none; background: none; }
@@ -173,24 +161,6 @@ body:has(.jx-veneer--leaves) .jx-top--photo .jx-top__logo img {
   filter: blur(.6px);
 }
 @media (pointer: fine) { .jx-veneer[role="slider"] { cursor: ew-resize; } }
-.jx-veneer__tilt {
-  position: absolute;
-  z-index: 3;
-  right: 12px;
-  bottom: 10px;
-  min-height: 36px;
-  padding: 0 15px;
-  border: 1px solid rgb(255 255 255 / 55%);
-  border-radius: 100px;
-  background: rgb(32 26 22 / 78%);
-  color: #fff;
-  font: 400 10px/1.3 var(--jx-sans);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-.jx-veneer__tilt[hidden] { display: none; }
-.jx-veneer__tilt::before { content: ""; position: absolute; inset: -4px 0; }
-.jx-veneer__tilt:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .jx-veneer:focus-visible { outline: 2px solid var(--jx-ink); outline-offset: -4px; }
 /* На остальных страницах fitCrumbs() привязывает крошки прямо к меню. */
 .jx-veneer + .container > .jx-crumbs {

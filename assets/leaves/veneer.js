@@ -228,7 +228,7 @@
         float shine = min(0.30, 1.25 * sheen);
         vec3 tint = vec3(1.0, 0.92, 0.82);
         if (!lighting) {
-          color = vec4(tint, shine);
+          color = vec4(tint * shine, shine);
           return;
         }
         // Повторяем CSS-фильтр шпона и экранное наложение света.
@@ -282,8 +282,8 @@
         float dark = strength.y * low * (1.0 - smoothstep(0.0, band.y, distanceX));
         // Два слоя (свет, затем тень) в одной прозрачной текстуре.
         float white = lit * (1.0 - dark);
-        float alpha = white + dark;
-        color = vec4(screen * white / max(alpha, .000001), alpha);
+        // Отдаём уже умноженный на прозрачность цвет, в том числе в WebKit.
+        color = vec4(screen * white, white + dark);
       }`);
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error('Veneer shader');
@@ -475,17 +475,17 @@
     if (!lighting || !sensor || !window.isSecureContext || !window.DOMMatrix ||
         !matchMedia('(pointer: coarse)').matches) return;
 
-    let neutral, screenAngle, lastTilt, button, denied = false;
-    function dismiss() {
-      if (!button) return;
-      button.remove();
-      button = null;
-      panel.setAttribute('role', 'slider');
-      panel.tabIndex = 0;
+    let neutral, screenAngle, lastTilt, denied = false;
+    // Safari допускает запрос доступа только во время действия пользователя.
+    // Координаты касания не участвуют в расчёте света.
+    async function requestTilt() {
+      try { denied = await sensor.requestPermission() !== 'granted'; }
+      catch { denied = true; }
+      listen();
     }
     function orient({alpha, beta, gamma}) {
       if (!Number.isFinite(beta) || !Number.isFinite(gamma)) return;
-      dismiss();
+      if (!neutral) panel.removeEventListener('click', requestTilt);
       if (lighting.controls?.lock.checked) return;
       const direction = screen.orientation?.angle ?? window.orientation ?? 0;
       // Порядок поворотов устройства Z–X–Y. Относительная нормаль к экрану
@@ -514,24 +514,7 @@
       if (inView && !document.hidden && !denied) window.addEventListener('deviceorientation', orient);
     }
     if (typeof sensor.requestPermission === 'function') {
-      // Кнопка нужна только до разрешения. Если доступ уже есть, её уберёт первый отсчёт.
-      button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'jx-veneer__tilt';
-      button.textContent = lighting.tr('Включить гироскоп', 'Enable tilt');
-      // Не показываем кнопку на миг при автоматической выдаче показаний.
-      button.hidden = true;
-      setTimeout(() => { if (button) button.hidden = false; }, 500);
-      button.onclick = async () => {
-        button.disabled = true;
-        try { denied = await sensor.requestPermission() !== 'granted'; }
-        catch { denied = true; }
-        dismiss();
-        listen();
-      };
-      panel.removeAttribute('role');
-      panel.removeAttribute('tabindex');
-      panel.append(button);
+      panel.addEventListener('click', requestTilt, {once: true});
     }
     document.addEventListener('visibilitychange', listen);
     listen();
@@ -548,7 +531,7 @@
     if (!panel.querySelector('.jx-veneer__panels')) fitWood(wood);
     let canvas = document.createElement('canvas');
     let draw;
-    const gl = canvas.getContext('webgl2', {premultipliedAlpha: false, antialias: false, depth: false});
+    const gl = canvas.getContext('webgl2', {premultipliedAlpha: true, antialias: false, depth: false});
     if (gl) {
       try { draw = gpu(canvas, gl); } catch { /* Используем Canvas 2D. */ }
     }
