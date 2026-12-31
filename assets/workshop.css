@@ -62,14 +62,6 @@
     background: linear-gradient(90deg, rgb(103 74 50 / 9%) 1px, transparent 1px) left top / calc(100% / 6) 100% repeat-x;
     box-shadow: 1px 0 rgb(103 74 50 / 9%);
   }
-  .jx-about .workshop__history { position: relative; isolation: isolate; }
-  .jx-about .workshop__history::before {
-    content: ""; position: absolute; z-index: -1; pointer-events: none;
-    right: calc(min(50vw, 576px) - 50vw - 16px); width: 100vw;
-    top: 0; bottom: calc(-1 * var(--workshop-bottom));
-    background: center / 100% 100% no-repeat url('./dune/drawing.svg?v=faa84028');
-    opacity: .18;
-  }
   .jx-about .workshop__spread > p { font-size: clamp(14px, 1.36vw, 15.5px); }
   .jx-about .workshop__spread h2 { overflow-wrap: anywhere; }
 }
