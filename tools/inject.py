@@ -177,9 +177,29 @@ with open(os.path.join(os.path.dirname(__file__), 'gallery_arrows.json'), encodi
     WHITE_ARROWS = json.load(f)
 GALLERY_RX = re.compile(r'(<script type="application/json" id="jx-gallery">)(.*?)(</script>)', re.S)
 
-def gallery_colors(match):
-    frames = json.loads(match[2])
-    for frame in frames:
+# В выгрузке каталога у разных видео бывает общая обложка коллекции.
+# Привязываем кадры к файлам роликов независимо от порядка слайдов.
+VIDEO_POSTERS = {
+    'jww7hjuuuyd80pwotrk61ibwwq27anr5.mp4': 'dune-sample.webp',
+    '71c3q7jalff29px76r5kjy2eg28z4oa1.mp4': 'dune-side.webp',
+    'a2yr591u795df5eyg5nn7t0orry29w5l.mp4': 'dune-front.webp',
+    'afqz1rj834419jx0hmqfeodwlqq82fbp.mp4': 'dune-cabinet.webp',
+}
+
+def gallery_media(match):
+    frames = []
+    seen = set()
+    for frame in json.loads(match[2]):
+        if frame['type'] == 'video':
+            poster = VIDEO_POSTERS.get(os.path.basename(frame['src']))
+            if poster:
+                # Один ролик может прийти и из каталога, и из проектов.
+                if frame['src'] in seen:
+                    continue
+                seen.add(frame['src'])
+                frame['poster'] = './assets/posters/' + poster
+                frame.pop('thumb', None)
+        frames.append(frame)
         src = (frame.get('poster') or frame.get('thumb')) if frame['type'] == 'video' else frame['src']
         tone = WHITE_ARROWS.get(os.path.basename(src or ''))
         if tone:
@@ -250,7 +270,7 @@ def fix(name, s):
     if name.startswith(('JEREBTSOV_col_', 'JEREBTSOV_product_')) or name == 'JEREBTSOV_starsky.html':
         s = re.sub(r'<div class="container">' + CATALOG_NAV_RX.pattern + r'</div>\n?', '', s)
         s = re.sub(r'(?m)^[ \t]*' + CATALOG_NAV_RX.pattern + r'\n?', '', s)
-        s = GALLERY_RX.sub(gallery_colors, s)
+        s = GALLERY_RX.sub(gallery_media, s)
     else:
         s = put_catalog_nav(s)
     if './assets/site.js' not in s:
