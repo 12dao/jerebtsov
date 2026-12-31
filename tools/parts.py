@@ -64,7 +64,7 @@ PROJECT_ENTRY = ('./JEREBTSOV_projects.html', 'Проекты',
                  './JEREBTSOV_projects_files/gi35hnvcbwj8dczrkyv5szboxyged2nn.webp')
 
 def catalog_nav(section='catalog'):
-    """Единое меню каталога, проектов и карточек. На входе ни один пункт не выделен."""
+    """Единое меню каталога и проектов. На входе ни один пункт не выделен."""
     catalog = section == 'catalog'
     prefix = '' if catalog else './JEREBTSOV_catalog.html'
     items = [(key, prefix + '#' + key, name) for key, name, _ in ENTRY]

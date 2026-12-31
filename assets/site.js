@@ -274,6 +274,9 @@
     this.count.textContent = (k + 1) + ' / ' + n;
     this.count.hidden = n < 2;
     this.prev.hidden = this.next.hidden = n < 2;
+    // У каждой стрелки один цвет по всей длине, включая наведение.
+    this.prev.classList.toggle('is-white', f.whiteArrows === 'left' || f.whiteArrows === 'both');
+    this.next.classList.toggle('is-white', f.whiteArrows === 'right' || f.whiteArrows === 'both');
     this.thumbs.querySelectorAll('.jx-thumb').forEach(function (b, j) { b.classList.toggle('is-on', j === k); });
     var on = this.thumbs.children[k];
     if (on && on.scrollIntoView && this.thumbs.scrollWidth > this.thumbs.clientWidth) {

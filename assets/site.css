@@ -358,7 +358,13 @@ html[data-jx-start="furniture"] #g-furniture { display: block; }
 }
 
 /* ---------- Страница коллекции ---------- */
+:root { --jx-banner-height: max(172px, min(26.4vw, 39.6vh)); }
+@media (max-width: 720px) and (orientation: portrait) {
+  :root { --jx-banner-height: max(172px, 44.55vw); }
+}
 .jx-col { padding-bottom: 40px; }
+.jx-col > .container:first-child > .jx-col__top,
+.st-hero + .container > .jx-col__top { padding-top: var(--jx-line-gap); }
 .jx-col__top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 64px; align-items: start; }
 /* Описание центрируется по кадру. Миниатюры занимают следующую строку. */
 @media (min-width: 1025px) {
@@ -429,27 +435,12 @@ html[data-jx-start="furniture"] #g-furniture { display: block; }
 .jx-lb__arrow--prev { left: 8px; }
 .jx-lb__arrow--next { right: 8px; }
 
-/* Каждая стрелка инвертирует яркость только вдоль своего контура.
-   Слабое размытие сглаживает фактуру, высокий контраст даёт чёрный или белый.
-   Работает и поверх внешних фотографий и видео без чтения пикселей в JS. */
-@media (forced-colors: none) {
-  @supports (backdrop-filter: invert(1)) or (-webkit-backdrop-filter: invert(1)) {
-    :is(.jx-stage--square .jx-stage__arrow, .jx-lb__arrow) svg { visibility: hidden; }
-    :is(.jx-stage--square .jx-stage__arrow, .jx-lb__arrow)::before {
-      content: ""; position: absolute; width: 20px; height: 60px;
-      clip-path: polygon(92% 1%, 98% 2%, 13% 50%, 98% 98%, 92% 99%, 6% 50%);
-      -webkit-backdrop-filter: blur(6px) grayscale(1) contrast(1000) invert(1);
-      backdrop-filter: blur(6px) grayscale(1) contrast(1000) invert(1);
-    }
-    :is(.jx-stage__arrow--next, .jx-lb__arrow--next)::before { transform: scaleX(-1); }
-    @media (max-width: 600px) {
-      .jx-stage--square .jx-stage__arrow::before { width: 14px; height: 44px; }
-    }
-  }
-  @supports not ((backdrop-filter: invert(1)) or (-webkit-backdrop-filter: invert(1))) {
-    :is(.jx-stage--square .jx-stage__arrow, .jx-lb__arrow) { color: white; mix-blend-mode: difference; }
-  }
-}
+/* В галерее цвет каждой стрелки задан для всего кадра, без инверсии пикселей. */
+.jx-stage--square .jx-stage__arrow, .jx-lb__arrow { color: #000; }
+.jx-stage--square .jx-stage__arrow.is-white { color: #fff; }
+.jx-stage--square .jx-stage__arrow { transition: translate .2s ease; }
+.jx-stage--square .jx-stage__arrow svg { stroke-width: 1.4; }
+.jx-stage--square .jx-stage__arrow:is(:hover, :focus-visible) svg { stroke-width: 2; }
 @media (max-width: 1100px) { .jx-vars__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
   .jx-vars { margin-top: 48px; }
@@ -853,7 +844,7 @@ html.jx-adaptive :is(.v2-reviews__nav, .reviews-v2__nav) {
 html.jx-adaptive :is(.v2-reviews__nav, .reviews-v2__nav) button {
   pointer-events: auto; width: var(--rev-side); height: 56px;
 }
-html.jx-adaptive .v2-reviews__nav svg { width: 13px; height: 38px; stroke-width: 1.9; }
+html.jx-adaptive .v2-reviews__nav svg { width: 22px; height: 70px; stroke-width: 1.1; }
 html.jx-adaptive .reviews-v2 { --rev-side: 40px; --rev-pad: 20px; padding-inline: var(--rev-side); }
 html.jx-adaptive .reviews-v2__counter { display: none; }
 html.jx-adaptive .reviews-v2__arrow svg { width: 30px; height: 30px; }
@@ -1053,6 +1044,9 @@ body :is(.jx-desc__body, .info-list, .dark-spec__list, .detail-product__params) 
   scroll-margin-top: 24px;
   text-wrap: pretty;
 }
+.jx-desc--split .jx-dl dt { font-weight: 600; color: var(--jx-ink); }
+.jx-desc--split { padding-block: 32px; }
+.jx-desc--split + :is(.jx-vars, .jx-specs.jx-desc) { margin-top: 0; }
 .jx-desc--split > section { padding: 0; margin: 0; }
 .jx-desc--split h2 { margin: 0 0 24px; }
 @media (min-width: 701px) {
@@ -1076,7 +1070,21 @@ html.jx-seen .jx-pre { display: none !important; }
 .jx-foot__bottom, .jx-foot__bottom span, .jx-foot__bottom a { color: var(--jx-foot-text) !important; font: var(--jx-cap) !important; letter-spacing: .04em !important; }
 .jx-foot__bottom a:is(:hover, :focus-visible) { color: #fff !important; text-decoration: underline; text-underline-offset: .25em; }
 .jx-faq .faq-v2__question { padding: 20px 0; }
-.jx-faq .faq-v2__question-text { font: var(--jx-t3); }
+html :is(.jx-faq, .v2-faq) .faq-v2__question-text {
+  font: var(--jx-t3);
+  font-size: calc(var(--jx-fs-2) + 2px);
+  transition: color .18s, text-shadow .18s;
+}
+:is(.jx-faq, .v2-faq) .faq-v2__question:is(:hover, :focus-visible, [aria-expanded="true"]) .faq-v2__question-text {
+  color: var(--jx-bronze);
+  text-shadow: .35px 0 currentColor;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .22em;
+}
+:is(.jx-faq, .v2-faq) .faq-v2__question:is(:hover, :focus-visible) .faq-v2__question-icon svg {
+  stroke-width: 2;
+}
 .jx-faq .faq-v2__answer-inner { font: var(--jx-text); color: #1a1a1a; }
 .sg-arrow { border: 0 !important; background: none !important; }
 @media (max-width: 600px) {

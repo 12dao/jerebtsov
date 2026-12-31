@@ -4,7 +4,7 @@
 /* Match the Leaves panorama, keeping the console below the navigation. */
 .st-hero {
   position: relative; overflow: hidden;
-  height: min(32vw, 48vh); min-height: 186px; background: #392b27;
+  height: var(--jx-banner-height); background: #392b27;
 }
 .st-hero img {
   position: absolute; width: 100%; height: 100%;
@@ -14,7 +14,6 @@
   .st-hero img { object-position: 50% min(0px, 118px - 19.5vw); }
 }
 @media (max-width: 720px) and (orientation: portrait) {
-  .st-hero { height: 54vw; }
   .st-hero img { width: 132%; max-width: none; left: -18%; object-position: 50% min(0px, 104px - 25.8vw); }
 }
 @media (max-width: 480px), (max-height: 530px) and (orientation: landscape) {

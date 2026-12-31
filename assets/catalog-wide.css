@@ -6,7 +6,7 @@
 .jx-cat__home { margin: 16px 0 0; }
 .jx-cat__group {
   --jx-card-gap: clamp(18px, 5.7%, 64px);
-  margin: var(--jx-card-gap) 0 0;
+  margin: calc(var(--jx-card-gap) / 2) 0 0;
 }
 .jx-catalog-nav ul { flex-wrap: nowrap; align-items: center; }
 .jx-catalog-nav li { display: flex; }

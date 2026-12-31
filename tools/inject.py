@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Общие правки во все страницы тестового сайта: красный фавикон,
 assets/site.css + site.js + словарь EN, ссылки каталога, видео с рабочего сайта."""
-import glob, os, re, sys
+import glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from faq import put_faq, CHEV, put_side_item, build_page, FAQ_PAGE
 from pack import put_pack
@@ -107,10 +107,6 @@ HEADER_RX = re.compile(r'<header class="(?:header header--glass[^"]*|jx-top[^"]*
 
 def put_header(name, s):
     header = header_html(name)
-    # Обе строки меню над шпоном. При повторной сборке меню уже находится в шапке.
-    if 'class="jx-veneer ' in s and (nav := CATALOG_NAV_RX.search(s)):
-        s = s[:nav.start()] + s[nav.end():].removeprefix('\n')
-        header = header.replace('</header>', f'  <div class="container">{nav[0]}</div>\n</header>')
     return HEADER_RX.sub(lambda m: header, s, count=1)
 
 # «Вопросы и ответы»: без номеров, фирменная стрелка вместо круглой галочки (на всех страницах)
@@ -175,6 +171,25 @@ def put_catalog_nav(s):
         return s
     return s.replace('</head>', '<link rel="stylesheet" href="./assets/catalog-wide.css">\n</head>', 1)
 
+# Цвета рассчитаны по светлоте левого и правого края фотографий и постеров.
+# Для внешних файлов браузер не разрешает читать пиксели через canvas.
+with open(os.path.join(os.path.dirname(__file__), 'gallery_arrows.json'), encoding='utf-8') as f:
+    WHITE_ARROWS = json.load(f)
+GALLERY_RX = re.compile(r'(<script type="application/json" id="jx-gallery">)(.*?)(</script>)', re.S)
+
+def gallery_colors(match):
+    frames = json.loads(match[2])
+    for frame in frames:
+        src = (frame.get('poster') or frame.get('thumb')) if frame['type'] == 'video' else frame['src']
+        tone = WHITE_ARROWS.get(os.path.basename(src or ''))
+        if tone:
+            frame['whiteArrows'] = tone
+        else:
+            frame.pop('whiteArrows', None)
+    multiline = '\n' in match[2]
+    content = json.dumps(frames, ensure_ascii=False, indent=2 if multiline else None).replace('</', '<\\/')
+    return match[1] + ('\n' + content + '\n' if multiline else content) + match[3]
+
 def fix(name, s):
     s = put_header(name, s)
     if name == 'JEREBTSOV_contact.html':
@@ -232,7 +247,12 @@ def fix(name, s):
     # подключение общих файлов
     if './assets/site.css' not in s:
         s = s.replace('</head>', HEAD_SNIP + '</head>', 1)
-    s = put_catalog_nav(s)
+    if name.startswith(('JEREBTSOV_col_', 'JEREBTSOV_product_')) or name == 'JEREBTSOV_starsky.html':
+        s = re.sub(r'<div class="container">' + CATALOG_NAV_RX.pattern + r'</div>\n?', '', s)
+        s = re.sub(r'(?m)^[ \t]*' + CATALOG_NAV_RX.pattern + r'\n?', '', s)
+        s = GALLERY_RX.sub(gallery_colors, s)
+    else:
+        s = put_catalog_nav(s)
     if './assets/site.js' not in s:
         i = s.rfind('</body>')
         s = s[:i] + BODY_SNIP + s[i:]
@@ -246,7 +266,7 @@ import hashlib
 def asset_ver(path):
     return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
 
-ASSET_RX = re.compile(r'(\./assets/(?:site\.css|catalog-wide\.css|(?:projects|acoustic)\.(?:css|js)|content\.js|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-sand|-brown(?:-light)?)?\.svg|leaves/veneer\.(?:css|js)|horses/espresso\.webp|(?:leaves|horses|dune)/(?:wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
+ASSET_RX = re.compile(r'(\./assets/(?:site\.css|workshop\.css|catalog-wide\.css|(?:projects|acoustic)\.(?:css|js)|content\.js|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-sand|-brown(?:-light)?)?\.svg|leaves/veneer\.(?:css|js)|horses/espresso\.webp|(?:leaves|horses|dune)/(?:wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
 def bust(s):
     s = s.replace('© 2026 Jerebtsov', '© 2027 Jerebtsov')   # год в подвале
     if './assets/content.js' not in s:

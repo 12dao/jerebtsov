@@ -11,7 +11,7 @@
 <link rel="preload" as="image" href="./assets/img/garderobnaya.webp" fetchpriority="high">
 <link rel="preload" href="./assets/fonts/jost-v20-92zatBhPNqw73oDd4iYl.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/fonts/fonts.css">
-<link rel="stylesheet" href="./assets/site.css?v=3e3dbca2">
+<link rel="stylesheet" href="./assets/site.css?v=83040f01">
 <style>
 /* Главная V2: логотип по центру, меню с тонкой линией, одна фотография
    по центру с тонкими стрелками, слоган, «Концепция» в три колонки,
@@ -64,7 +64,8 @@ a { color: inherit; text-decoration: none; }
 
 
 /* Баннер с конём – как на основном сайте */
-.v2-banner { padding: 72px 0; border-bottom: 1px solid var(--v2-line); }
+.jx-entry.jx-entry--home { border-bottom: 0; }
+.v2-banner { padding: 0; }
 .v2-banner__in { position: relative; }
 /* рамка как у линий сайта; конь лежит поверх и выходит за неё (в картинке рамка стёрта) */
 .v2-banner__in::before { content: ""; position: absolute; left: 0; right: 0; top: 7.54%; bottom: 7.54%; border: 1px solid var(--v2-line); pointer-events: none; }
@@ -93,14 +94,25 @@ a { color: inherit; text-decoration: none; }
 .v2-faq .faq-v2__answer { display: grid; grid-template-rows: 0fr; visibility: hidden; }
 .v2-faq .faq-v2__item--open .faq-v2__answer { grid-template-rows: 1fr; visibility: visible; }
 .v2-faq .faq-v2__answer-inner { min-height: 0; overflow: hidden; font: var(--jx-text); color: #1a1a1a; letter-spacing: .1px; }
-.v2-faq .faq-v2__answer-inner::after { content: ""; display: block; height: 24px; }
+.v2-faq .faq-v2__item--open .faq-v2__answer { padding-bottom: 24px; }
 @media (prefers-reduced-motion: no-preference) {
   .v2-faq .faq-v2__answer { transition: grid-template-rows .4s cubic-bezier(.4,0,.2,1), visibility .4s; }
 }
 @media (min-width: 901px) {
-  /* Вопрос на всю строку, ответ со ссылкой во второй и третьей колонках. */
-  .v2-faq .faq-v2__answer { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 56px; }
-  .v2-faq .faq-v2__answer-inner { grid-column: 2 / -1; }
+  /* Раскрытый ответ занимает всю ширину, абзацы читаются по колонкам. */
+  .v2-faq .faq-v2__answer-inner { column-gap: clamp(32px, 5vw, 64px); }
+  .v2-faq .faq-v2__answer-inner:has(p + p):not(:has(figure)) { columns: 2; }
+  .v2-faq .faq-v2__answer-inner > p { break-inside: avoid; }
+  .v2-faq .faq-v2__answer-inner > p:last-of-type { break-after: avoid; }
+  .v2-faq .faq-v2__answer-inner:has(figure) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, min-content) 1fr;
+    align-items: start;
+    justify-items: start;
+  }
+  .v2-faq .faq-v2__answer-inner > figure { grid-area: 1 / 2 / -1; margin: 0; justify-self: center; }
+  .v2-faq .faq-v2__answer-inner:not(:has(p + p, figure)) { max-width: calc(50% - clamp(16px, 2.5vw, 32px)); }
 }
 .v2-faq .faq-v2__answer-inner p { margin: 0 0 12px; }
 .v2-faq .faq-v2__answer-inner p:last-child { margin-bottom: 0; }
@@ -116,7 +128,6 @@ a { color: inherit; text-decoration: none; }
   .v2-colgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
   .v2-colgroup + .v2-colgroup { margin-top: 36px; }
   .v2-colcard span { margin-top: 8px; letter-spacing: .14em; }
-  .v2-banner { padding: 36px 0; }
   .v2-faq { padding-bottom: 64px; }
   .v2-faq .faq-v2__question { gap: 14px; padding: 20px 0; }
   .v2-faq .faq-v2__answer-grid { grid-template-columns: 1fr; gap: 16px; }
@@ -391,6 +402,7 @@ html[data-jx-hero="7"] .v2-reviews {
   --rev-pad: 18px;
   padding-inline: calc(var(--rev-side) + 4px);
 }
+html[data-jx-hero="7"] .v2-reviews__nav button { height: 76px; }
 html[data-jx-hero="7"] .v2-reviews__nav {
   width: min(calc(100vw - 12px), 100% + 2 * var(--rev-side) + 72px);
 }
@@ -413,7 +425,7 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   }
   html[data-jx-hero="7"] .v2-frame { margin: 0 auto; max-height: none; }
   html[data-jx-hero="7"] .v2-arrow { width: 44px; color: #756c62; filter: none; }
-  html[data-jx-hero="7"] .v2-arrow svg { width: 16px; height: 52px; }
+  html[data-jx-hero="7"] :is(.v2-arrow, .v2-reviews__nav) svg { width: 16px; height: 52px; }
   html[data-jx-hero="7"] .v2-slider { touch-action: pan-y pinch-zoom; }
   html[data-jx-hero="7"] .v2-reviews { --rev-pad: 16px; }
   html[data-jx-hero="7"] .v2-review { flex-basis: calc((100% - 28px) / 2); }
@@ -445,7 +457,7 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
     width: 44px; color: white; filter: drop-shadow(0 1px 2px #000) drop-shadow(0 0 1px #000);
     transform: translateY(-50%);
   }
-  html[data-jx-hero="7"] .v2-arrow svg { width: 15px; height: 46px; stroke-width: 1.65; }
+  html[data-jx-hero="7"] :is(.v2-arrow, .v2-reviews__nav) svg { width: 15px; height: 46px; stroke-width: 1.65; }
   html[data-jx-hero="7"] .v2-cap { margin: 20px 0 0; color: white; }
   html[data-jx-hero="7"] .v2-cap a::before { inset: -21px 0 -12px; }
 }
@@ -520,9 +532,9 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
         <a class="jx-arr" href="./JEREBTSOV_info.html"><span>Подробнее</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a>
       </div>
       <div class="v2-col">
-        <h3>Природа уже все сделала</h3>
+        <h3>Природная форма</h3>
         <p>В своих проектах мы используем ценные породы древесины – Орех, Дуб и экзотические африканские породы. Добавляем художественную инкрустацию золотым лаком и металлом. Природа все сделала за нас, мы лишь придаем ей форму.</p>
-        <a class="jx-arr" href="./JEREBTSOV_catalog.html"><span>Подробнее</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a>
+        <a class="jx-arr" href="./JEREBTSOV_info.html"><span>Подробнее</span><svg class="jx-arr__i" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></a>
       </div>
       <div class="v2-col">
         <h3>Создано в тишине</h3>
@@ -601,9 +613,9 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
         });
     })();
     </script>
-<script src="./assets/i18n-en.js?v=daf321a3" defer></script>
+<script src="./assets/i18n-en.js?v=8fabcaa6" defer></script>
 <script src="./assets/edits.js" defer></script>
 <script src="./assets/content.js?v=ecbb6561" defer></script>
-<script src="./assets/site.js?v=8a2fb1c6" defer></script>
+<script src="./assets/site.js?v=1097e3c5" defer></script>
 </body>
 </html>

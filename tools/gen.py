@@ -97,7 +97,7 @@ PROJECTS = [
 
 PANEL_SPECS = [
     ('Стандартный размер', 'Ш 900 × В 1370 мм, другие размеры по спецзаказу'),
-    ('Толщина', '17 мм, с креплением 27 мм'),
+    ('Толщина', 'Панель 17 мм, с креплением 27 мм'),
     ('Материал', 'Натуральный шпон ценных пород дерева, основа МДФ'),
     ('Минимальный заказ', '6 панелей'),
     ('Срок изготовления', 'от 30 рабочих дней'),
@@ -315,8 +315,14 @@ def build_collections():
                     frames.append(f)
         # описание: первый абзац — рядом с фото, остальное — ниже
         sections, deliv = [], []
+        material = ''
         for h, body in it['faq']:
             paras, d = parse_body(body)
+            if g == 'panels':
+                for p in paras[:]:
+                    if p[:2] == ('kv', 'Материалы:'):
+                        material = p[2].rstrip('.')
+                        paras.remove(p)
             for x in d:
                 if x not in deliv:
                     deliv.append(x)
@@ -344,8 +350,15 @@ def build_collections():
             body_html += ''.join(para_html(p) for p in ps)
         # описание и характеристики — одним блоком сразу после первого экрана
         if g == 'panels':
+            specs = dict(PANEL_SPECS)
+            if material:
+                # Сохраняем вид шпона и отделку конкретной коллекции.
+                veneer, _, finish = material.partition(', ')
+                specs['Материал'] = 'Натуральный ' + veneer.lower() + ', основа МДФ'
+                if finish:
+                    specs['Материал'] += ', ' + finish
             specs_dl = '<dl class="jx-dl">%s</dl>' % ''.join(
-                '<dt>%s</dt><dd>%s</dd>' % (esc(a), esc(b)) for a, b in PANEL_SPECS)
+                '<dt>%s</dt><dd>%s</dd>' % (esc(a), esc(b)) for a, b in specs.items())
             about = ('<div class="jx-specs jx-desc jx-desc--split" id="description">'
                      '<section><h2 class="jx-t2">Описание</h2><div class="jx-desc__body">%s</div></section>'
                      '<section><h2 class="jx-t2">Характеристики панелей</h2>%s</section></div>'
@@ -372,7 +385,6 @@ def build_collections():
         veneer = it['slug'] in ('leaves', 'horses', 'dune')
         content = """<main class="jx-page jx-col">
 %s<div class="container">
-%s
 <div class="jx-col__top">
 <div class="jx-col__gallery" data-jx-gallery><img src="%s" alt="%s" width="1000" height="1000" fetchpriority="high"></div>
 <div class="jx-col__info">
@@ -392,7 +404,6 @@ def build_collections():
                                 angle=150 if it['slug'] == 'leaves' else 115,
                                 panels=read('tools/' + it['slug'] + '.html')
                                 if it['slug'] in ('horses', 'dune') else '') if veneer else '',
-             catalog_nav(g),
              esc(frames[0]['src']), esc(frames[0].get('alt', '')),
              esc(it['name']),
              ('<p class="jx-col__price">%s</p>\n' % esc(it['price'])) if it.get('price') else '',
