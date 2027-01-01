@@ -387,3 +387,5 @@ if __name__ == '__main__':
         if n != s:
             open(p, 'w', encoding='utf-8').write(n)
             print('updated', p)
+    from staging import protect_preview
+    protect_preview()
