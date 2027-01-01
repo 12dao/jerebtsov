@@ -7,6 +7,7 @@ const path = require('node:path');
 const assets = path.join(__dirname, '../assets');
 const leaves = file => path.join(assets, 'leaves', file);
 
+const cover = ['27','86','60'];
 async function build(files) {
   if (!files.length) throw new Error('Укажите листы шпона, например 3=dub.jpg 1=orekh.jpg');
   const {data: angles, info: {width, height}} = await sharp(leaves('angle.png'))
@@ -78,17 +79,15 @@ async function build(files) {
       }
     }
   }
-  // Швы накладываем один раз в исходном разрешении. Узор, край и шпон
-  // при кадрировании всегда проходят через одно и то же преобразование.
-  const svg = fs.readFileSync(leaves('joints.svg'), 'utf8');
+  // Цвет и карта волокон общие для всех масштабов. Стыки остаются векторными.
   for (const {number, dst} of materials) {
-    const dark = ['14','60','86','1'].includes(number);
-    const joints = svg.replace('stroke-width=".76"', 'stroke-width="1.85" opacity="' + (dark ? .94 : .31) + '"')
-      .replace('#080503', dark ? '#010101' : '#392916');
     const info = await sharp(dst, {raw: {width, height, channels: 3}})
       .sharpen({sigma: .68, m1: .8, m2: 1.25})
-      .composite([{input:Buffer.from(joints)}])
       .webp({quality: 93, effort: 5}).toFile(leaves('wood-' + number + '.webp'));
+    if (cover.includes(number)) {
+      await sharp(leaves('wood-' + number + '.webp')).resize(768)
+        .webp({quality: 87}).toFile(leaves('cover-' + number + '.webp'));
+    }
     console.log('N.' + number, info.size);
   }
 }
@@ -98,13 +97,16 @@ async function main(args) {
   const manifest = path.join(__dirname, 'veneer-sources.json');
   const hashes = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest)) : {};
   const folder = args[1] || path.join(__dirname, '../../Текстуры шпона');
+  const layout = createHash('sha256').update(fs.readFileSync(leaves('angle.png'))).digest('hex');
   const pending = [];
   for (const n of [60,86,14,1,28,3,177,26,27,55]) {
     const file = path.join(folder, n + '.png');
     const stat = fs.lstatSync(file);
     if (!stat.isFile() || !stat.size) throw new Error('Проверьте файл ' + file);
     const hash = createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-    if (hash === hashes[n] && ['wood','sheet','chip'].every(s => fs.existsSync(leaves(s+'-'+n+'.webp')))) continue;
+    const targets = ['wood', 'sheet', 'chip'];
+    if (cover.includes(String(n))) targets.push('cover');
+    if (layout === hashes.layout && hash === hashes[n] && targets.every(s => fs.existsSync(leaves(s+'-'+n+'.webp')))) continue;
     pending.push(n + '=' + file);
     hashes[n] = hash;
   }
@@ -118,6 +120,7 @@ async function main(args) {
         throw new Error('Во время сборки изменился лист ' + n + '. Повторите сборку.');
       }
     }
+    hashes.layout = layout;
     fs.writeFileSync(manifest, JSON.stringify(hashes, null, 2) + '\n');
   }
 }

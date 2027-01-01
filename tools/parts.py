@@ -39,8 +39,8 @@ INFO = [('./JEREBTSOV_info.html', 'О нас'), ('./JEREBTSOV_info_faq.html', '�
 TECH_PARTS = [
     ('tekhnicheskaya-informatsiya', 'Размеры и материалы'),
     ('features', 'Технические особенности'),
-    ('upakovka', 'Упаковка и отгрузка'),
     ('shipping', 'Габариты и вес грузового места'),
+    ('upakovka', 'Упаковка и отгрузка'),
     ('uhod', 'Уход за панелями'),
     ('garantiya', 'Гарантия'),
 ]

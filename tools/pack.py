@@ -1,21 +1,14 @@
-"""Ориентировочная масса с учётом тары для предварительного расчёта доставки."""
-
-# Габариты в мм, по две панели. Доборы пакуются по раскрою конкретного заказа.
-SIZES = [(900, 1370), (900, 2700)]
+"""Упаковка и масса панели с учётом тары."""
 GROSS_PER_M2 = 6
 
 def pack_block():
-    cards = []
-    for w, h in SIZES:
-        volume = (w + 30) * (h + 30) * 50 / 1e9
-        weight = round(2 * w * h * GROSS_PER_M2 / 1e6)
-        cards.append(f"""<div>
-          <h3>{w} × {h}&nbsp;мм</h3>
-          <p>Две панели</p>
-          <p>{h+30} × {w+30} × 50&nbsp;мм</p>
-          <p>{volume:.3f}&nbsp;м³ · ≈ {weight}&nbsp;кг</p>
-        </div>""".replace(".", ","))
     return f"""
+<section class="info-section" id="shipping">
+    <div class="info-wrap">
+        <h2 class="jx-pack__title">Габариты и вес грузового места</h2>
+        <p class="jx-pack__weight">На 1&nbsp;м² приходится около {GROSS_PER_M2}&nbsp;кг с&nbsp;учётом тары.</p>
+    </div>
+</section>
 <section class="info-section" id="upakovka" aria-labelledby="jx-pack-h">
     <div class="info-wrap">
         <h2 class="jx-pack__title" id="jx-pack-h">Упаковка и&nbsp;отгрузка</h2>
@@ -29,17 +22,6 @@ def pack_block():
                         <img src="./assets/img/panel-packaging-detail.webp?v=0225729a" alt="Защитные уголки, стрейч-плёнка и обвязка панелей" width="1086" height="1448" loading="lazy" decoding="async">
                     </button>
                 </div>
-    </div>
-</section>
-<section class="info-section" id="shipping">
-    <div class="info-wrap">
-        <h2 class="jx-pack__title">Габариты и вес грузового места</h2>
-        <p class="jx-pack__weight">На 1&nbsp;м² приходится около {GROSS_PER_M2}&nbsp;кг с&nbsp;учётом тары.</p>
-        <p class="jx-pack__lead">Размеры и вес указаны для предварительного расчёта доставки.</p>
-        <div class="jx-pack-sizes">
-            {''.join(cards)}
-            <div><h3>Доборы</h3><p>Упаковываем отдельно. Габариты и вес зависят от длины и количества деталей.</p></div>
-        </div>
     </div>
 </section>
 """

@@ -9,17 +9,11 @@
     if (!sheet) return;
     const swatches = picker.querySelectorAll('button[data-wood]');
     for (const button of swatches) {
-      const url = new URL(button.dataset.sheet, document.baseURI);
       button.style.setProperty('--chip', 'url("' + new URL(button.dataset.chip, document.baseURI).href + '")');
-      button.style.setProperty('--sheet', 'url("' + url.href + '")');
     }
     let revision = 0;
     function select(key, value) {
       panel.dataset[key] = value;
-      if (key === 'wood') {
-        const wood = picker.querySelector('[data-wood="' + value + '"]');
-        panel.style.setProperty('--sheet', wood.style.getPropertyValue('--sheet'));
-      }
       for (const button of picker.querySelectorAll('button[data-' + key + ']')) {
         button.setAttribute('aria-pressed', String(button.dataset[key] === value));
       }
@@ -36,6 +30,7 @@
       if (!button) return;
       if (button.dataset.metal) {
         select('metal', button.dataset.metal);
+        panel.dispatchEvent(new Event('finishchange'));
         return;
       }
       const wood = button.dataset.wood;
@@ -141,6 +136,47 @@
     };
   }
   const trackTilt = motionInput();
+  // Общая полоса света пересекает образцы по очереди, даже в промежутках между ними.
+  for (const section of document.querySelectorAll('.jx-metal-samples')) {
+    const samples = [...section.querySelectorAll('li')];
+    function illuminate(x, y) {
+      const area = section.getBoundingClientRect();
+      if (!area.width) return;
+      const centers = samples.map(sample => {
+        const rect = sample.getBoundingClientRect();
+        return [(rect.left + rect.width / 2 - area.left) / area.width,
+                (rect.top + rect.height / 2 - area.top) / area.height];
+      });
+      samples.forEach((sample, i) => {
+        const [cx, cy] = centers[i];
+        const distance = Math.tanh((x - cx + .12 * (y - cy)) * 4);
+        sample.style.setProperty('--shine-x', (50 - distance * 48) + '%');
+        sample.style.setProperty('--value', 1.07 - .23 * distance * distance);
+      });
+    }
+    section.addEventListener('pointermove', event => {
+      const r = section.getBoundingClientRect();
+      illuminate((event.clientX - r.left)/r.width, (event.clientY - r.top)/r.height);
+    }, {passive: true});
+    function reset() {
+      for (const sample of samples) {
+        sample.style.removeProperty('--shine-x');
+        sample.style.removeProperty('--value');
+      }
+    }
+    section.addEventListener('pointerleave', reset);
+    section.addEventListener('pointercancel', reset);
+    const visible = trackTilt?.(value => illuminate(.5 + value, .5));
+    if (visible && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => visible(entry.isIntersecting)).observe(section);
+    } else visible?.(true);
+  }
+  // Для светлой отделки задаём усиление и глубину полутени отдельно.
+  // У № 55 почти нет запаса до белого, поэтому видимый ход даёт полутень.
+  const satin = {
+    28: [1.03, .018], 177: [1.12, .032], 3: [1.19, .04],
+    26: [1.22, .052], 27: [1.32, .074], 55: [1.44, .132]
+  };
   document.querySelectorAll('.jx-veneer, .v2-concept__veneer').forEach(mount);
 
 function mount(panel) {
@@ -293,12 +329,15 @@ function mount(panel) {
   }
 
   // Ширина и смещение заданы в процентах видимой панорамы.
+  const calibration = () => satin[panel.dataset.wood || (leaves && !backdrop ? 27 : 0)];
   const lightGain = backdrop ? .8 : panel.id === 'n14' ? .24 : panel.id === 'n60' ? .37
     : leaves && !pale ? .61 : leaves ? 1.17 : 1;
   function reflection(glint, scale) {
     const p = lighting.values;
+    const response = calibration();
+    const gain = response ? response[0] : panel.dataset.wood === '14' && !series ? .36 : lightGain;
     return [
-      p.light / 100 * (panel.dataset.wood === '14' && !series ? .36 : lightGain),
+      p.light / 100 * gain,
       (!leaves && !['86', '60', '14', '1'].includes(panel.dataset.wood)) ? 0 : p.shadow / 100, p.limit / 100,
       (glint * .82 + p.offset / 100) * scale, p.width / 200 * scale
     ];
@@ -353,6 +392,8 @@ function mount(panel) {
       const bool pale = ${pale};
       uniform float scaleY;
       uniform vec3 strength;
+      uniform float penumbra;
+      uniform bool marquetry;
       uniform vec2 band;
       uniform vec4 beam, source;
       uniform vec2 finish;
@@ -361,7 +402,8 @@ function mount(panel) {
       uniform float stretch;
       out vec4 color;
       void main() {
-        float a = -6.2831853 * texture(rotation, uv).r;
+        vec2 angles = texture(rotation, uv).rg;
+        float a = -6.2831853 * (marquetry ? angles.g : angles.r);
         vec2 grain = vec2(cos(a), sin(a));
         vec2 h = light - 0.125 * (uv - 0.5) * vec2(1.0, float(textureSize(rotation, 0).y) / float(textureSize(rotation, 0).x));
         vec2 local = vec2(dot(h, grain), dot(h, vec2(-grain.y, grain.x)));
@@ -417,13 +459,18 @@ function mount(panel) {
           vec3 hue = (satin * lacquer + grainLight * glowing) / (satin + grainLight);
           screen = hue + (1. - hue) * base;
           float mask = pale ? smoothstep(.41,.72,base.g) : smoothstep(.01,.105,base.r);
+          if (penumbra > 0.) mask = max(.79, mask);
           lit = strength.x * min(.76, satin + grainLight) * mask;
         }
+        if (penumbra > 0.) screen = vec3(1.);
         float luminance = dot(mix(base, screen, lit), vec3(.2126, .7152, .0722));
         float low = 1.0 - smoothstep(strength.z - .09, strength.z, luminance);
         float skew = ${leaves} ? .16 * scaleY / beam.x : .16;
         float distanceX = abs(uv.x - .5 + skew * (uv.y - .5) - band.x);
         float dark = strength.y * low * (1.0 - smoothstep(0.0, band.y, distanceX));
+        if (penumbra > 0.) {
+          dark = penumbra * min(1., strength.x * 2.) * (1. - smoothstep(.04, .36, lit));
+        }
         // Два слоя (свет, затем тень) в одной прозрачной текстуре.
         float white = lit * (1.0 - dark);
         // Отдаём уже умноженный на прозрачность цвет, в том числе в WebKit.
@@ -453,13 +500,15 @@ function mount(panel) {
     gl.uniform1i(gl.getUniformLocation(program, 'lighting'), lighting ? 1 : 0);
     const scaleY = gl.getUniformLocation(program, 'scaleY');
     const strength = gl.getUniformLocation(program, 'strength');
+    const penumbra = gl.getUniformLocation(program, 'penumbra');
+    const marquetry = gl.getUniformLocation(program, 'marquetry');
     const band = gl.getUniformLocation(program, 'band');
     const beam = gl.getUniformLocation(program, 'beam');
     const finish = gl.getUniformLocation(program, 'finish');
     const source = gl.getUniformLocation(program, 'source');
     const secondBeam = gl.getUniformLocation(program, 'secondBeam');
     return (x, y, glint) => {
-      const scale = Math.min(cover ? .35 : series ? .85 : 1, (window.devicePixelRatio || 1) *
+      const scale = Math.min(series ? .85 : 1, (window.devicePixelRatio || 1) *
         Math.max(wood.clientWidth / wood.naturalWidth, wood.clientHeight / wood.naturalHeight));
       const w = Math.round(wood.naturalWidth * scale), h = Math.round(wood.naturalHeight * scale);
       if (canvas.width !== w || canvas.height !== h) {
@@ -472,6 +521,8 @@ function mount(panel) {
         gl.uniform1f(scaleY, sy);
         const [light, depth, cutoff, center, radius] = reflection(glint, 1 / sx);
         gl.uniform3f(strength, light, depth, cutoff);
+        gl.uniform1f(penumbra, calibration()?.[1] || 0);
+        gl.uniform1i(marquetry, panel.dataset.metal === 'none' ? 1 : 0);
         gl.uniform2f(band, center, radius);
         const params = illumination(glint, sx);
         gl.uniform4fv(beam, params.slice(0,4));
@@ -515,6 +566,8 @@ function mount(panel) {
       const [sx, sy] = frameScale();
       const skew = leaves ? .16 * sy / sx : .16;
       const mid = pale ? .76 : .085;
+      const penumbra = calibration()?.[1] || 0;
+      const channel = panel.dataset.metal === 'none' ? 1 : 0;
       const [light, depth, cutoff, center, radius] = lighting ? reflection(glint, 1 / sx) : [];
       const [scale, pos, size, slope, contrast, warmth, ambient, diffuse, gain, shape, sizeB, slopeB, weight] =
         lighting ? illumination(glint, sx) : [];
@@ -524,7 +577,7 @@ function mount(panel) {
         const shiftB = slopeB * py - pos * 1.18;
         const hy = ly - 0.125 * (y - h / 2) / w;
         for (let x = 0; x < w; x++, k += 4) {
-          const hx = lx - 0.125 * (x - w / 2) / w, a = rot[k], r = rough[k];
+          const hx = lx - 0.125 * (x - w / 2) / w, a = rot[k+channel], r = rough[k];
           const u = hx * cos[a] + hy * sin[a], v = hy * cos[a] - hx * sin[a];
           const d = 1 - hx*hx - hy*hy + u*u * ax[r] + v*v * ay[r], s = spec[r] / (d*d);
           const shine = Math.min(0.30, 1.25 * s);
@@ -563,12 +616,15 @@ function mount(panel) {
             sg = 1 - (1 - green) * (satin * (.06 + .08 * warmth) + grain * (.08 + .34 * warmth)) / total;
             sb = 1 - (1 - blue) * (satin * .25 * warmth + grain * (.12 + .44 * warmth)) / total;
             const mask = pale ? smooth((green - .41) / .31) : smooth((red - .01) / .095);
-            lit = light * Math.min(.76, total) * mask;
+            lit = light * Math.min(.76, total) * (penumbra ? Math.max(.79, mask) : mask);
           }
+          if (penumbra) sr = sg = sb = 1;
           const luma = (1 - lit) * (.2126 * red + .7152 * green + .0722 * blue)
                      + lit * (.2126 * sr + .7152 * sg + .0722 * sb);
           const distance = Math.abs((x + .5) / w - .5 + skew * ((y + .5) / h - .5) - center);
-          const dark = depth * smooth((cutoff - luma) / .09) * smooth(1 - distance / radius);
+          const dark = penumbra
+            ? penumbra * Math.min(1, light * 2) * (1 - smooth((lit - .04) / .32))
+            : depth * smooth((cutoff - luma) / .09) * smooth(1 - distance / radius);
           const white = lit * (1 - dark), alpha = white + dark;
           const color = 255 * white / Math.max(alpha, .000001);
           dst[k] = color * sr;
@@ -826,9 +882,12 @@ function mount(panel) {
   }, {once: true});
   async function loadMaps() {
     try {
-      if (backdrop) {
+      if (backdrop || cover) {
         // Видимый лист загружается обычной картинкой, карты не конкурируют с ним.
-        await wood.decode();
+        if (cover) {
+          await Promise.all([...cover.querySelectorAll('.jx-veneer > img:first-child')].map(img => img.decode()));
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        } else await wood.decode();
         for (const map of lightMaps) map.src = map.dataset.map;
       }
       await Promise.all([ready, ...images.map(image => image.decode())]);

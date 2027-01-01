@@ -266,7 +266,7 @@
       frame = 0;
       const section = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2
         ? sections[sections.length - 1]
-        : sections.filter(el => el.getBoundingClientRect().top <= innerHeight * .3).pop() || sections[0];
+        : sections.filter(el => el.getBoundingClientRect().top <= Math.min(innerHeight * .3, 112)).pop() || sections[0];
       if (current === section) return;
       current = section;
       for (const link of links) {

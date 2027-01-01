@@ -164,7 +164,15 @@
   background-position: 50% var(--veneer-y, 50%);
   filter: contrast(1.08) brightness(1.015);
 }
-/* Цвет встроен в каждый лист и его образец. Шов LEAVES запечён в тот же кадр. */
+/* Вектор из LEAVES_4 с тем же кадрированием, что у цветового слоя. */
+.jx-veneer--leaves::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: url("joints.svg?v=fcec2e1c") center / 100% 100% no-repeat;
+  opacity: .31;
+}
+.jx-veneer--leaves[data-dark]::before { opacity: .82; }
+.jx-finishes-cover .jx-veneer--leaves::before { opacity: .23; }
+.jx-finishes-cover .jx-veneer--leaves[data-dark]::before { opacity: .62; }
 .jx-veneer[data-wood] > :is(img:first-child, .jx-veneer__wood) { filter: none; }
 .jx-veneer > .jx-veneer__horses { stroke-linejoin: round; }
 .jx-veneer__horses > svg { overflow: visible; }
@@ -179,41 +187,41 @@
 .jx-veneer[data-metal="copper"] {
   --finish-base: #9e4c2b; --finish-glint: 255 191 152; --finish-warmth: 255 153 94;
 }
-/* Маркетри без металла. Вставка вырезана из того же листа, с собственным ходом волокон. */
-.jx-veneer[data-metal="none"]::after {
-  background: var(--sheet) 50% 40% / 73% auto repeat;
-  background-blend-mode: normal;
-  filter: brightness(.83);
+/* Вставки без металла – тот же лист под общим слоем света, с собственным углом. */
+.jx-veneer[data-metal="none"]::after { display: none; }
+.jx-veneer:not([data-metal="none"]) .jx-veneer__veins { display: none; }
+.jx-veneer[data-metal="none"] :is(.jx-veneer__horses,.jx-veneer__veins) { z-index: 0; }
+.jx-veneer[data-metal="none"] .jx-veneer__light { z-index: 1; }
+.jx-veneer[data-metal="none"] .jx-veneer__veins { stroke-width: .42px; stroke-opacity: .65; }
+.jx-veneer[data-metal="none"] [data-grain="vertical"] { fill: url(#grain-vertical); }
+.jx-veneer[data-metal="none"] [data-grain="horizontal"] { fill: url(#grain-horizontal); }
+.jx-veneer[data-metal="none"] [data-grain="diagonal"] { fill: url(#grain-diagonal); }
+/* Под золотом сохраняем лишь мелкую фактуру лака. */
+.jx-veneer--horses[data-metal="gold"]::after {
+  background-image: url("../horses/lacquer.svg?v=grain2"), var(--beam), linear-gradient(var(--ambient), var(--ambient));
+  background-size: 100% 100%, var(--beam-width) 100%, 100% 100%;
+  background-position: center, var(--glint-position), center;
+  background-blend-mode: soft-light, normal, normal;
 }
-.jx-veneer:is([data-wood="86"], [data-wood="60"], [data-wood="14"], [data-wood="1"])[data-metal="none"]::after {
-  filter: brightness(1.42);
-}
-.jx-veneer--horses[data-metal="none"]::after {
-  background-image: url("../horses/inlay-grain.webp?v=73dcd046"), var(--sheet);
-  background-size: 100% 100%, 73% auto;
-  background-blend-mode: soft-light, normal;
-}
-.jx-veneer[data-wood="14"][data-metal="none"]::after { filter: brightness(1.74); }
 .jx-veneer[data-wood="14"] > .jx-veneer__panels { filter: contrast(1.035); }
-.jx-veneer[data-wood="27"][data-metal="none"]::after { filter: brightness(.77); }
 .jx-veneer:is([data-wood="27"], [data-wood="55"], [data-wood="26"], [data-wood="3"])[data-metal="gold"] {
   --finish-base: #997440; --finish-glint: 255 243 193;
 }
 .jx-finishes:not([hidden]) {
-  display: grid; grid-template-columns: minmax(0, 10fr) auto minmax(0, 4fr); align-items: center;
-  gap: clamp(14px, 3vw, 50px); max-width: 944px; margin: 28px auto 0;
+  display: grid; grid-template-columns: minmax(0, 10fr) auto minmax(0, 4fr) minmax(7.5em, 3.5fr);
+  align-items: center; gap: 16px clamp(14px, 2.2vw, 36px); margin: 24px 0 0;
+}
+.jx-finishes h2 { grid-column: 1 / -1; margin: 0; font: 400 var(--jx-fs-2)/1.4 var(--jx-sans); }
+.jx-finishes__plus {
+  color: #000; font: 400 26px/1 var(--jx-sans); text-align: center; padding-bottom: 26px;
 }
 .jx-finishes output {
   font: 400 clamp(18px, 1.6vw, 22px)/1.3 var(--jx-sans); font-variant-numeric: tabular-nums;
-  color: var(--jx-bronze); text-align: center; white-space: nowrap; min-width: 6.8em;
+  color: var(--jx-bronze); text-align: right; white-space: nowrap; padding-bottom: 26px;
 }
 .jx-finishes fieldset { border: 0; min-width: 0; margin: 0; padding: 0; }
-.jx-finishes legend {
-  margin-bottom: 12px; padding: 0; color: var(--jx-bronze);
-  font: var(--jx-cap); text-transform: uppercase; letter-spacing: var(--jx-cap-ls);
-}
 .jx-finishes fieldset > div { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); }
-.jx-finishes fieldset:last-child > div { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.jx-finishes fieldset:last-of-type > div { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .jx-finishes button {
   appearance: none; display: flex; flex-direction: column; align-items: center; gap: 9px;
   min-height: 44px; padding: 5px 0; border: 0; background: none; cursor: pointer; color: var(--jx-ink);
@@ -237,15 +245,23 @@
   box-shadow: inset 0 1px 1px #ffffff70, inset 0 -1px 2px #1f120e40, inset 0 0 0 1px #140b051a;
 }
 .jx-finishes [data-metal="none"] span { box-shadow: inset 0 0 0 1px #2c201650; }
-.jx-finishes [data-metal="champagne"] span { background: linear-gradient(132deg,#ae8c76,#fff8eb 35%,#c2a792 67%,#edd5c0); }
-.jx-finishes [data-metal="gold"] span { background: linear-gradient(132deg,#a68040,#fff6d8 36%,#c49b52 69%,#ebd096); }
-.jx-finishes [data-metal="copper"] span { background: linear-gradient(132deg,#a84f29,#ffd2ae 37%,#aa5434 73%,#e69468); }
+.jx-finishes [data-metal="champagne"] span { background: linear-gradient(132deg,#fffdfa 7%,#f2e7db 34%,#b49a86 89%); }
+.jx-finishes [data-metal="gold"] span { background: linear-gradient(132deg,#fff5c9 7%,#ebd39a 36%,#a9793e 89%); }
+.jx-finishes [data-metal="copper"] span { background: linear-gradient(132deg,#ffdabe 7%,#e9ad8b 36%,#984523 89%); }
 @media (max-width: 840px) {
-  .jx-finishes:not([hidden]) { grid-template-columns: 1fr; gap: 10px; max-width: 380px; margin: 20px auto 0; }
+  .jx-finishes:not([hidden]) { grid-template-columns: 1fr auto; gap: 12px; }
+  .jx-finishes h2 { grid-column: 1; }
+  .jx-finishes output { grid-area: 1/2; padding: 0; }
+  .jx-finishes fieldset, .jx-finishes__plus { grid-column: 1/-1; }
+  .jx-finishes fieldset:last-of-type { width: 40%; justify-self: center; }
+  .jx-finishes__plus { padding: 0; }
+}
+@media (max-width: 530px) {
+  .jx-finishes:not([hidden]) { max-width: 360px; margin: 20px auto 0; gap: 6px; }
+  .jx-finishes h2 { font-size: clamp(14px, 4.1vw, 17px); }
+  .jx-finishes output { font-size: clamp(14px, 4.2vw, 17px); }
   .jx-finishes fieldset > div { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 4px; }
-  .jx-finishes output { grid-row: 1; margin-bottom: 6px; }
-  .jx-finishes fieldset:last-child { width: 80%; justify-self: center; }
-  .jx-finishes legend { margin: 0 auto 6px; }
+  .jx-finishes fieldset:last-of-type { width: 80%; }
 }
 .jx-samples-head { text-align: center; padding: clamp(32px, 4vw, 64px) 0; }
 .jx-samples-head .jx-col__title {
@@ -254,39 +270,50 @@
 }
 .jx-samples-head p { font: var(--jx-text); margin: 12px auto 0; text-wrap: balance; }
 .jx-sample-label sup { position: static; font-size: .35em; line-height: 1; vertical-align: top; margin-left: .35em; }
-.jx-sample-note { font: var(--jx-text); margin: -4px 0 8px; display: flex; gap: .55em; }
-.jx-sample-note span:first-child { font-size: .85em; }
+.jx-sample-note { font-size: .92em; line-height: 1.45; text-wrap: pretty; }
 .jx-metal-samples {
-  display: grid; align-content: center; text-align: center; gap: clamp(14px, 2vw, 32px);
-  min-height: clamp(248px, 26vw, 356px); background: #000; color: #fffaf0; padding: 28px 8px;
+  display: grid; grid-template-rows: auto 1fr; gap: 22px;
+  min-height: clamp(248px, 26vw, 356px); background: #000; color: #fffaf0;
+  padding: clamp(20px, 3.2vw, 46px);
 }
-.jx-metal-samples .jx-t2 { color: inherit; margin: 0; font: var(--jx-t3); letter-spacing: .03em; text-transform: none; }
+.jx-metal-samples .jx-t2 {
+  color: inherit; margin: 0; text-align: left; font: var(--jx-t3); letter-spacing: .03em; text-transform: none;
+}
 .jx-metal-samples ul {
-  display: grid; grid-template-columns: repeat(4, 1fr); list-style: none;
-  width: min(100%, 840px); margin: 0 auto; padding: 0; font: var(--jx-text);
+  display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); align-items: center;
+  list-style: none; margin: 0; padding: 0; font: var(--jx-text);
 }
-.jx-metal-samples li { display: grid; justify-items: center; gap: 10px; }
-.jx-metal-samples li::before {
-  content: ""; width: min(13vw, 150px); aspect-ratio: 1;
-  background: url(metals.webp?v=4f66662c) var(--x, 28.2%) var(--y, 34.375%) / 500% no-repeat;
+.jx-metal-samples li { display: grid; text-align: center; justify-items: center; gap: 14px; }
+.jx-metal-samples i {
+  display: block; width: clamp(72px, 10vw, 106px); aspect-ratio: 1;
+  background: linear-gradient(115deg, transparent 24%, #0004 34%, #fffa 50%, #0004 66%, transparent 76%) var(--shine-x, 65%) 50% / 235% 100%,
+    url(metals.webp?v=4f66662c) var(--x, 28.2%) var(--y, 34.375%) / 500% no-repeat;
+  background-blend-mode: overlay;
+  filter: brightness(var(--value, 1));
+  border-radius: 50%;
+  transition: background-position .18s ease-out, filter .18s ease-out;
 }
 #metals li:nth-child(even) { --x: 70.9%; }
 #metals li:nth-child(n+3) { --y: 72.8%; }
-#lacquer ul { width: min(100%, 840px); grid-template-columns: repeat(3, 1fr); }
-#lacquer li::before {
-  width: min(19vw, 96px); border-radius: 9%;
-  box-shadow: inset 0 1px 2px #fffc, inset 0 -2px 3px #24170955;
-  background: linear-gradient(132deg, #fff1 18%, #fff6 35%, transparent 53%, #160b0522 90%),
-    url(../../JEREBTSOV_product_crilo_files/wdzteejpjzegfw1ejcc463nxo51q8pu8.webp) var(--x, 50%) 45.25% / 625% no-repeat;
+#lacquer ul { grid-template-columns: repeat(3, minmax(0,1fr)); column-gap: 5%; }
+#lacquer i {
+  width: min(85%, 230px); aspect-ratio: 2.15; border-radius: clamp(6px, .75vw, 11px);
+  box-shadow: inset 0 1px 2px #fffa, inset 0 -2px 3px #24170955;
+  background:
+    linear-gradient(115deg, #190d0659 18%, #1b0f062b 32%, transparent 42%, #fff9 50%, transparent 58%, #1b0f062b 68%, #190d0659 82%)
+      var(--shine-x, 50%) center / 260% 100% no-repeat,
+    url(../../JEREBTSOV_product_crilo_files/wdzteejpjzegfw1ejcc463nxo51q8pu8.webp) var(--x, 50%) 45.25% / 625% auto no-repeat;
+  background-blend-mode: normal;
 }
 #lacquer li:first-child { --x: 21.43%; }
 #lacquer li:last-child { --x: 78.57%; }
 @media (max-width: 590px) {
-  .jx-metal-samples { min-height: clamp(255px, 49svh, 480px); }
-  #metals ul { grid-template-columns: repeat(2, 1fr); row-gap: 18px; }
-  #metals li::before { width: min(26vw, 120px); }
+  #metals ul { grid-template-columns: repeat(2, 1fr); row-gap: 22px; }
+  #lacquer { min-height: 205px; }
+  #lacquer i { width: 100%; aspect-ratio: 1.5; }
   #lacquer li span span { display: block; }
 }
+@media (prefers-reduced-motion: reduce) { .jx-metal-samples i { transition: none; } }
 .jx-samples { display: grid; gap: clamp(10px, 1.35vw, 20px); margin-bottom: var(--jx-panel-gap); }
 .jx-samples .jx-veneer {
   height: clamp(248px, 26vw, 356px); color: #281e14; scroll-margin-top: 12px;

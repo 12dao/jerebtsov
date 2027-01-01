@@ -236,11 +236,11 @@ def page(title, active, content, extra_head=''):
 def card(it, show_type=True):
     if it['slug'] == 'materials-colours':
         layers = ''.join(
-            f'<span class="jx-veneer jx-veneer--leaves" data-angle="150" data-strength=".75" data-phase="{phase}" id="n{n}"'
+            f'<span class="jx-veneer jx-veneer--leaves" data-angle="150" data-strength=".75" data-phase="{phase}" id="n{n}" data-wood="{n}"'
             + (' data-dark' if n != 27 else '') + '>'
-            + f'<img src="./assets/leaves/wood-{n}.webp" loading="lazy" alt="">'
-            + '<img src="./assets/leaves/angle.png" alt="" hidden>'
-            + '<img src="./assets/leaves/roughness.webp" alt="" hidden></span>'
+            + f'<img src="./assets/leaves/cover-{n}.webp" width="768" height="270" decoding="async" alt="">'
+            + '<img data-map="./assets/leaves/angle.png" alt="" hidden>'
+            + '<img data-map="./assets/leaves/roughness.webp" alt="" hidden></span>'
             for n, phase in [(27, 0), (86, 110), (60, 230)])
         return (f'<a class="jx-card" href="{item_href(it)}">'
                 f'<figure class="jx-card__img jx-finishes-cover" data-veneer-series aria-hidden="true">{layers}</figure>'
@@ -341,16 +341,16 @@ def materials_banner(it):
         title = NATURAL.get(number, 'Тонированный дуб')
         dark = ' data-dark' if number in (86, 60, 14, 1) else ''
         star = '<sup>★</sup>' if number in NATURAL else ''
-        note = ('<p class="jx-sample-note"><span>★</span> <span>Премиальный шпон с дополнительной наценкой. '
-                'Возможна неоднородная, непредсказуемая текстура.</span></p>') if star else ''
+        note = ('<small class="jx-sample-note">Премиальный шпон с дополнительной наценкой. '
+                'Возможна неоднородная текстура.</small>') if star else ''
         samples.append(f"""  <div class="jx-veneer jx-veneer--leaves" id="n{number}" data-wood="{number}" data-strength="0.75" data-angle="150" data-phase="{(i-1)*36}"{dark}>
     <img src="./assets/leaves/wood-{number}.webp" width="3072" height="1080" alt="LEAVES № {number}" loading="{'lazy' if i > 1 else 'eager'}" decoding="async">
     <img src="./assets/leaves/angle.png" alt="" hidden>
     <img src="./assets/leaves/roughness.webp" alt="" hidden>
-    <div class="jx-sample-label"><span>№ {number}{star}</span><span>{title}</span></div>
-  </div>{note}""")
-    metals = ''.join(f'<li>{name}</li>' for name in ('Серебро 925', 'Золото 585', 'Бронза', 'Нейзильбер'))
-    lacquer = ''.join(f'<li><span>{code} <span>{name}</span></span></li>' for _, code, name in LACQUER)
+    <div class="jx-sample-label"><span>№ {number}{star}</span><span>{title}</span>{note}</div>
+  </div>""")
+    metals = ''.join(f'<li><i aria-hidden="true"></i>{name}</li>' for name in ('Серебро 925', 'Золото 585', 'Бронза', 'Нейзильбер'))
+    lacquer = ''.join(f'<li><i aria-hidden="true"></i><span>{code} <span>{name}</span></span></li>' for _, code, name in LACQUER)
     return f"""<header class="jx-samples-head"><h1 class="jx-col__title">{esc(it['name'])}</h1>
 <p>{esc(item_lead(it))}</p></header>
 <div class="jx-samples" data-veneer-series>
@@ -369,8 +369,11 @@ def finish_picker():
         f'<button type="button" data-metal="{value}" aria-pressed="{str(value == "gold").lower()}" '
         f'title="{name}" aria-label="{name}"><span></span>{code}</button>'
         for value, code, name in [('none', '–', 'Без металла')] + LACQUER)
-    return (f'<div class="jx-finishes" hidden><fieldset><legend>Фон</legend><div>{"".join(woods)}</div></fieldset>'
-            f'<output aria-live="polite" dir="ltr">№ 86 + R.3</output><fieldset><legend>Рисунок</legend><div>{metals}</div></fieldset></div>')
+    return (f'<div class="jx-finishes" hidden><h2>Цветовые сочетания</h2>'
+            f'<fieldset><legend class="jx-sr">Фон</legend><div>{"".join(woods)}</div></fieldset>'
+            '<span class="jx-finishes__plus" aria-hidden="true">+</span>'
+            f'<fieldset><legend class="jx-sr">Рисунок</legend><div>{metals}</div></fieldset>'
+            '<output aria-live="polite" dir="ltr">№ 86 + R.3</output></div>')
 
 def build_collections():
     made = []
@@ -485,12 +488,26 @@ def build_collections():
                                 if it['slug'] in ('horses', 'dune') else '') if veneer else ''
         before = catalog_nav(g)
         if it['slug'] in ('horses', 'dune'):
-            if it['slug'] == 'horses':
-                # Контур строим по тем же пяти силуэтам, что и маску инкрустации.
-                outlines = read('assets/horses/inlay.svg').strip().replace(
-                    '<svg ', '<svg class="jx-veneer__joints jx-veneer__horses" aria-hidden="true" focusable="false" fill="none" ', 1
-                ).replace('<path ', '<path vector-effect="non-scaling-stroke" ')
-                hero = hero.replace('</div>', outlines + '\n</div>')
+            # Весь шпон, в том числе вставки, берём из одного переключаемого листа.
+            horses = it['slug'] == 'horses'
+            slug = it['slug']
+            sheet = 'hrs' if horses else 'dune'
+            patterns = {'vertical': 0, 'horizontal': 90, 'diagonal': -45} if horses else {'diagonal': 45}
+            grain = ''.join(
+                f'<pattern id="grain-{key}" patternUnits="userSpaceOnUse" width="512" height="768" '
+                f'patternTransform="rotate({turn})"><use href="#{sheet}-sheet" '
+                f'transform="scale(.25) translate(0 {(-1024 if horses else 0)})"/></pattern>'
+                for key, turn in patterns.items())
+            hero = hero.replace('</defs>', grain + '</defs>', 1)
+            shape = 'horses' if horses else 'veins'
+            outlines = read(f'assets/{slug}/inlay.svg').strip().replace(
+                '<svg ', f'<svg class="jx-veneer__joints jx-veneer__{shape}" aria-hidden="true" focusable="false" fill="none" ', 1)
+            turns = iter(['vertical', 'horizontal', 'horizontal', 'diagonal', 'vertical'])
+            def insert_grain(match):
+                direction = next(turns) if horses else 'diagonal'
+                return f'<path data-grain="{direction}" vector-effect="non-scaling-stroke" '
+            outlines = re.sub('<path ', insert_grain, outlines)
+            hero = hero.replace('</div>', outlines + '\n</div>')
             hero += finish_picker()
 
         title = '<h1 class="jx-col__title">%s</h1>' % esc(it['name'])
