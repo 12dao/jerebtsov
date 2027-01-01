@@ -355,8 +355,10 @@ def materials_banner(it):
 <p>{esc(item_lead(it))}</p></header>
 <div class="jx-samples" data-veneer-series>
 {''.join(samples)}
-<section class="jx-metal-samples" id="metals"><h2 class="jx-t2">Настоящие драгметаллы</h2><ul>{metals}</ul></section>
+<div class="jx-materials">
 <section class="jx-metal-samples" id="lacquer"><h2 class="jx-t2">Металлизированный лак</h2><ul>{lacquer}</ul></section>
+<section class="jx-metal-samples" id="metals"><h2 class="jx-t2">Настоящие драгметаллы</h2><ul>{metals}</ul></section>
+</div>
 </div>"""
 
 def finish_picker():
@@ -368,12 +370,13 @@ def finish_picker():
     metals = ''.join(
         f'<button type="button" data-metal="{value}" aria-pressed="{str(value == "gold").lower()}" '
         f'title="{name}" aria-label="{name}"><span></span>{code}</button>'
-        for value, code, name in [('none', '–', 'Без металла')] + LACQUER)
+        for value, code, name in LACQUER + [('none', '–', 'Без металла')])
     return (f'<div class="jx-finishes" hidden><h2>Цветовые сочетания</h2>'
-            f'<fieldset><legend class="jx-sr">Фон</legend><div>{"".join(woods)}</div></fieldset>'
+            f'<fieldset><legend>Фоновый цвет шпона</legend><div>{"".join(woods)}</div></fieldset>'
             '<span class="jx-finishes__plus" aria-hidden="true">+</span>'
-            f'<fieldset><legend class="jx-sr">Рисунок</legend><div>{metals}</div></fieldset>'
-            '<output aria-live="polite" dir="ltr">№ 86 + R.3</output></div>')
+            f'<fieldset><legend>Цвет металлизированного лака</legend><div>{metals}</div></fieldset>'
+            '<p>В однотонной композиции рисунок проявляется за счёт разного направления волокон шпона. '
+            'Чтобы выделить детали, выберите металлизированный лак.</p></div>')
 
 def build_collections():
     made = []
@@ -413,6 +416,26 @@ def build_collections():
             ps = sections[k][1]
             if ps and ps[0][0] == 'p':
                 lead = ps[0][1]; sections[k] = (sections[k][0], ps[1:]); break
+        if g == 'panels' and it['slug'] != 'wood':
+            # Пояснение об отделках теперь находится под образцами DUNE и HORSES.
+            # Сохраняем индивидуальные сведения о гравировке, подсветке и латуни.
+            details = []
+            for h, ps in sections:
+                ps = [q for q in ps if not q[1].startswith((
+                    'На изображениях показаны стеновые панели DUNE.',
+                    'Композицию можно выполнить в однотонном исполнении',
+                    'Особенность этой коллекции заключается в разном направлении шпона.'
+                ))]
+                if ps:
+                    details.append((h, ps))
+            technique = ('Мастер укладывает фрагменты шпона в разных направлениях. '
+                         'Каждый из них по-своему отражает свет, и рисунок кажется объёмным. '
+                         'На одну панель уходит до 50 часов работы и несколько квадратных метров шпона.')
+            if details:
+                details[-1][1].append(('p', technique))
+            else:
+                details.append(('Информация', [('p', technique)]))
+            sections = details
         # Как у «Крыльев», рядом с кадром — только вводный абзац и заказ.
         params = [b for b in (it.get('params') or [])
                   if 'сертификат' not in b.lower() and b.rstrip('.') != 'Шпонированные стеновые панели']
@@ -502,7 +525,8 @@ def build_collections():
             shape = 'horses' if horses else 'veins'
             outlines = read(f'assets/{slug}/inlay.svg').strip().replace(
                 '<svg ', f'<svg class="jx-veneer__joints jx-veneer__{shape}" aria-hidden="true" focusable="false" fill="none" ', 1)
-            turns = iter(['vertical', 'horizontal', 'horizontal', 'diagonal', 'vertical'])
+            turns = iter(['vertical', 'horizontal', 'horizontal', 'diagonal', 'vertical',
+                          'horizontal', 'horizontal'])
             def insert_grain(match):
                 direction = next(turns) if horses else 'diagonal'
                 return f'<path data-grain="{direction}" vector-effect="non-scaling-stroke" '
@@ -553,17 +577,17 @@ PROJECT_ROWS = {
     'hall': [(0,), (1, 2, 3)],
     'cinema': [(0,), (1, 2), (3,)],
     'horses-oak': [(2,), (0, 1)],
-    'tumba-krylya': [(0,), (1, 2)],
-    'komod': [(0,), (1, 2)],
+    'tumba-krylya': [(0,), (1,), (2,)],
+    'komod': [(0,), (2,)],
     'dining': [(0,)],
     'lounge': [(0,)],
-    'tumba-dune': [(1,), (0,), (2,), (3, 4)],
+    'tumba-dune': [(1,), (0,), (2,), (3,), (4,)],
     'forest': [(0,)],
-    'leaves': [(0,), (2, 1)],
-    'dune': [(0,), (3,), (1, 2)],
+    'leaves': [(0,), (2,), (1,)],
+    'dune': [(0,), (3,), (1,), (2,)],
     'horses-ash': [(0,), (1,)],
     'sun': [(1,)],
-    'koren-oreha': [(0,), (1,), (3, 4, 2)],
+    'koren-oreha': [(0,), (1,), (3,), (4,), (2,)],
     'stars': [(0,)],
 }
 PROJECT_ALIASES = {'stairs': 'hall', 'console': 'hall', 'krylya': 'cinema'}
@@ -593,12 +617,12 @@ def project_media(project):
     rows = []
     for i, indices in enumerate(PROJECT_ROWS[slug]):
         group = [frames[k] for k in indices]
-        if i == 0:
-            kind = 'lead'
-        elif all(f['type'] == 'video' for f in group):
+        if any(f['type'] == 'video' for f in group):
+            if len(group) != 1:
+                raise ValueError(f'{slug}: для каждого ролика нужна отдельная строка')
             kind = 'films'
-        elif any(f['type'] == 'video' for f in group):
-            kind = 'mixed'
+        elif i == 0:
+            kind = 'lead'
         else:
             kind = 'wide' if len(group) == 1 else 'group'
         rows.append(f'<div class="jx-row jx-row--{kind}">{"".join(map(media, group))}</div>')

@@ -13,7 +13,8 @@ def pack_block():
     <div class="info-wrap">
         <h2 class="jx-pack__title" id="jx-pack-h">Упаковка и&nbsp;отгрузка</h2>
         <p class="jx-pack__lead">Доставляем заказы в любую точку мира транспортными компаниями.<br>
-        Панели упакованы в стрейч-плёнку с защитными уголками. Дополнительно возможна упаковка в жёсткую тару.</p>
+        Панели упакованы в стрейч-плёнку с защитными уголками.<br>
+        Дополнительно возможна упаковка в жёсткую тару.</p>
                 <div class="jx-pack__photos">
                     <button type="button" aria-haspopup="dialog">
                         <img src="./assets/img/panel-packaging.webp?v=0d555c47" alt="Стеновые панели в упаковке перед отгрузкой" width="1086" height="1448" loading="lazy" decoding="async">

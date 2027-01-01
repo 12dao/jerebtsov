@@ -197,6 +197,23 @@
           categories.append(a);
         });
       }
+      categories.className = 'jx-menu-catalog';
+      const covers = {
+        panels: './JEREBTSOV_catalog_files/p1zz33z19j1izfwufyyjm9j70ehnj54y.webp',
+        furniture: './JEREBTSOV_catalog_files/lj4uezo51n1xixk7axbrikzw06pt5zas.webp',
+        projects: './assets/projects/hall-1.webp'
+      };
+      for (const link of categories.children) {
+        const key = link.hash.slice(1) || 'projects';
+        if (!covers[key]) continue;
+        const icon = document.createElement('span');
+        if (key === 'projects') icon.className = 'jx-menu-hall';
+        const img = new Image();
+        img.alt = '';
+        img.src = covers[key];
+        icon.append(img);
+        link.prepend(icon);
+      }
       nav.append(categories);
       const info = document.querySelector('.jx-foot .jx-info-links');
       nav.append(main[1].cloneNode(true));
@@ -658,6 +675,11 @@
       const button = header.querySelector('.jx-menu-toggle');
       if (!button?.offsetWidth || getComputedStyle(header).position !== 'absolute') {
         header.classList.remove('jx-top--slide', 'is-dark-logo', 'is-dark-right', 'is-light-right');
+        return;
+      }
+      if (slides[i].classList.contains('v2-slide--hall')) {
+        header.classList.add('jx-top--slide', 'is-light-right');
+        header.classList.remove('is-dark-logo', 'is-dark-right');
         return;
       }
       if (!photo?.naturalWidth) return;

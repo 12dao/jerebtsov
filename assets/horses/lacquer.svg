@@ -1,17 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="3072" height="1536" viewBox="0 0 3072 1536" preserveAspectRatio="none">
-  <!-- Мелкие отражения только в полосе силуэтов inlay.svg. Плотность меняется по поверхности лака. -->
+  <!-- Мелкая крапинка на лаке, видимая только внутри векторной маски семи лошадей. -->
   <filter id="lacquer" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".023 .038" numOctaves="2" seed="12"/>
-    <feColorMatrix values="0 0 0 0 1
-                           0 0 0 0 1
-                           0 0 0 0 1
-                           1 0 0 0 -.37" result="density"/>
-    <feTurbulence type="fractalNoise" baseFrequency=".275 .61" numOctaves="2" seed="23"/>
-    <feColorMatrix values="1  0 0 0 0
-                           .8 0 0 0 .1
-                           .6 0 0 0 .2
-                           0  0 0 0 1"/>
-    <feComposite in2="density" operator="in"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".26 .31" numOctaves="2" seed="23"/>
+    <feColorMatrix values="1.85 0 0 0 -.425
+                           1.77 0 0 0 -.385
+                           1.63 0 0 0 -.315
+                           0 0 0 0 .46"/>
   </filter>
-  <rect x="736" y="664" width="1664" height="264" fill="#808080" filter="url(#lacquer)"/>
+  <rect x="255" y="660" width="2556" height="272" fill="#808080" filter="url(#lacquer)"/>
 </svg>

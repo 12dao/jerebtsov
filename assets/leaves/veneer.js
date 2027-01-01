@@ -17,11 +17,6 @@
       for (const button of picker.querySelectorAll('button[data-' + key + ']')) {
         button.setAttribute('aria-pressed', String(button.dataset[key] === value));
       }
-      const selected = picker.querySelector('button[data-metal][aria-pressed=true]');
-      if (panel.dataset.wood && selected) {
-        const suffix = selected.dataset.metal === 'none' ? '' : ' + ' + selected.textContent.trim();
-        picker.querySelector('output').value = '№ ' + panel.dataset.wood + suffix;
-      }
     }
     select('metal', 'gold');
     select('wood', '86');
@@ -124,7 +119,7 @@
           listen();
         } catch { /* Без доступа к датчику продолжает работать автоперелив. */ }
       }
-      for (const surface of document.querySelectorAll('.v2-concept__banner, .jx-veneer, .jx-finishes')) {
+      for (const surface of document.querySelectorAll('.v2-concept__banner, .jx-veneer, .jx-finishes, .jx-materials')) {
         surface.addEventListener('click', enable, {capture: true});
       }
     }
@@ -139,6 +134,7 @@
   // Общая полоса света пересекает образцы по очереди, даже в промежутках между ними.
   for (const section of document.querySelectorAll('.jx-metal-samples')) {
     const samples = [...section.querySelectorAll('li')];
+    const stars = section.id === 'metals';
     function illuminate(x, y) {
       const area = section.getBoundingClientRect();
       if (!area.width) return;
@@ -151,7 +147,7 @@
         const [cx, cy] = centers[i];
         const distance = Math.tanh((x - cx + .12 * (y - cy)) * 4);
         sample.style.setProperty('--shine-x', (50 - distance * 48) + '%');
-        sample.style.setProperty('--value', 1.07 - .23 * distance * distance);
+        sample.style.setProperty('--value', stars ? 1.31 - .54 * distance * distance : 1.07 - .23 * distance * distance);
       });
     }
     section.addEventListener('pointermove', event => {

@@ -30,10 +30,10 @@
 <title>JEREBTSOV – Стеновые панели и коллекционная мебель из ценных пород древесины</title>
 <script src="./assets/home-variant.js?v=c552f484"></script>
 <script>try{if(/[?&]lang=en\b/.test(location.search)||(sessionStorage.getItem('jx-lang')==='en'&&!/[?&]lang=ru\b/.test(location.search))){document.documentElement.className+=' jx-pending';setTimeout(function(){document.documentElement.classList.remove('jx-pending')},2500)}}catch(e){}</script>
-<link rel="preload" as="image" href="./assets/img/garderobnaya.webp" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/projects/hall-1.webp" fetchpriority="high">
 <link rel="preload" href="./assets/fonts/jost-v20-92zatBhPNqw73oDd4iYl.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/fonts/fonts.css">
-<link rel="stylesheet" href="./assets/site.css?v=82a81014">
+<link rel="stylesheet" href="./assets/site.css?v=485cb1c4">
 <style>
 /* Главная V2: логотип по центру, меню с тонкой линией, одна фотография
    по центру с тонкими стрелками, слоган, «Концепция» в три колонки,
@@ -55,7 +55,8 @@ a { color: inherit; text-decoration: none; }
 .v2-slide.is-on { opacity: 1; }
 .v2-slide--hall { container-type: inline-size; overflow: hidden; }
 .v2-slide.v2-slide--hall img {
-  transform: perspective(200cqw) rotateX(-2.2deg) skewX(.26deg) scale(1.026);
+  position: absolute; top: -11%; height: auto; clip-path: var(--hall-edge);
+  transform: var(--hall-perspective);
 }
 .v2-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .v2-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 56px; height: 110px; border: 0; background: none; padding: 0; cursor: pointer; color: #8f8a83; display: flex; align-items: center; justify-content: center; }
@@ -368,36 +369,25 @@ html[data-jx-main="v6"] .v2-frame::after {
   html[data-jx-main="v6"] .jx-top__nav a { letter-spacing: .1em; }
 }
 
-/* V7: шапка V2, квадрат от нижнего края меню, подпись кадра над точками. */
+/* V7. Подпись и навигация под фотографией. */
 .v2-caption-group { display: contents; }
 .v2-tagline { display: none; }
 html[data-jx-hero="7"] .jx-top__nav { border-bottom: 0; }
 html[data-jx-hero="7"] .v2-slider {
-  --v7-side: min(calc(100% - 144px), max(320px, calc(100svh - 144px)));
-  --v7-dot-row: clamp(44px, calc(5svh + 9px), 61px);
-  margin: 0;
+  --v7-side: min(calc(100% - 144px), max(320px, calc(100svh - 218px)));
+  margin: 12px 0 0;
 }
-html[data-jx-hero="7"] .v2-frame { width: var(--v7-side); }
-html[data-jx-hero="7"] .v2-frame::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(to top, rgba(0,0,0,.76), rgba(0,0,0,.52) 56px, transparent 142px);
-}
-html[data-jx-hero="7"] .v2-caption-group {
-  display: block; position: absolute; inset-inline: 0; bottom: var(--v7-dot-row);
-  margin: 0 auto; width: var(--v7-side); color: #fff; pointer-events: none;
-  container-type: inline-size;
-  text-shadow: 0 1px 5px rgba(0,0,0,.6);
-}
-html[data-jx-hero="7"] .v2-cap {
-  display: flex; justify-content: center; min-height: 0; margin: 12px 0 0;
-  line-height: 1; color: rgba(255,255,255,.86);
-}
-html[data-jx-hero="7"] .v2-cap a { position: relative; pointer-events: auto; padding-inline: 12px; }
-/* Область нажатия расширяем отдельно от видимой строки ссылки. */
-html[data-jx-hero="7"] .v2-cap a::before { content: ""; position: absolute; inset: -15px 0 -6px; }
-html[data-jx-hero="7"] .v2-cap a:hover { color: #fff; text-decoration: underline; text-underline-offset: .3em; }
-/* Центр ряда всегда на полпути от ссылки до края кадра. */
-html[data-jx-hero="7"] .jx-dots--hero { bottom: calc(var(--v7-dot-row) / 2); transform: translate(-50%, 50%); }
+html[data-jx-hero="7"] .v2-frame { width: var(--v7-side); background: var(--jx-bg); }
+html[data-jx-hero="7"] .v2-frame::after { content: none; }
+html[data-jx-hero="7"] .v2-arrow { top: calc(50% - 35px); }
+html[data-jx-hero="7"] .v2-caption-group { display: block; margin: 0 auto; width: var(--v7-side); }
+html[data-jx-hero="7"] .v2-cap { margin: 0; min-height: 0; color: var(--jx-ink); }
+html[data-jx-hero="7"] .v2-cap a { min-height: 40px; padding: 6px 12px 0; }
+html[data-jx-hero="7"] .v2-cap a:hover { text-decoration: underline; text-underline-offset: .3em; }
+html[data-jx-hero="7"] .jx-dots--hero { position: static; transform: none; color: var(--jx-bronze); }
+html[data-jx-hero="7"] .v2-first { padding-bottom: 0; }
+html[data-jx-hero="7"] .jx-entry--home { padding-top: clamp(32px, 5vw, 72px); border-bottom: 0; background: none; }
+html[data-jx-hero="7"] .v2-slide--corridor img { object-position: 50% 62%; }
 html[data-jx-hero="7"] :is(.jx-dots--hero, .jx-dots--reviews) button::before { width: 5px; height: 5px; }
 
 html:not([data-jx-hero="7"]) .jx-entry__name .v2-cap__arr { display: none; }
@@ -439,7 +429,7 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
 /* На планшете стрелки и отзывы остаются по бокам, на телефоне фото занимает всю ширину. */
 @media (max-width: 900px) {
   html[data-jx-hero="7"] .v2-slider {
-    --v7-side: min(calc(100% - 112px), max(320px, calc(100svh - 144px)));
+    --v7-side: min(calc(100% - 112px), max(320px, calc(100svh - 218px)));
   }
   html[data-jx-hero="7"] .v2-frame { margin: 0 auto; max-height: none; }
   html[data-jx-hero="7"] .v2-arrow { width: 44px; color: #756c62; filter: none; }
@@ -450,7 +440,7 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
 }
 /* На телефоне фотография заполняет видимую область, включая место за шапкой. */
 @media (max-width: 600px), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
-  html[data-jx-hero="7"] .v2-first { position: relative; border: 0; padding-bottom: 24px; }
+  html[data-jx-hero="7"] .v2-first { position: relative; border: 0; }
   html[data-jx-hero="7"] .jx-top { position: absolute; inset: 0 -16px auto; pointer-events: none; }
   html[data-jx-hero="7"] .jx-top a {
     color: #111; pointer-events: auto;
@@ -460,14 +450,17 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   html[data-jx-hero="7"] .jx-top__in { padding-top: max(16px, env(safe-area-inset-top)); }
   html[data-jx-hero="7"] .v2-slider {
     --v7-side: 100%;
-    --v7-dot-row: max(58px, calc(env(safe-area-inset-bottom) + 48px));
+    margin-top: 0;
     margin-inline: -16px; width: auto; overflow: clip; touch-action: pan-y pinch-zoom;
   }
   html[data-jx-hero="7"] .v2-frame {
-    height: 100vh; height: 100dvh; max-height: none; aspect-ratio: auto;
+    height: calc(100svh - 78px); max-height: none; aspect-ratio: auto;
   }
-  html[data-jx-hero="7"] .v2-frame::after {
-    background: linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,.54) 64px, transparent 166px);
+  html[data-jx-hero="7"] .v2-slide--hall { container-type: size; }
+  html[data-jx-hero="7"] .v2-slide--hall img {
+    --hall-width: max(100cqw, 75cqh);
+    width: var(--hall-width); max-width: none; left: calc((100% - var(--hall-width)) / 2);
+    top: calc((100% - var(--hall-width) * 4 / 3) * .32);
   }
   html[data-jx-hero="7"] .v2-arrow,
   html[data-jx-hero="7"] .v2-arrow:is(:hover, :focus-visible) {
@@ -475,8 +468,6 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
     transform: translateY(-50%);
   }
   html[data-jx-hero="7"] :is(.v2-arrow, .v2-reviews__nav) svg { width: 15px; height: 46px; stroke-width: 1.65; }
-  html[data-jx-hero="7"] .v2-cap { margin: 20px 0 0; color: white; }
-  html[data-jx-hero="7"] .v2-cap a::before { inset: -21px 0 -12px; }
 }
 @media (max-width: 600px) {
   html[data-jx-hero="7"] .v2-review { flex-basis: 100%; }
@@ -489,9 +480,6 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   html[data-jx-hero="7"] .jx-top__logo { width: 100px; }
   html[data-jx-hero="7"] .jx-top__nav { padding-bottom: 4px; }
   html[data-jx-hero="7"] .jx-top__nav a { display: flex; align-items: center; min-height: 36px; }
-  html[data-jx-hero="7"] .v2-slider { --v7-dot-row: max(44px, calc(env(safe-area-inset-bottom) + 42px)); }
-  html[data-jx-hero="7"] .v2-cap { margin: 13px 0 0; }
-  html[data-jx-hero="7"] .v2-cap a::before { inset: -21px 0 -6px; }
 }
 </style>
 <script>try{if(sessionStorage.getItem('jx-seen'))document.documentElement.classList.add('jx-seen');sessionStorage.setItem('jx-seen','1')}catch(e){}</script>
@@ -519,12 +507,12 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
 
   <section class="v2-slider" data-jx-slider aria-label="Работы мастерской">
     <div class="v2-frame">
-      <figure class="v2-slide" data-href="./JEREBTSOV_col_garderobnaya.html" data-cap="Гардеробная · Мебель"><img src="./assets/img/garderobnaya.webp" width="1500" height="1500" alt="Гардеробная" loading="eager" decoding="async" fetchpriority="high"></figure>
-      <figure class="v2-slide v2-slide--hall" data-href="./JEREBTSOV_project_hall.html" data-cap="Холл с подсветкой · Проекты"><img data-src="./assets/projects/hall-1.webp" alt="Холл с зеркальной стеной и вертикальной подсветкой" loading="lazy" decoding="async"></figure>
-      <figure class="v2-slide" data-href="./JEREBTSOV_col_koren-oreha.html" data-cap="Корень ореха · Мебель"><img data-src="./JEREBTSOV_main_files/hero-05.jpg" alt="Шкаф из корня ореха" loading="lazy" data-srcset="./assets/img/hero-05-360.webp 360w, ./assets/img/hero-05-540.webp 540w, ./assets/img/hero-05-720.webp 720w, ./assets/img/hero-05-1080.webp 1080w, ./assets/img/hero-05-1440.webp 1440w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" decoding="async"></figure>
-      <figure class="v2-slide" data-href="./JEREBTSOV_product_crilo.html" data-cap="Крылья · Стеновые панели"><img data-src="./JEREBTSOV_main_files/hero-02.jpg" alt="Крылья" loading="lazy" data-srcset="./assets/img/hero-02-360.webp 360w, ./assets/img/hero-02-540.webp 540w, ./assets/img/hero-02-720.webp 720w, ./assets/img/hero-02-1080.webp 1080w, ./assets/img/hero-02-1440.webp 1440w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" decoding="async"></figure>
-      <figure class="v2-slide" data-href="./JEREBTSOV_project_hall.html" data-cap="Холл · Проекты"><img data-src="./assets/projects/hall-5.webp" alt="Торцевая стена с подсветкой" loading="lazy" decoding="async"></figure>
+      <figure class="v2-slide v2-slide--hall" data-href="./JEREBTSOV_project_hall.html" data-cap="Холл с подсветкой · Проекты"><img width="1620" height="2160" src="./assets/projects/hall-1.webp" alt="Холл с зеркальной стеной и вертикальной подсветкой" loading="eager" fetchpriority="high" decoding="async"></figure>
+      <figure class="v2-slide" data-href="./JEREBTSOV_col_koren-oreha.html" data-cap="Корень ореха · Мебель"><img data-src="./JEREBTSOV_main_files/hero-05.jpg" alt="Шкаф из корня ореха" loading="lazy" data-srcset="./assets/img/hero-05-360.webp 360w, ./assets/img/hero-05-540.webp 540w, ./assets/img/hero-05-720.webp 720w, ./assets/img/hero-05-1080.webp 1080w, ./assets/img/hero-05-1440.webp 1440w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 218px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 218px)))" decoding="async"></figure>
+      <figure class="v2-slide" data-href="./JEREBTSOV_product_crilo.html" data-cap="Крылья · Стеновые панели"><img data-src="./JEREBTSOV_main_files/hero-02.jpg" alt="Крылья" loading="lazy" data-srcset="./assets/img/hero-02-360.webp 360w, ./assets/img/hero-02-540.webp 540w, ./assets/img/hero-02-720.webp 720w, ./assets/img/hero-02-1080.webp 1080w, ./assets/img/hero-02-1440.webp 1440w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 218px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 218px)))" decoding="async"></figure>
+      <figure class="v2-slide v2-slide--corridor" data-href="./JEREBTSOV_project_hall.html" data-cap="Холл · Проекты"><img data-src="./assets/projects/hall-3.webp" alt="Торцевая стена с подсветкой" loading="lazy" decoding="async"></figure>
       <figure class="v2-slide" data-href="./JEREBTSOV_col_horses.html" data-cap="Horses · Стеновые панели"><img data-src="./JEREBTSOV_projects_files/gi35hnvcbwj8dczrkyv5szboxyged2nn.webp" alt="Панели Horses в изголовье кровати" loading="lazy" decoding="async"></figure>
+      <figure class="v2-slide" data-href="./JEREBTSOV_col_garderobnaya.html" data-cap="Гардеробная · Мебель"><img data-src="./assets/img/garderobnaya.webp" width="1500" height="1500" alt="Гардеробная" loading="lazy" decoding="async"></figure>
     </div>
     <button class="v2-arrow v2-arrow--prev" type="button" aria-label="Предыдущее фото"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M21 1 2 35l19 34"/></svg></button>
     <button class="v2-arrow v2-arrow--next" type="button" aria-label="Следующее фото"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="m1 1 19 34L1 69"/></svg></button>
@@ -535,6 +523,12 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
     <span class="v2-count" data-jx-count></span><span class="v2-bar"><i data-jx-bar></i></span>
   </section>
 </div>
+</div>
+
+<div class="v2">
+  <!-- jx-entry -->
+  <section class="jx-entry jx-entry--home" aria-labelledby="jx-entry-h"><h2 class="jx-t1 jx-entry__head" id="jx-entry-h">Каталог</h2><div class="jx-entry__list jx-grid"><a class="jx-entry__item" href="./JEREBTSOV_catalog.html#panels"><span class="jx-entry__media"><img src="./JEREBTSOV_catalog_files/p1zz33z19j1izfwufyyjm9j70ehnj54y.webp" alt="" width="823" height="721" loading="lazy" decoding="async"></span><span class="jx-entry__name">Стеновые панели<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a><a class="jx-entry__item" href="./JEREBTSOV_catalog.html#furniture"><span class="jx-entry__media"><img src="./JEREBTSOV_catalog_files/lj4uezo51n1xixk7axbrikzw06pt5zas.webp" alt="" width="823" height="721" loading="lazy" decoding="async"></span><span class="jx-entry__name">Мебель<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a><a class="jx-entry__item jx-entry__item--project" href="./JEREBTSOV_projects.html"><span class="jx-entry__media"><img src="./assets/projects/hall-1.webp" alt="" width="1620" height="2160" loading="lazy" decoding="async"></span><span class="jx-entry__name">Проекты<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a></div></section>
+  <!-- /jx-entry -->
 </div>
 
   <section class="v2-concept" id="concept" aria-labelledby="concept-title">
@@ -563,9 +557,6 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   </section>
 
 <div class="v2">
-  <!-- jx-entry -->
-  <section class="jx-entry jx-entry--home" aria-labelledby="jx-entry-h"><h2 class="jx-t1 jx-entry__head" id="jx-entry-h">Каталог</h2><div class="jx-entry__list jx-grid"><a class="jx-entry__item" href="./JEREBTSOV_catalog.html#panels"><span class="jx-entry__media"><img src="./JEREBTSOV_catalog_files/p1zz33z19j1izfwufyyjm9j70ehnj54y.webp" alt="" width="823" height="721" loading="lazy" decoding="async"></span><span class="jx-entry__name">Стеновые панели<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a><a class="jx-entry__item" href="./JEREBTSOV_catalog.html#furniture"><span class="jx-entry__media"><img src="./JEREBTSOV_catalog_files/lj4uezo51n1xixk7axbrikzw06pt5zas.webp" alt="" width="823" height="721" loading="lazy" decoding="async"></span><span class="jx-entry__name">Мебель<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a><a class="jx-entry__item jx-entry__item--project" href="./JEREBTSOV_projects.html"><span class="jx-entry__media"><img src="./assets/projects/hall-1.webp" alt="" width="1620" height="2160" loading="lazy" decoding="async"></span><span class="jx-entry__name">Проекты<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg></span></a></div></section>
-  <!-- /jx-entry -->
 
   <section class="v2-banner">
     <div class="v2-banner__in">
@@ -622,9 +613,9 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   </div>
   <div class="jx-foot__bottom"><span>© 2027 Jerebtsov. Все права защищены.</span><a href="https://jerebtsov.ru/privacy-policy.html">Политика конфиденциальности</a></div>
 </footer>
-<script src="./assets/i18n-en.js?v=f4b44e56" defer></script>
+<script src="./assets/i18n-en.js?v=b4f76769" defer></script>
 <script src="./assets/edits.js" defer></script>
 <script src="./assets/content.js?v=713e44f3" defer></script>
-<script src="./assets/site.js?v=5073d557" defer></script>
+<script src="./assets/site.js?v=395643db" defer></script>
 </body>
 </html>
