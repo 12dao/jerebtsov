@@ -33,7 +33,7 @@
 <link rel="preload" as="image" href="./assets/projects/hall-1.webp" fetchpriority="high">
 <link rel="preload" href="./assets/fonts/jost-v20-92zatBhPNqw73oDd4iYl.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/fonts/fonts.css">
-<link rel="stylesheet" href="./assets/site.css?v=f6e2778e">
+<link rel="stylesheet" href="./assets/site.css?v=3f52c390">
 <style>
 /* Главная V2: логотип по центру, меню с тонкой линией, одна фотография
    по центру с тонкими стрелками, слоган, «Концепция» в три колонки,
@@ -368,7 +368,7 @@ html[data-jx-main="v6"] .v2-frame::after {
   html[data-jx-main="v6"] .jx-top__nav a { letter-spacing: .1em; }
 }
 
-/* V7. Подпись и навигация под фотографией. */
+/* V7. Подпись и точки поверх нижнего края кадра. */
 .v2-caption-group { display: contents; }
 .v2-tagline { display: none; }
 html[data-jx-hero="7"] .jx-top__nav { border-bottom: 0; }
@@ -377,13 +377,21 @@ html[data-jx-hero="7"] .v2-slider {
   margin: 0;
 }
 html[data-jx-hero="7"] .v2-frame { width: var(--v7-side); background: var(--jx-bg); }
-html[data-jx-hero="7"] .v2-frame::after { content: none; }
-html[data-jx-hero="7"] .v2-arrow { top: calc(50% - 36px); }
-html[data-jx-hero="7"] .v2-caption-group { display: block; margin: 0 auto; width: var(--v7-side); }
-html[data-jx-hero="7"] .v2-cap { margin: 0; min-height: 0; color: var(--jx-ink); }
-html[data-jx-hero="7"] .v2-cap a { min-height: 40px; padding: 6px 12px 0; }
-html[data-jx-hero="7"] .v2-cap a:hover { text-decoration: underline; text-underline-offset: .3em; }
-html[data-jx-hero="7"] .jx-dots--hero { position: static; transform: none; color: var(--jx-bronze); }
+html[data-jx-hero="7"] .v2-frame::after {
+  content: ""; position: absolute; inset: auto 0 0; height: min(145px, 42%); pointer-events: none;
+  background: linear-gradient(to top, rgb(0 0 0 / 72%), rgb(0 0 0 / 45%) 40%, transparent);
+}
+html[data-jx-hero="7"] .v2-caption-group {
+  position: absolute; display: block; inset-inline: 0; bottom: calc(36px + var(--hero-inset, 0px));
+  margin: auto; width: var(--v7-side); pointer-events: none;
+}
+html[data-jx-hero="7"] .v2-cap { margin: 0; color: white; text-shadow: 0 1px 5px #0008; }
+html[data-jx-hero="7"] .v2-cap a { pointer-events: auto; padding: 0 12px; min-height: 36px; }
+html[data-jx-hero="7"] .v2-cap a:is(:hover, :focus-visible) {
+  color: white; text-decoration: underline; text-underline-offset: .3em;
+}
+html[data-jx-hero="7"] .jx-dots--hero { bottom: var(--hero-inset, 0px); }
+html[data-jx-hero="7"] .jx-dots--hero button { height: 36px; }
 html[data-jx-hero="7"] .v2-first { padding-bottom: 0; }
 html[data-jx-hero="7"] .jx-entry--home { padding-top: clamp(32px, 5vw, 72px); border-bottom: 0; }
 html[data-jx-hero="7"] .v2-slide--corridor img { object-position: 50% 62%; }
@@ -425,13 +433,10 @@ html[data-jx-hero="7"] .v2-review blockquote span::after {
 html[data-jx-hero="7"] .v2-review blockquote span::before { content: "“\202f"; }
 html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; }
 
-/* Вокруг квадратного кадра оставляем 144 px на шапку, подпись и точки. */
+/* Сохраняем размер квадратного кадра и положение шапки. */
 @media (min-width: 601px) and (min-height: 481px), (min-width: 961px) {
   html[data-jx-hero="7"] .jx-top__in { padding-top: 14px; row-gap: 8px; }
   html[data-jx-hero="7"] .jx-top__nav { padding-bottom: 10px; }
-  html[data-jx-hero="7"] .v2-cap a { min-height: 32px; padding-top: 4px; }
-  html[data-jx-hero="7"] .jx-dots--hero button { height: 26px; }
-  html[data-jx-hero="7"] .v2-arrow { top: calc(50% - 29px); }
   html[data-jx-hero="7"] .v2-slide--hall img { object-position: 50% 40%; }
 }
 
@@ -458,12 +463,12 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   html[data-jx-hero="7"] .jx-top__sw a:not(.is-on) { opacity: .75; }
   html[data-jx-hero="7"] .jx-top__in { padding-top: max(16px, env(safe-area-inset-top)); }
   html[data-jx-hero="7"] .v2-slider {
-    --v7-side: 100%;
+    --v7-side: 100%; --hero-inset: env(safe-area-inset-bottom, 0px);
     margin-top: 0;
     margin-inline: -16px; width: auto; overflow: clip; touch-action: pan-y pinch-zoom;
   }
   html[data-jx-hero="7"] .v2-frame {
-    height: calc(100svh - 78px); max-height: none; aspect-ratio: auto;
+    height: 100svh; max-height: none; aspect-ratio: auto;
   }
   html[data-jx-hero="7"] .v2-arrow,
   html[data-jx-hero="7"] .v2-arrow:is(:hover, :focus-visible) {
@@ -616,9 +621,9 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   </div>
   <div class="jx-foot__bottom"><span>© 2027 Jerebtsov. Все права защищены.</span><a href="https://jerebtsov.ru/privacy-policy.html">Политика конфиденциальности</a></div>
 </footer>
-<script src="./assets/i18n-en.js?v=7b9d9e5c" defer></script>
+<script src="./assets/i18n-en.js?v=6e46ce6f" defer></script>
 <script src="./assets/edits.js" defer></script>
 <script src="./assets/content.js?v=713e44f3" defer></script>
-<script src="./assets/site.js?v=67c5183a" defer></script>
+<script src="./assets/site.js?v=b6765d76" defer></script>
 </body>
 </html>

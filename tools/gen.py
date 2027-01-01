@@ -218,8 +218,9 @@ for item in ITEMS:
         first = 1 if item['slug'] == 'koren-oreha' else 3
         gallery.insert(0, gallery.pop(first))
         gallery[0]['src'] = './assets/img/' + os.path.basename(gallery[0]['src'])
-        if item['slug'] == 'koren-oreha':
-            item['img'] = gallery[0]['src']
+        item['img'] = gallery[0]['src']
+    if item['slug'] == 'garderobnaya':
+        item['img'] = item['frames'][0]['src'] = './assets/img/garderobnaya.webp'
 next(it for it in ITEMS if it['slug'] == 'materials-colours')['name'] = 'Материалы и цвета'
 # Отдельные страницы «Звёздного неба», STEREO и радиолы сохранены в архиве.
 VIDEO_POSTERS = json.loads(read('tools/video_posters.json'))
@@ -363,16 +364,20 @@ def materials_banner(it):
     <img src="./assets/leaves/roughness.webp" alt="" hidden>
     <div class="jx-sample-label"><span>№ {number}{star}</span><span>{title}</span>{note}</div>
   </div>""")
-    metals = ''.join(f'<li><i aria-hidden="true"></i>{name}</li>' for name in ('Серебро 925', 'Золото 585', 'Бронза', 'Нейзильбер'))
-    lacquer = ''.join(f'<li><i aria-hidden="true"></i><span>{code} <span>{name}</span></span></li>' for _, code, name in LACQUER)
+    metals = []
+    for name, grade in [('Серебро', '925'), ('Золото', '585'), ('Бронза', ''), ('Нейзильбер', '')]:
+        stamp = f' <span class="jx-fineness">{grade}‰</span>' if grade else ''
+        metals.append(f'<li><i aria-hidden="true"></i><span>{name}{stamp}</span></li>')
+    lacquer = ''.join(f'<li data-metal="{value}"><i aria-hidden="true"></i><span>{code} <span>{name}</span></span></li>'
+                      for value, code, name in LACQUER)
     return f"""<header class="jx-samples-head"><h1 class="jx-col__title">{esc(it['name'])}</h1>
 <p>{esc(item_lead(it))}</p>
-<p class="jx-samples-note">Цвет материала вживую может отличаться от цвета на экране. <a href="./JEREBTSOV_contact.html">Закажите образец</a></p></header>
+<p class="jx-samples-note">Цвет материала вживую может отличаться от цвета на экране.</p></header>
 <div class="jx-samples" data-veneer-series>
 {''.join(samples)}
 <div class="jx-materials">
 <section class="jx-metal-samples" id="lacquer"><h2 class="jx-t2">Металлизированный лак</h2><ul>{lacquer}</ul></section>
-<section class="jx-metal-samples" id="metals"><h2 class="jx-t2">Настоящие драгметаллы</h2><ul>{metals}</ul></section>
+<section class="jx-metal-samples" id="metals"><h2 class="jx-t2">Настоящие драгметаллы</h2><ul>{''.join(metals)}</ul></section>
 </div>
 </div>"""
 

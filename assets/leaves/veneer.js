@@ -132,8 +132,8 @@
   }
   const trackTilt = motionInput();
   // Общая полоса света пересекает образцы по очереди, даже в промежутках между ними.
-  for (const section of document.querySelectorAll('.jx-metal-samples')) {
-    const samples = [...section.querySelectorAll('li')];
+  for (const section of document.querySelectorAll('.jx-metal-samples, .jx-finishes fieldset:last-of-type')) {
+    const samples = [...section.querySelectorAll('li, button[data-metal]:not([data-metal="none"])')];
     const stars = section.id === 'metals';
     function illuminate(x, y) {
       const area = section.getBoundingClientRect();
@@ -146,8 +146,8 @@
       samples.forEach((sample, i) => {
         const [cx, cy] = centers[i];
         const distance = Math.tanh((x - cx + .12 * (y - cy)) * 4);
-        sample.style.setProperty('--shine-x', (50 - distance * 48) + '%');
-        sample.style.setProperty('--value', stars ? 1.31 - .54 * distance * distance : 1.07 - .23 * distance * distance);
+        sample.style.setProperty('--shine-x', (50 - distance * (stars ? 48 : 36)) + '%');
+        if (stars) sample.style.setProperty('--value', 1.31 - .54 * distance * distance);
       });
     }
     section.addEventListener('pointermove', event => {

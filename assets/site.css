@@ -27,7 +27,6 @@
   --jx-line: rgba(26, 26, 26, .12);
   --jx-bg: #f6f4ef;
   --foot-wood: #1e1615;
-  --foot-pattern: var(--foot-wood) repeating-conic-gradient(#251d1b 0 25%, transparent 25% 50%) center top / 144px 144px;
   --jx-card: #ebe7df;
   --jx-bronze: #6b5546;
   --jx-sand: #ead1b3;
@@ -966,7 +965,10 @@ body > footer.jx-foot, footer.jx-foot {
   --jx-foot-text: rgb(255 255 255 / 70%);
   padding: 64px 0 0 !important; margin: 0 !important; color: var(--jx-foot-text);
   /* Тёплая серо-коричневая шахматка STEREO с ячейкой 72 px. */
-  background: var(--foot-pattern) !important;
+  --foot-cell: 72px;
+  --foot-line: rgb(255 255 255 / 12%);
+  background: var(--foot-wood) repeating-conic-gradient(#251d1b 0 25%, transparent 25% 50%)
+    center bottom / calc(2 * var(--foot-cell)) calc(2 * var(--foot-cell)) !important;
   font: var(--jx-text); -webkit-font-smoothing: antialiased;
 }
 .jx-foot * { box-sizing: border-box; }
@@ -998,11 +1000,11 @@ body > footer.jx-foot, footer.jx-foot {
 .jx-foot__contacts .jx-email { font: var(--jx-text); overflow-wrap: anywhere; }
 .jx-foot__contacts .jx-foot__phone:is(:hover, :focus-visible) { color: #fff; }
 .jx-foot__contacts .jx-btn {
-  background: #fff !important; border-color: #fff !important; color: var(--foot-wood) !important;
+  background: transparent !important; border-color: rgb(255 255 255 / 67%) !important; color: white !important;
   margin-top: 14px; min-width: 0 !important; width: 100%; max-width: var(--jx-btn-minw);
 }
-.jx-foot__contacts .jx-btn:is(:hover, :focus-visible) { background: transparent !important; color: #fff !important; }
-.jx-foot__bottom { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 22px; padding-bottom: 22px; border-top: 1px solid rgba(255,255,255,.12); max-width: 1120px;
+.jx-foot__contacts .jx-btn:is(:hover, :focus-visible) { background: var(--jx-bg) !important; color: var(--foot-wood) !important; }
+.jx-foot__bottom { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 22px; padding-bottom: 22px; border-top: 1px solid var(--foot-line); max-width: 1120px;
   font: var(--jx-cap); letter-spacing: .04em; }
 @media (max-width: 1024px) { .jx-foot__in { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) {
@@ -1524,8 +1526,7 @@ dialog.jx-contact {
   .jx-technical .info-specs__row { grid-template-columns: 1fr; gap: 2px; padding-block: 9px; }
 }
 
-/* Рамка карточки и скругления фотографий в каталоге */
-.jx-card__img, .jx-stage--square, .jx-col__gallery > img, .jx-var__img { border-radius: 5px; }
+/* У больших фотографий прямые углы, у миниатюр — мягкая рамка. */
 .jx-stage--square { overflow: hidden; }
 .jx-thumb { border-radius: 3px; }
 .jx-stage__zoom:focus-visible { outline-offset: -3px; }
@@ -1543,10 +1544,18 @@ dialog.jx-contact {
 .jx-stage--square:has(img[src*="p1zz33z1"], img[src*="wing-dimensions"]) {
   background: var(--jx-bg);
 }
+/* У исходника 823 × 721 боковые тени и отражение под каждой из трёх секций.
+   Обрезаем поля и плавно сводим отражение к цвету страницы. */
 .jx-card[href*="product_crilo"] .jx-card__img img {
-  object-fit: cover; transform: scale(1.13); transform-origin: center top;
+  object-fit: cover; transform: scale(1.21); transform-origin: center top;
+  clip-path: inset(0 8.65%);
+  mask-image: linear-gradient(black 78.5%, transparent 80.4%),
+              linear-gradient(black 79.9%, transparent 81.7%),
+              linear-gradient(black 78.5%, transparent 80.4%);
+  mask-size: 41.4% 100%, 28.5% 100%, 41.4% 100%;
+  mask-position: left, 49.5%, right; mask-repeat: no-repeat;
 }
-.jx-card[href*="product_crilo"]:hover .jx-card__img img { transform: scale(1.16); }
+.jx-card[href*="product_crilo"]:hover .jx-card__img img { transform: scale(1.235); }
 .jx-stage--square:has(img[src*="p1zz33z1"], img[src*="wing-dimensions"]),
 .jx-col__gallery > img[src*="p1zz33z1"] { box-shadow: inset 0 0 0 1px rgb(75 60 43 / 24%); }
 .jx-stage--square .jx-stage__media img[src*="p1zz33z1"],
@@ -1557,29 +1566,24 @@ dialog.jx-contact {
 .jx-stage--square .jx-stage__media img[src*="wing-dimensions"] { width: calc(100% - 3px); }
 .jx-lb:has(img[src*="p1zz33z1"],img[src*="wing-dimensions"]) { background: var(--jx-bg); }
 .jx-samples-head .jx-samples-note { margin-top: 2px; }
-.jx-samples-note a { color: inherit; text-decoration: underline; text-underline-offset: .21em; }
-.jx-samples-note a:hover { color: #825936; }
 
-/* На больших экранах красная вертикаль отделяет марку от навигации. */
+/* Вертикали идут по серединам клеток в межколонных промежутках. */
 @media (min-width: 1025px) {
-  .jx-foot { position: relative; }
-  .jx-foot__brand::after {
-    content: ""; position: absolute; top: 0; bottom: 0;
-    left: calc(50% - min(26vw, 296px)); width: 1px; background: #e33c28; pointer-events: none;
+  body > footer.jx-foot {
+    position: relative; --foot-cell: min(6.25vw, 72px); --foot-gap: clamp(20px, 2.5vw, 36px);
   }
-  .jx-foot__bottom { display: grid; grid-template-columns: 1.28fr .84fr 1.37fr 1.1fr;
-    column-gap: clamp(20px, 3vw, 40px); max-width: 1152px; padding-inline: 16px; }
-  .jx-foot__bottom span { padding-right: 28px; text-wrap: balance; }
+  .jx-foot::before, .jx-foot::after {
+    content: ""; position: absolute; pointer-events: none; background: var(--foot-line);
+  }
+  .jx-foot::before {
+    inset: 0 auto 0 calc(50% - 3.5 * var(--foot-cell)); width: 1px;
+    box-shadow: calc(3 * var(--foot-cell)) 0 var(--foot-line), calc(7 * var(--foot-cell)) 0 var(--foot-line);
+  }
+  .jx-foot::after { inset: auto 0 calc(1.5 * var(--foot-cell)) 0; height: 1px; }
+  .jx-foot__in, .jx-foot__bottom {
+    display: grid; column-gap: var(--foot-gap); max-width: 1152px; padding-inline: 16px;
+    grid-template-columns: 1fr calc(3 * var(--foot-cell) - var(--foot-gap)) calc(4 * var(--foot-cell) - var(--foot-gap)) 1fr;
+  }
+  .jx-foot__in { padding-bottom: max(86px, 1.4 * var(--foot-cell)); }
   .jx-foot__bottom a { grid-column: 2 / -1; justify-self: start; align-self: center; }
-  .jx-foot__contacts .jx-btn, .contacts__inner .jx-btn, .jx-col__actions .jx-btn.order-button {
-    --square-side: clamp(136px, 11vw, 162px);
-    border-radius: 0 !important; height: var(--square-side) !important; width: var(--square-side);
-    min-width: 0 !important; padding: 0 6px !important; max-width: none;
-  }
-  .jx-col__actions .jx-btn.order-button { --square-side: clamp(120px, 10vw, 138px); }
-  .jx-foot__contacts .jx-btn { background: transparent !important; color: white !important;
-    border-color: rgb(255 255 255 / 67%) !important; }
-  .jx-foot__contacts .jx-btn:is(:hover, :focus-visible) {
-    background: var(--jx-bg) !important; color: var(--foot-wood) !important;
-  }
 }
