@@ -5,9 +5,8 @@ import glob, html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from faq import put_faq, CHEV, build_page, FAQ_PAGE
 from pack import put_pack
-from walls import put_walls
 from styles import build as build_styles, PAGE as STYLES_PAGE
-from parts import TAGLINE, catalog_nav, footer_html, entry_html, foot_pattern, contact_links, info_links, CONTACT_EMAIL, TECH_PARTS
+from parts import TAGLINE, catalog_nav, footer_html, entry_html, foot_pattern, contact_links, info_links, CONTACT_EMAIL
 
 PAGES = (['index-v1.html'] + sorted(glob.glob('JEREBTSOV_*.html')))
 SKIP = {'JEREBTSOV_info_partners.html', 'JEREBTSOV_tz_radiola.html', 'JEREBTSOV_tz_spacesound.html', 'JEREBTSOV_varianty.html',
@@ -234,12 +233,8 @@ GALLERY_RX = re.compile(r'(<script type="application/json" id="jx-gallery">)(.*?
 
 # В выгрузке каталога у разных видео бывает общая обложка коллекции.
 # Привязываем кадры к файлам роликов независимо от порядка слайдов.
-VIDEO_POSTERS = {
-    'jww7hjuuuyd80pwotrk61ibwwq27anr5.mp4': 'dune-sample.webp',
-    '71c3q7jalff29px76r5kjy2eg28z4oa1.mp4': 'dune-side.webp',
-    'a2yr591u795df5eyg5nn7t0orry29w5l.mp4': 'dune-front.webp',
-    'afqz1rj834419jx0hmqfeodwlqq82fbp.mp4': 'dune-cabinet.webp',
-}
+with open(os.path.join(os.path.dirname(__file__), 'video_posters.json'), encoding='utf-8') as f:
+    VIDEO_POSTERS = json.load(f)
 
 def gallery_media(match):
     frames = []
@@ -264,19 +259,6 @@ def gallery_media(match):
     content = json.dumps(frames, ensure_ascii=False, indent=2 if multiline else None).replace('</', '<\\/')
     return match[1] + ('\n' + content + '\n' if multiline else content) + match[3]
 
-def tech_sections(s):
-    """Один документ с якорями. Исходные страницы доступны и по старым адресам."""
-    start, end = '<!-- jx-tech-parts -->', '<!-- /jx-tech-parts -->'
-    parts = []
-    for source, anchor, _ in TECH_PARTS:
-        with open(source, encoding='utf-8') as file:
-            body = file.read()
-        i = body.index('<section class="info-section" id="' + anchor + '">')
-        close = '</div></section>'
-        section = body[i:body.index(close, i) + len(close)]
-        parts.append(section.replace('<h1 ', '<h2 ').replace('</h1>', '</h2>'))
-    return s[:s.index(start)] + start + '\n' + '\n'.join(parts) + '\n' + s[s.index(end):]
-
 def fix(name, s):
     s = put_header(name, s)
     s = put_footer(s)
@@ -300,9 +282,7 @@ def fix(name, s):
                    lambda m: m[1] + info_links(name) + '</nav>', s, count=1, flags=re.S)
         s = put_side(s)
         if name == 'JEREBTSOV_info_tech.html':
-            s = tech_sections(s)
-        s = put_pack(s)   # «Упаковка и отгрузка» — только где стоят метки (техинформация)
-        s = put_walls(s)  # «Подготовка стены» — там же
+            s = put_pack(s)
     s = s.replace(PENDING_OLD, PENDING)
     # фавикон
     s = s.replace('https://jerebtsov.ru/local/templates/jerebtsov/img/favicon.svg', './assets/favicon-red.svg')
@@ -365,7 +345,7 @@ import hashlib
 def asset_ver(path):
     return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
 
-ASSET_RX = re.compile(r'(\./assets/(?:site\.css|workshop\.css|catalog-wide\.css|(?:projects|acoustic)\.(?:css|js)|content\.js|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-sand|-brown(?:-light)?)?\.svg|leaves/(?:sheet-(?:27|60)\.webp|veneer\.(?:css|js)|wood-[0-9]+\.webp)|horses/espresso\.webp|(?:leaves|horses|dune)/(?:wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
+ASSET_RX = re.compile(r'(\./assets/(?:site\.css|workshop\.css|catalog-wide\.css|(?:projects|acoustic)\.(?:css|js)|content\.js|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-sand|-brown(?:-light)?)?\.svg|leaves/(?:sheet-[0-9]+\.webp|veneer\.(?:css|js)|wood-[0-9]+\.webp)|horses/espresso\.webp|(?:leaves|horses|dune)/(?:wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
 def bust(s):
     s = s.replace('© 2026 Jerebtsov', '© 2027 Jerebtsov')   # год в подвале
     if './assets/content.js' not in s:

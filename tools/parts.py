@@ -37,32 +37,30 @@ FOOT_NAV = [('./index.html', 'Главная'), ('./JEREBTSOV_catalog.html', 'К
 INFO = [('./JEREBTSOV_info.html', 'О нас'), ('./JEREBTSOV_info_faq.html', 'Вопросы и ответы'),
         ('./JEREBTSOV_info_tech.html', 'Техническая информация')]
 TECH_PARTS = [
-    ('JEREBTSOV_info_payment.html', 'oplata-i-dostavka', 'Оплата и доставка'),
-    ('JEREBTSOV_info_service.html', 'servis', 'Сервис'),
-    ('JEREBTSOV_info_return.html', 'vozvrat', 'Возврат'),
-    ('JEREBTSOV_info_certificates.html', 'sertifikaty', 'Сертификаты'),
+    ('upakovka', 'Упаковка и отгрузка'),
+    ('uhod', 'Уход за панелями'),
+    ('garantiya', 'Гарантия'),
 ]
 
 def info_links(page=None):
     """В подвале все строки видны, сбоку показываем подразделы текущей страницы."""
     tech = INFO[2][0]
     on_tech = page == tech[2:]
-    expanded = on_tech or any(page == source for source, _, _ in TECH_PARTS)
-    def link(href, title, source=None):
+    def link(href, title):
         if not page:
             return f'<a href="{href}">{title}</a>'
-        active = (source or href[2:]) == page
+        active = href[2:] == page
         if on_tech and href.startswith(tech):
             href = href[len(tech):] or '#tekhnicheskaya-informatsiya'
         cls = 'info-side__item' + (' info-side__item--active' if active else '')
         current = ' aria-current="page"' if active else ''
         return f'<a class="{cls}" href="{href}"{current}><span class="info-side__text">{title}</span></a>'
     items = ''.join(f'<li>{link(*item)}</li>' for item in INFO[:2])
-    parts = ''.join(f'<li>{link(tech + "#" + anchor, title, source)}</li>'
-                    for source, anchor, title in TECH_PARTS)
+    parts = ''.join(f'<li>{link(tech + "#" + anchor, title)}</li>'
+                    for anchor, title in TECH_PARTS)
     if not page:
         return f'<ul class="jx-info-links">{items}<li>{link(*INFO[2])}</li>{parts}</ul>'
-    sublist = f'<ul class="jx-tech-parts">{parts}</ul>' if expanded else ''
+    sublist = f'<ul class="jx-tech-parts">{parts}</ul>' if on_tech else ''
     return (f'<ul class="jx-info-links">{items}<li class="jx-tech">{link(*INFO[2])}'
             f'</li></ul>{sublist}')
 

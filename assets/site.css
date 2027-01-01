@@ -696,7 +696,8 @@ html:not(.jx-info-side) .info-content { padding-top: var(--jx-line-gap); }
 .jx-faq .faq-v2__question-icon { flex-shrink: 0; display: flex; color: #8f8a83; transition: transform .3s ease, color .2s; }
 .jx-faq .faq-v2__question:hover .faq-v2__question-icon { color: #1a1a1a; }
 .jx-faq .faq-v2__item--open .faq-v2__question-icon { transform: rotate(180deg); }
-[data-jx-faq] .faq-v2__answer { display: none; max-height: none; transition: none; }
+[data-jx-faq] { overflow-anchor: none; }
+[data-jx-faq] .faq-v2__answer { display: none; max-height: none; transition: none; overflow: hidden; }
 [data-jx-faq] .faq-v2__item--open .faq-v2__answer { display: block; }
 [data-jx-faq] .faq-v2__answer-inner {
   padding: 0 0 32px;
@@ -925,7 +926,8 @@ html.jx-adaptive :is(.v2-review, .reviews-v2__card) {
 html.jx-adaptive .reviews-v2__quote { display: none; }
 html.jx-adaptive :is(.v2-review blockquote, .reviews-v2__text) {
   position: relative; flex: 1; margin: 0; padding: var(--rev-pad);
-  background: #fff; border-radius: 20px; letter-spacing: normal;
+  --bubble-edge: rgb(70 52 38 / 32%);
+  border: 1px solid var(--bubble-edge); border-radius: 20px; letter-spacing: normal;
   overflow-wrap: anywhere;
 }
 html.jx-adaptive :is(.v2-review blockquote, .reviews-v2__text)::before {
@@ -933,9 +935,10 @@ html.jx-adaptive :is(.v2-review blockquote, .reviews-v2__text)::before {
   font: 400 36px/.65 Jost, Georgia, serif; color: #b09a89;
 }
 html.jx-adaptive :is(.v2-review blockquote, .reviews-v2__text)::after {
-  content: ""; position: absolute; top: calc(100% - 1px); left: calc(var(--rev-pad) + 6px);
-  width: 19px; height: 15px; background: #fff;
-  clip-path: polygon(0 0, 100% 0, 0 100%);
+  content: ""; position: absolute; top: 100%; left: calc(var(--rev-pad) + 6px);
+  width: 19px; height: 15px; border-left: 1px solid var(--bubble-edge);
+  background: linear-gradient(to bottom right, var(--jx-bg) calc(50% - .65px),
+    var(--bubble-edge) 50%, transparent calc(50% + .65px));
 }
 html.jx-adaptive :is(.v2-review figcaption, .reviews-v2__author) {
   margin: 0; padding-left: var(--rev-pad); gap: 8px;
@@ -1459,4 +1462,37 @@ dialog.jx-contact {
 :is(.jx-col .jx-desc--split, .jx-col .jx-vars, .info-content .info-section + .info-section, .workshop__history) {
   background: linear-gradient(118deg, transparent calc(50% - .55px), var(--jx-line) 50%, transparent calc(50% + .55px))
               center top / 16px 14px no-repeat;
+}
+
+/* На странице характеристик держим параметры и значения рядом. */
+.jx-technical .info-head { margin-bottom: clamp(24px, 3vw, 40px); }
+.jx-technical .info-section { scroll-margin-top: 40px; }
+.jx-technical .info-section + .info-section { margin-top: clamp(36px, 5vw, 64px); padding-top: clamp(24px, 3vw, 38px); }
+.jx-technical .jx-pack__title { margin-bottom: 20px; }
+.jx-technical .info-specs { max-width: 720px; margin: 0; }
+.jx-technical .info-specs__row:first-child .info-specs__value { display: flex; flex-wrap: wrap; gap: 2px 0; }
+.jx-technical .info-specs__row {
+  display: grid; grid-template-columns: minmax(0, .87fr) minmax(0, 1fr);
+  gap: 12px; align-items: baseline; padding-block: 10px;
+}
+.jx-technical .info-specs__value { text-align: left; }
+.jx-technical .info-specs__value span { display: inline-block; margin-right: 1.2em; }
+.jx-technical .info-note { margin: 32px 0 0; }
+.jx-technical .info-text { max-width: 45em; }
+.jx-technical .info-text + .info-text { margin-top: 14px; }
+.jx-technical .jx-pack__lead { max-width: 46em; font: var(--jx-text); color: inherit; margin: 0 0 22px; }
+.jx-technical .jx-pack__photos { grid-template-columns: repeat(2, minmax(0,1fr)); margin-bottom: 32px; }
+.jx-pack__subtitle, .jx-pack-sizes h3 {
+  font: 400 clamp(17px, 1.5vw, 20px)/1.35 var(--jx-sans); color: var(--jx-ink); margin: 0 0 12px;
+}
+.jx-pack-sizes { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(16px,2.4vw,36px); }
+.jx-pack-sizes > div { border-top: 1px solid var(--jx-line); padding-top: 18px; }
+.jx-pack-sizes p { margin: 0; font: var(--jx-text); }
+@media (max-width: 920px) {
+  .jx-pack-sizes { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .jx-pack-sizes > div:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 530px) {
+  .jx-pack-sizes { grid-template-columns: minmax(0,1fr); }
+  .jx-technical .info-specs__row { grid-template-columns: 1fr; gap: 2px; padding-block: 9px; }
 }

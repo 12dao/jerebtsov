@@ -7,14 +7,18 @@
     const panel = picker?.previousElementSibling;
     const sheet = panel?.querySelector('.jx-veneer__panels image');
     if (!sheet) return;
-    const sheets = {
-      86: sheet.getAttribute('href'),
-      27: './assets/leaves/sheet-27.webp?v=9540a1e7',
-      60: './assets/leaves/sheet-60.webp?v=95a9ca5c'
-    };
+    const swatches = picker.querySelectorAll('button[data-wood]');
+    for (const button of swatches) {
+      const url = new URL(button.dataset.sheet, document.baseURI);
+      button.style.setProperty('--sheet', 'url("' + url.href + '")');
+    }
     let revision = 0;
     function select(key, value) {
       panel.dataset[key] = value;
+      if (key === 'wood') {
+        const wood = picker.querySelector('[data-wood="' + value + '"]');
+        panel.style.setProperty('--sheet', wood.style.getPropertyValue('--sheet'));
+      }
       for (const button of picker.querySelectorAll('button[data-' + key + ']')) {
         button.setAttribute('aria-pressed', String(button.dataset[key] === value));
       }
@@ -33,11 +37,11 @@
       picker.setAttribute('aria-busy', 'true');
       try {
         const image = new Image();
-        image.src = sheets[wood];
+        image.src = button.dataset.sheet;
         await image.decode();
         if (revision !== current) return;
         // Тот же лист для всех SVG-фрагментов. Стыки и углы остаются на месте.
-        sheet.setAttribute('href', sheets[wood]);
+        sheet.setAttribute('href', button.dataset.sheet);
         select('wood', wood);
         panel.dispatchEvent(new Event('finishchange'));
       } catch {
@@ -282,13 +286,13 @@ function mount(panel) {
   }
 
   // Ширина и смещение заданы в процентах видимой панорамы.
-  const lightGain = backdrop ? .8 : panel.id === 'n60' ? .48
+  const lightGain = backdrop ? .8 : panel.id === 'n14' ? .17 : panel.id === 'n60' ? .4
     : leaves && !pale ? .62 : leaves ? 1.6 : 1;
   function reflection(glint, scale) {
     const p = lighting.values;
     return [
-      p.light / 100 * lightGain,
-      panel.dataset.wood === '27' ? 0 : p.shadow / 100, p.limit / 100,
+      p.light / 100 * (panel.dataset.wood === '14' && !series ? .36 : lightGain),
+      (!leaves && !['86', '60', '14', '1'].includes(panel.dataset.wood)) ? 0 : p.shadow / 100, p.limit / 100,
       (glint * .82 + p.offset / 100) * scale, p.width / 200 * scale
     ];
   }

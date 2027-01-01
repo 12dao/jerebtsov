@@ -71,3 +71,22 @@
   .jx-pair--feature > img { aspect-ratio: 1; }
   #stars .jx-pair--feature > img { aspect-ratio: 2661 / 1326; }
 }
+
+/* Вертикальные кадры показываем целиком, сохраняя исходные пропорции. */
+.jx-pair--room > img { aspect-ratio: 3 / 4; height: auto; }
+.jx-proj--portrait {
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1fr);
+  column-gap: clamp(32px, 6vw, 88px); align-items: start;
+}
+.jx-proj--portrait .jx-proj__wide { aspect-ratio: 3 / 4; }
+#console .jx-proj__wide { aspect-ratio: 9 / 16; }
+#koren-oreha .jx-pair--vertical > img { object-fit: contain; background: var(--jx-bg); }
+@media (min-width: 701px) {
+  .jx-proj--portrait .jx-proj__head .jx-t1 { font-size: min(var(--jx-fs-name), 4.2vw); }
+}
+#tumba-dune .jx-proj__wide { aspect-ratio: 1.83; }
+#tumba-dune .jx-proj__wide img { object-position: 50% 95%; }
+@media (max-width: 700px) {
+  .jx-pair--room, .jx-proj--portrait { grid-template-columns: minmax(0, 1fr); }
+  #tumba-dune .jx-proj__wide { aspect-ratio: 4 / 3; }
+}

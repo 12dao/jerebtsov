@@ -417,7 +417,7 @@
     var title = slug === 'horses' ? 'Horses' : 'Dune';
     var css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './assets/leaves/veneer.css?v=008c9f41';
+    css.href = './assets/leaves/veneer.css?v=c19e3f5d';
     css.onload = function () {
       const top = main.querySelector('.jx-col__top');
       if (!top) return;
@@ -428,7 +428,7 @@
         '<img src="' + root + 'angle.png?v=' + maps[1] + '" alt="" hidden>' +
         '<img src="' + root + 'roughness.webp?v=' + maps[2] + '" alt="" hidden></div>');
       var light = document.createElement('script');
-      light.src = './assets/leaves/veneer.js?v=cca82127';
+      light.src = './assets/leaves/veneer.js?v=0ec03158';
       document.head.appendChild(light);
     };
     document.head.appendChild(css);
@@ -572,13 +572,12 @@
     };
   }
 
-  function initReviews() {
-    var root = document.querySelector('[data-jx-reviews]');
+  function initStrip(root, listSelector, cardSelector, dotsSelector, title) {
     if (!root) return;
-    var list = root.querySelector('.v2-reviews__list');
-    var card = list.querySelector('.v2-review');
+    var list = root.querySelector(listSelector);
+    var card = list.querySelector(cardSelector);
     if (!card) return;
-    var dots = makeDots(root.querySelector('[data-review-dots]'), go, tr('Отзывы'));
+    var dots = makeDots(root.querySelector(dotsSelector), go, tr(title));
     var step, count;
     function current() {
       return Math.max(0, Math.min(count - 1, Math.round(list.scrollLeft / step)));
@@ -786,22 +785,56 @@
   function initFaq() {
     var root = document.querySelector('[data-jx-faq]');
     if (!root) return;
-    var items = [].slice.call(root.querySelectorAll('.faq-v2__item'));
-    function set(it, open) {
-      it.classList.toggle('faq-v2__item--open', open);
-      it.querySelector('.faq-v2__question').setAttribute('aria-expanded', open ? 'true' : 'false');
-      it.querySelector('.faq-v2__answer').hidden = !open;
+    const items = [...root.querySelectorAll('.faq-v2__item')];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let shown = null, wanted = null, busy = false;
+    async function change(item, open) {
+      const button = item.querySelector('.faq-v2__question');
+      const answer = item.querySelector('.faq-v2__answer');
+      if (open) {
+        answer.hidden = false;
+        item.classList.add('faq-v2__item--open');
+      }
+      button.setAttribute('aria-expanded', String(open));
+      if (!reduced.matches && answer.animate) {
+        const height = answer.scrollHeight;
+        const motion = answer.animate([
+          {height: (open ? 0 : height) + 'px', opacity: open ? 0 : 1},
+          {height: (open ? height : 0) + 'px', opacity: open ? 1 : 0}
+        ], {duration: open ? 320 : 230, easing: 'cubic-bezier(.35,0,.2,1)'});
+        await motion.finished.catch(() => {});
+      }
+      if (!open) {
+        item.classList.remove('faq-v2__item--open');
+        answer.hidden = true;
+      }
     }
-    items.forEach(function (it) {
-      set(it, false);
-      it.querySelector('.faq-v2__question').addEventListener('click', function () {
-        var y = it.getBoundingClientRect().top;
-        var open = !it.classList.contains('faq-v2__item--open');
-        items.forEach(function (o) { if (o !== it) set(o, false); });
-        set(it, open);
-        // Если закрыли длинный ответ выше, вопрос остаётся под указателем.
-        var shift = it.getBoundingClientRect().top - y;
-        if (shift) window.scrollBy({top: shift, behavior: 'instant'});
+    // Закрываем предыдущий ответ целиком. При быстрых нажатиях открываем последний выбранный.
+    async function switchAnswer() {
+      if (busy) return;
+      busy = true;
+      try {
+        while (shown !== wanted) {
+          if (shown) {
+            await change(shown, false);
+            shown = null;
+          } else {
+            shown = wanted;
+            const top = shown.getBoundingClientRect().top;
+            if (top < 0) shown.scrollIntoView({block: 'start', behavior: reduced.matches ? 'instant' : 'smooth'});
+            await change(shown, true);
+          }
+        }
+      } finally { busy = false; }
+    }
+    items.forEach(item => {
+      const button = item.querySelector('.faq-v2__question');
+      item.classList.remove('faq-v2__item--open');
+      button.setAttribute('aria-expanded', 'false');
+      item.querySelector('.faq-v2__answer').hidden = true;
+      button.addEventListener('click', () => {
+        wanted = wanted === item ? null : item;
+        switchAnswer();
       });
     });
   }
@@ -1021,7 +1054,8 @@
     initCatalog();
     initSlider();
     initPubs();
-    initReviews();
+    initStrip(document.querySelector('[data-jx-reviews]'), '.v2-reviews__list', '.v2-review', '[data-review-dots]', 'Отзывы');
+    initStrip(document.querySelector('#concept'), '.v2-cols', '.v2-col', '[data-concept-dots]', 'О мастерской');
     document.documentElement.classList.remove('jx-pending');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

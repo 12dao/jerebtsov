@@ -33,17 +33,18 @@ const focus = {
   project_krylya: [1], project_forest: [1, 21], project_stars: [1, 14],
   'project_horses-oak': [0, 67], 'project_horses-ash': [0, 36],
   'project_koren-oreha': [0, 64], 'project_tumba-krylya': [1, 65],
-  project_dune: [0, 38], 'project_tumba-dune': [1, 50], project_sun: [0, 39], projects: [0, 64],
+  project_dune: [0, 38], 'project_tumba-dune': [0, 95], project_sun: [0, 39], projects: [0, 64],
 };
 
 function photos(key) {
   if (key === 'catalog') return ['JEREBTSOV_catalog_files/p1zz33z19j1izfwufyyjm9j70ehnj54y.webp'];
   if (key === 'workshop') return ['JEREBTSOV_info_files/8awq0srigvmdvy4ek5z5pcc0d3qfl57b.webp'];
   if (key === 'projects') return ['JEREBTSOV_projects_files/media/krylya-studio-02.jpg'];
+  if (key === 'col_materials-colours') return ['assets/leaves/wood.webp'];
   if (key === 'starsky') return ['assets/starsky-card.jpg'];
   const page = read('JEREBTSOV_' + key + '.html');
   if (key.startsWith('project_')) {
-    const article = page.match(/<article class="jx-proj"[^>]*>([\s\S]*?)<\/article>/)[1];
+    const article = page.match(/<article class="jx-proj(?: jx-proj--portrait)?"[^>]*>([\s\S]*?)<\/article>/)[1];
     return Array.from(article.matchAll(/(?:<img src|poster)="([^"]+)"/g), m => m[1]);
   }
   const gallery = page.match(/<script[^>]+id="jx-gallery"[^>]*>([\s\S]*?)<\/script>/)[1];

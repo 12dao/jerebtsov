@@ -32,13 +32,22 @@
   .jx-cat__home .jx-entry__name { font-size: var(--jx-fs-4); letter-spacing: var(--jx-cap-ls); }
 }
 
-/* Три образца металла на шпоне LEAVES. */
-.jx-finishes-cover { position: relative; background: #271b15; }
-.jx-finishes-cover img { opacity: .8; }
-.jx-finishes-cover > span {
-  position: absolute; inset: 30% 16%; display: grid; grid-template-columns: repeat(3, 1fr);
-  gap: 7%; filter: drop-shadow(0 4px 5px #130a0580);
+/* Один фрагмент LEAVES в трёх отделках. */
+.jx-finishes-cover { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); background: #271b15; }
+.jx-finishes-cover > span { position: relative; overflow: hidden; }
+.jx-finishes-cover > span:nth-child(2) img { filter: contrast(.94) brightness(1.18) saturate(.8); }
+.jx-finishes-cover > span::before {
+  content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none;
+  background: url(leaves/joints.svg?v=fe4a8195) center / cover no-repeat; opacity: .46;
 }
-.jx-finishes-cover i:nth-child(1) { background: linear-gradient(135deg,#af9480,#fff7ed 34%,#bfa895 62%,#eedbc8); }
-.jx-finishes-cover i:nth-child(2) { background: linear-gradient(135deg,#c59b4f,#fff3bf 40%,#d09a42 74%,#f2ce89); }
-.jx-finishes-cover i:nth-child(3) { background: linear-gradient(135deg,#b25b32,#ffd7ad 43%,#a45131 75%,#e69468); }
+.jx-finishes-cover > span:last-child img { filter: contrast(1.12) brightness(.77) saturate(.52); }
+@media (prefers-reduced-motion: no-preference) {
+  .jx-finishes-cover > span::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(110deg, transparent 10%, #fff0dc3b 50%, transparent 90%);
+    animation: jx-reflection 6s ease-in-out infinite alternate;
+  }
+  .jx-finishes-cover > span:nth-child(2)::after { animation-delay: -1s; }
+  .jx-finishes-cover > span:nth-child(3)::after { animation-delay: -2s; }
+}
+@keyframes jx-reflection { from { transform: translateX(-100%); } to { transform: translateX(100%); } }

@@ -12,13 +12,15 @@ async function build(files) {
   }
   const {data: angles, info: {width, height}} = await sharp(leaves('angle.png'))
     .greyscale().raw().toBuffer({resolveWithObject: true});
-  const reference = await sharp(leaves('wood.webp')).greyscale().raw().toBuffer();
   const materials = await Promise.all(files.map(async arg => {
     const match = /^(\d+)=(.+)$/.exec(arg);
     if (!match) throw new Error('Нужны номер цвета и файл в формате 3=dub.jpg');
     const [, number, file] = match;
-    const {data, info} = await sharp(file).resize(1200).removeAlpha().toColourspace('srgb')
+    const {data, info} = await sharp(file).resize({width:2000, withoutEnlargement:true}).removeAlpha().toColourspace('srgb')
       .raw().toBuffer({resolveWithObject: true});
+    if (number === '1' || number === '3') {
+      await sharp(file).resize(1380,2070,{fit:'cover'}).webp({quality:86}).toFile(leaves('sheet-'+number+'.webp'));
+    }
     return {src: data, w: info.width, h: info.height, dst: Buffer.alloc(3 * angles.length), number};
   }));
   const visited = new Uint8Array(angles.length);
@@ -50,8 +52,8 @@ async function build(files) {
       top = Math.min(top, v);
       bottom = Math.max(bottom, v);
     }
-    for (const {src, w, h, dst} of materials) {
-      const scale = Math.min(1, (w - 2) / (right - left), (h - 2) / (bottom - top));
+    for (const {src, w, h, dst, number} of materials) {
+      const scale = Math.min(number === '3' ? .74 : .96, (w - 2) / (right - left), (h - 2) / (bottom - top));
       const u0 = (first * 0.618034 % 1) * (w - 2 - (right - left) * scale);
       const v0 = (first * 0.414214 % 1) * (h - 2 - (bottom - top) * scale);
       for (let i = 0; i < count; i++) {
@@ -60,13 +62,11 @@ async function build(files) {
         const v = v0 + (cos * x + sin * y - top) * scale;
         const a = Math.floor(u), b = Math.floor(v), fx = u - a, fy = v - b;
         const p = 3 * (b * w + a);
-        // Сохраняем тонкую линию стыка исходной мозаики.
-        const joint = Math.min(1, reference[k] / 157);
         for (let c = 0; c < 3; c++) {
           const t = p + c, s = t + w * 3;
           const row = src[t] * (1 - fx) + src[t + 3] * fx;
           const next = src[s] * (1 - fx) + src[s + 3] * fx;
-          dst[3 * k + c] = Math.round(joint * (row * (1 - fy) + next * fy));
+          dst[3 * k + c] = Math.round(row * (1 - fy) + next * fy);
         }
       }
     }
