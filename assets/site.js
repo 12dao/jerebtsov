@@ -677,11 +677,6 @@
         header.classList.remove('jx-top--slide', 'is-dark-logo', 'is-dark-right', 'is-light-right');
         return;
       }
-      if (slides[i].classList.contains('v2-slide--hall')) {
-        header.classList.add('jx-top--slide', 'is-light-right');
-        header.classList.remove('is-dark-logo', 'is-dark-right');
-        return;
-      }
       if (!photo?.naturalWidth) return;
       const box = photo.getBoundingClientRect();
       const scale = Math.max(box.width / photo.naturalWidth, box.height / photo.naturalHeight);
