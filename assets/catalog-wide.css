@@ -18,18 +18,9 @@
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
-.jx-cat__home .jx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .jx-cat__group .jx-grid { gap: clamp(30px, 4vw, 48px) var(--jx-card-gap); }
 @media (min-width: 901px) {
   .jx-cat__group .jx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (max-width: 900px) {
-  .jx-cat__home .jx-grid { column-gap: 14px; }
-}
-@media (max-width: 600px) {
-  .jx-cat__home .jx-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
-  .jx-cat__home .jx-entry__media { aspect-ratio: 4 / 3; }
-  .jx-cat__home .jx-entry__name { font-size: var(--jx-fs-4); letter-spacing: var(--jx-cap-ls); }
 }
 
 /* Один фрагмент LEAVES в трёх отделках. */

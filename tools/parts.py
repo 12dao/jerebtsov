@@ -90,7 +90,7 @@ ENTRY = [
     ('furniture', 'Мебель', './JEREBTSOV_catalog_files/lj4uezo51n1xixk7axbrikzw06pt5zas.webp'),
 ]
 PROJECT_ENTRY = ('./JEREBTSOV_projects.html', 'Проекты',
-                 './JEREBTSOV_projects_files/gi35hnvcbwj8dczrkyv5szboxyged2nn.webp')
+                 './assets/projects/hall-1.webp')
 
 def catalog_nav(section='catalog'):
     """Единое меню каталога и проектов. На входе ни один пункт не выделен."""
@@ -112,14 +112,14 @@ def entry_html(heading=True):
     arrow = '<svg class="v2-cap__arr" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 5h20.5M16.5 1l4 4-4 4"/></svg>'
     entries = [('./JEREBTSOV_catalog.html#' + group, name, src, '', ' width="823" height="721"')
                for group, name, src in ENTRY]
-    entries.append((*PROJECT_ENTRY, ' jx-entry__item--project', ''))
+    entries.append((*PROJECT_ENTRY, ' jx-entry__item--project', ' width="1620" height="2160"'))
     items = ''.join(
         ('<a class="jx-entry__item%s" href="%s">'
          '<span class="jx-entry__media"><img src="%s" alt=""%s loading="lazy" decoding="async"></span>'
          '<span class="jx-entry__name">%s%s</span></a>') % (cls, href, src, dimensions, html.escape(name), arrow)
         for href, name, src, cls, dimensions in entries)
-    return ('<section class="jx-entry%s"%s>%s<div class="jx-entry__list%s">%s</div></section>'
-            % (' jx-entry--home' if heading else ' jx-entry--bare', ' aria-labelledby="jx-entry-h"' if heading else ' aria-label="Разделы каталога"', head, '' if heading else ' jx-grid', items))
+    return ('<section class="jx-entry%s"%s>%s<div class="jx-entry__list jx-grid">%s</div></section>'
+            % (' jx-entry--home' if heading else ' jx-entry--bare', ' aria-labelledby="jx-entry-h"' if heading else ' aria-label="Разделы каталога"', head, items))
 
 # ---------- Подвал: «хаотичные» квадраты на общей сетке ----------
 def foot_pattern(path='assets/foot-grid.svg', cell=72, cols=12, rows=8, seed=9):
