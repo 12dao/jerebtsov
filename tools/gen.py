@@ -43,9 +43,9 @@ PROJECTS = [
                  img('./assets/projects/hall-5.webp', 'Торцевая стена с подсветкой'),
                  img('./assets/projects/stairs-2.webp', 'Подсветка лестничного марша'),
                  img('./assets/projects/console-1.webp', 'Подвесная консоль в нише у зеркала')]),
-    dict(slug='cinema', title='Домашний кинотеатр', link='./JEREBTSOV_product_crilo.html',
-         desc='Панели «Крылья» в сочетании с рельефными панелями.',
-         frames=[img(PRJ + 'qfao5qxaxadhibzv5ophb3ogr8nramld.webp', 'Панели «Крылья»'),
+    dict(slug='cinema', title='Панели «Крылья»', link='./JEREBTSOV_product_crilo.html',
+         desc='Гнутые панели с плавными изгибами своими очертаниями напоминают лёгкие воздушные крылья. Скошенный торец придаёт панели лёгкость и воздушность.',
+         frames=[img('./JEREBTSOV_catalog_files/p1zz33z19j1izfwufyyjm9j70ehnj54y.webp', 'Панели «Крылья»'),
                  img('./assets/projects/cinema-3.webp', 'Ритм вертикальных вставок'),
                  img('./assets/projects/cinema-4.webp', 'Стык панелей за спинкой дивана'),
                  img('./assets/projects/cinema-2.webp', 'Мягкий свет на рельефных вставках')]),
@@ -180,7 +180,7 @@ SLUG_FOR = {'stenovye-paneli/horses0': 'horses', 'mebel/tumba-koren-orekha': 'ko
 # кадры из проектов, которые добавляются в галерею коллекции после фото с сайта
 PROJECTS_FOR = {
     'horses': ['horses-oak', 'horses-ash'], 'dune': ['dune'], 'forest': ['forest'], 'leaves': ['leaves'],
-    'koren-oreha': ['koren-oreha'], 'tumba-krylya': ['tumba-krylya', 'komod'],
+    'koren-oreha': ['koren-oreha'],
 }
 
 def live_items():
@@ -205,7 +205,21 @@ def live_items():
     return out
 
 ITEMS = live_items()
-next(it for it in ITEMS if it['slug'] == 'krylya')['price'] = 'Цена по запросу'
+# Самостоятельные обложки каталога и первые кадры галерей.
+next(it for it in ITEMS if it['slug'] == 'krylya').update(price='Цена по запросу',
+    img='./JEREBTSOV_catalog_files/p1zz33z19j1izfwufyyjm9j70ehnj54y.webp')
+for item in ITEMS:
+    if item['slug'] == 'tumba-krylya':
+        selected = item['frames'][5]
+        selected['src'] = './assets/img/' + os.path.basename(selected['src'])
+        item['img'] = selected['src']
+    if item['slug'] in ('koren-oreha', 'konsol-krylya'):
+        gallery = item['frames']
+        first = 1 if item['slug'] == 'koren-oreha' else 3
+        gallery.insert(0, gallery.pop(first))
+        gallery[0]['src'] = './assets/img/' + os.path.basename(gallery[0]['src'])
+        if item['slug'] == 'koren-oreha':
+            item['img'] = gallery[0]['src']
 next(it for it in ITEMS if it['slug'] == 'materials-colours')['name'] = 'Материалы и цвета'
 # Отдельные страницы «Звёздного неба», STEREO и радиолы сохранены в архиве.
 VIDEO_POSTERS = json.loads(read('tools/video_posters.json'))
@@ -352,7 +366,8 @@ def materials_banner(it):
     metals = ''.join(f'<li><i aria-hidden="true"></i>{name}</li>' for name in ('Серебро 925', 'Золото 585', 'Бронза', 'Нейзильбер'))
     lacquer = ''.join(f'<li><i aria-hidden="true"></i><span>{code} <span>{name}</span></span></li>' for _, code, name in LACQUER)
     return f"""<header class="jx-samples-head"><h1 class="jx-col__title">{esc(it['name'])}</h1>
-<p>{esc(item_lead(it))}</p></header>
+<p>{esc(item_lead(it))}</p>
+<p class="jx-samples-note">Цвет материала вживую может отличаться от цвета на экране. <a href="./JEREBTSOV_contact.html">Закажите образец</a></p></header>
 <div class="jx-samples" data-veneer-series>
 {''.join(samples)}
 <div class="jx-materials">
@@ -633,9 +648,10 @@ def project_article(p, permalink=None):
     slug, title = p['slug'], esc(p['title'])
     path = f' data-permalink="./{permalink}"' if permalink else ''
     action = arr_link(p['link'], 'Смотреть в каталоге') if p.get('link') else ''
+    profile = '<span class="jx-wing-profile" aria-hidden="true"></span>' if slug == 'cinema' else ''
     return f"""<article class="jx-proj" id="{slug}" aria-labelledby="{slug}-title"{path}>
 <header class="jx-proj__head">
-  <h2 class="jx-t1" id="{slug}-title">{title}</h2>
+  <h2 class="jx-t1" id="{slug}-title">{profile}{title}</h2>
   <p class="jx-proj__desc">{esc(p['desc'])}</p>
   {action}
 </header>
@@ -667,7 +683,7 @@ def build_projects():
         # У фрагментов #id одна общая карточка ссылки. Каждой работе нужен свой HTML.
         name = f"JEREBTSOV_project_{p['slug']}.html"
         material = {'horses-oak': ' · дуб', 'horses-ash': ' · ясень'}.get(p['slug'], '')
-        title = 'Проект «' + p['title'] + '»' + material
+        title = p['title'] if p['slug'] == 'cinema' else 'Проект «' + p['title'] + '»' + material
         detail = project_page([project_article(p)], title, p['desc'])
         write(name, re.sub(r'(?m)[ \t]+$', '', detail))
         articles.append(project_article(p, name))

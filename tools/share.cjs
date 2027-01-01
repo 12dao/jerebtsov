@@ -24,7 +24,7 @@ const focus = {
   col_cubism: [0, 80], col_dots: [0, 86], col_dune: [0, 80],
   col_forest: [0, 86], col_forms: [0, 88], col_ginkgo: [0, 42],
   'col_horses-flow': [3, 55], col_horses: [0, 53],
-  'col_konsol-krylya': [0, 87], 'col_koren-oreha': [0, 68], col_leaves: [0, 78],
+  'col_konsol-krylya': [0, 67], 'col_koren-oreha': [0, 50], col_leaves: [0, 78],
   'col_materials-colours': [2, 45], col_palms: [0, 76], col_pinball: [0, 60],
   col_rain: [0, 77], col_royal: [0, 88], col_sakura: [0, 68],
   col_spring: [0, 70], col_stars: [0, 70], col_suprematism: [0, 80],
@@ -71,6 +71,7 @@ async function render(key) {
   const file = photos(key)[index];
   if (!file) throw new Error('Нет фотографии для ' + key);
   const photo = sharp(await source(file));
+  if (key === 'project_cinema') photo.flatten({background: '#f6f4ef'});
   const {width, height} = await photo.metadata();
   const w = Math.min(width, Math.round(height * 1200 / 630));
   const h = Math.min(height, Math.round(width * 630 / 1200));

@@ -168,10 +168,10 @@
     } else visible?.(true);
   }
   // Для светлой отделки задаём усиление и глубину полутени отдельно.
-  // У № 55 почти нет запаса до белого, поэтому видимый ход даёт полутень.
+  // Светлый дуб № 55 отражает свет мягче остальных светлых отделок.
   const satin = {
     28: [1.03, .018], 177: [1.12, .032], 3: [1.19, .04],
-    26: [1.22, .052], 27: [1.32, .074], 55: [1.44, .132]
+    26: [1.22, .052], 27: [1.32, .074], 55: [.82, .045]
   };
   document.querySelectorAll('.jx-veneer, .v2-concept__veneer').forEach(mount);
 
@@ -326,12 +326,12 @@ function mount(panel) {
 
   // Ширина и смещение заданы в процентах видимой панорамы.
   const calibration = () => satin[panel.dataset.wood || (leaves && !backdrop ? 27 : 0)];
-  const lightGain = backdrop ? .8 : panel.id === 'n14' ? .24 : panel.id === 'n60' ? .37
+  const lightGain = backdrop ? .8 : panel.id === 'n14' ? .78 : panel.id === 'n60' ? .37
     : leaves && !pale ? .61 : leaves ? 1.17 : 1;
   function reflection(glint, scale) {
     const p = lighting.values;
     const response = calibration();
-    const gain = response ? response[0] : panel.dataset.wood === '14' && !series ? .36 : lightGain;
+    const gain = response ? response[0] : panel.dataset.wood === '14' && !series ? .61 : lightGain;
     return [
       p.light / 100 * gain,
       (!leaves && !['86', '60', '14', '1'].includes(panel.dataset.wood)) ? 0 : p.shadow / 100, p.limit / 100,

@@ -99,3 +99,7 @@
   #hall .jx-row--group .jx-shot:first-child { grid-column: 1 / -1; aspect-ratio: .85; }
   .jx-film__play svg { width: 42px; padding: 12px; }
 }
+
+#cinema .jx-t1 { width: fit-content; max-width: 100%; }
+#cinema .jx-row--lead .jx-shot { max-width: 70svh; }
+#cinema .jx-row--lead img { object-position: center top; transform: scale(1.09); transform-origin: center top; }

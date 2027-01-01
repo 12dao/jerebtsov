@@ -730,25 +730,20 @@ html:not(.jx-info-side) .info-content { padding-top: var(--jx-line-gap); }
 .jx-pack__lead { font-size: 15px; font-weight: 300; line-height: 1.65; color: rgba(4,4,4,.65); margin: 0 0 28px; max-width: 640px; }
 .jx-pack__photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(12px, 1.4vw, 20px); margin-bottom: clamp(32px, 4vw, 56px); }
 .jx-pack__photos button { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; min-width: 0; }
-/* Студийный фон как в каталоге мебели. Контуры заданы для двух кадров 3:4. */
 .jx-lb__arrow, .jx-lb__close { z-index: 1; }
 .jx-lb .jx-pack-stage { width: min(100%, 75vh - 105px, 1086px); aspect-ratio: 3 / 4; }
 .jx-pack__photos button, .jx-lb .jx-pack-stage {
-  display: block; position: relative; overflow: hidden;
-  background:
-    radial-gradient(ellipse 32% 1.8% at 63% 91%, #32211ba6, transparent 93%),
-    radial-gradient(ellipse 12% 1.25% at 32% 90.5%, #35201599, transparent),
-    radial-gradient(ellipse 42% 5% at 57% 91.3%, #58453c66, transparent),
-    linear-gradient(transparent 78%, #c1bbb735 87%, #afa9a7 100%),
-    radial-gradient(ellipse 98% 73% at 24% 45%, #fff 7%, #f6f5f4 47%, #cbc7c5 98%);
+  display: block; position: relative; overflow: hidden; container-type: inline-size;
 }
-.jx-pack__photos img, .jx-lb .jx-pack-stage img {
-  display: block; width: 100%; height: auto;
-  clip-path: polygon(26.9% 4%, 31.7% 2.45%, 34.2% 2.42%, 35.9% 3.4%, 36.3% 6%,
-    35.8% 89.4%, 38.5% 90.25%, 38.85% 49.2%, 40% 49%, 70.7% 49.45%, 74.4% 48.27%, 75.4% 48.3%,
-    76.2% 49.3%, 80.04% 49.7%, 80% 91.2%, 41.9% 91.45%, 41.85% 90.4%, 38.5% 90.25%,
-    35.8% 89.4%, 35.35% 90.7%, 26.55% 90.4%, 26.72% 21%);
+.jx-pack__photos img, .jx-lb .jx-pack-stage img { display: block; width: 100%; height: auto; }
+.jx-lb .jx-pack-stage:has(.jx-pack-sizes) { width: min(100%, 100svh - 160px, 1254px); aspect-ratio: 1; }
+.jx-pack-sizes {
+  position: absolute; inset: auto 0 0; height: 10%; display: grid;
+  align-items: center; grid-template-columns: 35% 29% 36%; padding-inline: 5%;
+  color: #281e18; font: 400 min(3.35cqi, 23px)/1.2 var(--jx-sans);
+  text-align: center; letter-spacing: 0; white-space: nowrap; font-variant-numeric: tabular-nums;
 }
+.jx-pack-caption { margin: 14px 0 0; font: var(--jx-text); color: #5b5148; }
 :is(.jx-pack__photos button, .jx-lb .jx-pack-stage):has(img[src*="packaging-detail"]) {
   background: radial-gradient(ellipse 90% 62% at 49% 32%, #fff, #f8f7f6 38%, #c5c0bd 89%);
 }
@@ -1517,14 +1512,9 @@ dialog.jx-contact {
   grid-template-columns: repeat(2, minmax(0,1fr)); margin: 24px 0 0;
 }
 .jx-technical .jx-pack__photos button { aspect-ratio: 1; width: 100%; }
-.jx-technical .jx-pack__photos img { position: absolute; inset: 0; margin: auto; height: 100%; width: 75%; }
-.jx-technical .jx-pack__photos button:first-child {
-  background:
-    radial-gradient(ellipse 25% 1.8% at 60% 91%, #32211ba6, transparent 93%),
-    radial-gradient(ellipse 9% 1.25% at 36% 90.5%, #35201599, transparent),
-    radial-gradient(ellipse 36% 5% at 56% 91.3%, #58453c66, transparent),
-    linear-gradient(transparent 78%, #c1bbb735 87%, #afa9a7 100%),
-    radial-gradient(ellipse 98% 73% at 24% 45%, #fff 7%, #f6f5f4 47%, #cbc7c5 98%);
+.jx-technical .jx-pack__photos img { position: absolute; inset: 0; width: 100%; }
+@media (max-width: 760px), (min-width: 1025px) and (max-width: 1070px) {
+  .jx-technical .jx-pack__photos { grid-template-columns: 1fr; }
 }
 /* Второй кадр уходит за левый и нижний края. */
 .jx-technical .jx-pack__photos img[src*="packaging-detail"] {
@@ -1532,4 +1522,64 @@ dialog.jx-contact {
 }
 @media (max-width: 530px) {
   .jx-technical .info-specs__row { grid-template-columns: 1fr; gap: 2px; padding-block: 9px; }
+}
+
+/* Рамка карточки и скругления фотографий в каталоге */
+.jx-card__img, .jx-stage--square, .jx-col__gallery > img, .jx-var__img { border-radius: 5px; }
+.jx-stage--square { overflow: hidden; }
+.jx-thumb { border-radius: 3px; }
+.jx-stage__zoom:focus-visible { outline-offset: -3px; }
+.jx-wings-title { width: fit-content; }
+.jx-wing-profile {
+  display: block; width: 100%; aspect-ratio: 10; margin: 0 0 .58em;
+  background: url(./img/wing-profile.svg) left center / 100% 100% no-repeat;
+}
+.jx-specs.jx-wings-specs { display: block; }
+@media (min-width: 701px) {
+  .jx-wings-specs .jx-dl { grid-template-columns: minmax(200px, 30%) minmax(0, 1fr); }
+}
+.jx-card[href*="product_crilo"] .jx-card__img,
+.jx-col__gallery:has(> img[src*="p1zz33z1"]) > img,
+.jx-stage--square:has(img[src*="p1zz33z1"], img[src*="wing-dimensions"]) {
+  background: var(--jx-bg);
+}
+.jx-card[href*="product_crilo"] .jx-card__img img {
+  object-fit: cover; transform: scale(1.13); transform-origin: center top;
+}
+.jx-card[href*="product_crilo"]:hover .jx-card__img img { transform: scale(1.16); }
+.jx-stage--square:has(img[src*="p1zz33z1"], img[src*="wing-dimensions"]),
+.jx-col__gallery > img[src*="p1zz33z1"] { box-shadow: inset 0 0 0 1px rgb(75 60 43 / 24%); }
+.jx-stage--square .jx-stage__media img[src*="p1zz33z1"],
+.jx-col__gallery > img[src*="p1zz33z1"] { width: 100%; object-fit: contain; }
+.jx-thumb[style*="p1zz33z1"], .jx-thumb[style*="wing-dimensions"] {
+  background-size: contain; background-color: var(--jx-bg);
+}
+.jx-stage--square .jx-stage__media img[src*="wing-dimensions"] { width: calc(100% - 3px); }
+.jx-lb:has(img[src*="p1zz33z1"],img[src*="wing-dimensions"]) { background: var(--jx-bg); }
+.jx-samples-head .jx-samples-note { margin-top: 2px; }
+.jx-samples-note a { color: inherit; text-decoration: underline; text-underline-offset: .21em; }
+.jx-samples-note a:hover { color: #825936; }
+
+/* На больших экранах красная вертикаль отделяет марку от навигации. */
+@media (min-width: 1025px) {
+  .jx-foot { position: relative; }
+  .jx-foot__brand::after {
+    content: ""; position: absolute; top: 0; bottom: 0;
+    left: calc(50% - min(26vw, 296px)); width: 1px; background: #e33c28; pointer-events: none;
+  }
+  .jx-foot__bottom { display: grid; grid-template-columns: 1.28fr .84fr 1.37fr 1.1fr;
+    column-gap: clamp(20px, 3vw, 40px); max-width: 1152px; padding-inline: 16px; }
+  .jx-foot__bottom span { padding-right: 28px; text-wrap: balance; }
+  .jx-foot__bottom a { grid-column: 2 / -1; justify-self: start; align-self: center; }
+  .jx-foot__contacts .jx-btn, .contacts__inner .jx-btn, .jx-col__actions .jx-btn.order-button {
+    --square-side: clamp(136px, 11vw, 162px);
+    border-radius: 0 !important; height: var(--square-side) !important; width: var(--square-side);
+    min-width: 0 !important; padding: 0 6px !important; max-width: none;
+  }
+  .jx-col__actions .jx-btn.order-button { --square-side: clamp(120px, 10vw, 138px); }
+  .jx-foot__contacts .jx-btn { background: transparent !important; color: white !important;
+    border-color: rgb(255 255 255 / 67%) !important; }
+  .jx-foot__contacts .jx-btn:is(:hover, :focus-visible) {
+    background: var(--jx-bg) !important; color: var(--foot-wood) !important;
+  }
 }

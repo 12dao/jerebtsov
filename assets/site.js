@@ -436,7 +436,7 @@
     var title = slug === 'horses' ? 'Horses' : 'Dune';
     var css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './assets/leaves/veneer.css?v=6fbd987c';
+    css.href = './assets/leaves/veneer.css?v=73628fb7';
     css.onload = function () {
       const top = main.querySelector('.jx-col__top');
       if (!top) return;
@@ -447,7 +447,7 @@
         '<img src="' + root + 'angle.png?v=' + maps[1] + '" alt="" hidden>' +
         '<img src="' + root + 'roughness.webp?v=' + maps[2] + '" alt="" hidden></div>');
       var light = document.createElement('script');
-      light.src = './assets/leaves/veneer.js?v=6da0ae47';
+      light.src = './assets/leaves/veneer.js?v=a72542c9';
       document.head.appendChild(light);
     };
     document.head.appendChild(css);
@@ -458,6 +458,9 @@
     var el = document.querySelector('[data-jx-gallery]');
     if (!el) return;
     var frames = readJSON('jx-gallery') || [];
+    if (lang === 'en') frames.forEach(function (frame) {
+      if (frame.src === './assets/img/wing-dimensions.svg') frame.src += '#en';
+    });
     var opts = { square: true }, zoom;
     if (el.hasAttribute('data-jx-zoom')) {
       var pictures = frames.filter(function (frame) { return frame.type === 'img'; });
@@ -489,6 +492,13 @@
     function show(k) {
       cur = (k + data.length) % data.length;
       im.src = data[cur].src; im.alt = data[cur].name || data[cur].alt || ''; nm.textContent = data[cur].name || '';
+      if (packaging) {
+        const labels = data[cur].parentElement.querySelector('.jx-pack-sizes');
+        const stage = im.parentElement;
+        stage.querySelector('.jx-pack-sizes')?.remove();
+        if (labels) stage.appendChild(labels.cloneNode(true));
+        nm.textContent = labels ? tr('Габариты упаковки, мм') : '';
+      }
     }
     function close() { box.hidden = true; document.documentElement.style.overflow = ''; if (last) last.focus(); }
     box.querySelector('.jx-lb__close').onclick = close;

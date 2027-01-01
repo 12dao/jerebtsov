@@ -17,12 +17,18 @@ def pack_block():
         Дополнительно возможна упаковка в жёсткую тару.</p>
                 <div class="jx-pack__photos">
                     <button type="button" aria-haspopup="dialog">
-                        <img src="./assets/img/panel-packaging.webp?v=0d555c47" alt="Стеновые панели в упаковке перед отгрузкой" width="1086" height="1448" loading="lazy" decoding="async">
+                        <img src="./assets/img/packed-panels.webp?v=4a7ce0ab" alt="Большая панель, добор и малая панель в упаковке" width="1254" height="1254" loading="lazy" decoding="async">
+                        <span class="jx-pack-sizes">
+                            <span>2730 × 930 × 50</span>
+                            <span>2730 × 230 × 50</span>
+                            <span>1400 × 930 × 50</span>
+                        </span>
                     </button>
                     <button type="button" aria-haspopup="dialog">
                         <img src="./assets/img/panel-packaging-detail.webp?v=0225729a" alt="Защитные уголки, стрейч-плёнка и обвязка панелей" width="1086" height="1448" loading="lazy" decoding="async">
                     </button>
                 </div>
+        <p class="jx-pack-caption">Ориентировочные размеры упаковки в мм (высота × ширина × толщина). Точные габариты зависят от комплектации заказа.</p>
     </div>
 </section>
 """
