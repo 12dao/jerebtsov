@@ -1472,7 +1472,7 @@ dialog.jx-contact {
   html.jx-mobile-ready:not(.jx-info-side) .info-layout:has(.jx-tech-parts) { display: block; }
 }
 /* Короткая диагональ на оси разделителя. */
-:is(.v2-cols#concept-1, .jx-entry--home, .v2-pubs, .v2-reviews) {
+:is(.jx-entry--home, .v2-pubs, .v2-reviews) {
   background: linear-gradient(118deg, transparent calc(50% - .55px), var(--jx-line) 50%, transparent calc(50% + .55px))
               center bottom / 16px 14px no-repeat;
 }
