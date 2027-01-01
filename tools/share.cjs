@@ -30,16 +30,16 @@ const focus = {
   col_spring: [0, 70], col_stars: [0, 70], col_suprematism: [0, 80],
   'col_tumba-krylya': [0, 91], col_wood: [0, 80],
   product_acoustic: [1], product_acoustic2: [4, 67], product_crilo: [3, 60],
-  project_krylya: [1], project_forest: [1, 21], project_stars: [1, 14],
+  project_krylya: [0], project_forest: [0, 21], project_stars: [0, 14],
   'project_horses-oak': [0, 67], 'project_horses-ash': [0, 36],
-  'project_koren-oreha': [0, 64], 'project_tumba-krylya': [1, 65],
-  project_dune: [0, 38], 'project_tumba-dune': [0, 95], project_sun: [0, 39], projects: [0, 64],
+  'project_koren-oreha': [0, 64], 'project_tumba-krylya': [0, 65], project_komod: [1, 65],
+  project_dune: [0, 38], 'project_tumba-dune': [1, 95], project_sun: [0, 39], projects: [0, 64],
 };
 
 function photos(key) {
   if (key === 'catalog') return ['JEREBTSOV_catalog_files/p1zz33z19j1izfwufyyjm9j70ehnj54y.webp'];
   if (key === 'workshop') return ['JEREBTSOV_info_files/8awq0srigvmdvy4ek5z5pcc0d3qfl57b.webp'];
-  if (key === 'projects') return ['JEREBTSOV_projects_files/media/krylya-studio-02.jpg'];
+  if (key === 'projects') return ['assets/projects/studio-3.webp'];
   if (key === 'col_materials-colours') return ['assets/leaves/wood.webp'];
   if (key === 'starsky') return ['assets/starsky-card.jpg'];
   const page = read('JEREBTSOV_' + key + '.html');
@@ -83,6 +83,10 @@ async function render(key) {
 async function main() {
   fs.mkdirSync(out, {recursive: true});
   if (cache) fs.mkdirSync(cache, {recursive: true});
+  if (process.argv.length > 3) {
+    for (const key of process.argv.slice(3)) await render(key);
+    return;
+  }
   for (const file of fs.readdirSync('.')) {
     const match = file.match(/^JEREBTSOV_((?:col|product|project)_[\w-]+|starsky)\.html$/);
     if (match) await render(match[1]);

@@ -1,11 +1,8 @@
-"""Ориентиры для предварительного расчёта доставки, парная упаковка.
-По таблице отгрузок 50812 две пары весят 35 и 25 кг. Из габаритов
-упаковки вычитаем припуск 30 мм по каждой оси. Это вес брутто.
-"""
+"""Ориентировочная масса с учётом тары для предварительного расчёта доставки."""
 
 # Габариты в мм, по две панели. Доборы пакуются по раскрою конкретного заказа.
 SIZES = [(900, 1370), (900, 2700)]
-GROSS_PER_M2 = round((35 + 25) / (2 * 1.38 * (1.08 + .96)))
+GROSS_PER_M2 = 6
 
 def pack_block():
     cards = []
@@ -22,7 +19,8 @@ def pack_block():
 <section class="info-section" id="upakovka" aria-labelledby="jx-pack-h">
     <div class="info-wrap">
         <h2 class="jx-pack__title" id="jx-pack-h">Упаковка и&nbsp;отгрузка</h2>
-        <p class="jx-pack__lead">Доставляем заказы в любую точку мира транспортными компаниями. Оборачиваем панели стрейч-плёнкой, защищаем рёбра уголками и укладываем панели в жёсткую тару.</p>
+        <p class="jx-pack__lead">Доставляем заказы в любую точку мира транспортными компаниями.<br>
+        Панели упакованы в стрейч-плёнку с защитными уголками. Дополнительно возможна упаковка в жёсткую тару.</p>
                 <div class="jx-pack__photos">
                     <button type="button" aria-haspopup="dialog">
                         <img src="./assets/img/panel-packaging.webp?v=0d555c47" alt="Стеновые панели в упаковке перед отгрузкой" width="1086" height="1448" loading="lazy" decoding="async">
@@ -31,8 +29,13 @@ def pack_block():
                         <img src="./assets/img/panel-packaging-detail.webp?v=0225729a" alt="Защитные уголки, стрейч-плёнка и обвязка панелей" width="1086" height="1448" loading="lazy" decoding="async">
                     </button>
                 </div>
-        <h3 class="jx-pack__subtitle">Габариты и вес грузового места</h3>
-        <p class="jx-pack__lead">При упаковке по две панели на 1 м² приходится около {GROSS_PER_M2} кг с учётом тары. Размеры и вес указаны для предварительного расчёта доставки.</p>
+    </div>
+</section>
+<section class="info-section" id="shipping">
+    <div class="info-wrap">
+        <h2 class="jx-pack__title">Габариты и вес грузового места</h2>
+        <p class="jx-pack__weight">На 1&nbsp;м² приходится около {GROSS_PER_M2}&nbsp;кг с&nbsp;учётом тары.</p>
+        <p class="jx-pack__lead">Размеры и вес указаны для предварительного расчёта доставки.</p>
         <div class="jx-pack-sizes">
             {''.join(cards)}
             <div><h3>Доборы</h3><p>Упаковываем отдельно. Габариты и вес зависят от длины и количества деталей.</p></div>

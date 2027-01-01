@@ -1,5 +1,7 @@
-// node tools/leaves-veneer.cjs 3=dub.jpg 1=orekh.jpg
-// Сохранён и прежний вызов с одним листом N.60 для сборки пары N.86 и N.60.
+// Обновление одной отделки: node tools/leaves-veneer.cjs 3=dub.png
+// Сборка только изменённых листов: node tools/leaves-veneer.cjs --sync "путь к папке"
+const fs = require('node:fs');
+const {createHash} = require('node:crypto');
 const sharp = require('sharp');
 const path = require('node:path');
 const assets = path.join(__dirname, '../assets');
@@ -7,20 +9,25 @@ const leaves = file => path.join(assets, 'leaves', file);
 
 async function build(files) {
   if (!files.length) throw new Error('Укажите листы шпона, например 3=dub.jpg 1=orekh.jpg');
-  if (files.length === 1 && !files[0].includes('=')) {
-    files = ['86=' + path.join(assets, 'horses/espresso.webp'), '60=' + files[0]];
-  }
   const {data: angles, info: {width, height}} = await sharp(leaves('angle.png'))
     .greyscale().raw().toBuffer({resolveWithObject: true});
   const materials = await Promise.all(files.map(async arg => {
     const match = /^(\d+)=(.+)$/.exec(arg);
     if (!match) throw new Error('Нужны номер цвета и файл в формате 3=dub.jpg');
     const [, number, file] = match;
-    const {data, info} = await sharp(file).resize({width:2000, withoutEnlargement:true}).removeAlpha().toColourspace('srgb')
-      .raw().toBuffer({resolveWithObject: true});
-    if (number === '1' || number === '3') {
-      await sharp(file).resize(1380,2070,{fit:'cover'}).webp({quality:86}).toFile(leaves('sheet-'+number+'.webp'));
+    const input = fs.readFileSync(file);
+    const meta = await sharp(input).metadata();
+    if (meta.pages > 1 || (file.toLowerCase().endsWith('.png') && meta.format !== 'png')) throw new Error('Проверьте формат ' + file);
+    if (meta.width < 640 || meta.height < 960 || Math.abs(meta.width / meta.height - 2/3) > .005) {
+      throw new Error('Ожидается вертикальный лист 2:3 с сохранёнными пропорциями: ' + file);
     }
+    const sheet = () => sharp(input).flatten({background: '#fff'}).toColourspace('srgb');
+    const {data, info} = await sheet().resize({width:2048, withoutEnlargement:true})
+      .raw().toBuffer({resolveWithObject: true});
+    await sheet().resize({width:2048, withoutEnlargement:true})
+      .webp({quality:91}).toFile(leaves('sheet-'+number+'.webp'));
+    await sheet().resize(384).extract({left:128,top:224,width:128,height:128})
+      .webp({quality:90}).toFile(leaves('chip-'+number+'.webp'));
     return {src: data, w: info.width, h: info.height, dst: Buffer.alloc(3 * angles.length), number};
   }));
   const visited = new Uint8Array(angles.length);
@@ -53,7 +60,7 @@ async function build(files) {
       bottom = Math.max(bottom, v);
     }
     for (const {src, w, h, dst, number} of materials) {
-      const scale = Math.min(number === '3' ? .74 : .96, (w - 2) / (right - left), (h - 2) / (bottom - top));
+      const scale = Math.min(number === '3' ? .89 : .98, (w - 2) / (right - left), (h - 2) / (bottom - top));
       const u0 = (first * 0.618034 % 1) * (w - 2 - (right - left) * scale);
       const v0 = (first * 0.414214 % 1) * (h - 2 - (bottom - top) * scale);
       for (let i = 0; i < count; i++) {
@@ -71,11 +78,48 @@ async function build(files) {
       }
     }
   }
+  // Швы накладываем один раз в исходном разрешении. Узор, край и шпон
+  // при кадрировании всегда проходят через одно и то же преобразование.
+  const svg = fs.readFileSync(leaves('joints.svg'), 'utf8');
   for (const {number, dst} of materials) {
+    const dark = ['14','60','86','1'].includes(number);
+    const joints = svg.replace('stroke-width=".76"', 'stroke-width="1.85" opacity="' + (dark ? .94 : .31) + '"')
+      .replace('#080503', dark ? '#010101' : '#392916');
     const info = await sharp(dst, {raw: {width, height, channels: 3}})
+      .sharpen({sigma: .68, m1: .8, m2: 1.25})
+      .composite([{input:Buffer.from(joints)}])
       .webp({quality: 93, effort: 5}).toFile(leaves('wood-' + number + '.webp'));
     console.log('N.' + number, info.size);
   }
 }
 
-build(process.argv.slice(2)).catch(error => { console.error(error); process.exitCode = 1; });
+async function main(args) {
+  if (!['--sync', '--check'].includes(args[0])) return build(args);
+  const manifest = path.join(__dirname, 'veneer-sources.json');
+  const hashes = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest)) : {};
+  const folder = args[1] || path.join(__dirname, '../../Текстуры шпона');
+  const pending = [];
+  for (const n of [60,86,14,1,28,3,177,26,27,55]) {
+    const file = path.join(folder, n + '.png');
+    const stat = fs.lstatSync(file);
+    if (!stat.isFile() || !stat.size) throw new Error('Проверьте файл ' + file);
+    const hash = createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+    if (hash === hashes[n] && ['wood','sheet','chip'].every(s => fs.existsSync(leaves(s+'-'+n+'.webp')))) continue;
+    pending.push(n + '=' + file);
+    hashes[n] = hash;
+  }
+  if (args[0] === '--check') return console.log(JSON.stringify(pending.map(f => f.split('=')[0])));
+  if (pending.length) {
+    await build(pending);
+    for (const arg of pending) {
+      const n = arg.split('=')[0];
+      const bytes = fs.readFileSync(path.join(folder, n + '.png'));
+      if (hashes[n] !== createHash('sha256').update(bytes).digest('hex')) {
+        throw new Error('Во время сборки изменился лист ' + n + '. Повторите сборку.');
+      }
+    }
+    fs.writeFileSync(manifest, JSON.stringify(hashes, null, 2) + '\n');
+  }
+}
+
+main(process.argv.slice(2)).catch(error => { console.error(error); process.exitCode = 1; });

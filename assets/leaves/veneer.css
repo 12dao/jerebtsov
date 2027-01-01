@@ -55,13 +55,16 @@
   margin-top: var(--jx-panel-gap);
   height: clamp(242px, 27vw, 356px);
 }
+.jx-col__top:has(+ .jx-veneer--after-gallery) {
+  padding-bottom: var(--jx-panel-gap); border-bottom: 1px solid var(--jx-line);
+}
 .jx-veneer--after-gallery + .jx-specs.jx-desc--split,
 .jx-finishes + .jx-specs.jx-desc--split {
   margin-top: var(--jx-panel-gap);
   border-top: 1px solid var(--jx-line);
 }
 @media (max-width: 768px), (max-width: 960px) and (pointer: coarse) {
-  .jx-veneer--after-gallery { height: 88vh; height: 88svh; }
+  .jx-veneer--after-gallery { height: clamp(220px, 48svh, 480px); }
 }
 .jx-veneer--dune {
   --veneer-width: max(100cqw, 210cqh);
@@ -127,8 +130,8 @@
 /* Волокна инкрустации перпендикулярны шпону. Рассеянный свет сохраняет
    тёплый оттенок золота за пределами движущегося отражения. */
 .jx-veneer--horses::after {
-  --shine: rgb(var(--finish-glint, 255 246 220) / var(--gold-amount, .57));
-  --ambient: rgb(var(--finish-warmth, 255 225 149) / calc(.29 * var(--gold-amount, .57)));
+  --shine: rgb(var(--finish-glint, 255 249 228) / var(--gold-amount, .57));
+  --ambient: rgb(var(--finish-warmth, 242 222 173) / calc(.29 * var(--gold-amount, .57)));
   /* Ход света зависит от ширины панорамы и не зависит от ширины слоя блика. */
   --glint-position: calc(50% + var(--glint, 0) * min(var(--veneer-width), 230cqw)) 50%;
   background-image: url("../horses/inlay-grain.webp?v=73dcd046"), url("../horses/lacquer.svg?v=grain2"),
@@ -138,8 +141,8 @@
   background-position: 50% var(--veneer-y), 50% var(--veneer-y), var(--glint-position), center;
 }
 /* В узком окне оставляем трёх лошадей центральной панели целиком. */
-@container (aspect-ratio < 4/5) {
-  .jx-veneer--horses::after { clip-path: inset(0 39%); }
+@container (aspect-ratio < 11/10) {
+  .jx-veneer--horses::after, .jx-veneer--horses .jx-veneer__horses { clip-path: inset(0 39%); }
 }
 .jx-veneer:is(.jx-veneer--horses, .jx-veneer--dune, .jx-veneer--leaves) > .jx-veneer__light { mix-blend-mode: normal; }
 .jx-veneer > img[hidden] { display: none; }
@@ -161,25 +164,15 @@
   background-position: 50% var(--veneer-y, 50%);
   filter: contrast(1.08) brightness(1.015);
 }
-/* Одни и те же тонировки на общих листах в палитре, на кнопках и в раскладке. */
-[data-wood="55"] { --stain: saturate(.75) contrast(.82) brightness(1.23); }
-[data-wood="26"] { --stain: saturate(1.7) contrast(1.1) brightness(.85); }
-[data-wood="177"] { --stain: saturate(.55) contrast(1.13) brightness(.73); }
-[data-wood="28"] { --stain: saturate(1.2) contrast(1.18) brightness(.77); }
-[data-wood="3"] { --stain: contrast(.93) brightness(1.025); }
-[data-wood="1"] { --stain: contrast(1.1) brightness(.98); }
-[data-wood="86"] { --stain: contrast(.94) brightness(1.18) saturate(.8); }
-[data-wood="60"] { --stain: contrast(1.12) brightness(.77) saturate(.52); }
-[data-wood="14"] { --stain: grayscale(1) contrast(1.65) brightness(.13); }
-.jx-veneer[data-wood] > :is(img:first-child, .jx-veneer__wood, .jx-veneer__panels) {
-  filter: var(--stain, none);
+/* Цвет встроен в каждый лист и его образец. Шов LEAVES запечён в тот же кадр. */
+.jx-veneer[data-wood] > :is(img:first-child, .jx-veneer__wood) { filter: none; }
+.jx-veneer > .jx-veneer__horses { stroke-linejoin: round; }
+.jx-veneer__horses > svg { overflow: visible; }
+.jx-veneer[data-wood] .jx-veneer__joints { stroke: rgb(64 42 21 / 54%); }
+.jx-veneer[data-wood] .jx-veneer__horses { stroke: rgb(58 36 13 / 79%); }
+.jx-veneer:is([data-wood="60"], [data-wood="86"], [data-wood="14"], [data-wood="1"]) .jx-veneer__joints {
+  stroke: rgb(0 0 0 / 94%);
 }
-.jx-veneer--leaves::after {
-  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: url(joints.svg?v=fe4a8195) center / cover no-repeat; opacity: .48;
-}
-.jx-veneer--leaves[data-dark]::after { opacity: .9; }
-.jx-veneer[data-wood="27"] .jx-veneer__joints { stroke: rgb(69 44 24 / 60%); }
 .jx-veneer[data-metal="champagne"] {
   --finish-base: #c3a78e; --finish-glint: 255 253 247; --finish-warmth: 249 228 215;
 }
@@ -190,27 +183,30 @@
 .jx-veneer[data-metal="none"]::after {
   background: var(--sheet) 50% 40% / 73% auto repeat;
   background-blend-mode: normal;
-  filter: var(--stain, brightness(1)) brightness(.91);
+  filter: brightness(.83);
 }
 .jx-veneer:is([data-wood="86"], [data-wood="60"], [data-wood="14"], [data-wood="1"])[data-metal="none"]::after {
-  filter: var(--stain) brightness(1.09);
+  filter: brightness(1.42);
 }
 .jx-veneer--horses[data-metal="none"]::after {
   background-image: url("../horses/inlay-grain.webp?v=73dcd046"), var(--sheet);
   background-size: 100% 100%, 73% auto;
   background-blend-mode: soft-light, normal;
 }
-.jx-veneer:is([data-wood="27"], [data-wood="55"], [data-wood="26"]):not([data-metal="none"])::after {
-  filter: drop-shadow(0 .6px .45px rgb(75 44 19 / 60%)) saturate(1.25);
-}
-.jx-veneer:is([data-wood="27"], [data-wood="55"], [data-wood="26"])[data-metal="gold"] {
-  --finish-base: #98611f; --finish-glint: 255 214 93;
+.jx-veneer[data-wood="14"][data-metal="none"]::after { filter: brightness(1.74); }
+.jx-veneer[data-wood="14"] > .jx-veneer__panels { filter: contrast(1.035); }
+.jx-veneer[data-wood="27"][data-metal="none"]::after { filter: brightness(.77); }
+.jx-veneer:is([data-wood="27"], [data-wood="55"], [data-wood="26"], [data-wood="3"])[data-metal="gold"] {
+  --finish-base: #997440; --finish-glint: 255 243 193;
 }
 .jx-finishes:not([hidden]) {
-  display: grid; grid-template-columns: 10fr auto 4fr; align-items: center;
-  gap: clamp(14px, 2.8vw, 46px); margin-top: 24px;
+  display: grid; grid-template-columns: minmax(0, 10fr) auto minmax(0, 4fr); align-items: center;
+  gap: clamp(14px, 3vw, 50px); max-width: 944px; margin: 28px auto 0;
 }
-.jx-finishes > span { font: 300 24px/1 var(--jx-sans); color: var(--jx-bronze); text-align: center; }
+.jx-finishes output {
+  font: 400 clamp(18px, 1.6vw, 22px)/1.3 var(--jx-sans); font-variant-numeric: tabular-nums;
+  color: var(--jx-bronze); text-align: center; white-space: nowrap; min-width: 6.8em;
+}
 .jx-finishes fieldset { border: 0; min-width: 0; margin: 0; padding: 0; }
 .jx-finishes legend {
   margin-bottom: 12px; padding: 0; color: var(--jx-bronze);
@@ -224,7 +220,7 @@
   font: 400 13px/1.35 var(--jx-sans); white-space: nowrap;
 }
 .jx-finishes button span {
-  width: min(74%, 44px); aspect-ratio: 1; background: center / cover;
+  width: min(72%, 38px); aspect-ratio: 1; background: center / cover; border-radius: 12%; overflow: hidden;
   box-shadow: inset 0 0 0 1px #2c201617; position: relative;
 }
 .jx-finishes button[aria-pressed="true"] span { outline: 1px solid currentColor; outline-offset: 3px; }
@@ -233,36 +229,41 @@
 }
 .jx-finishes button[data-wood] span::before {
   content: ""; position: absolute; inset: 0;
-  background: var(--sheet) center / 340%; filter: var(--stain, none);
+  background: var(--chip) center / cover;
+}
+.jx-finishes button span::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(140deg, #fff4, #fff1 27%, transparent 36%, transparent 76%, #10090020);
+  box-shadow: inset 0 1px 1px #ffffff70, inset 0 -1px 2px #1f120e40, inset 0 0 0 1px #140b051a;
 }
 .jx-finishes [data-metal="none"] span { box-shadow: inset 0 0 0 1px #2c201650; }
 .jx-finishes [data-metal="champagne"] span { background: linear-gradient(132deg,#ae8c76,#fff8eb 35%,#c2a792 67%,#edd5c0); }
-.jx-finishes [data-metal="gold"] span { background: linear-gradient(132deg,#b77e23,#fff2c0 36%,#ce8931 69%,#f4cb82); }
+.jx-finishes [data-metal="gold"] span { background: linear-gradient(132deg,#a68040,#fff6d8 36%,#c49b52 69%,#ebd096); }
 .jx-finishes [data-metal="copper"] span { background: linear-gradient(132deg,#a84f29,#ffd2ae 37%,#aa5434 73%,#e69468); }
 @media (max-width: 840px) {
   .jx-finishes:not([hidden]) { grid-template-columns: 1fr; gap: 10px; max-width: 380px; margin: 20px auto 0; }
   .jx-finishes fieldset > div { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 4px; }
+  .jx-finishes output { grid-row: 1; margin-bottom: 6px; }
   .jx-finishes fieldset:last-child { width: 80%; justify-self: center; }
   .jx-finishes legend { margin: 0 auto 6px; }
 }
 .jx-samples-head { text-align: center; padding: clamp(32px, 4vw, 64px) 0; }
 .jx-samples-head .jx-col__title {
-  margin: 0; font-size: clamp(23px, 4vw, 48px); line-height: 1.24;
-  letter-spacing: .1em; text-wrap: balance;
+  margin: 0; font: var(--jx-t3); font-size: clamp(min(17px, 4.8vw), 2.25vw + 6px, 27px);
+  line-height: 1.35; letter-spacing: normal; text-transform: none; text-wrap: balance;
 }
-.jx-samples-head p { font: var(--jx-text); margin: 16px auto 0; text-wrap: balance; }
-.jx-samples-order { justify-content: center; }
-.jx-sample-label sup { font-size: .34em; top: -.98em; margin-left: .3em; }
-.jx-sample-note { font: var(--jx-text); margin: 0 0 12px; display: flex; gap: .55em; }
-.jx-sample-note span:first-child { font-size: .84em; }
+.jx-samples-head p { font: var(--jx-text); margin: 12px auto 0; text-wrap: balance; }
+.jx-sample-label sup { position: static; font-size: .35em; line-height: 1; vertical-align: top; margin-left: .35em; }
+.jx-sample-note { font: var(--jx-text); margin: -4px 0 8px; display: flex; gap: .55em; }
+.jx-sample-note span:first-child { font-size: .85em; }
 .jx-metal-samples {
   display: grid; align-content: center; text-align: center; gap: clamp(14px, 2vw, 32px);
   min-height: clamp(248px, 26vw, 356px); background: #000; color: #fffaf0; padding: 28px 8px;
 }
-.jx-metal-samples .jx-t2 { color: inherit; margin: 0; font-size: clamp(19px, 2.1vw, 30px); }
+.jx-metal-samples .jx-t2 { color: inherit; margin: 0; font: var(--jx-t3); letter-spacing: .03em; text-transform: none; }
 .jx-metal-samples ul {
   display: grid; grid-template-columns: repeat(4, 1fr); list-style: none;
-  width: min(100%, 840px); margin: 0 auto; padding: 0; font: 300 clamp(13px, 1.35vw, 18px)/1.4 var(--jx-sans);
+  width: min(100%, 840px); margin: 0 auto; padding: 0; font: var(--jx-text);
 }
 .jx-metal-samples li { display: grid; justify-items: center; gap: 10px; }
 .jx-metal-samples li::before {
@@ -271,10 +272,12 @@
 }
 #metals li:nth-child(even) { --x: 70.9%; }
 #metals li:nth-child(n+3) { --y: 72.8%; }
-#lacquer ul { width: min(100%, 630px); grid-template-columns: repeat(3, 1fr); }
+#lacquer ul { width: min(100%, 840px); grid-template-columns: repeat(3, 1fr); }
 #lacquer li::before {
-  width: min(20vw, 110px);
-  background: url(../../JEREBTSOV_product_crilo_files/wdzteejpjzegfw1ejcc463nxo51q8pu8.webp) var(--x, 50%) 45.25% / 625% no-repeat;
+  width: min(19vw, 96px); border-radius: 9%;
+  box-shadow: inset 0 1px 2px #fffc, inset 0 -2px 3px #24170955;
+  background: linear-gradient(132deg, #fff1 18%, #fff6 35%, transparent 53%, #160b0522 90%),
+    url(../../JEREBTSOV_product_crilo_files/wdzteejpjzegfw1ejcc463nxo51q8pu8.webp) var(--x, 50%) 45.25% / 625% no-repeat;
 }
 #lacquer li:first-child { --x: 21.43%; }
 #lacquer li:last-child { --x: 78.57%; }
@@ -295,7 +298,7 @@
   font: var(--jx-text); text-shadow: 0 1px 5px #fff5;
 }
 .jx-samples [data-dark] .jx-sample-label { text-shadow: 0 1px 6px #160903b8; }
-.jx-sample-label span:first-child { font: 300 clamp(32px, 3.6vw, 54px)/1 var(--jx-sans); }
+.jx-sample-label span:first-child { font: 300 clamp(26px, 2.75vw, 38px)/1 var(--jx-sans); }
 @media (max-width: 768px) {
   .jx-samples .jx-veneer { height: clamp(255px, 49svh, 480px); }
 }
@@ -303,7 +306,7 @@
 .jx-veneer > .jx-veneer__light {
   mix-blend-mode: screen;
   /* Сглаживаем только границы блика, не сами волокна. */
-  filter: blur(.6px);
+  filter: blur(.3px);
 }
 @media (pointer: fine) { .jx-veneer[role="slider"] { cursor: ew-resize; } }
 .jx-veneer:focus-visible { outline: 2px solid var(--jx-ink); outline-offset: -4px; }

@@ -37,7 +37,10 @@ FOOT_NAV = [('./index.html', 'Главная'), ('./JEREBTSOV_catalog.html', 'К
 INFO = [('./JEREBTSOV_info.html', 'О нас'), ('./JEREBTSOV_info_faq.html', 'Вопросы и ответы'),
         ('./JEREBTSOV_info_tech.html', 'Техническая информация')]
 TECH_PARTS = [
+    ('tekhnicheskaya-informatsiya', 'Размеры и материалы'),
+    ('features', 'Технические особенности'),
     ('upakovka', 'Упаковка и отгрузка'),
+    ('shipping', 'Габариты и вес грузового места'),
     ('uhod', 'Уход за панелями'),
     ('garantiya', 'Гарантия'),
 ]

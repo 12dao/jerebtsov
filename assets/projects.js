@@ -37,10 +37,10 @@
 
 // Скопированный из адресной строки URL открывает работу, видимую в ленте.
 (() => {
-  const links = [...document.querySelectorAll('.jx-proj__head h2 a')];
+  const links = [...document.querySelectorAll('.jx-proj[data-permalink]')];
   if (!links.length || window !== window.top || location.protocol === 'file:') return;
   const feed = location.pathname;
-  const items = links.map(a => ({article: a.closest('article'), path: a.pathname}));
+  const items = links.map(article => ({article, path: new URL(article.dataset.permalink, location.href).pathname}));
   function updateAddress() {
     let path = feed;
     if (window.scrollY > 0) {

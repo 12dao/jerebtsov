@@ -15,35 +15,33 @@
   min-width: 0; margin-bottom: 10px;
 }
 .jx-proj__head .jx-t1 {
-  font-size: var(--jx-fs-name);
   letter-spacing: .12em; text-wrap: balance;
-}
-.jx-proj__head .jx-t1 a { color: inherit; font: inherit; letter-spacing: inherit; text-decoration: none; }
-.jx-proj__head .jx-t1 a:is(:hover, :focus-visible) {
-  color: #124fc2; text-decoration: underline; text-underline-offset: .14em; text-decoration-thickness: 1px;
-}
-@media (hover: hover) and (min-width: 760px) {
-  .jx-proj__head .jx-t1 a:is(:hover, :focus-visible)::after { content: " ↗"; font-size: .45em; position: absolute; }
 }
 .jx-proj__desc { max-width: 42em; margin: 0; color: #554f49; font: var(--jx-text); }
 .jx-proj__head .jx-arr { padding-block: 4px; }
-.jx-proj__wide, .jx-pair { min-width: 0; }
-.jx-proj__wide { aspect-ratio: 1.6; }
-#horses-oak .jx-proj__wide img { object-position: center 54%; }
-#tumba-krylya .jx-proj__wide { aspect-ratio: 4 / 3; }
-.jx-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--frame-gap); }
-.jx-pair--feature { grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); }
-.jx-proj__wide, .jx-pair > * { position: relative; background: var(--jx-card); }
-.jx-proj__wide > img, .jx-pair > img, .jx-film video {
-  display: block; width: 100%; height: 100%; max-height: none; min-height: 0; object-fit: cover;
+.jx-proj {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
 }
-.jx-proj__wide > img, .jx-film video { position: absolute; inset: 0; }
-.jx-pair--detail > img { aspect-ratio: 4 / 5; height: auto; }
-.jx-pair--studio > img { aspect-ratio: 4 / 3; height: auto; }
-.jx-pair > img { min-width: 0; }
-.jx-pair--vertical > img, .jx-pair--feature > img { height: 0; min-height: 100%; }
-.jx-film { position: relative; aspect-ratio: 9 / 16; align-self: start; width: 100%; background: #2e2926; }
-.jx-film video { object-fit: contain; }
+.jx-pr .jx-proj__head { padding-right: clamp(16px, 4vw, 64px); }
+.jx-pr .jx-proj__head .jx-t1 { overflow-wrap: anywhere; font-size: min(var(--jx-fs-name), 3.2vw); }
+.jx-row { display: flex; justify-content: center; gap: var(--frame-gap); min-width: 0; }
+.jx-row:not(.jx-row--lead) { grid-column: 1 / -1; }
+.jx-shot { flex: 1; min-width: 0; overflow: hidden; container-type: inline-size; }
+.jx-shot img, .jx-film video {
+  display: block; width: 100%; height: 100%; object-fit: cover; min-height: 0; max-height: none;
+}
+.jx-row--lead .jx-shot { aspect-ratio: 1; max-height: 70svh; max-width: 74svh; }
+.jx-row--group .jx-shot { aspect-ratio: 1; max-height: 65svh; }
+.jx-row--wide .jx-shot { aspect-ratio: 2.15; max-height: 66svh; }
+.jx-row--mixed .jx-shot { flex: 0 1 min(61%, 72svh); }
+.jx-row--mixed .jx-shot img { height: 0; min-height: 100%; }
+.jx-film { position: relative; aspect-ratio: 9 / 16; max-width: 35svh; width: 100%; min-width: 0; background: #2e2926; }
+.jx-row--lead .jx-film { max-width: 38svh; }
+#dining .jx-row--lead img { object-position: center 58%; }
+#lounge .jx-row--lead img { object-position: center 72%; }
+.jx-row--mixed .jx-film { flex: 0 1 36%; }
+.jx-film video { position: absolute; inset: 0; object-fit: contain; }
 .jx-film [hidden] { display: none; }
 .jx-film__play {
   position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0;
@@ -60,33 +58,40 @@
   position: absolute; inset: auto 0 0; padding: 20px; text-align: center;
   font: var(--jx-text); background: #2e2926; color: #fff; text-decoration: underline;
 }
-@media (max-width: 760px) {
-  .jx-proj__wide { aspect-ratio: 1; }
-  .jx-pair--detail > img { aspect-ratio: 2 / 3; }
+/* Выправляем перспективу на снимке у зеркала с небольшим запасом по краям. */
+#hall .jx-row--lead img { transform: perspective(200cqw) rotateX(-2.2deg) skewX(.26deg) scale(1.026); }
+#hall .jx-row--group .jx-shot { aspect-ratio: 3 / 4; }
+#cinema .jx-row--lead .jx-shot { max-width: 65svh; }
+#horses-ash .jx-row--lead .jx-shot { aspect-ratio: 4 / 5; max-width: 56svh; }
+#cinema .jx-row--group img { object-position: center 70%; }
+#cinema .jx-row--group .jx-shot:first-child img { filter: saturate(.38) brightness(.98); }
+#cinema .jx-row--group .jx-shot:last-child img {
+  transform: scale(1.095); transform-origin: center 74%;
+  object-position: center 87%; filter: brightness(1.04) sepia(.06);
 }
-@media (max-width: 560px) {
-  .jx-pair--feature, .jx-pair--vertical, .jx-pair--studio { grid-template-columns: minmax(0, 1fr); }
-  .jx-pair--vertical > img, .jx-pair--feature > img { height: auto; min-height: 0; }
-  .jx-pair--vertical > img { aspect-ratio: 4 / 5; }
-  .jx-pair--feature > img { aspect-ratio: 1; }
-  #stars .jx-pair--feature > img { aspect-ratio: 2661 / 1326; }
-}
-
-/* Вертикальные кадры показываем целиком, сохраняя исходные пропорции. */
-.jx-pair--room > img { aspect-ratio: 3 / 4; height: auto; }
-.jx-proj--portrait {
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1fr);
-  column-gap: clamp(32px, 6vw, 88px); align-items: start;
-}
-.jx-proj--portrait .jx-proj__wide { aspect-ratio: 3 / 4; }
-#console .jx-proj__wide { aspect-ratio: 9 / 16; }
-#koren-oreha .jx-pair--vertical > img { object-fit: contain; background: var(--jx-bg); }
-@media (min-width: 701px) {
-  .jx-proj--portrait .jx-proj__head .jx-t1 { font-size: min(var(--jx-fs-name), 4.2vw); }
-}
-#tumba-dune .jx-proj__wide { aspect-ratio: 1.83; }
-#tumba-dune .jx-proj__wide img { object-position: 50% 95%; }
-@media (max-width: 700px) {
-  .jx-pair--room, .jx-proj--portrait { grid-template-columns: minmax(0, 1fr); }
-  #tumba-dune .jx-proj__wide { aspect-ratio: 4 / 3; }
+#cinema .jx-row--wide img { object-position: 50% 64%; }
+#tumba-krylya .jx-row--lead .jx-shot { aspect-ratio: 4 / 3; max-width: 92svh; }
+#tumba-krylya .jx-row--mixed .jx-shot { flex-basis: min(45%, 52svh); }
+#komod .jx-row--lead img { object-position: center 72%; }
+#tumba-dune .jx-row--wide:nth-child(3) img { object-position: center 94%; }
+#tumba-dune .jx-row--wide:nth-child(4) img { object-position: center 48%; }
+#horses-ash .jx-row--lead img { object-position: center 65%; }
+#horses-ash .jx-row--wide img { object-position: center 48%; }
+#dune .jx-row--lead img, #leaves .jx-row--lead img { object-fit: contain; }
+#sun .jx-shot { aspect-ratio: 9 / 16; max-width: 39svh; }
+#sun .jx-shot img { object-fit: contain; }
+#koren-oreha .jx-row--lead img { object-position: center 52%; }
+#koren-oreha .jx-row--wide img { transform: scale(1.62); transform-origin: 60% 48%; }
+@media (max-width: 740px) {
+  .jx-proj { grid-template-columns: minmax(0, 1fr); }
+  .jx-pr .jx-proj__head { padding-right: 0; }
+  .jx-pr .jx-proj__head .jx-t1 { font-size: var(--jx-fs-name); }
+  .jx-row--wide .jx-shot { aspect-ratio: 1.5; }
+  #komod .jx-row--mixed .jx-shot img { object-position: 50% 70%; }
+  .jx-row--group .jx-shot { aspect-ratio: 3 / 4; }
+  #hall .jx-row--group { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  #hall .jx-row--group .jx-shot:first-child { grid-column: 1 / -1; aspect-ratio: 1.25; }
+  #koren-oreha .jx-row--films { flex-wrap: wrap; }
+  #koren-oreha .jx-film { width: calc(50% - var(--frame-gap) / 2); }
+  .jx-film__play svg { width: 42px; padding: 12px; }
 }

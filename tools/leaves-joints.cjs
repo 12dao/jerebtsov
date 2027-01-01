@@ -19,7 +19,7 @@ async function trace() {
   const ends = new Set([...links.keys()].filter(v=>links.get(v).size!==2));
   function simplify(line) {
     const [x,y]=line[0], [u,v]=line[line.length-1], length=Math.hypot(u-x,v-y);
-    let far=1.3*(length || 1), idx=0;
+    let far=2.1*(length || 1), idx=0;
     for (let i=1;i<line.length-1;i++) {
       const [a,b]=line[i];
       const d=length ? Math.abs((a-x)*(v-y)-(b-y)*(u-x)) : Math.hypot(a-x,b-y);

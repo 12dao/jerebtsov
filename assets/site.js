@@ -202,9 +202,9 @@
       nav.append(main[1].cloneNode(true));
       if (info) {
         const links = info.cloneNode(true);
-        const here = document.querySelector('.info-side__nav a[aria-current]');
+        const here = document.querySelector('.jx-tech-parts a[aria-current]') || document.querySelector('.info-side__nav a[aria-current]');
         if (here) {
-          const active = [...links.querySelectorAll('a')].find(a => a.href === here.href);
+          const active = [...links.querySelectorAll('a')].reverse().find(a => a.href === here.href);
           if (active) active.setAttribute('aria-current', 'location');
         }
         nav.append(links);
@@ -257,14 +257,16 @@
     if (!group) return;
     const sections = [...document.querySelectorAll('.info-content > .info-section[id]')];
     if (sections.length < 2) return;
-    const links = [document.querySelector('.info-side .jx-tech > a'), ...group.querySelectorAll('a')];
+    const links = [...group.querySelectorAll('a')];
     for (const link of document.querySelectorAll('.jx-foot .jx-info-links a')) {
       if (link.pathname === location.pathname) link.href = link.hash || links[0].hash;
     }
     let current, frame = 0;
     function update() {
       frame = 0;
-      const section = sections.filter(el => el.getBoundingClientRect().top <= innerHeight * .3).pop() || sections[0];
+      const section = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+        ? sections[sections.length - 1]
+        : sections.filter(el => el.getBoundingClientRect().top <= innerHeight * .3).pop() || sections[0];
       if (current === section) return;
       current = section;
       for (const link of links) {
@@ -417,7 +419,7 @@
     var title = slug === 'horses' ? 'Horses' : 'Dune';
     var css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './assets/leaves/veneer.css?v=c19e3f5d';
+    css.href = './assets/leaves/veneer.css?v=6fbd987c';
     css.onload = function () {
       const top = main.querySelector('.jx-col__top');
       if (!top) return;
@@ -428,7 +430,7 @@
         '<img src="' + root + 'angle.png?v=' + maps[1] + '" alt="" hidden>' +
         '<img src="' + root + 'roughness.webp?v=' + maps[2] + '" alt="" hidden></div>');
       var light = document.createElement('script');
-      light.src = './assets/leaves/veneer.js?v=0ec03158';
+      light.src = './assets/leaves/veneer.js?v=6da0ae47';
       document.head.appendChild(light);
     };
     document.head.appendChild(css);

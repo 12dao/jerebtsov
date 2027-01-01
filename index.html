@@ -33,7 +33,7 @@
 <link rel="preload" as="image" href="./assets/img/garderobnaya.webp" fetchpriority="high">
 <link rel="preload" href="./assets/fonts/jost-v20-92zatBhPNqw73oDd4iYl.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/fonts/fonts.css">
-<link rel="stylesheet" href="./assets/site.css?v=c9221474">
+<link rel="stylesheet" href="./assets/site.css?v=8468371f">
 <style>
 /* Главная V2: логотип по центру, меню с тонкой линией, одна фотография
    по центру с тонкими стрелками, слоган, «Концепция» в три колонки,
@@ -53,6 +53,10 @@ a { color: inherit; text-decoration: none; }
 .v2-frame { position: relative; width: min(100%, clamp(360px, calc(100svh - 250px), 1000px)); height: auto; aspect-ratio: 1 / 1; margin: 0 auto; background: #e8e4dc; overflow: hidden; }
 .v2-slide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity .7s ease; }
 .v2-slide.is-on { opacity: 1; }
+.v2-slide--hall { container-type: inline-size; overflow: hidden; }
+.v2-slide.v2-slide--hall img {
+  transform: perspective(200cqw) rotateX(-2.2deg) skewX(.26deg) scale(1.026);
+}
 .v2-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .v2-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 56px; height: 110px; border: 0; background: none; padding: 0; cursor: pointer; color: #8f8a83; display: flex; align-items: center; justify-content: center; }
 .v2-arrow:hover { color: var(--v2-ink); }
@@ -517,9 +521,11 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   <section class="v2-slider" data-jx-slider aria-label="Работы мастерской">
     <div class="v2-frame">
       <figure class="v2-slide" data-href="./JEREBTSOV_col_garderobnaya.html" data-cap="Гардеробная · Мебель"><img src="./assets/img/garderobnaya.webp" width="1500" height="1500" alt="Гардеробная" loading="eager" decoding="async" fetchpriority="high"></figure>
+      <figure class="v2-slide v2-slide--hall" data-href="./JEREBTSOV_project_hall.html" data-cap="Холл с подсветкой · Проекты"><img data-src="./assets/projects/hall-1.webp" alt="Холл с зеркальной стеной и вертикальной подсветкой" loading="lazy" decoding="async"></figure>
       <figure class="v2-slide" data-href="./JEREBTSOV_col_koren-oreha.html" data-cap="Корень ореха · Мебель"><img data-src="./JEREBTSOV_main_files/hero-05.jpg" alt="Шкаф из корня ореха" loading="lazy" data-srcset="./assets/img/hero-05-360.webp 360w, ./assets/img/hero-05-540.webp 540w, ./assets/img/hero-05-720.webp 720w, ./assets/img/hero-05-1080.webp 1080w, ./assets/img/hero-05-1440.webp 1440w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" decoding="async"></figure>
       <figure class="v2-slide" data-href="./JEREBTSOV_product_crilo.html" data-cap="Крылья · Стеновые панели"><img data-src="./JEREBTSOV_main_files/hero-02.jpg" alt="Крылья" loading="lazy" data-srcset="./assets/img/hero-02-360.webp 360w, ./assets/img/hero-02-540.webp 540w, ./assets/img/hero-02-720.webp 720w, ./assets/img/hero-02-1080.webp 1080w, ./assets/img/hero-02-1440.webp 1440w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" decoding="async"></figure>
-      <figure class="v2-slide" data-href="./JEREBTSOV_col_horses.html" data-cap="Horses · Стеновые панели"><img data-src="./JEREBTSOV_main_files/7g53owkyf1cg1v1x3pv982i7gm54lzrz.webp" alt="Horses" loading="lazy" data-srcset="./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-360.webp 360w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-540.webp 540w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-720.webp 720w, ./assets/img/7g53owkyf1cg1v1x3pv982i7gm54lzrz-900.webp 900w" sizes="(max-width: 600px) max(100vh, 100vw), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) 100vw, (max-width: 900px) min(calc(100vw - 144px), max(320px, calc(100svh - 144px))), min(calc(100vw - 176px), 976px, max(320px, calc(100svh - 144px)))" decoding="async"></figure>
+      <figure class="v2-slide" data-href="./JEREBTSOV_project_hall.html" data-cap="Холл · Проекты"><img data-src="./assets/projects/hall-5.webp" alt="Торцевая стена с подсветкой" loading="lazy" decoding="async"></figure>
+      <figure class="v2-slide" data-href="./JEREBTSOV_col_horses.html" data-cap="Horses · Стеновые панели"><img data-src="./JEREBTSOV_projects_files/gi35hnvcbwj8dczrkyv5szboxyged2nn.webp" alt="Панели Horses в изголовье кровати" loading="lazy" decoding="async"></figure>
     </div>
     <button class="v2-arrow v2-arrow--prev" type="button" aria-label="Предыдущее фото"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M21 1 2 35l19 34"/></svg></button>
     <button class="v2-arrow v2-arrow--next" type="button" aria-label="Следующее фото"><svg viewBox="0 0 22 70" fill="none" stroke="currentColor" stroke-width="1.1"><path d="m1 1 19 34L1 69"/></svg></button>
@@ -612,14 +618,14 @@ html[data-jx-hero="7"] .v2-review blockquote span::after { content: "\202f”"; 
   <div class="jx-foot__in">
     <div class="jx-foot__brand"><a class="jx-foot__logo" href="./index.html"><img src="./assets/logo-white.svg?v=37dd07b4" alt="JEREBTSOV" width="124" height="30"></a></div>
     <nav class="jx-foot__col" aria-label="Навигация"><ul><li><a href="./index.html">Главная</a></li><li><a href="./JEREBTSOV_catalog.html">Каталог</a></li><li><a href="./JEREBTSOV_projects.html">Проекты</a></li><li><a href="./JEREBTSOV_contact.html">Контакты</a></li><li><a href="./mockups.html">Макеты</a></li></ul></nav>
-    <nav class="jx-foot__col" aria-label="Информация"><ul class="jx-info-links"><li><a href="./JEREBTSOV_info.html">О нас</a></li><li><a href="./JEREBTSOV_info_faq.html">Вопросы и ответы</a></li><li><a href="./JEREBTSOV_info_tech.html">Техническая информация</a></li><li><a href="./JEREBTSOV_info_tech.html#upakovka">Упаковка и отгрузка</a></li><li><a href="./JEREBTSOV_info_tech.html#uhod">Уход за панелями</a></li><li><a href="./JEREBTSOV_info_tech.html#garantiya">Гарантия</a></li></ul></nav>
+    <nav class="jx-foot__col" aria-label="Информация"><ul class="jx-info-links"><li><a href="./JEREBTSOV_info.html">О нас</a></li><li><a href="./JEREBTSOV_info_faq.html">Вопросы и ответы</a></li><li><a href="./JEREBTSOV_info_tech.html">Техническая информация</a></li><li><a href="./JEREBTSOV_info_tech.html#tekhnicheskaya-informatsiya">Размеры и материалы</a></li><li><a href="./JEREBTSOV_info_tech.html#features">Технические особенности</a></li><li><a href="./JEREBTSOV_info_tech.html#upakovka">Упаковка и отгрузка</a></li><li><a href="./JEREBTSOV_info_tech.html#shipping">Габариты и вес грузового места</a></li><li><a href="./JEREBTSOV_info_tech.html#uhod">Уход за панелями</a></li><li><a href="./JEREBTSOV_info_tech.html#garantiya">Гарантия</a></li></ul></nav>
     <div class="jx-foot__col jx-foot__contacts"><a class="jx-foot__phone" href="tel:+79162300211">+7 916 230 02 11</a><a class="jx-foot__phone" href="tel:+79637205309">+7 963 720 53 09</a><a class="jx-foot__phone jx-email" href="mailto:denis.jerebtsov@gmail.com">denis.jerebtsov@gmail.com</a><a class="jx-btn jx-btn--light" href="./JEREBTSOV_contact.html">Связаться</a></div>
   </div>
   <div class="jx-foot__bottom"><span>© 2027 Jerebtsov. Все права защищены.</span><a href="https://jerebtsov.ru/privacy-policy.html">Политика конфиденциальности</a></div>
 </footer>
-<script src="./assets/i18n-en.js?v=cd38cab6" defer></script>
+<script src="./assets/i18n-en.js?v=6da34af5" defer></script>
 <script src="./assets/edits.js" defer></script>
 <script src="./assets/content.js?v=713e44f3" defer></script>
-<script src="./assets/site.js?v=380eb375" defer></script>
+<script src="./assets/site.js?v=32a7f523" defer></script>
 </body>
 </html>

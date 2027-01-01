@@ -10,6 +10,7 @@
     const swatches = picker.querySelectorAll('button[data-wood]');
     for (const button of swatches) {
       const url = new URL(button.dataset.sheet, document.baseURI);
+      button.style.setProperty('--chip', 'url("' + new URL(button.dataset.chip, document.baseURI).href + '")');
       button.style.setProperty('--sheet', 'url("' + url.href + '")');
     }
     let revision = 0;
@@ -21,6 +22,11 @@
       }
       for (const button of picker.querySelectorAll('button[data-' + key + ']')) {
         button.setAttribute('aria-pressed', String(button.dataset[key] === value));
+      }
+      const selected = picker.querySelector('button[data-metal][aria-pressed=true]');
+      if (panel.dataset.wood && selected) {
+        const suffix = selected.dataset.metal === 'none' ? '' : ' + ' + selected.textContent.trim();
+        picker.querySelector('output').value = '№ ' + panel.dataset.wood + suffix;
       }
     }
     select('metal', 'gold');
@@ -139,6 +145,7 @@
 
 function mount(panel) {
   const series = panel.closest('[data-veneer-series]');
+  const cover = panel.closest('.jx-finishes-cover');
   const offset = Number(panel.dataset.phase || 0) * Math.PI / 180;
   const backdrop = panel.classList.contains('v2-concept__veneer');
   const afterGallery = panel.classList.contains('jx-veneer--after-gallery');
@@ -262,7 +269,7 @@ function mount(panel) {
         panel.classList.toggle('is-overlay', over);
         // От тёплой бронзы в тени до прежнего светлого золота.
         const level = values.metal / 100;
-        panel.style.setProperty('--gold-base', 'rgb(' + (140 + 58 * level) + ' ' + (94 + 87 * level) + ' ' + (57 + 85 * level) + ')');
+        panel.style.setProperty('--gold-base', 'rgb(' + (144 + 65 * level) + ' ' + (113 + 80 * level) + ' ' + (66 + 94 * level) + ')');
         panel.style.setProperty('--gold-amount', values.gold / 100);
         panel.style.setProperty('--gold-width', values.spread + 'cqw');
         panel.style.setProperty('--gold-core', values.white / 2 + '%');
@@ -286,8 +293,8 @@ function mount(panel) {
   }
 
   // Ширина и смещение заданы в процентах видимой панорамы.
-  const lightGain = backdrop ? .8 : panel.id === 'n14' ? .17 : panel.id === 'n60' ? .4
-    : leaves && !pale ? .62 : leaves ? 1.6 : 1;
+  const lightGain = backdrop ? .8 : panel.id === 'n14' ? .24 : panel.id === 'n60' ? .37
+    : leaves && !pale ? .61 : leaves ? 1.17 : 1;
   function reflection(glint, scale) {
     const p = lighting.values;
     return [
@@ -452,7 +459,7 @@ function mount(panel) {
     const source = gl.getUniformLocation(program, 'source');
     const secondBeam = gl.getUniformLocation(program, 'secondBeam');
     return (x, y, glint) => {
-      const scale = Math.min(series ? .55 : 1, (window.devicePixelRatio || 1) *
+      const scale = Math.min(cover ? .35 : series ? .85 : 1, (window.devicePixelRatio || 1) *
         Math.max(wood.clientWidth / wood.naturalWidth, wood.clientHeight / wood.naturalHeight));
       const w = Math.round(wood.naturalWidth * scale), h = Math.round(wood.naturalHeight * scale);
       if (canvas.width !== w || canvas.height !== h) {
@@ -586,7 +593,7 @@ function mount(panel) {
     function fit() {
       const ratio = image.naturalWidth / image.naturalHeight;
       const pixels = Math.max(image.clientWidth, image.clientHeight * ratio) * (window.devicePixelRatio || 1);
-      const width = Math.min(image.naturalWidth, Math.ceil(pixels));
+      const width = Math.min(image.naturalWidth, Math.ceil(pixels * (series ? 1.25 : 1)));
       if (!width || (wood.isConnected && wood.width === width)) return;
       let source = image;
       while ((source.naturalWidth || source.width) > 2 * width) {
@@ -624,7 +631,7 @@ function mount(panel) {
     }
     if (!draw) use2d();
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    const surface = backdrop ? panel.parentElement : panel;
+    const surface = cover || (backdrop ? panel.parentElement : panel);
     let manual = false, phase = 0, tilt = 0, scroll = 0, moved = -Infinity;
     function scrollPosition() {
       const {top, height} = panel.getBoundingClientRect();
@@ -688,7 +695,7 @@ function mount(panel) {
         lighting.glint = targetGlint;
         if (lighting.controls) lighting.controls.position.value = targetGlint * 100;
       }
-      if (!backdrop) {
+      if (!backdrop && !cover) {
         const degrees = Math.round(goal);
         panel.setAttribute('aria-valuenow', degrees);
         panel.setAttribute('aria-valuetext', degrees + '°');
@@ -698,11 +705,12 @@ function mount(panel) {
     function point(event) {
       if (event.pointerType !== 'mouse' || !event.isPrimary || lighting?.controls?.lock.checked) return;
       if (backdrop && reduce.matches) return;
-      const rect = panel.getBoundingClientRect();
+      const rect = (cover || panel).getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width - .5;
       const y = (event.clientY - rect.top) / rect.height - .5;
       manual = true;
-      aim(initial + 360 * x - 65 * y, x - .18 * y);
+      const drift = cover ? .19 * Math.sin(offset) : 0;
+      aim(initial + 360 * (x + drift) - 65 * y, x - .18 * y + drift);
     }
     function resume() {
       if (!manual) return;
@@ -782,6 +790,7 @@ function mount(panel) {
       }, {passive: true});
       return;
     }
+    if (cover) return;
     panel.tabIndex = 0;
     panel.setAttribute('role', 'slider');
     panel.setAttribute('aria-label', document.documentElement.lang === 'en'
