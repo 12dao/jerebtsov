@@ -389,9 +389,7 @@ def finish_picker():
     return (f'<div class="jx-finishes" hidden><h2>Цветовые сочетания</h2>'
             f'<fieldset><legend>Фоновый цвет шпона</legend><div>{"".join(woods)}</div></fieldset>'
             '<span class="jx-finishes__plus" aria-hidden="true">+</span>'
-            f'<fieldset><legend>Цвет металлизированного лака</legend><div>{metals}</div></fieldset>'
-            '<p>В однотонной композиции рисунок проявляется за счёт разного направления волокон шпона. '
-            'Чтобы выделить детали, выберите металлизированный лак.</p></div>')
+            f'<fieldset><legend>Цвет металлизированного лака</legend><div>{metals}</div></fieldset></div>')
 
 def build_collections():
     made = []
