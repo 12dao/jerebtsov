@@ -332,7 +332,8 @@ function mount(panel) {
   function reflection(glint, scale) {
     const p = lighting.values;
     const response = calibration();
-    const gain = blackOak() ? (leaves ? .52 : .72) : response?.[0] ?? lightGain;
+    // № 14 отражает единый источник света независимо от поворота деталей.
+    const gain = blackOak() ? (leaves ? .18 : .24) : response?.[0] ?? lightGain;
     return [
       p.light / 100 * gain,
       (!leaves && !['86', '60', '14', '1'].includes(panel.dataset.wood)) ? 0 : p.shadow / 100, p.limit / 100,
@@ -420,7 +421,7 @@ function mount(panel) {
         vec3 base = clamp(((wood - 0.5) * 1.08 + 0.5) * 1.015, 0.0, 1.0);
         vec3 screen = tint + (1.0 - tint) * base;
         float lit = strength.x * shine;
-        if (source.w >= 0.0) {
+        if (blackOak || source.w >= 0.0) {
           // Шелковистый отсвет лака и более тёплый отклик волокон под ним.
           vec2 pos = (uv - .5) * vec2(beam.x, scaleY);
           float t = pos.x + beam.w * pos.y - beam.y * 1.18;
@@ -443,19 +444,14 @@ function mount(panel) {
             float windowLight = (1. - smoothstep(.1, 1.3, abs(wx))) * (1. - .32*y*y);
             field = source.w == 3. ? windowLight : mix(field, windowLight, secondBeam.z);
           }
-          // При повороте образца соседние участки с перпендикулярной
-          // нарезкой меняются ролями. Шероховатость модулирует мелкие детали.
-          float across = local.y * local.y / max(dot(h,h), .00001);
-          float fiber = mix(across, min(1., shine * 3.8), .28);
-          float satin = source.x + source.y * field;
           if (blackOak) {
-            // Отражение лака гаснет вне светового пятна. На LEAVES видны поры
-            // самого листа, а у SVG-панелей рельеф берём из карты шероховатости.
-            float relief = ${leaves} ? .43 + .57 * smoothstep(.025, .09, wood.g)
-                                     : clamp(1. + (.367 - r) * 5., .65, 1.15);
+            // Рисунок пор остаётся в текстуре под общим слоем лака.
             float spot = max(0., field);
-            lit = strength.x * min(.72, spot * spot * (satin + source.z * finish.x * fiber) * relief);
+            lit = strength.x * spot * spot;
           } else {
+            float across = local.y * local.y / max(dot(h,h), .00001);
+            float fiber = mix(across, min(1., shine * 3.8), .28);
+            float satin = source.x + source.y * field;
             // На светлом шпоне сохраняем рисунок пор и тонкие стыки в засвете.
             float mid = pale ? .76 : .085;
             float detail = clamp(1. + (.367 - r) * 6. + (base.g - mid) * 2.8, .55, 1.45);
@@ -470,7 +466,7 @@ function mount(panel) {
           }
         }
         if (penumbra > 0. || blackOak) screen = vec3(1.);
-        float luminance = dot(mix(base, screen, lit), vec3(.2126, .7152, .0722));
+        float luminance = blackOak ? lit : dot(mix(base, screen, lit), vec3(.2126, .7152, .0722));
         float low = 1.0 - smoothstep(strength.z - .09, strength.z, luminance);
         float skew = ${leaves} ? .16 * scaleY / beam.x : .16;
         float distanceX = abs(uv.x - .5 + skew * (uv.y - .5) - band.x);
@@ -599,7 +595,7 @@ function mount(panel) {
           let lit = light * shine;
           const red = filtered[base[k]], green = filtered[base[k+1]], blue = filtered[base[k+2]];
           let sr = 1, sg = .92 + .08 * green, sb = .82 + .18 * blue;
-          if (shape >= 0) {
+          if (black || shape >= 0) {
             const px = (((x + .5) / w - .5) * scale + shift) * size;
             let field = 1 / (1 + 2.4 * px*px + 1.45 * lightY*lightY);
             if (shape === 0 || shape === 4) {
@@ -616,15 +612,13 @@ function mount(panel) {
               const windowLight = (1 - smooth((Math.abs(wx) - .1) / 1.2)) * (1 - .32 * lightY*lightY);
               field = shape === 3 ? windowLight : field * (1 - weight) + windowLight * weight;
             }
-            const across = v*v / Math.max(hx*hx + hy*hy, .00001);
-            const fiber = .72 * across + .28 * Math.min(1, shine * 3.8);
-            const satin = ambient + diffuse * field;
             if (black) {
-              const relief = leaves ? .43 + .57 * smooth((base[k+1]/255 - .025) / .065)
-                                    : Math.min(1.15, Math.max(.65, 1 + (.367 - r/255) * 5));
               const spot = Math.max(0, field);
-              lit = light * Math.min(.72, spot * spot * (satin + gain * contrast * fiber) * relief);
+              lit = light * spot * spot;
             } else {
+              const across = v*v / Math.max(hx*hx + hy*hy, .00001);
+              const fiber = .72 * across + .28 * Math.min(1, shine * 3.8);
+              const satin = ambient + diffuse * field;
               const detail = Math.min(1.45, Math.max(.55, 1 + (.367 - r/255) * 6 + (green - mid) * 2.8));
               const grain = gain * contrast * fiber * (.45 + .55 * field) * detail;
               const total = satin + grain;
@@ -636,7 +630,7 @@ function mount(panel) {
             }
           }
           if (penumbra || black) sr = sg = sb = 1;
-          const luma = (1 - lit) * (.2126 * red + .7152 * green + .0722 * blue)
+          const luma = black ? lit : (1 - lit) * (.2126 * red + .7152 * green + .0722 * blue)
                      + lit * (.2126 * sr + .7152 * sg + .0722 * sb);
           const distance = Math.abs((x + .5) / w - .5 + skew * ((y + .5) / h - .5) - center);
           const dark = penumbra
