@@ -250,7 +250,7 @@ def gallery_media(match):
                 frame['poster'] = './assets/posters/' + poster
                 frame.pop('thumb', None)
         ref = frame.get('poster') or frame.get('thumb') if frame['type'] == 'video' else frame['src']
-        edges = GALLERY_ARROWS.get(os.path.basename(ref or ''))
+        edges = GALLERY_ARROWS.get(os.path.basename((ref or '').partition('?')[0]))
         frame.pop('arrows', None)
         if edges:
             frame['arrows'] = 'white' if sum(edges) < 2 * 125 else 'black'
@@ -345,7 +345,7 @@ import hashlib
 def asset_ver(path):
     return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
 
-ASSET_RX = re.compile(r'(\./assets/(?:site\.css|workshop\.css|catalog-wide\.css|(?:projects|acoustic)\.(?:css|js)|content\.js|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-sand|-brown(?:-light)?)?\.svg|leaves/(?:(?:sheet|chip|cover)-[0-9]+\.webp|veneer\.(?:css|js)|wood-[0-9]+\.webp)|horses/espresso\.webp|(?:leaves|horses|dune)/(?:wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
+ASSET_RX = re.compile(r'(\./assets/(?:img/wing-dimensions\.svg|site\.css|workshop\.css|catalog-wide\.css|(?:projects|acoustic)\.(?:css|js)|content\.js|site\.js|home-variant\.js|i18n-en\.js|logo(?:-white|-sand|-brown(?:-light)?)?\.svg|leaves/(?:(?:sheet|chip|cover)-[0-9]+\.webp|veneer\.(?:css|js)|wood-[0-9]+\.webp)|horses/espresso\.webp|(?:leaves|horses|dune)/(?:wood\.webp|angle\.png|roughness\.webp)))(?:\?v=[0-9a-f]+)?')
 def bust(s):
     s = s.replace('© 2026 Jerebtsov', '© 2027 Jerebtsov')   # год в подвале
     if './assets/content.js' not in s:

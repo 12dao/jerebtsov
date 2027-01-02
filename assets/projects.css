@@ -1,11 +1,7 @@
 .jx-pr { --frame-gap: clamp(8px, 1.4vw, 18px); }
 .jx-pr__works { min-width: 0; }
 .jx-pr .jx-proj__head { padding-top: 0; }
-/* Меню закреплено над галереями. Оставляем его высоту при переходе к коллекции. */
-.jx-pr .jx-catalog-nav {
-  position: sticky; top: 0; z-index: 5; background: var(--jx-bg);
-}
-.jx-proj { display: grid; gap: var(--frame-gap); scroll-margin-top: 46px; }
+.jx-proj { display: grid; gap: var(--frame-gap); scroll-margin-top: 16px; }
 .jx-proj + .jx-proj {
   margin-top: var(--jx-sec-pad); border-top: 1px solid var(--jx-line);
   padding-top: clamp(32px, 4vw, 56px);
@@ -100,6 +96,4 @@
   .jx-film__play svg { width: 42px; padding: 12px; }
 }
 
-#cinema .jx-t1 { width: fit-content; max-width: 100%; }
-#cinema .jx-row--lead .jx-shot { max-width: 70svh; }
-#cinema .jx-row--lead img { object-position: center top; transform: scale(1.09); transform-origin: center top; }
+#cinema .jx-row--lead img { object-position: center; }

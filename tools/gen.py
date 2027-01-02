@@ -45,7 +45,7 @@ PROJECTS = [
                  img('./assets/projects/console-1.webp', 'Подвесная консоль в нише у зеркала')]),
     dict(slug='cinema', title='Панели «Крылья»', link='./JEREBTSOV_product_crilo.html',
          desc='Гнутые панели с плавными изгибами своими очертаниями напоминают лёгкие воздушные крылья. Скошенный торец придаёт панели лёгкость и воздушность.',
-         frames=[img('./JEREBTSOV_catalog_files/p1zz33z19j1izfwufyyjm9j70ehnj54y.webp', 'Панели «Крылья»'),
+         frames=[img('./JEREBTSOV_product_crilo_files/3jwcord16w5hox36ykzfvvq1z3y2nk6w.webp', 'Панели «Крылья»'),
                  img('./assets/projects/cinema-3.webp', 'Ритм вертикальных вставок'),
                  img('./assets/projects/cinema-4.webp', 'Стык панелей за спинкой дивана'),
                  img('./assets/projects/cinema-2.webp', 'Мягкий свет на рельефных вставках')]),
@@ -219,6 +219,12 @@ for item in ITEMS:
         gallery.insert(0, gallery.pop(first))
         gallery[0]['src'] = './assets/img/' + os.path.basename(gallery[0]['src'])
         item['img'] = gallery[0]['src']
+    if item['slug'] == 'konsol-krylya':
+        # Общий план между скалами сразу после обложки, затем деталь фасада.
+        item['frames'] = [item['frames'][i] for i in (0, 4, 2)]
+    if item['slug'] == 'tumba-dune':
+        item['name'] = 'Тумба DUNE'
+        item['frames'] = [item['frames'][i] for i in (3, 4, 6)]
     if item['slug'] == 'garderobnaya':
         item['img'] = item['frames'][0]['src'] = './assets/img/garderobnaya.webp'
 next(it for it in ITEMS if it['slug'] == 'materials-colours')['name'] = 'Материалы и цвета'
@@ -359,7 +365,7 @@ def materials_banner(it):
         note = ('<small class="jx-sample-note">Премиальный шпон с дополнительной наценкой. '
                 'Возможна неоднородная текстура.</small>') if star else ''
         samples.append(f"""  <div class="jx-veneer jx-veneer--leaves" id="n{number}" data-wood="{number}" data-strength="0.75" data-angle="150" data-phase="{(i-1)*36}"{dark}>
-    <img src="./assets/leaves/wood-{number}.webp" width="3072" height="1080" alt="LEAVES № {number}" loading="{'lazy' if i > 1 else 'eager'}" decoding="async">
+    <img src="./assets/leaves/wood-{86 if number == 14 else number}.webp" width="3072" height="1080" alt="LEAVES № {number}" loading="{'lazy' if i > 1 else 'eager'}" decoding="async">
     <img src="./assets/leaves/angle.png" alt="" hidden>
     <img src="./assets/leaves/roughness.webp" alt="" hidden>
     <div class="jx-sample-label"><span>№ {number}{star}</span><span>{title}</span>{note}</div>
@@ -399,10 +405,10 @@ def finish_picker():
 def build_collections():
     made = []
     for idx, it in enumerate(ITEMS):
-        if it.get('page'):
+        if it.get('page') and it['slug'] != 'tumba-dune':
             continue
         g = it['group']
-        fn = 'JEREBTSOV_col_%s.html' % it['slug']
+        fn = (it.get('page') or 'JEREBTSOV_col_%s.html' % it['slug']).removeprefix('./')
         if it['slug'] == 'materials-colours':
             content = ('<main class="jx-page jx-col"><div class="container">' +
                        catalog_nav(g) + materials_banner(it) + '</div></main>')
@@ -478,6 +484,19 @@ def build_collections():
                      'Фурнитура': 'BLUM', 'Размеры': 'По индивидуальным размерам'}
             params = []
             sections = [('Информация', [('p', 'В отделке гардеробной сочетаются натуральный шпон и ремни из седельной кожи. В полки и столешницы встроена звёздная LED-подсветка.')])]
+        if it['slug'] == 'tumba-dune':
+            facts = {'Материалы': 'Шпон американского ореха, золотой лак, МДФ',
+                     'Фурнитура': 'BLUM', 'Размеры': 'По индивидуальным размерам',
+                     '3D-модель': 'По запросу'}
+            lead = ('Тумба с фасадами в технике маркетри. Шпон американского ореха, золотой лак, '
+                    'МДФ и фурнитура BLUM. Возможны разные размеры и цвета. 3D-модель по запросу.')
+            sections = []
+        # Короткое описание мебели читается целиком перед заказом.
+        if g == 'furniture' and not params and len(sections) == 1:
+            paragraphs = sections[0][1]
+            if len(paragraphs) == 1 and paragraphs[0][0] == 'p':
+                lead = ' '.join(filter(None, (lead, paragraphs[0][1])))
+                sections = []
         if params:
             body_html += '<ul>%s</ul>' % ''.join('<li>%s</li>' % esc(b) for b in params)
         for h, ps in sections:
@@ -486,7 +505,7 @@ def build_collections():
             if len(sections) > 1:
                 body_html += '<h3 class="jx-desc__h">%s</h3>' % esc(h)
             body_html += ''.join(para_html(p) for p in ps)
-        # описание и характеристики — одним блоком сразу после первого экрана
+        # Под галереей остаются характеристики и развёрнутые сведения.
         if g == 'panels':
             material = facts.get('Материалы', '').rstrip('.')
             specs = dict(PANEL_SPECS)
@@ -501,8 +520,9 @@ def build_collections():
         if specs:
             specs_dl = '<dl class="jx-dl">%s</dl>' % ''.join(
                 '<dt>%s</dt><dd>%s</dd>' % (esc(a), esc(b)) for a, b in specs.items())
-            about = ('<div class="jx-specs jx-desc jx-desc--split" id="description">'
-                     '%s<div class="jx-desc__body">%s</div></div>' % (specs_dl, body_html))
+            layout = 'jx-desc--split' if body_html else 'jx-desc--facts'
+            detail = f'<div class="jx-desc__body">{body_html}</div>' if body_html else ''
+            about = f'<div class="jx-specs jx-desc {layout}" id="description">{specs_dl}{detail}</div>'
         else:
             about = ('<section class="jx-specs jx-desc jx-desc--split" id="description"><h2 class="jx-t2">Описание</h2><div class="jx-desc__body">%s</div></section>'
                      % body_html) if body_html else ''
@@ -651,10 +671,9 @@ def project_article(p, permalink=None):
     slug, title = p['slug'], esc(p['title'])
     path = f' data-permalink="./{permalink}"' if permalink else ''
     action = arr_link(p['link'], 'Смотреть в каталоге') if p.get('link') else ''
-    profile = '<span class="jx-wing-profile" aria-hidden="true"></span>' if slug == 'cinema' else ''
     return f"""<article class="jx-proj" id="{slug}" aria-labelledby="{slug}-title"{path}>
 <header class="jx-proj__head">
-  <h2 class="jx-t1" id="{slug}-title">{profile}{title}</h2>
+  <h2 class="jx-t1" id="{slug}-title">{title}</h2>
   <p class="jx-proj__desc">{esc(p['desc'])}</p>
   {action}
 </header>

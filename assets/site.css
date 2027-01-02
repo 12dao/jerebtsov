@@ -840,18 +840,12 @@ html:not(.jx-info-side) .info-content { padding-top: var(--jx-line-gap); }
 .jx-entry__item { display: flex; flex-direction: column; align-items: center; text-align: center; color: inherit; text-decoration: none; }
 .jx-entry__media { display: block; flex: none; width: 100%; aspect-ratio: 1; overflow: hidden; }
 .jx-entry__media img { display: block; width: 100%; height: 100%; object-fit: contain; }
-/* Один контур архитектуры на первом слайде, в каталоге и в меню. */
+/* Контур первого слайда и коррекция перспективы холла. */
 :root {
   --hall-edge: polygon(0 12.5%, 40.7% 22.2%, 58.9% 18.5%, 58.9% 24.05%, 100% 18.8%, 100% 100%, 0 100%);
   --hall-perspective: perspective(200cqw) rotateX(-4deg) skewX(-.04deg) scale(1.034);
 }
-.jx-entry__item--project .jx-entry__media {
-  position: relative; container-type: inline-size; clip-path: inset(6% 9% 10%);
-}
-.jx-entry__item--project .jx-entry__media img {
-  position: absolute; left: 9%; top: -3%; width: 82%; height: auto;
-  transform: var(--hall-perspective); clip-path: var(--hall-edge);
-}
+.jx-entry__item--project .jx-entry__media img { object-fit: cover; object-position: center top; }
 .jx-entry__name {
   display: inline-flex; align-items: center; gap: .9em; margin-top: 16px;
   font: 400 var(--jx-fs-4)/1.6 var(--jx-sans); letter-spacing: .18em; text-transform: uppercase;
@@ -869,9 +863,7 @@ html:not(.jx-info-side) .info-content { padding-top: var(--jx-line-gap); }
 }
 @media (max-width: 600px) {
   .jx-entry__list { grid-template-columns: minmax(0, 1fr); gap: 30px; }
-  .jx-entry__media { aspect-ratio: 4 / 3; }
-  .jx-entry__item--project .jx-entry__media { clip-path: inset(5% 7% 9%); }
-  .jx-entry__item--project .jx-entry__media img { width: 86%; left: 7%; top: -11%; }
+  .jx-entry__item:not(.jx-entry__item--project) .jx-entry__media { aspect-ratio: 4 / 3; }
   .jx-entry__name { margin-top: 12px; letter-spacing: var(--jx-cap-ls); gap: .4em; }
   .jx-entry__name .v2-cap__arr { width: 1.25em; }
 }
@@ -1530,54 +1522,45 @@ dialog.jx-contact {
 .jx-stage--square { overflow: hidden; }
 .jx-thumb { border-radius: 3px; }
 .jx-stage__zoom:focus-visible { outline-offset: -3px; }
-.jx-wings-title { width: fit-content; }
-.jx-wing-profile {
-  display: block; width: 100%; aspect-ratio: 10; margin: 0 0 .58em;
-  background: url(./img/wing-profile.svg) left center / 100% 100% no-repeat;
-}
 .jx-specs.jx-wings-specs { display: block; }
 @media (min-width: 701px) {
   .jx-wings-specs .jx-dl { grid-template-columns: minmax(200px, 30%) minmax(0, 1fr); }
 }
 .jx-card[href*="product_crilo"] .jx-card__img,
-.jx-col__gallery:has(> img[src*="p1zz33z1"]) > img,
-.jx-stage--square:has(img[src*="p1zz33z1"], img[src*="wing-dimensions"]) {
+.jx-wings .jx-col__gallery > img,
+.jx-wings .jx-stage--square:has(img[src*="3jwcord"], img[src*="wing-dimensions"]) {
   background: var(--jx-bg);
 }
-/* У исходника 823 × 721 боковые тени и отражение под каждой из трёх секций.
-   Обрезаем поля и плавно сводим отражение к цвету страницы. */
-.jx-card[href*="product_crilo"] .jx-card__img img {
-  object-fit: cover; transform: scale(1.21); transform-origin: center top;
-  clip-path: inset(0 8.65%);
-  mask-image: linear-gradient(black 78.5%, transparent 80.4%),
-              linear-gradient(black 79.9%, transparent 81.7%),
-              linear-gradient(black 78.5%, transparent 80.4%);
-  mask-size: 41.4% 100%, 28.5% 100%, 41.4% 100%;
-  mask-position: left, 49.5%, right; mask-repeat: no-repeat;
+.jx-card[href*="product_crilo"] .jx-card__img img { object-fit: contain; }
+/* Берём панель из исходного кадра 1200 px, без полей с подписью и логотипом. */
+.jx-wings .jx-col__gallery img[src*="3jwcord"],
+#cinema .jx-row--lead img[src*="3jwcord"],
+.jx-lb img[src*="3jwcord"] {
+  mask-image: linear-gradient(transparent 15%, black 20% 77%, transparent 85.5%),
+              linear-gradient(to right, transparent 9%, black 18% 82%, transparent 91%);
+  mask-composite: intersect;
+  mix-blend-mode: multiply;
+  filter: brightness(1.032);
 }
-.jx-card[href*="product_crilo"]:hover .jx-card__img img { transform: scale(1.235); }
-.jx-stage--square:has(img[src*="p1zz33z1"], img[src*="wing-dimensions"]),
-.jx-col__gallery > img[src*="p1zz33z1"] { box-shadow: inset 0 0 0 1px rgb(75 60 43 / 24%); }
-.jx-stage--square .jx-stage__media img[src*="p1zz33z1"],
-.jx-col__gallery > img[src*="p1zz33z1"] { width: 100%; object-fit: contain; }
-.jx-thumb[style*="p1zz33z1"], .jx-thumb[style*="wing-dimensions"] {
+.jx-wings .jx-stage__media img[src*="3jwcord"] { width: 100%; }
+.jx-wings .jx-thumb[style*="3jwcord"], .jx-wings .jx-thumb[style*="wing-dimensions"] {
   background-size: contain; background-color: var(--jx-bg);
 }
-.jx-stage--square .jx-stage__media img[src*="wing-dimensions"] { width: calc(100% - 3px); }
-.jx-lb:has(img[src*="p1zz33z1"],img[src*="wing-dimensions"]) { background: var(--jx-bg); }
+.jx-wings .jx-thumb[style*="3jwcord"] { background-size: 146%; }
+.jx-lb:has(img[src*="3jwcord"],img[src*="wing-dimensions"]) { background: var(--jx-bg); }
+.jx-specs.jx-desc--facts { display: block; padding-block: var(--jx-panel-gap); }
+.jx-desc--facts .jx-dl { grid-template-columns: minmax(100px, 30%) minmax(0, 1fr); }
+.jx-desc--facts .jx-dl dt { font-weight: 600; color: var(--jx-ink); }
+.jx-desc--facts .jx-dl > :last-of-type { border-bottom: 0; }
 .jx-samples-head .jx-samples-note { margin-top: 2px; }
 
-/* Вертикали идут по серединам клеток в межколонных промежутках. */
+/* Подвал сохраняет только горизонтальную линию над копирайтом. */
 @media (min-width: 1025px) {
   body > footer.jx-foot {
     position: relative; --foot-cell: min(6.25vw, 72px); --foot-gap: clamp(20px, 2.5vw, 36px);
   }
-  .jx-foot::before, .jx-foot::after {
+  .jx-foot::after {
     content: ""; position: absolute; pointer-events: none; background: var(--foot-line);
-  }
-  .jx-foot::before {
-    inset: 0 auto 0 calc(50% - 3.5 * var(--foot-cell)); width: 1px;
-    box-shadow: calc(3 * var(--foot-cell)) 0 var(--foot-line), calc(7 * var(--foot-cell)) 0 var(--foot-line);
   }
   .jx-foot::after { inset: auto 0 calc(1.5 * var(--foot-cell)) 0; height: 1px; }
   .jx-foot__in, .jx-foot__bottom {

@@ -436,7 +436,7 @@
     var title = slug === 'horses' ? 'Horses' : 'Dune';
     var css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = './assets/leaves/veneer.css?v=882ead6f';
+    css.href = './assets/leaves/veneer.css?v=7d71d05a';
     css.onload = function () {
       const top = main.querySelector('.jx-col__top');
       if (!top) return;
@@ -447,7 +447,7 @@
         '<img src="' + root + 'angle.png?v=' + maps[1] + '" alt="" hidden>' +
         '<img src="' + root + 'roughness.webp?v=' + maps[2] + '" alt="" hidden></div>');
       var light = document.createElement('script');
-      light.src = './assets/leaves/veneer.js?v=8b8dd82d';
+      light.src = './assets/leaves/veneer.js?v=13e3e1a6';
       document.head.appendChild(light);
     };
     document.head.appendChild(css);
@@ -459,7 +459,7 @@
     if (!el) return;
     var frames = readJSON('jx-gallery') || [];
     if (lang === 'en') frames.forEach(function (frame) {
-      if (frame.src === './assets/img/wing-dimensions.svg') frame.src += '#en';
+      if (frame.src.split('?')[0] === './assets/img/wing-dimensions.svg') frame.src += '#en';
     });
     var opts = { square: true }, zoom;
     if (el.hasAttribute('data-jx-zoom')) {

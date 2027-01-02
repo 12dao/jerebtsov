@@ -170,13 +170,17 @@
 /* Вектор из LEAVES_4 с тем же кадрированием, что у цветового слоя. */
 .jx-veneer--leaves::before {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: url("joints.svg?v=fcec2e1c") center / 100% 100% no-repeat;
+  background: url("joints.svg?v=12a7beb9") center / 100% 100% no-repeat;
   opacity: .31;
 }
 .jx-veneer--leaves[data-dark]::before { opacity: .82; }
-.jx-finishes-cover .jx-veneer--leaves::before { opacity: .23; }
-.jx-finishes-cover .jx-veneer--leaves[data-dark]::before { opacity: .62; }
+.jx-finishes-cover .jx-veneer--leaves::before { background-image: url("joints.svg?v=12a7beb9#cover"); opacity: .21; }
+.jx-finishes-cover .jx-veneer--leaves[data-dark]::before { opacity: .52; }
 .jx-veneer[data-wood] > :is(img:first-child, .jx-veneer__wood) { filter: none; }
+/* № 14 в серии LEAVES использует спокойные волокна № 86 в тоне чёрного HORSES. */
+.jx-samples .jx-veneer[data-wood="14"] > :is(img:first-child, .jx-veneer__wood) {
+  filter: grayscale(1) brightness(.59);
+}
 .jx-veneer > .jx-veneer__horses { stroke-linejoin: round; }
 .jx-veneer__horses > svg { overflow: visible; }
 .jx-veneer[data-wood] .jx-veneer__joints { stroke: rgb(64 42 21 / 54%); }
@@ -192,10 +196,13 @@
 }
 /* Вставки без металла – тот же лист под общим слоем света, с собственным углом. */
 .jx-veneer[data-metal="none"]::after { display: none; }
-.jx-veneer:not([data-metal="none"]) .jx-veneer__veins { display: none; }
+/* Векторная окантовка остаётся над лаком, даже на светлом дубе. */
+.jx-veneer--dune[data-wood] .jx-veneer__joints.jx-veneer__veins {
+  stroke: rgb(0 0 0 / 80%); stroke-width: .58px; stroke-linejoin: round;
+}
 .jx-veneer[data-metal="none"] :is(.jx-veneer__horses,.jx-veneer__veins) { z-index: 0; }
 .jx-veneer[data-metal="none"] .jx-veneer__light { z-index: 1; }
-.jx-veneer[data-metal="none"] .jx-veneer__veins { stroke-width: .42px; stroke-opacity: .65; }
+.jx-veneer[data-metal="none"] .jx-veneer__veins { stroke-opacity: .88; }
 .jx-veneer[data-metal="none"] [data-grain="vertical"] { fill: url(#grain-vertical); }
 .jx-veneer[data-metal="none"] [data-grain="horizontal"] { fill: url(#grain-horizontal); }
 .jx-veneer[data-metal="none"] [data-grain="diagonal"] { fill: url(#grain-diagonal); }
@@ -237,7 +244,9 @@
   width: 100%; aspect-ratio: 1; border-radius: 3px; background: var(--chip, none) center / cover;
 }
 .jx-finishes button[aria-pressed="true"] span { outline: 1px solid var(--jx-ink); outline-offset: 3px; }
-.jx-finishes button[aria-pressed="true"] { font-weight: 600; }
+.jx-finishes button[aria-pressed="true"] {
+  font-weight: 600; text-decoration: underline; text-underline-offset: .32em; text-decoration-thickness: 1.5px;
+}
 .jx-finishes button:focus-visible { outline: 2px solid var(--jx-bronze); outline-offset: 5px; }
 @media (hover: hover) {
   .jx-finishes button[aria-pressed="false"]:hover { text-decoration: underline; text-underline-offset: .22em; }
@@ -261,16 +270,17 @@
   line-height: 1.35; letter-spacing: normal; text-transform: none; text-wrap: balance;
 }
 .jx-samples-head p { font: var(--jx-text); margin: 12px auto 0; text-wrap: balance; }
-.jx-sample-label sup { position: static; font-size: .35em; line-height: 1; vertical-align: top; margin-left: .35em; }
+.jx-sample-label sup { position: static; font-size: .82em; line-height: 1; vertical-align: baseline; margin-left: .14em; }
+.jx-sample-note::before { content: "★"; margin-right: .25em; font-size: 1em; }
 .jx-sample-note { font-size: .92em; line-height: 1.45; text-wrap: pretty; }
 .jx-materials {
   background: linear-gradient(135deg, #261e1b 0%, #171310 53%, #100e0d 100%);
-  padding: clamp(20px, 4vw, 54px); color: #fffaf0;
+  padding: clamp(20px, 4vw, 54px); padding-bottom: clamp(52px, 7vw, 96px); color: #fffaf0;
 }
 .jx-materials .jx-metal-samples { display: grid; gap: clamp(22px, 3vw, 38px); margin: 0; padding: 0; }
 .jx-materials .jx-metal-samples + .jx-metal-samples { margin-top: clamp(38px, 5vw, 72px); }
 .jx-metal-samples .jx-t2 {
-  color: #f0dfc8; margin: 0; text-align: left; font: 300 clamp(26px, 2.75vw, 38px)/1.15 var(--jx-sans);
+  color: #f0dfc8; margin: 0; text-align: left; font: 300 clamp(19px, 2vw, 26px)/1.25 var(--jx-sans);
   letter-spacing: normal; text-transform: none;
 }
 .jx-metal-samples ul {
@@ -295,7 +305,7 @@
   border: 1px solid currentColor; border-radius: .2em;
 }
 #lacquer ul { grid-template-columns: repeat(3, minmax(0,1fr)); column-gap: 5%; }
-#lacquer i { width: min(81%, 214px); aspect-ratio: 1; }
+#lacquer i { width: min(74%, 107px); aspect-ratio: 1; }
 /* И крупные образцы, и кнопки используют одну отделку. Цвета взяты с образцов
    R.2, R.3 и R.5. Волокна остаются неподвижными, смещается только отражение. */
 :is(#lacquer, .jx-finishes) [data-metal="champagne"] {
@@ -310,20 +320,21 @@
 #lacquer i, .jx-finishes button[data-metal]:not([data-metal="none"]) span {
   display: block; position: relative; isolation: isolate; overflow: hidden;
   background: linear-gradient(117deg,
-    var(--base) 4%, var(--light) 17%, var(--base) 28%, var(--shadow) 37%,
-    var(--base) 43%, var(--light) 49%, #fff9e8 50%, var(--light) 52%,
-    var(--base) 58%, var(--shadow) 67%, var(--base) 79%, var(--light) 95%)
-    var(--shine-x, 46%) center / 230% 100% no-repeat;
+    var(--base) 4%, var(--light) 12%, var(--base) 30%,
+    var(--light) 50%, var(--base) 70%, var(--shadow) 84%, var(--base) 99%)
+    var(--shine-x, 46%) center / 185% 100% no-repeat;
+  background-color: var(--base);
+  background-blend-mode: soft-light;
   transition: background-position .18s ease-out;
 }
 #lacquer i::after, .jx-finishes button[data-metal]:not([data-metal="none"]) span::after {
   content: ""; position: absolute; inset: 0;
   background: url(sheet-28.webp?v=e4f3a62b) var(--grain) / 170% auto no-repeat;
-  filter: grayscale(1) contrast(.82); mix-blend-mode: overlay;
+  filter: grayscale(1) contrast(.64); mix-blend-mode: overlay;
 }
 @media (max-width: 590px) {
   #metals ul { grid-template-columns: repeat(2, 1fr); row-gap: 22px; }
-  #lacquer i { width: 100%; }
+  #lacquer i { width: min(78%, 84px); }
   .jx-metal-samples ul { font-size: clamp(12px, 3.4vw, 15px); }
   .jx-metal-samples li { gap: 10px; }
   #lacquer li span span { display: block; }

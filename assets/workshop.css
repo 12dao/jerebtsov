@@ -140,11 +140,11 @@
   background: currentColor;
 }
 .jx-about .workshop blockquote::before {
-  inset: 0 auto auto -22px;
+  inset: 0 auto auto -1px;
   box-shadow: 7px 7px currentColor;
 }
 .jx-about .workshop blockquote::after {
-  inset: auto -21px 0 auto;
+  inset: auto 0 0 auto;
   box-shadow: -7px -7px currentColor;
 }
 
@@ -196,6 +196,6 @@
   .jx-about .workshop__spread > :last-child { grid-column: 1; margin-inline-start: var(--detail-indent); }
   .jx-about .workshop__spread h2 { font-size: var(--jx-feature-title); }
   .jx-about .workshop__history li { grid-template-columns: var(--detail-indent) minmax(0, 1fr); gap: 0; }
-  .jx-about .workshop blockquote { width: calc(100% - 36px); padding-inline: 12px; }
+  .jx-about .workshop blockquote { width: calc(100% - 36px); padding-inline: 18px; }
   .jx-about .workshop p { overflow-wrap: anywhere; }
 }

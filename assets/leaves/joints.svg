@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3072 1080" preserveAspectRatio="xMidYMid slice">
   <!-- LEAVES_4_90х137.ai -->
+  <style>#cover:target ~ path { stroke-width: .5px; }</style>
+  <g id="cover"/>
   <path fill="none" stroke="#080503" stroke-width=".76" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="
     M-117.16 221.23L983.46 221.23
     M356.58 221.23L356.58 1215.84
