@@ -32,7 +32,7 @@ const focus = {
   product_acoustic: [1], product_acoustic2: [4, 67], product_crilo: [3, 60],
   project_krylya: [0], project_forest: [0, 21], project_stars: [0, 14],
   'project_horses-oak': [0, 67], 'project_horses-ash': [0, 36],
-  'project_koren-oreha': [0, 64], 'project_tumba-krylya': [0, 65], project_komod: [1, 65],
+  'project_koren-oreha': [0, 64], 'project_tumba-krylya': [0, 65], project_komod: [1, 100],
   project_dune: [0, 38], 'project_tumba-dune': [1, 95], project_sun: [0, 39], projects: [0, 64],
 };
 

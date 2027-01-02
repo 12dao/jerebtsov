@@ -74,7 +74,18 @@
 #cinema .jx-row--wide img { object-position: 50% 36%; }
 #leaves .jx-row--wide img, #tumba-krylya .jx-row--wide img { object-fit: contain; }
 #tumba-krylya .jx-row--lead .jx-shot { aspect-ratio: 4 / 3; max-width: 92svh; }
-#komod .jx-row--lead img { object-position: center 72%; }
+/* Комод «Крылья» – крупный план и общий вид среди камней. */
+#komod .jx-row--lead .jx-shot { max-width: none; max-height: none; }
+#komod .jx-row--lead img { transform: scale(1.302); transform-origin: 5.4% 59%; }
+#komod .jx-row--wide .jx-shot { aspect-ratio: 1136 / 544; max-height: none; }
+#komod .jx-row--wide img { object-position: center bottom; }
+@media (min-width: 741px) {
+  #komod { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: clamp(24px, 3.125vw, 40px); }
+  .jx-proj + #komod { padding-top: 44px; }
+  #komod .jx-proj__head { padding-top: 12px; }
+  #komod .jx-proj__desc { max-width: 26em; }
+  #komod .jx-row--wide { margin-inline: -8px; }
+}
 #tumba-dune .jx-row--wide:nth-child(3) img { object-position: center 94%; }
 #tumba-dune .jx-row--wide:nth-child(4) img { object-position: center 48%; }
 #horses-ash .jx-row--lead img { object-position: center 65%; }
