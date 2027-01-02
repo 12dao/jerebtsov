@@ -42,7 +42,7 @@ PROJECTS = [
          frames=[img('./assets/projects/hall-1.webp', 'Холл с зеркальной стеной и вертикальной подсветкой'),
                  img('./assets/projects/hall-5.webp', 'Торцевая стена с подсветкой'),
                  img('./assets/projects/stairs-2.webp', 'Подсветка лестничного марша'),
-                 img('./assets/projects/console-1.webp', 'Подвесная консоль в нише у зеркала')]),
+                 img('./assets/projects/hall-console.jpg', 'Подвесная консоль в нише у зеркала')]),
     dict(slug='cinema', title='Панели «Крылья»', link='./JEREBTSOV_product_crilo.html',
          desc='Гнутые панели с плавными изгибами своими очертаниями напоминают лёгкие воздушные крылья. Скошенный торец придаёт панели лёгкость и воздушность.',
          frames=[img('./JEREBTSOV_product_crilo_files/3jwcord16w5hox36ykzfvvq1z3y2nk6w.webp', 'Панели «Крылья»'),

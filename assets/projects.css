@@ -58,6 +58,11 @@
 #hall .jx-row--lead .jx-shot { aspect-ratio: .94; max-width: 65.8svh; }
 #hall .jx-row--lead img { object-position: center 45%; transform: var(--hall-perspective); }
 #hall .jx-row--group .jx-shot { aspect-ratio: 3 / 4; }
+/* Выравниваем левую кромку зеркала и правый стык панели по краям кадра. */
+#hall .jx-shot img[src$="/hall-console.jpg"] {
+  object-position: center 54%;
+  transform: scale(1.05) perspective(200cqw) rotateX(-6.6deg) skewX(.18deg);
+}
 #cinema .jx-row--lead .jx-shot { max-width: 65svh; }
 #horses-ash .jx-row--lead .jx-shot { aspect-ratio: 4 / 5; max-width: 56svh; }
 /* «Крылья» – пара над панорамой. Кадрирование не зависит от высоты окна. */
