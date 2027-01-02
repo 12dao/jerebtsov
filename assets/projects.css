@@ -60,14 +60,13 @@
 #hall .jx-row--group .jx-shot { aspect-ratio: 3 / 4; }
 #cinema .jx-row--lead .jx-shot { max-width: 65svh; }
 #horses-ash .jx-row--lead .jx-shot { aspect-ratio: 4 / 5; max-width: 56svh; }
-/* Верхний край стола остаётся в кадре, пульты уходят за нижнюю границу. */
-#cinema .jx-row--group .jx-shot { aspect-ratio: 1.08; }
-#cinema .jx-row--group .jx-shot:first-child img { object-position: center top; filter: saturate(.38) brightness(.98); }
-#cinema .jx-row--group .jx-shot:last-child img {
-  transform: scale(1.56); transform-origin: 27% 32%;
-  object-position: center 70%; filter: brightness(1.04) sepia(.06);
+/* «Крылья» – пара над панорамой. Кадрирование не зависит от высоты окна. */
+#cinema .jx-row--group .jx-shot { aspect-ratio: 551 / 510; max-height: none; }
+#cinema .jx-row--group .jx-shot:first-child img {
+  object-position: 55% 43%; transform-origin: 55% 43%; transform: scale(1.16);
 }
-#cinema .jx-row--wide img { object-position: 50% 29%; }
+#cinema .jx-row--wide .jx-shot { aspect-ratio: 1120 / 521; max-height: none; }
+#cinema .jx-row--wide img { object-position: 50% 36%; }
 #leaves .jx-row--wide img, #tumba-krylya .jx-row--wide img { object-fit: contain; }
 #tumba-krylya .jx-row--lead .jx-shot { aspect-ratio: 4 / 3; max-width: 92svh; }
 #komod .jx-row--lead img { object-position: center 72%; }
@@ -85,9 +84,6 @@
   .jx-pr .jx-proj__head { padding-right: 0; }
   .jx-proj__head :is(.jx-proj__desc, .jx-arr) { margin-left: clamp(24px, 8vw, 48px); }
   .jx-row--lead { justify-content: center; }
-  #cinema .jx-row--group { flex-direction: column; }
-  #cinema .jx-row--group .jx-shot { flex: none; width: 100%; }
-  #cinema .jx-row--wide .jx-shot { aspect-ratio: 1.25; }
   .jx-pr .jx-proj__head .jx-t1 { font-size: var(--jx-fs-name); }
   .jx-row--wide .jx-shot { aspect-ratio: 1.5; }
   .jx-row--group .jx-shot { aspect-ratio: 3 / 4; }
