@@ -365,7 +365,7 @@ def materials_banner(it):
         note = ('<small class="jx-sample-note">Премиальный шпон с дополнительной наценкой. '
                 'Возможна неоднородная текстура.</small>') if star else ''
         samples.append(f"""  <div class="jx-veneer jx-veneer--leaves" id="n{number}" data-wood="{number}" data-strength="0.75" data-angle="150" data-phase="{(i-1)*36}"{dark}>
-    <img src="./assets/leaves/wood-{86 if number == 14 else number}.webp" width="3072" height="1080" alt="LEAVES № {number}" loading="{'lazy' if i > 1 else 'eager'}" decoding="async">
+    <img src="./assets/leaves/wood-{number}.webp" width="3072" height="1080" alt="LEAVES № {number}" loading="{'lazy' if i > 1 else 'eager'}" decoding="async">
     <img src="./assets/leaves/angle.png" alt="" hidden>
     <img src="./assets/leaves/roughness.webp" alt="" hidden>
     <div class="jx-sample-label"><span>№ {number}{star}</span><span>{title}</span>{note}</div>

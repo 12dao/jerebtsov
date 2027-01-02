@@ -177,9 +177,12 @@
 .jx-finishes-cover .jx-veneer--leaves::before { background-image: url("joints.svg?v=12a7beb9#cover"); opacity: .21; }
 .jx-finishes-cover .jx-veneer--leaves[data-dark]::before { opacity: .52; }
 .jx-veneer[data-wood] > :is(img:first-child, .jx-veneer__wood) { filter: none; }
-/* № 14 в серии LEAVES использует спокойные волокна № 86 в тоне чёрного HORSES. */
-.jx-samples .jx-veneer[data-wood="14"] > :is(img:first-child, .jx-veneer__wood) {
-  filter: grayscale(1) brightness(.59);
+/* Чёрный дуб № 14. Затемняем только шпон, свет и металл остаются отдельными слоями. */
+.jx-samples .jx-veneer[data-wood="14"] { background: #000; }
+.jx-veneer[data-wood="14"] > :is(img:first-child, .jx-veneer__wood, .jx-veneer__panels),
+.jx-veneer[data-wood="14"][data-metal="none"] > :is(.jx-veneer__horses, .jx-veneer__veins),
+.jx-finishes button[data-wood="14"] span {
+  filter: grayscale(1) brightness(.42) contrast(1.025);
 }
 .jx-veneer > .jx-veneer__horses { stroke-linejoin: round; }
 .jx-veneer__horses > svg { overflow: visible; }
@@ -213,7 +216,6 @@
   background-position: center, var(--glint-position), center;
   background-blend-mode: overlay, normal, normal;
 }
-.jx-veneer[data-wood="14"] > .jx-veneer__panels { filter: contrast(1.035); }
 .jx-veneer:is([data-wood="27"], [data-wood="55"], [data-wood="26"], [data-wood="3"])[data-metal="gold"] {
   --finish-base: #997440; --finish-glint: 255 243 193;
 }
